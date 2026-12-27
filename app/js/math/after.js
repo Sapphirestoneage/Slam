@@ -4,11 +4,11 @@
 // cover before Medicare, then Medicare's premiums and what you pay out of pocket, each person.
 // Long-term care late in life is a what-if. Each health number starts typical, with its year; the person's own
 // number (kept in p.quotes) replaces it. Pure.
-import { REF } from './ref.js?v=93cb3678';
-import { RULES, RETIRE_SPEND } from './rules.js?v=93cb3678';
-import { val, couple, spending, takeHome } from './picture.js?v=93cb3678';
-import { isRetired } from './income.js?v=93cb3678';
-import { money, pct, short, num } from './fmt.js?v=93cb3678';
+import { REF } from './ref.js?v=0da269b2';
+import { RULES, RETIRE_SPEND, SIM } from './rules.js?v=0da269b2';
+import { val, couple, spending, takeHome } from './picture.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
+import { money, pct, short, num } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LATER = REF.health.later,
@@ -33,7 +33,7 @@ export const healthNum = (p, k) => p.quotes?.[`after.${k}`] ?? TYPICAL(k);
 /** @param {Plan} p */
 const agesAt = (p, yourAge) => {
   const age = val(p, 'age') ?? yourAge;
-  return [yourAge, ...(couple(p) ? [yourAge + (val(p, 'p_age') ?? age) - age] : [])];
+  return [yourAge, ...(couple(p) ? [yourAge + ((val(p, 'p_age') ?? age) - age)] : [])];
 };
 
 // Health insurance before Medicare: the household's benchmark price a month when you are yourAge. The benchmark is
@@ -51,9 +51,17 @@ export function benchmarkAt(p, yourAge) {
 // From 65, a month for each person: Part B, a drug plan and out of pocket (and a supplement, at their own price).
 /** @param {Plan} p */
 export const medicareMonth = p => ['partB', 'partD', 'supplement', 'pocket'].reduce((s, k) => s + healthNum(p, k), 0);
+// Whose health costs from 65 are added on top of spending at an age: everyone, but not a retired person already on
+// Medicare, whose costs are in what they say they spend now. One rule for the plan line, the replay, the FI number,
+// the savings each year and the workbook.
+/** @param {Plan} p */
+export const onTop = (p, yourAge) => {
+  const now = isRetired(p) ? agesAt(p, val(p, 'age') ?? yourAge) : [];
+  return agesAt(p, yourAge).filter((a, i) => !(now[i] >= RULES.medicareAge));
+};
 /** @param {Plan} p */
 export const medicareAt = (p, yourAge) =>
-  agesAt(p, yourAge).filter(a => a >= RULES.medicareAge).length * medicareMonth(p);
+  onTop(p, yourAge).filter(a => a >= RULES.medicareAge).length * medicareMonth(p);
 
 // The share of everyday spending at an age: all of it, then 80% from 75 and 70% from 85.
 export const everydayPart = age => (RULES.phases.find(x => age >= x.from && age < x.to) ?? RULES.phases.at(-1)).part;
@@ -64,11 +72,24 @@ export const everydayPart = age => (RULES.phases.find(x => age >= x.from && age 
 export const ownCover = (p, stop) =>
   p.later?.health ?? (p.a?.health === 'market' ? 0 : Math.round(benchmarkAt(p, stop)));
 
+// A pension that someone still working expects (pension, pension_amt, pension_age, pension_cola): a year of it when
+// you are yourAge, in today's dollars. Nothing before its start age. One that does not rise with prices buys less
+// each year after it starts, by the planning number for inflation (SIM.inflation).
+/** @param {Plan} p */
+export function pensionAt(p, yourAge) {
+  const amt = val(p, 'pension_amt'),
+    from = val(p, 'pension_age') ?? RULES.retireAge;
+  if (p.a?.pension !== 'yes' || !(amt > 0) || isRetired(p) || yourAge < from) return 0;
+  return amt * 12 * (p.a?.pension_cola === 'yes' ? 1 : (1 + SIM.inflation) ** -Math.floor(yourAge - from));
+}
+
 // Money that keeps coming for life once work has stopped, so the pile does not have to cover it. Retired: what
 // comes in now (Social Security, a pension), from today. Still working: the Social Security benefit the person
-// typed in from their statement, for each person, from the age it is paid in full (RULES.ssAge). An estimate is not
-// counted, only a number the person gave. Never more than a year of spending plus Medicare: extra is not a pile.
-/** @param {Plan} p @returns {{ year: number, from: number, name: string }[]} */
+// typed in from their statement, for each person, from the age it is paid in full (RULES.ssAge), and a pension they
+// typed in, from its start age (the average year of it to the age the plan runs to, when it does not rise with
+// prices). An estimate is not counted, only a number the person gave. Never more than a year of spending plus
+// Medicare: extra is not a pile.
+/** @param {Plan} p @returns {{ year: number, from: number, name: string, full?: number }[]} */
 export function lifeIncome(p) {
   const age = val(p, 'age') ?? 0,
     retired = isRetired(p);
@@ -79,10 +100,16 @@ export function lifeIncome(p) {
         from: RULES.ssAge + (pre ? age - (val(p, 'p_age') ?? age) : 0),
         name: 'Social Security',
       }));
-  const most = (spending(p).v ?? 0) * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12 + medicareMonth(p) * 12 * rows.length,
-    all = rows.reduce((s, x) => s + x.year, 0),
+  const most =
+      (spending(p).v ?? 0) * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12 + medicareMonth(p) * 12 * onTop(p, age).length,
+    start = val(p, 'pension_age') ?? RULES.retireAge,
+    span = Math.max(1, RULES.planToAge - start);
+  let pension = 0;
+  for (let a = start; a < start + span; a += 1) pension += pensionAt(p, a) / span;
+  rows.push({ year: pension, from: start, name: 'your pension' });
+  const all = rows.reduce((s, x) => s + x.year, 0),
     part = all > most ? most / all : 1;
-  return rows.filter(x => x.year > 0).map(x => ({ ...x, year: x.year * part }));
+  return rows.filter(x => x.year > 0).map(x => ({ ...x, year: x.year * part, full: x.year }));
 }
 
 // The part of the FI number that is for health and insurance (Eli, Dec 12 2026, answers to 681 and 682), for
@@ -117,7 +144,7 @@ export function healthPlan(p, { draw, grow = RULES.realReturn, from, own, cover 
   const paid = lifeIncome(p);
   return (m = 0) => {
     const at = from + m / 12,
-      ages = agesAt(p, at),
+      ages = onTop(p, at),
       // Income for life is worth a pile of its own, marked down the same way for the years until it starts.
       income = draw ? paid.reduce((s, x) => s + x.year / draw / (1 + grow) ** Math.max(0, x.from - at), 0) : 0,
       lasting = ages.reduce((sum, a) => sum + one / (1 + grow) ** Math.max(0, RULES.medicareAge - a), 0),
@@ -127,23 +154,35 @@ export function healthPlan(p, { draw, grow = RULES.realReturn, from, own, cover 
       scale = months > 0 ? first / bench[m] : 0,
       bridge = months > 0 ? scale * down[m] : 0,
       // The same months at full price, for the math in words.
-      bridgeFull = months > 0 ? scale * after[m] : 0;
+      bridgeFull = months > 0 ? scale * after[m] : 0,
+      // A true year: twelve months added up. years[0] is the first, the last may be a part of a year.
+      years = Array.from(
+        { length: Math.ceil(months / 12) },
+        (_, y) => scale * (after[m + 12 * y] - after[Math.min(n, m + 12 * y + 12)])
+      );
     return {
       v: lasting + bridge - income,
       health: lasting + bridge,
       income,
-      incomeName: paid[0]?.name,
+      incomeName: [...new Set(paid.map(x => x.name))].join(' and ') || undefined,
       lasting,
       bridge,
       bridgeFull,
+      years,
       months,
       full: one * ages.length,
       at,
       first,
       people: ages.length,
+      ages,
     };
   };
 }
+const TYPED = {
+    'Social Security': 'Social Security (the benefit you typed in)',
+    'what comes in now': 'What comes in now',
+  },
+  cap = s => s.replace(/^./, c => c.toUpperCase());
 // The same for one age, with the math in words.
 /** @param {Plan} p @param {{ draw: number, grow?: number, at: number, own?: number, cover?: boolean }} x */
 export function healthPile(p, x) {
@@ -151,8 +190,10 @@ export function healthPile(p, x) {
     wait = Math.max(0, RULES.medicareAge - x.at),
     years = Math.round((h.months / 12) * 10) / 10;
   const how =
-    `Health and insurance: from ${RULES.medicareAge}, ${money(medicareMonth(p) * 12 * h.people)} a year (Medicare ` +
-    `premiums and out of pocket${h.people > 1 ? ', for two' : ''}) / ${pct(x.draw, 1)} = ${money(h.full)}` +
+    (h.people
+      ? `Health and insurance: from ${RULES.medicareAge}, ${money(medicareMonth(p) * 12 * h.people)} a year (Medicare ` +
+        `premiums and out of pocket${h.people > 1 ? ', for two' : ''}) / ${pct(x.draw, 1)} = ${money(h.full)}`
+      : 'Health and insurance: your Medicare and health costs are in what you spend now, so nothing is added') +
     (h.lasting < h.full - 0.5
       ? `, needed at ${RULES.medicareAge}. Growing ${pct(x.grow ?? RULES.realReturn)} a year for the ` +
         `${num(wait)} ${wait === 1 ? 'year' : 'years'} from ${num(x.at)}, ${money(h.lasting)} is enough on the day work stops.`
@@ -163,24 +204,37 @@ export function healthPile(p, x) {
         `years it waits, so ${money(h.bridge)} is enough on the day work stops.`
       : '') +
     (h.income > 0
-      ? ` ${h.incomeName === 'Social Security' ? 'Social Security (the benefit you typed in)' : 'What comes in now'}` +
+      ? ` ${TYPED[h.incomeName] ?? `${cap(h.incomeName)} (the amounts you typed in)`}` +
         ` keeps coming for life, so the pile does not have to cover it: that takes ${money(h.income)} off` +
-        (h.incomeName === 'Social Security' ? `, marked down for the years until ${RULES.ssAge}.` : '.')
+        (h.incomeName === 'Social Security'
+          ? `, marked down for the years until ${RULES.ssAge}.`
+          : TYPED[h.incomeName]
+            ? '.'
+            : ', marked down for the years until it starts.')
       : '');
   return { ...h, how };
 }
+// Stopping at an age when money that comes for life pays for the spending: said as a result (After work stops).
+export const coveredSay = (stop, spend, draw, h) => ({
+  covered: true,
+  say:
+    `When work stops at ${stop}, your spending is covered by ${h.incomeName ?? 'money that comes for life'}. ` +
+    `Nothing has to come out of savings, so there is nothing to replay through history.`,
+  how:
+    `Spending of ${money(spend)} a year would need ${money(spend / draw)} invested. Money that comes for life takes ` +
+    `${money(h.income)} off, and health adds ${money(h.health)}: ${money(Math.max(0, spend / draw + h.v))} is left to hold.`,
+});
 // The FI number in words, as its two parts (Eli's example: "$1.1M for everyday life, plus $240k for health").
 // income: what money that comes for life takes off (Social Security, or what a retired person gets now).
 export const fiSay = (everyday, health, income = 0, name = 'Social Security') =>
-  `${short(everyday)} for everyday life, plus ${short(health)} for health` +
+  `${short(everyday)} for everyday life${health > 0.5 ? `, plus ${short(health)} for health` : ', health costs in it'}` +
   (income > 0 ? `, less ${short(income)} covered by ${name}` : '');
 
 // The two lines, stretch by stretch, from the age work stops to the age the plan runs to. A new stretch starts
 // where either line changes: at 75 and 85, and when each person reaches Medicare.
 /** @param {Plan} p */
-export function twoLines(p) {
+export function twoLines(p, stop = val(p, 'retire_age') ?? RULES.retireAge) {
   const base = (spending(p).v ?? 0) * (RETIRE_SPEND[p.a?.ret_spend] ?? 1),
-    stop = val(p, 'retire_age') ?? RULES.retireAge,
     end = RULES.planToAge;
   if (!base) return null;
   const own = ownCover(p, stop),
@@ -190,17 +244,22 @@ export function twoLines(p) {
       .concat(RULES.phases.map(x => x.from))
       .filter(a => a != null && a >= stop && a <= end),
     marks = [...new Set(cuts)].sort((a, b) => a - b);
+  // Someone already retired spends what they spend now at the phase their age is in: later phases ease from there.
+  const now0 = isRetired(p) ? everydayPart(stop) : 1;
   const rows = marks.slice(0, -1).map((from, i) => {
-    const everyday = base * everydayPart(from),
+    const everyday = (base * everydayPart(from)) / now0,
       // Before 65 the price you picked moves with the benchmark for the household's ages then.
       cover = bench0 > 0 ? (own * benchmarkAt(p, from)) / bench0 : 0,
-      health = cover + medicareAt(p, from);
+      health = cover + medicareAt(p, from),
+      // The price of cover before 65 goes up with age: the amount shown is the one this stretch starts with.
+      rises = cover > 0 && benchmarkAt(p, marks[i + 1] - 0.01) > benchmarkAt(p, from) + 0.5;
     return {
       name: RULES.phases.find(x => x.part === everydayPart(from)).name,
       from,
       to: marks[i + 1],
       everyday,
       health,
+      rises,
     };
   });
   const years = end - stop,
@@ -212,7 +271,10 @@ export function twoLines(p) {
     medicare: medicareMonth(p),
     rows: rows.map(r => [
       `${r.name}: age ${r.from} to ${r.to}`,
-      `${money(r.everyday)} + ${money(r.health)} health = ${money(r.everyday + r.health)} a month`,
+      r.health > 0.5
+        ? `${money(r.everyday)} + ${money(r.health)} health = ${money(Math.round(r.everyday) + Math.round(r.health))} a month` +
+          (r.rises ? ' at first (health cover costs more with age)' : '')
+        : `${money(r.everyday)} a month, health costs in it`,
     ]),
     lines: rows,
     words: { avg: pct(avg), base: money(base), medicare: money(medicareMonth(p)), care: money(healthNum(p, 'care')) },

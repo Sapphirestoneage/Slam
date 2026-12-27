@@ -3,15 +3,16 @@
 // next year. No tax rule is written here: every amount comes from taxOn (tax.js), and the rules that are only
 // used here (the IRA deduction range, the premium credit) are data in payref.js. Pure.
 // What it does not count is listed in LIMITS, and the screen shows that list.
-import { REF } from './ref.js?v=93cb3678';
-import { PAY } from './payref.js?v=93cb3678';
-import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=93cb3678';
-import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=93cb3678';
-import { payScope, stubInput } from './payyear.js?v=93cb3678';
-import { val, spending } from './picture.js?v=93cb3678';
-import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=93cb3678';
-import { benchmarkAt } from './after.js?v=93cb3678';
-import { money, pct } from './fmt.js?v=93cb3678';
+import { REF } from './ref.js?v=0da269b2';
+import { rulesOf, bracketsYear, nextRules, saverMatch, creditNeeds } from './taxrules.js?v=0da269b2';
+import { PAY } from './payref.js?v=0da269b2';
+import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=0da269b2';
+import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=0da269b2';
+import { payScope, stubInput } from './payyear.js?v=0da269b2';
+import { val, spending } from './picture.js?v=0da269b2';
+import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=0da269b2';
+import { benchmarkAt } from './after.js?v=0da269b2';
+import { money, pct } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const LIMITS = [
@@ -23,11 +24,11 @@ export const LIMITS = [
 ];
 
 // How much of a traditional IRA payment comes off income. With a plan at work it fades over a range of income.
-function iraOff(put, income, filing, covered) {
+function iraOff(put, income, filing, covered, R) {
   if (!(put > 0)) return 0;
-  const cap = Math.min(put, REF.limits.ira.base + REF.limits.ira.catchUp50);
+  const cap = Math.min(put, R.limits.ira.base + R.limits.ira.catchUp50);
   if (!covered) return cap;
-  const [from, to] = PAY.iraDeduction.covered[filing === 'joint' ? 'joint' : 'single'];
+  const [from, to] = R.pay.iraDeduction.covered[filing === 'joint' ? 'joint' : 'single'];
   return cap * Math.min(1, Math.max(0, (to - income) / (to - from)));
 }
 
@@ -63,7 +64,8 @@ export function taxInputs(p, next = false) {
     age = facts.age == null ? null : facts.age + (next ? 1 : 0),
     partnerAge = facts.partnerAge == null ? null : facts.partnerAge + (next ? 1 : 0),
     year = REF.year + (next ? 1 : 0),
-    more = { tuition: x.tuition ?? 0, tuitionEarly: x.tuitionEarly !== false, age, partnerAge, year };
+    // Next year is worked out by next year's rules, as far as they are published (taxrules.js).
+    more = { tuition: x.tuition ?? 0, tuitionEarly: x.tuitionEarly !== false, age, partnerAge, year, rulesYear: year };
   // Already retired: Social Security, a pension, and what spending needs beyond those from pre-tax savings.
   if (isRetired(p)) {
     const life = sources(p).reduce((n, s) => n + (monthly(s) ?? 0) * 12, 0),
@@ -89,7 +91,9 @@ export function taxInputs(p, next = false) {
     .filter(s => s.kind === 'unemp')
     .reduce((n, s) => n + (monthly(s) ?? 0) * (next ? 0 : (MONTHS_FOR[s.ends] ?? 12)), 0);
   // The paycheck page knows the pay to the dollar. Without it, gross pay is the answer on file or an estimate.
-  const stub = payScope(p) === 'whole' ? stubInput(p) : null,
+  const own = payScope(p) === 'whole' ? stubInput(p) : null,
+    // Next year's paychecks hold tax back by next year's tables.
+    stub = own && { ...own, rulesYear: year },
     // This year only: the paychecks still to come and the year so far, once that set is complete.
     part = next ? {} : yearSoFar(x).use,
     y = stub ? payOfYear(stub, part) : null;
@@ -97,7 +101,7 @@ export function taxInputs(p, next = false) {
   const pay = y ?? { gross: base?.gross ?? 0, pretax: base?.pretax ?? 0, ficaFree: 0 };
   if (!y && a.hsa_ok === 'yes') pay.ficaFree = val(p, 'hsa_put') ?? 0;
   const covered = (val(p, 'retire_monthly') ?? 0) > 0 || ['getting', 'partly'].includes(a.match),
-    ira = iraOff(x.ira ?? 0, pay.gross - pay.pretax, a.filing, covered),
+    ira = iraOff(x.ira ?? 0, pay.gross - pay.pretax, a.filing, covered, rulesOf(year)),
     adjustments = ira + (x.hsaDirect ?? 0),
     all = { ...facts, ...more, adjustments };
   // With a paycheck the year is the paycheck page's own projection: one sum, so the two pages cannot disagree.
@@ -140,7 +144,7 @@ export function paycheckYear(p) {
   if (scope === 'none' || !input || !p.a?.filing || !p.a?.state) return { scope, soFar, proj: null };
   /** @type {any} */
   const inp = scope === 'whole' ? taxInputs(p) : null,
-    proj = inp?.proj ?? projectYear(input, { ...soFar.use, facts: taxFacts(p) }),
+    proj = inp?.proj ?? projectYear(input, { ...soFar.use, facts: { ...taxFacts(p), second: 0 } }),
     apart = sources(p).filter(s => ['job', 'gig', 'biz'].includes(s.kind) && (monthly(s) ?? 0) > 0),
     even = Math.abs(proj.owed) < 0.5;
   return {
@@ -172,6 +176,8 @@ export function taxView(p, next = false) {
   if (!inp) return null;
   const a = p.a ?? {},
     x = p.taxx ?? {},
+    R = rulesOf(inp.args.rulesYear),
+    from = bracketsYear(R, a.filing),
     t = taxOn(inp.args),
     P = t.parts,
     d = t.deduction,
@@ -245,7 +251,8 @@ export function taxView(p, next = false) {
       'Tax',
       t.federalBefore,
       'sum',
-      `${money(P.ordinary)} through the ${REF.year} brackets for ${FILING[a.filing] ?? a.filing}.`
+      `${money(P.ordinary)} through the ${from} brackets for ${FILING[a.filing] ?? a.filing}.` +
+        (from === R.year ? '' : ` A ${from} rule: the ${R.year} brackets for this filing status are not in the app.`)
     )
   );
   const c = t.credits,
@@ -255,7 +262,7 @@ export function taxView(p, next = false) {
         '19',
         'Child Tax Credit and credit for other dependents',
         c.child,
-        `Up to ${money(REF.tax.ctc.perChild)} for each child under ${REF.tax.ctc.ageUnder}. Part of it is paid even when no tax is owed.`,
+        `Up to ${money(R.tax.ctc.perChild)} for each child under ${R.tax.ctc.ageUnder}. Part of it is paid even when no tax is owed.`,
       ],
       ['20', 'Child and dependent care credit', c.care, 'A share of what care costs so you can work.'],
       ['20', 'Education credit', c.education, 'For college costs you paid.'],
@@ -263,6 +270,8 @@ export function taxView(p, next = false) {
       ['27', 'Earned income credit', c.earnedFederal, 'For work income under a line that depends on your children.'],
     ].filter(r => Number(r[2]) > 0);
   for (const [line, name, v, how] of credits) rows.push(row(line, name, -v, 'credit', how));
+  // A credit that reads as nothing only because an answer is missing: a row that says what it needs.
+  rows.push(...creditNeeds(p, more => taxOn({ ...inp.args, ...more }).credits));
   const selfTax = self ? P.socialSecurity + P.medicare : 0;
   if (selfTax > 0)
     rows.push(
@@ -296,12 +305,18 @@ export function taxView(p, next = false) {
     benchmark = a.health === 'market' ? (x.benchmark ?? benchmarkAt(p, inp.args.age ?? 40) * 12) : 0,
     premium = premiumCredit({ income: P.agi, size, benchmark });
   // Room left in the bracket: how much more taxable income fits before the next rate starts.
-  const table = REF.tax.brackets[a.filing] ?? REF.tax.brackets.single,
+  const table = R.tax.brackets[a.filing] ?? R.tax.brackets.single,
     at = table.findLastIndex(([from]) => P.ordinary >= from),
-    nextStep = table[at + 1] ?? null;
+    nextStep = table[at + 1] ?? null,
+    // Deductions larger than income: the next dollars are covered too, so they are taxed at nothing.
+    spare = P.ordinary > 0 ? 0 : Math.max(0, Math.round(t.deduction.amount - P.agi));
   return {
     year: inp.args.year,
-    rulesYear: REF.year,
+    rulesYear: R.year,
+    // Next year: which numbers are next year's own and which are still this year's rule.
+    rules: next ? nextRules(a.filing) : null,
+    // Retirement money that the saver's credit no longer counts: the Saver's Match is named, with no amount.
+    match: R.tax.saver.retirement === false && inp.args.saved > 0 ? saverMatch() : null,
     next,
     rows,
     total,
@@ -311,23 +326,27 @@ export function taxView(p, next = false) {
     estimated: inp.estimated,
     why: inp.why,
     marginal: {
-      v: P.rate,
-      how:
-        `The next dollar of income is taxed at ${pct(P.rate)} by the federal brackets` +
-        (t.marginal > P.rate ? `, and ${pct(t.marginal - P.rate, 1)} by your state and city.` : '.'),
+      v: spare ? 0 : P.rate,
+      how: spare
+        ? `Your deductions cover ${money(spare)} more of income, so the next dollar has no federal income tax.`
+        : `The next dollar of income is taxed at ${pct(P.rate)} by the federal brackets` +
+          (t.marginal > P.rate ? `, and ${pct(t.marginal - P.rate, 1)} by your state and city.` : '.'),
     },
     effective: {
       v: P.agi > 0 ? Math.max(0, t.federal) / P.agi : 0,
       how: `Federal income tax after credits (${money(Math.max(0, t.federal))}) as a share of adjusted gross income (${money(P.agi)}).`,
     },
     room: {
-      v: nextStep ? nextStep[0] - P.ordinary : null,
-      rate: P.rate,
-      nextRate: nextStep?.[1] ?? null,
-      how: nextStep
-        ? `Your taxable income is ${money(P.ordinary)}. The ${pct(nextStep[1])} rate starts at ` +
-          `${money(nextStep[0])}, so ${money(nextStep[0] - P.ordinary)} more fits at ${pct(P.rate)}.`
-        : 'You are in the top bracket.',
+      v: spare || (nextStep ? nextStep[0] - P.ordinary : null),
+      rate: spare ? 0 : P.rate,
+      nextRate: spare ? P.rate : (nextStep?.[1] ?? null),
+      how: spare
+        ? `Your deductions are ${money(t.deduction.amount)} and your income is ${money(P.agi)}. ` +
+          `${money(spare)} more fits before any federal income tax.`
+        : nextStep
+          ? `Your taxable income is ${money(P.ordinary)}. The ${pct(nextStep[1])} rate starts at ` +
+            `${money(nextStep[0])}, so ${money(nextStep[0] - P.ordinary)} more fits at ${pct(P.rate)}.`
+          : 'You are in the top bracket.',
     },
     premium:
       a.health === 'market'
@@ -349,7 +368,7 @@ export function taxView(p, next = false) {
   };
 }
 
-// This year and next year side by side. Next year uses this year's rules until the new numbers are in the data.
+// This year and next year side by side. Next year uses its own numbers where they are published (taxrules.js).
 /** @param {Plan} p */
 export function taxYears(p) {
   const now = taxView(p),
@@ -359,8 +378,8 @@ export function taxYears(p) {
         now,
         then,
         note:
-          `The ${then.year} column uses the ${REF.year} brackets and limits until the IRS numbers for ${then.year} ` +
-          'are in the app. It counts a full year of your pay as it is now, and everyone a year older.',
+          `The ${then.year} column uses the ${then.year} numbers that are published. A row marked "${REF.year} rule" ` +
+          'keeps this year’s number. It counts a full year of your pay as it is now, and everyone a year older.',
       }
     : null;
 }

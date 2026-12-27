@@ -75,7 +75,7 @@
   X("trtrip", "Cut to the basics", "3");
   chk(
     "a tripwire choice is kept",
-    c.x.trx.trip[3] === "Cut to the basics" && ov().includes("3 months of cash left") && clean(ov()),
+    c.x.trx.trip[3] === "Cut to the basics" && ov().includes("Cash for 3 months of the basics") && clean(ov()),
     junk(ov())
   );
   X("trtab", "fam");

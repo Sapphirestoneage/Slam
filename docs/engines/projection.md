@@ -4,6 +4,45 @@ Status: core built, Batch 50 (`js/math/projection.js`, M9P); Social Security, ea
 slow-go and no-go spending and the FI test net of guaranteed income, Batch 56 (`js/math/socialsecurity.js`, M9J). Math
 only: no screen reads it yet, so no number a client has seen moves. Designed in Batch 17. Phase 5 (ROADMAP.md).
 
+## Dec 27 2026: Plan, Goals reads the lifetime engine, not this one
+
+SLAM-APP-ALL-1 first wired three parts of Plan, Goals to this engine (what each Social Security answer changes, what a
+pension changes, the Life simulator). The house rule in `test/audit.test.js` keeps this engine off screens until it
+agrees with the lifetime engine to the dollar (`tools/audit`). The three parts are now on the lifetime engine
+(`js/math/lifetime.js`, M9U), with answers in whole years:
+
+- **One input.** `lifeInputOf` in `js/lifetime/inputs.js` turns a person's file into the engine's numbers, for the
+  Lifetime plan, the FIRE sheet and Plan, Goals. `planInputOf` is the same input for Plan, Goals, with the list of what
+  is missing in place of a filled-in guess.
+- **What one thing changes.** `js/math/lifechange.js` runs the engine with and without it: the first age work can stop
+  (someone retired: how long the money lasts), and the least amount that lasts from the same stopping age. The Life
+  simulator (`js/math/lifesim.js`) turns each event into scenario blocks. `js/lifetime/goals.js` joins file and math.
+- **What the engine learned for it.** A block can count only while working or only after (`when`), can be taxed
+  (`taxed`), and can be money in once (`once` below zero). `ssCut` pays a share of Social Security from an age. Income
+  above a year's cost once work stops pays that year's tax first; the rest is taken as spent.
+- **What is approximate.** Whole years. A steady market. A couple stops in the same year. A pension that does not rise
+  is one block a year, each at what it buys in today's money. Workplace saving goes on through time off. Money in once
+  is already taxed.
+- **One age.** For the same assumptions Plan, Goals, the Lifetime plan and the FIRE sheet give one age. Goals is on a
+  steady market. The Lifetime plan's big age is on market history (95% of the stretches on record) and names the
+  steady one beside it. The FIRE sheet uses the age picked on the Lifetime plan, else the one typed in the app, else the
+  Lifetime plan's own, and its note says which; 65 is used only when no age works, labelled a starting guess
+  (`fireStopOf`, js/lifetime/fire-input.js). `test/oneage.test.js` holds the three together.
+- **What has to be there.** `lcNeeded` is the least that lasts from the day work stops, on every screen (`leastOf`).
+  What the plan would hold that day is another number and is said by its own name.
+- **Someone retired** (no pay from work on file, and either said so or 62 or older) gets how long the money lasts from
+  today, not a stopping age. Pay filled in for a blank is not counted for them.
+- **From 65** (`seniorDeduction`, data/reference-2026.json `tax.seniorExtra` and `tax.seniorBonus`): the extra standard
+  deduction for each person 65 or older on the return, and through 2028 up to $6,000 each, less 6% of income over
+  $75,000 ($150,000 joint; not for married filing apart). Federal only. The conversion fill line counts the first and
+  not the second, which shrinks as income rises. `tools/audit/engine2.py` has the same rule written on its own.
+- **What it does not touch.** The FI card (M53) counts no Social Security, pension or income tax in retirement, and it
+  asks for 25 times a year of spending (at 4%), which can last for good, where these spend the money down to 90 (a couple: until the
+  younger one is 90, `lcUntil`). The line under the date at the top names its rule and the Lifetime plan's two ages
+  (`lcTopLine`), and the lines below give the same reason wherever they show a result beside it.
+
+This engine stays math only, read by the registry and its tests.
+
 ## As built (Batch 56)
 
 - **Social Security** (`js/math/socialsecurity.js`, M9J). Each person's benefit at full retirement age (the PIA): the
@@ -30,6 +69,9 @@ only: no screen reads it yet, so no number a client has seen moves. Designed in 
   the lasting benefits (once all are claimed, after any cut) at the withdrawal rate, plus what the months before the
   claim still need, counted at no growth (`fiTarget` on the result). Tom: $866,400 plus 229 months of $3,612, FI in 114
   months instead of 129. Off by default, so no FI date moves.
+  Dec 27 2026 (`fiNetNeeded`): the test leans on as much of that income as helps, from none to all of it and never
+  more than the spending the FI number stands for, and uses the amount that needs the least. So more income for life
+  never raises the amount needed for the same month, and it is never above the FI number.
 - **Each partner's own stop age** (QUESTIONS 406): `assumptions.partnerRetireAge`, blank the client's. Once one
   partner's planned stop comes, a short month is drawn for in the withdrawal order (cash, then the accounts), never
   left uncovered while the other still works.

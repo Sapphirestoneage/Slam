@@ -42,7 +42,7 @@ export const STARS = {
   cards: {
     ember: { title: 'The Ember', lines: ['Your sign runs warm: a goal, a date, and off you go.', 'For fun, the sky says: a small spark this month becomes a habit.'],
       light: 'You bring heat to plans that would otherwise sit.', next: { label: 'Set up money that moves on payday', skill: 'main-path-automate-payday-contributions' }, readings: ['invest-every-spare-dollar'] },
-    anchor: { title: 'The Anchor', lines: ['Your sign holds: bills paid, cushion in place, no drama.', 'For fun, the sky says: you are allowed to enjoy a little of it.'],
+    anchor: { title: 'The Anchor', lines: ['Your sign holds: bills paid, emergency fund in place, no drama.', 'For fun, the sky says: you are allowed to enjoy a little of it.'],
       light: 'You are the calm in the room when money gets loud.', next: { label: 'Practice spending without a flinch', skill: 'money-psychology-unlock-the-spending-muscle' }, readings: ['frugal-is-freedom'] },
     kite: { title: 'The Kite', lines: ['Your sign rides ideas: a new account, a new angle, a what-if.', 'For fun, the sky says: tie one string to the ground.'],
       light: 'You see options other people never notice.', next: { label: 'Try a one-fund portfolio', skill: 'portfolio-design-run-a-one-fund-portfolio' }, readings: ['max-the-401k-first'] },

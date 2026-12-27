@@ -10,8 +10,9 @@ function igFree(c, d, extraSave, extraInv, goal) {
   const y = yearsTo((c.inv || 0) + (extraInv || 0), Math.max(0, d.save + (extraSave || 0)), goal || d.fi);
   return y;
 }
-function igYr(y) {
-  return y == null ? "more than 80 years" : y === 0 ? "already there" : y + (y === 1 ? " year" : " years");
+/* The time until work is optional, inside a sentence. m: months, from freeAt() (the one date of every screen). */
+function igYr(m) {
+  return m == null ? "not on the calendar yet" : m <= 0 ? "already there" : durS(m);
 }
 /* ---------- 9. White Coat Investor ---------- */
 igAdd({
@@ -28,12 +29,8 @@ igAdd({
       d = x.d,
       c = x.c,
       pile = grow(0, n, up * 12),
-      base = d.yrs,
-      after = (() => {
-        const inv = grow(x.inv, n, d.save + up * 12),
-          r = yearsToFi(c, inv, d.save, c.age + n);
-        return r == null ? null : n + r;
-      })(),
+      base = freeAt(c),
+      after = freeAt(c, { flows: [{ at: 0, monthly: up }, { at: n * 12, monthly: -up }] }), // prettier-ignore
       debt = c.debt || 0,
       mo = debt > 0 ? Math.ceil(debt / up) : 0;
     return {
@@ -44,8 +41,8 @@ igAdd({
         debt > 0 ? ["Your " + igM(debt) + " of debt, gone in", "about " + mo + " months"] : null,
         ["Freedom date today", igYr(base)],
         ["Freedom date after " + n + " lean years", igYr(after)],
-        base != null && after != null && base > after
-          ? ["Years of work it takes off", "<b>" + (base - after) + "</b>"]
+        base != null && after != null && base - after >= 0.5
+          ? ["Working time it takes off", "<b>" + durS(base - after) + "</b>"]
           : null,
       ]),
       ins: [
@@ -104,7 +101,8 @@ igAdd({
       days = day > 0 ? p / day : 0,
       tl = timeLedger(x.c, x.d),
       hrs = tl.wage > 0 ? p / tl.wage : null,
-      y = x.d.yrs,
+      at = freeAt(x.c),
+      y = at == null ? null : at / 12,
       fv = y != null ? p * Math.pow(1 + R, y) : null,
       n1 = v => (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
     return {
@@ -118,7 +116,7 @@ igAdd({
         ["One day of your life costs", igM(day)],
         hrs != null ? ["Hours of work to earn it", n1(hrs) + " hours"] : null,
         fv != null && y > 0
-          ? ["Invested until your freedom date (" + y + " years)", igM(fv) + ", or " + n1(fv / day) + " days"]
+          ? ["Invested until your freedom date (" + igYr(at) + ")", igM(fv) + ", or " + n1(fv / day) + " days"]
           : null,
       ]),
       ins: [
@@ -224,8 +222,9 @@ igAdd({
     }
     const pct = x.v("col", 0.6),
       fi2 = x.d.fi * pct,
-      y1 = yearsTo(x.inv, x.d.save, x.d.fi) /* both sides on a flat number, so the change is like for like */,
-      y2 = yearsTo(x.inv, x.d.save, fi2);
+      /* what life costs less there is not saved on top: it only lowers the number (goalSim: opt.passive) */
+      y1 = freeAt(x.c),
+      y2 = freeAt(x.c, { passive: x.c.spend * (1 - pct) });
     return {
       big: igM(fi2) + " is enough there",
       cap:
@@ -236,8 +235,8 @@ igAdd({
         ". " +
         igI("geoarb"),
       html: igRows([
-        ["Years to freedom here", igYr(y1)],
-        ["Years to freedom there", igYr(y2)],
+        ["Time to freedom here", igYr(y1)],
+        ["Time to freedom there", igYr(y2)],
         x.inv >= fi2 ? ["You already have enough to live there", "<b>Yes</b>"] : null,
       ]),
       ins: [
@@ -259,7 +258,7 @@ igAdd({
         "Freedom number here: " + igM(x.d.fi),
         igM(x.d.fi) + " × " + igP(pct) + " = " + igM(fi2),
         "You have invested: " + igM(x.inv) + ", and keep " + igM(x.d.save) + " a year",
-        "Years to reach " + igM(fi2) + ": " + igYr(y2),
+        "Time to get there, on your plan run month by month: " + igYr(y2),
       ],
       note: "This scales your whole freedom number by one percent figure. Real moves change some costs a lot (housing) and others barely (travel home, health care), and currencies move.",
     };
@@ -714,8 +713,8 @@ igAdd({
       free = x.kept,
       d = x.d,
       delay = w => {
-        const a = d.yrs,
-          b = yearsToFi(x.c, x.inv, Math.max(0, d.save - cost(w) * 12), x.c.age);
+        const a = freeAt(x.c),
+          b = freeAt(x.c, { flows: [{ at: 0, monthly: -cost(w) }] });
         return a == null || b == null ? null : b - a;
       };
     return {
@@ -740,9 +739,9 @@ igAdd({
                   ? "More than you keep now"
                   : dl == null
                     ? ""
-                    : dl <= 0
+                    : dl < 0.5
                       ? "No change to your freedom date"
-                      : "Freedom " + dl + (dl === 1 ? " year" : " years") + " later",
+                      : "Freedom " + durS(dl) + " later",
               ];
             })
           )
@@ -762,7 +761,7 @@ igAdd({
           picks.length
             ? [
                 "Together: " + igM(tot) + " a month",
-                "Freedom date: each pick is taken out of what you keep, then the years are counted again",
+                "Freedom date: each pick is taken out of what you keep, then your plan is run again, month by month",
               ]
             : []
         ),

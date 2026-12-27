@@ -3,23 +3,22 @@
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts
 // the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn } from '../ui.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=93cb3678';
-import { reorder } from './jobs.js?v=93cb3678';
-import { itemName } from '../flow.js?v=93cb3678';
-import { money } from '../math/fmt.js?v=93cb3678';
-import { adder } from './ledger-add.js?v=93cb3678';
-import { totalRow } from './total.js?v=93cb3678';
-import { lineEditor, missing } from './ledger-line.js?v=93cb3678';
+import { h, btn } from '../ui.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=0da269b2';
+import { reorder } from './jobs.js?v=0da269b2';
+import { itemName } from '../flow.js?v=0da269b2';
+import { money } from '../math/fmt.js?v=0da269b2';
+import { nameIn } from '../math/flow.js?v=0da269b2';
+import { adder } from './ledger-add.js?v=0da269b2';
+import { totalRow } from './total.js?v=0da269b2';
+import { lineEditor, missing } from './ledger-line.js?v=0da269b2';
 
 const TOP = {
   debts: ['card', 'student', 'car', 'mortgage'],
   accounts: ['checking', 'savings', 'hysa', 'k401', 'roth'],
 };
 const OWNERS_ONLY = ['mortgage', 'home'];
-const statusesOf = (x, isDebt) => (!isDebt ? STATUSES.accounts : x.kind === 'card' ? STATUSES.card : STATUSES.debt);
-const statusName = (x, isDebt) => (statusesOf(x, isDebt).find(([k]) => k === x.status) ?? statusesOf(x, isDebt)[0])[1];
 // only personal
 const open = new Set(),
   more = new Set();
@@ -27,10 +26,13 @@ let newId = 0;
 
 export function ledger(step, p, next, at = null, totalQ = null) {
   if (at) (open.clear(), open.add(at)); // Profile and the audit link to one line by its id: show it open
-  // Two visits to one page: first the list with no amounts (step.q.fill is off), later the amounts, where the first
-  // line that still needs a balance is open.
-  const fill = !!step.q.fill || !!at,
-    first = step.q.fill && !at && (p[step.q.list] || []).find(x => missing(x, step.q.list === 'debts').now.length);
+  // The kinds and their balances are one page (step.q.amounts). A line left blank waits on its own page (step.q.fill),
+  // where the first line that still needs a balance is open.
+  // On the way in the list takes taps only (step.q.taps): the kinds, how many, the bank of each. No balance is asked
+  // there. Once the plan has been shown, the same page is the whole editor.
+  const taps = !!step.q.taps && !at && !p.revealed,
+    fill = !!step.q.fill || !!at || (!!step.q.taps && !taps),
+    first = fill && !at && (p[step.q.list] || []).find(x => missing(x, step.q.list === 'debts').now.length);
   if (first) (open.clear(), open.add(first.id));
   const list = step.q.list,
     isDebt = list === 'debts',
@@ -83,7 +85,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     );
     sel.clear();
     open.clear();
-    if (lines.length === 1 && fill) open.add(lines[0].id);
+    if (fill || taps) open.add(lines[0].id);
     draw();
   };
   const edit = (id, fn) => {
@@ -94,7 +96,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
         if (x) fn(x);
         pp.a[`${list}_done`] = false;
       },
-      `edit to ${it ? itemName(it, KINDS) : 'a line'}`,
+      `edit to ${it ? nameIn(store.get()[list], it) : 'a line'}`,
       true
     );
     draw();
@@ -119,17 +121,13 @@ export function ledger(step, p, next, at = null, totalQ = null) {
       const m = missing(x, isDebt);
       return !m.now.length && !m.later.length;
     }).length;
-    const counts = new Map();
-    for (const x of items) counts.set(statusName(x, isDebt), (counts.get(statusName(x, isDebt)) || 0) + 1);
     const is = (x, key) => {
       const m = missing(x, isDebt);
       return key === 'ready'
         ? !m.now.length
         : key === 'done'
           ? !m.now.length && !m.later.length
-          : key === 'todo'
-            ? m.now.length + m.later.length > 0
-            : statusName(x, isDebt) === key;
+          : m.now.length + m.later.length > 0;
     };
     const shown = filt ? items.filter(x => (filt.mode === 'only') === is(x, filt.key)) : items;
     for (const [g, xs] of [...groups]) {
@@ -154,7 +152,10 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     };
     // Someone who owns their home sees the mortgage and the home among the first kinds, not behind "More kinds".
     const mine = k => OWNERS_ONLY.includes(k),
-      kinds = Object.entries(KINDS).filter(([k]) => (mine(k) ? owner : all || TOP[list].includes(k)));
+      // Where they live is not asked yet on the way in: a home and its mortgage wait under "More kinds".
+      kinds = Object.entries(KINDS).filter(([k]) =>
+        mine(k) ? owner || (all && p.a.home == null) : all || TOP[list].includes(k)
+      );
     if (ordering) {
       wrap.replaceChildren(
         reorder(
@@ -174,63 +175,68 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     }
     wrap.replaceChildren(
       ...[
-        items.length > 1
+        // Removing several and the order are rare: both wait behind one small menu.
+        items.length > 1 && !picking
           ? h(
-              'div',
-              { class: 'row pickbar' },
-              picking
-                ? [
-                    btn(
-                      'Select empty ones',
-                      () => {
-                        items.filter(empty).forEach(x => picked.add(x.id));
-                        draw();
-                      },
-                      'ghost small'
-                    ),
-                    btn(picked.size ? `Remove (${picked.size})` : 'Remove', removePicked, 'primary small', {
-                      disabled: picked.size ? null : true,
-                    }),
-                    btn(
-                      'Cancel',
-                      () => {
-                        picking = false;
-                        picked.clear();
-                        draw();
-                      },
-                      'link'
-                    ),
-                  ]
-                : [
-                    btn(
-                      'Select to remove',
-                      () => {
-                        picking = true;
-                        open.clear();
-                        draw();
-                      },
-                      'ghost small'
-                    ),
-                    btn(
-                      'Reorder',
-                      () => {
-                        ordering = true;
-                        open.clear();
-                        draw();
-                      },
-                      'ghost small'
-                    ),
-                  ]
+              'details',
+              { class: 'pickbar' },
+              h('summary', { class: 'btn ghost small' }, 'Remove or reorder'),
+              h(
+                'div',
+                { class: 'row' },
+                btn(
+                  'Select to remove',
+                  () => {
+                    picking = true;
+                    open.clear();
+                    draw();
+                  },
+                  'ghost small'
+                ),
+                btn(
+                  'Reorder',
+                  () => {
+                    ordering = true;
+                    open.clear();
+                    draw();
+                  },
+                  'ghost small'
+                )
+              )
             )
           : null,
-        items.length
+        picking
+          ? h('div', { class: 'row pickbar' }, [
+              btn(
+                'Select empty ones',
+                () => {
+                  items.filter(empty).forEach(x => picked.add(x.id));
+                  draw();
+                },
+                'ghost small'
+              ),
+              btn(picked.size ? `Remove (${picked.size})` : 'Remove', removePicked, 'primary small', {
+                disabled: picked.size ? null : true,
+              }),
+              btn(
+                'Cancel',
+                () => {
+                  picking = false;
+                  picked.clear();
+                  draw();
+                },
+                'link'
+              ),
+            ])
+          : null,
+        // The counts sort a long list. A short one is read at a glance.
+        items.length >= 4 && !taps
           ? h(
               'div',
               { class: 'counters' },
               counter('ready', `${readyN} of ${items.length} ready`, readyN === items.length ? 'exact' : 'guess'),
               counter('done', `${done} fully complete`),
-              items.length - done ? counter('todo', `${items.length - done} with details left`) : null,
-              [...counts.entries()].map(([k, n]) => counter(k, `${n} ${k.toLowerCase()}`))
+              items.length - done ? counter('todo', `${items.length - done} with details left`) : null
             )
           : null,
         filt
@@ -241,7 +247,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
                 'span',
                 { class: 'muted small' },
                 `${filt.mode === 'only' ? 'Showing only' : 'Hiding'}: ` +
-                  `${{ ready: 'ready', done: 'fully complete', todo: 'details left' }[filt.key] ?? filt.key.toLowerCase()} ` +
+                  `${{ ready: 'ready', done: 'fully complete', todo: 'details left' }[filt.key]} ` +
                   `(${shown.length} of ${items.length} shown)`
               ),
               btn(
@@ -253,7 +259,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
                 'link'
               )
             )
-          : items.length > 2
+          : items.length >= 4 && !taps
             ? h('p', { class: 'muted small hint' }, 'Tap a count to see only those. Tap it again to hide them.')
             : null,
         fill && totalQ ? totalRow(totalQ, list, draw) : null,
@@ -263,21 +269,40 @@ export function ledger(step, p, next, at = null, totalQ = null) {
             h(
               'section',
               { class: 'group' },
-              h(
-                'div',
-                { class: 'ghead' },
-                h(
-                  'strong',
-                  {},
-                  inst === 'Business · ' ? 'Business · bank not picked yet' : inst || 'Bank not picked yet'
-                ),
-                h('span', { class: 'muted small' }, `${xs.length} · ${money(xs.reduce((s, x) => s + (x.bal ?? 0), 0))}`)
-              ),
+              // Lines are grouped by bank. With no bank named on any of them there is one group, and no heading.
+              groups.size > 1 || inst
+                ? h(
+                    'div',
+                    { class: 'ghead' },
+                    h('strong', {}, inst === 'Business · ' ? 'Business · no bank named' : inst || 'No bank named'),
+                    // A line with no amount yet is not $0: the sum shows once every line of the group has its number.
+                    h(
+                      'span',
+                      { class: 'muted small' },
+                      xs.some(x => typeof x.bal !== 'number')
+                        ? count(xs.length)
+                        : `${count(xs.length)} · ${money(xs.reduce((s, x) => s + x.bal, 0))}`
+                    )
+                  )
+                : null,
               xs.map(item)
             )
           ),
         nudge(items),
-        adder({ step, list, isDebt, kinds, sel, setKind, addPicked, items, blank, next, all, showAll }),
+        adder({
+          step,
+          list,
+          isDebt,
+          kinds,
+          sel,
+          setKind,
+          addPicked,
+          items,
+          blank: taps ? 0 : blank,
+          next,
+          all,
+          showAll,
+        }),
       ]
         .flat(2)
         .filter(Boolean)
@@ -308,6 +333,15 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     draw,
     open,
     more,
+    taps,
+    // Done with one line: the next one that still needs its balance (on the way in: its bank) opens by itself.
+    onward: () => {
+      const lines = (store.get()[list] || []).filter(x => !x.rough),
+        n = taps
+          ? lines.find(x => !x.inst && missing(x, isDebt).later.includes('bank'))
+          : fill && lines.find(x => missing(x, isDebt).now.length);
+      if (n) open.add(n.id);
+    },
     picked,
     empty,
     get picking() {

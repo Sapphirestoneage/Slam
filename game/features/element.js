@@ -80,13 +80,15 @@ function elStats(c, d) {
     owed = (c.debt || 0) / take,
     yrs = (c.inv || 0) / (spend * 12),
     yrsAim = Math.max(0.5, (c.age - 25) / 5),
+    open = k => !balKnown(c, k),
     one = (n, w) => (Math.round(n * 10) / 10).toLocaleString() + " " + w;
   return [
     {
       id: "cushion",
       n: "Cushion",
       v: cushion,
-      txt: one(cushion, "months of cushion"),
+      txt: open("cash") ? BAL_OPEN : one(cushion, "months of cushion"),
+      open: open("cash"),
       score: Math.min(1, cushion / 6),
       st: st.cushion,
       src: ["cash", "spend"],
@@ -107,7 +109,8 @@ function elStats(c, d) {
       id: "owed",
       n: "What you owe",
       v: owed,
-      txt: c.debt > 0 ? one(owed, "months of pay owed") : "Nothing owed",
+      txt: c.debt > 0 ? one(owed, "months of pay owed") : open("debt") ? BAL_OPEN : "Nothing owed",
+      open: open("debt"),
       score: 1 - Math.min(1, owed / 12),
       st: st.owed,
       src: ["debt"],
@@ -136,8 +139,9 @@ function elStats(c, d) {
 }
 /* The two strongest stats and the two with the most room. */
 function elSides(c, d) {
+  /* a stat that nobody answered yet is no strength and no weak side */
   const S = elStats(c, d)
-    .slice()
+    .filter(x => !x.open)
     .sort((a, b) => b.score - a.score);
   return { strong: S.slice(0, 2), weak: S.slice(-2).reverse(), all: S };
 }

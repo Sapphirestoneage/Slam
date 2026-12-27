@@ -3,21 +3,35 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=93cb3678';
-import { REF } from './ref.js?v=93cb3678';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=93cb3678';
-import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=93cb3678';
-import { drawOf } from './retire.js?v=93cb3678';
-import { taxes } from './tax.js?v=93cb3678';
-import { kinds } from './later.js?v=93cb3678';
-import { joy, trueWage } from './joy.js?v=93cb3678';
-import { ratios } from './ratios.js?v=93cb3678';
-import { investments } from './keep.js?v=93cb3678';
-import { MONEY } from './sims-money.js?v=93cb3678';
-import { money, pct, num } from './fmt.js?v=93cb3678';
-import { pathView } from './today.js?v=93cb3678';
-import { currentStep } from './path.js?v=93cb3678';
-import { twoLines, HEALTH_NUMS } from './after.js?v=93cb3678';
+import { RULES } from './rules.js?v=0da269b2';
+import { REF } from './ref.js?v=0da269b2';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=0da269b2';
+import {
+  rateOf,
+  isHeavy,
+  littleE,
+  cashInterest,
+  annualFees,
+  both,
+  couple,
+  SPEND_KEYS,
+  blankDebts,
+} from './picture.js?v=0da269b2';
+import { drawOf } from './retire.js?v=0da269b2';
+import { taxes } from './tax.js?v=0da269b2';
+import { kinds } from './later.js?v=0da269b2';
+import { joy, trueWage } from './joy.js?v=0da269b2';
+import { ratios } from './ratios.js?v=0da269b2';
+import { investments } from './keep.js?v=0da269b2';
+import { MONEY } from './sims-money.js?v=0da269b2';
+import { money, pct, num } from './fmt.js?v=0da269b2';
+import { pathView } from './today.js?v=0da269b2';
+import { currentStep } from './path.js?v=0da269b2';
+import { BUDGET } from './budget.js?v=0da269b2';
+import { CHOICES } from './scen.js?v=0da269b2';
+import { HABITS } from './habits.js?v=0da269b2';
+import { wrapped } from './daily.js?v=0da269b2';
+import { twoLines, HEALTH_NUMS } from './after.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -36,12 +50,17 @@ export function moreRatios(p) {
     j = joy(p),
     give = val(p, 'giving_year'),
     row = (id, v, ok, how) => ({ id, v, show: v == null ? 'Needs numbers' : pct(v), ok: v == null ? null : ok, how });
-  const i = debts.length && t > 0 ? interest / t : null,
+  const i = debts.length && t > 0 && !blankDebts(p).length ? interest / t : null,
     kept = w ? w.real / w.paper : null,
     loved = j.ready ? j.lovedShare : null,
     g = give != null && t > 0 ? give / 12 / t : null;
   return [
-    row('interest', i, i <= 0.05, `${money(interest)} of interest a month / ${money(t)} take-home.`),
+    row(
+      'interest',
+      i,
+      i <= 0.05,
+      i == null ? 'Needs each debt balance.' : `${money(interest)} of interest a month / ${money(t)} take-home.`
+    ),
     row('realwage', kept, kept >= 0.6, w?.how ?? 'Needs your hours, your commute and what work costs.'),
     row('loved', loved, loved >= 0.5, j.how ?? 'Needs your joy taps (Joy per dollar).'),
     { ...row('giving', g, null, `${money((give ?? 0) / 12)} a month given / ${money(t)} take-home.`), ok: null },
@@ -59,6 +78,10 @@ export function familyHelp(p) {
 }
 
 export const CALCS = {
+  ...BUDGET,
+  ...CHOICES, // what a choice costs elsewhere, and now and later on one slider (scen.js)
+  ...HABITS, // the four monthly questions, a careful month, the days money moves (habits.js)
+  wrapped, // the year in review (daily.js)
   // Lean to Fat: the sizes of life work could become optional at (later.js works them out).
   fats(p, now) {
     const k = kinds(p, {}, now);

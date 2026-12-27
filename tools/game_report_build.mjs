@@ -2,12 +2,13 @@
 // Makes game/core/reportcore.js from js/report/core.js, so the web app and the game share one Report (the sheet, the
 // list on the device, the sending, the admin inbox rows). The game has classic scripts and no modules: this tool takes
 // the word `export` off each declaration and adds the game's file header. Run it after each change of
-// js/report/core.js, then the game steps (prettier, tools/game_stamp.cjs, tools/game_codemap.py).
+// js/report/core.js, then the game steps (tools/game_stamp.cjs, tools/game_codemap.py).
 // test/report.test.js fails when the copy is old.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { outWrite } from './game_out.mjs';
 
-const from = new URL('../js/report/core.js', import.meta.url), to = new URL('../game/core/reportcore.js', import.meta.url);
+const from = new URL('../js/report/core.js', import.meta.url), to = 'game/core/reportcore.js';
 const src = readFileSync(from, 'utf8');
 const hash = createHash('sha256').update(src).digest('hex').slice(0, 16);
 const body = src.replace(/^\/\/ SPDX-License-Identifier:.*\n/, '').replace(/^export /gm, '');
@@ -26,5 +27,4 @@ const head = `/* ===============================================================
    SOURCE-HASH  ${hash}
    ========================================================================= */
 `;
-writeFileSync(to, head + body);
-console.log(`game/core/reportcore.js written from js/report/core.js (${names.length} names, hash ${hash}).`);
+await outWrite(to, head + body, 'game_report_build.mjs', `game/core/reportcore.js written from js/report/core.js (${names.length} names, hash ${hash}).`);

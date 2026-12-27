@@ -124,9 +124,22 @@ function asSet(c, id, v) {
 /* Part of mathBox() in ui.js. The last line of each "Show the math": the two rates, and the way to the sheet.
    Inside the opening (the flow What it is / What it could be) the line has no button: a new player has no game
    yet, and the flow keeps its one way forward. The button is on every other "Show the math". */
+/* The sheets whose math uses neither rate (no growth, nothing taken out): there the line is left out. A value is
+   true for the whole sheet, or a test of the open sheet for one tab of it. */
+const AS_NO_RATES = {
+  levels: true,
+  papers: true,
+  ladder: true,
+  worry: true,
+  taxv: true,
+  benefits: w => w.tab === "raise" || w.tab === "cover",
+  gig: w => w.tab === "more" && w.more === "apps",
+};
 function asMathRow() {
   try {
-    const flow = typeof W !== "undefined" && W && W.kind === "cb";
+    const flow = typeof W !== "undefined" && W && W.kind === "cb",
+      no = typeof W !== "undefined" && W && AS_NO_RATES[W.kind];
+    if (no === true || (typeof no === "function" && no(W))) return "";
     return `<div class="row between asrow" style="gap:8px;flex-wrap:wrap"><span>Assumes ${asWords(asGet("grow"), R)} growth a year and ${asWords(asGet("take"), SWR)} taken out a year.</span>${flow ? "" : `<button class="ghost slim" style="min-height:44px" data-a="assume">Assumptions</button>`}</div>`;
   } catch (e) {
     report(e, "assume.js: asMathRow");

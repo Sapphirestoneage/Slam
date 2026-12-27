@@ -7,24 +7,25 @@
 //   4. readDoc   the reader for that kind (docpaper.js, docstatement.js) finds the values
 // Nothing reads a line before scrub has run on it, so no Social Security number can reach a value, the screen or
 // the plan. What is done with the values (where they go, what they replace) is docfields.js. Pure.
-import { readStub, readW2, readReturn } from './docpaper.js?v=93cb3678';
-import { readBank, readCard, readInvest, readLoan, readBenefits } from './docstatement.js?v=93cb3678';
-import { fieldOf } from './doclist.js?v=93cb3678';
-export { DOCS, FIELDS, SOURCE, KIND_NAME } from './doclist.js?v=93cb3678';
+import { readStub, readW2, readReturn } from './docpaper.js?v=0da269b2';
+import { readBank, readCard, readInvest, readLoan, readBenefits } from './docstatement.js?v=0da269b2';
+import { fieldOf } from './doclist.js?v=0da269b2';
+export { DOCS, FIELDS, SOURCE, KIND_NAME } from './doclist.js?v=0da269b2';
 
 // A Social Security number: 123-45-6789 or 123 45 6789 (digits or a mask), or 9 digits after the words.
 const SSN_NAME = String.raw`\b(ssn|ss#|ss no\.?|social security(?: (?:number|no\.?|#))?|soc\.? sec\.?(?: (?:number|no\.?|#))?)`,
   SSN_WORDS = new RegExp(SSN_NAME + String.raw`([^\d\n]{0,30}?)\d{3}[-. ]?\d{2}[-. ]?\d{4}(?!\d)`, 'gi'),
-  SSN_SHAPE = /(?<![\w-])[\dxX*#]{3}[- ][\dxX*#]{2}[- ]\d{4}(?![\w-])/g;
+  SSN_SHAPE = /(?<![\w-])[\dxX*#]{3}[-. ][\dxX*#]{2}[-. ]\d{4}(?![\w-])/g;
 // An account number: the digits after the word account, acct, card number, loan number and the like, in one run or
 // in groups (1234-5678-9012, 600412-778-0931). A group that is the start of an amount (5,000.00) is not part of it.
-// With no word in front: 16 digits in fours, 9 or more digits in groups joined by dashes, or 8 or more in one run.
+// With no word in front: a card number in groups (3 or 4 groups, 12 digits or more), 9 or more digits in groups joined
+// by dashes, or 8 or more in one run.
 const ACCT_NAME =
     String.raw`\b((?:account|acct|card|loan|member|policy|routing)\b` +
     String.raw`(?:\s*(?:number|no\.?|#|nbr|num|ending(?: in)?))?[\s:#.]*)`,
   ACCT_DIGITS = String.raw`((?:[xX*\u2022.]+[ -]?)*\d+(?:-\d{2,}(?![.,]?\d)| \d{4,}(?![.,]?\d))*)(?!\d|[.,]\d)`,
   ACCT_WORDS = new RegExp(ACCT_NAME + ACCT_DIGITS, 'gi'),
-  CARD_SHAPE = /(?<![\d.,])\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{1,4}(?![\d.,])/g,
+  CARD_SHAPE = /(?<![\d.,])\d{4,6}(?:[ -]\d{4,6}){1,2}[ -]\d{1,6}(?![\d.,])/g,
   DASHED = /(?<![\d.,$/-])\d+(?:-\d+)+(?![\d/-]|[.,]\d)/g,
   LONG = /(?<![\d.,$])\d{8,}(?!\d|,\d{3}(?!\d)|\.\d)/g;
 const tail = digits => `****${digits.slice(-4)}`;
@@ -39,7 +40,7 @@ export function scrub(text) {
       const digits = number.replace(/\D/g, '');
       return digits.length > 4 ? words + tail(digits) : all;
     })
-    .replace(CARD_SHAPE, all => tail(all.replace(/\D/g, '')))
+    .replace(CARD_SHAPE, all => (all.replace(/\D/g, '').length >= 12 ? tail(all.replace(/\D/g, '')) : all))
     .replace(DASHED, all => (all.replace(/\D/g, '').length >= 9 ? tail(all.replace(/\D/g, '')) : all))
     .replace(LONG, tail);
 }
@@ -141,13 +142,17 @@ const WORDS = {
 };
 const ENOUGH = 3;
 
+// How strongly the words say each kind of document: [{ kind, n }], the most points first.
+export function kindPoints(lines) {
+  const text = (lines ?? []).map(scrub).join('\n');
+  return Object.entries(WORDS)
+    .map(([kind, list]) => ({ kind, n: list.reduce((sum, [worth, re]) => sum + (re.test(text) ? worth : 0), 0) }))
+    .sort((a, b) => b.n - a.n);
+}
 // Which document these lines are: 'stub', 'w2', 'return', 'bank', 'card', 'invest', 'loan' or 'benefits'.
 // null when the words do not say.
 export function kindOf(lines) {
-  const text = (lines ?? []).map(scrub).join('\n');
-  const points = Object.entries(WORDS)
-    .map(([kind, list]) => ({ kind, n: list.reduce((sum, [worth, re]) => sum + (re.test(text) ? worth : 0), 0) }))
-    .sort((a, b) => b.n - a.n);
+  const points = kindPoints(lines);
   return points[0].n >= ENOUGH && points[0].n > points[1].n ? points[0].kind : null;
 }
 

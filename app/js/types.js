@@ -118,7 +118,9 @@
  * @property {string|null} started When the first question was answered (a date and time).
  * @property {string} [at] When the plan last changed (a date and time). store.js sets it on every change.
  * @property {Record<string, string>} [when] The day each answer last changed, by question id. For the audit.
+ * @property {string[]} [days] Every day an answer or a balance was given or changed (store.js). For the days count.
  * @property {boolean} [revealed] The plan has been shown once: the menu is open from then on.
+ * @property {Record<string, string>} [saw] The graph at the end of a part of the questions, by part: the day it was shown.
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
  * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.
  * @property {object[]} [history] A snapshot at each check-in: the date and the main numbers then.
@@ -137,9 +139,9 @@
  *   stage it is at, who added it, and what it is waiting on with a day to check back.
  * @property {{n: number, at: string, done: Record<string, boolean>}} [session] The session checklist both people
  *   see: which session, the day it started, and what was ticked by hand.
- * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string}[]} [flows] The money log: each
- *   move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the
- *   spending group it was for in g). Newest first.
+ * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string, ev?: string, open?: string[]}[]} [flows]
+ *   The money log: each move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the
+ *   spending group it was for in g, and in open the places that had no amount yet). Newest first.
  * @property {Record<string, {from: string, to: string, amt: number}[]>} [covers] This month's covers ('2026-12'): money
  *   moved from one spending group's amount to another's, for this month only (math/safe.js).
  * @property {Record<string, string>} [gather] What to gather: the person's own tick on a line, by item id: 'have' or 'na'.
@@ -152,7 +154,13 @@
  * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
  * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
  * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.
- * @property {Record<string, object>} [sims] The last choices in each simulator, by simulator id.
+ * @property {Record<string, any>} [sims] The last choices in each simulator (by its id) and on a deck card (deck and card id).
+ * @property {Record<string, {save?: number, better?: string}>} [reflect] The four monthly questions, by month ('2026-12'):
+ *   what you would like to keep next month, and the one thing to do differently (math/habits.js).
+ * @property {string} [gsheet] The id of the Google Sheet this plan was sent to, in your own Drive (screens/gsheet.js).
+ * @property {{at: string, days: string[]}} [careful] A careful month: the day it started and the days ticked.
+ * @property {Record<string, string>} [needs] Spending groups moved by tap: 'need' or 'want', by group. A group not here is
+ *   what the 50/30/20 guide says (isNeed in math/rules.js).
  * @property {Record<string, {answers: object, title: string}>} [quiz] Each finished quiz, by quiz id.
  * @property {Later} [later] The choices on "After work stops".
  * @property {{id: string, kind: string, cost: number, when: string}[]} [goals] Goals beyond the first one.

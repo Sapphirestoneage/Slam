@@ -8,6 +8,8 @@ import {
   places,
   logMove,
   unlog,
+  tagEvent,
+  events,
   moneyLog,
   investments,
   upTo,
@@ -135,7 +137,10 @@ test("here's where you're up to: no check-in yet, then what moved since the last
 test('the cash flow calendar: paydays, home and minimums on their days, the low point, and what is assumed', () => {
   const p = plan();
   p.accounts[0].role = 'hub';
-  assert.equal(calendar(p, NOW).needsPayday, true);
+  assert.deepEqual(
+    calendar(p, NOW).asks.map(x => x.key),
+    ['payday']
+  );
   p.a.payday = '2026-12-18';
   const c = calendar(p, NOW);
   assert.equal(c.hub, 'Checking');
@@ -247,7 +252,7 @@ test('Still true? Monthly premises at a check-in; the long list and the limits o
   // Work was confirmed 11 days ago, so it is not asked again. Filing and the will wait for the yearly review.
   assert.deepEqual(
     dec.rows.map(r => r.key),
-    ['pay_every', 'couple', 'home']
+    ['couple', 'pay_every', 'home']
   );
   assert.equal(dec.rows.find(r => r.key === 'home').said, 'I rent');
   const jan = premises(p, data, new Date('2027-01-10T12:00:00Z'));
@@ -259,4 +264,36 @@ test('Still true? Monthly premises at a check-in; the long list and the limits o
   );
   p.yearly = '2027';
   assert.equal(premises(p, data, new Date('2027-01-10T12:00:00Z')).yearly, false);
+});
+
+test('several moves under one event: one total, money back comes off, a transfer costs nothing, balances stay (BL.16)', () => {
+  const p = {
+      a: {},
+      st: {},
+      debts: [],
+      accounts: [
+        { id: 'chk', kind: 'checking', bal: 1000 },
+        { id: 'sav', kind: 'savings', bal: 0 },
+      ],
+    },
+    move = (id, at, amt, from, to) => ({ id, at, amt, from, to });
+  p.flows = [
+    move('a', '2026-11-30', 60, 'chk', 'out'), // train
+    move('b', '2026-12-01', 85.5, 'chk', 'out'), // food
+    move('c', '2026-12-02', 40, 'in', 'chk'), // a friend's share
+    move('d', '2026-12-02', 200, 'chk', 'sav'),
+    move('e', '2026-12-03', 25, 'chk', 'out'), // not part of it
+  ];
+  assert.deepEqual(events(p), []);
+  tagEvent(p, ['a', 'b', 'c', 'd'], '  Day trip  ');
+  // 60 + 85.50 = 145.50 out, 40 back: 105.50, across two months.
+  const [e, ...more] = events(p);
+  assert.equal(more.length, 0);
+  assert.deepEqual([e.name, e.n, e.total], ['Day trip', 4, 105.5]);
+  assert.match(e.when, /Nov.* to .*Dec/);
+  assert.match(e.how, /between your own places is not a cost/);
+  assert.equal(p.accounts[0].bal, 1000, 'a tag never moves money');
+  tagEvent(p, ['a', 'b', 'c', 'd'], '');
+  assert.deepEqual(events(p), []);
+  assert.ok(!('ev' in p.flows[0]));
 });

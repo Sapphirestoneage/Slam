@@ -64,6 +64,13 @@ export const RULES = {
   // Return on Hassle (js/math/depth.js): a high-yield account pays about 3.5 points more than a big bank's savings;
   // a call often takes about 3 points off a card's rate; a balance transfer costs about 3%. Typical, SLAM's lines.
   hassle: { yieldGap: 0.035, rateCut: 0.03, transferFee: 0.03 },
+  // Money comes out of a retirement account with no 10% additional tax from 59 and a half, and each conversion to a
+  // Roth account waits five tax years before it can (IRS Publication 590-B (2025), read Dec 26 2026).
+  earlyAge: 59.5,
+  convertWait: 5,
+  // Needs, wants and saved as shares of what comes in: the 50/30/20 guide (Elizabeth Warren and Amelia Warren Tyagi,
+  // All Your Worth, 2005). The rest is saved. A starting split; the person can set their own on the card.
+  split: { needs: 0.5, wants: 0.3 },
   indexFee: 0.0005, // a broad index fund: about 0.05% a year (the big three fund companies' total-market funds).
 };
 
@@ -128,7 +135,7 @@ export const JOBS = {
   accounts: [
     ['hub', 'Main hub', 'Pay lands here, bills come out'],
     ['spend', 'Everyday spending', 'Day-to-day buying'],
-    ['save', 'Savings bucket', 'Little e, big e or a goal'],
+    ['save', 'Savings bucket', 'Your emergency fund or a goal'],
     ['backup', 'Backup', 'Open, kept just in case'],
   ],
   card: [
@@ -139,8 +146,8 @@ export const JOBS = {
 };
 export const ONE_ONLY = ['hub', 'main'];
 export const BUCKETS = [
-  ['littlee', 'Little e'],
-  ['bige', 'Big e'],
+  ['littlee', 'Starter emergency fund'],
+  ['bige', 'Full emergency fund'],
   ['goal', 'A goal'],
 ];
 export const JOB_KINDS = ['checking', 'savings', 'hysa', 'cashhome', 'card'];
@@ -152,6 +159,12 @@ export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month
 // (Eli, Dec 5 2026), plus bills (Dec 8 2026): the phone, power and internet do not stop in a bad market, and a
 // floor without them makes the stress test look safer than it is. Fun and everything else is the part that eases.
 export const NEEDS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills'];
+// The person's own taps (p.needs, on the card Needs, wants, saved) move a whole group from one side to the other. Every
+// place that splits needs from wants reads these two, so a tap changes them together.
+const GROUP_KEYS = [...NEEDS, 'spend_fun'];
+export const isNeed = (p, k) => (p.needs?.[k] ?? (NEEDS.includes(k) ? 'need' : 'want')) === 'need';
+export const needKeys = p => GROUP_KEYS.filter(k => isNeed(p, k));
+export const wantKeys = p => GROUP_KEYS.filter(k => !isNeed(p, k));
 
 // Level 2: spending once work is optional, compared with today.
 export const RETIRE_SPEND = { less30: 0.7, less15: 0.85, same: 1, more15: 1.15 };

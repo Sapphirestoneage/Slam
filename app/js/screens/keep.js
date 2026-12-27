@@ -2,8 +2,8 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
+import { h, btn, chip, math } from '../ui.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
 import {
   places,
   spendFrom,
@@ -15,11 +15,13 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=93cb3678';
-import { tasksBy } from '../math/todo.js?v=93cb3678';
-import { safeToSpend, coverFrom } from '../math/safe.js?v=93cb3678';
-import { GROUPS } from '../math/actual.js?v=93cb3678';
-import { money, pct, dayMonth } from '../math/fmt.js?v=93cb3678';
+} from '../math/keep.js?v=0da269b2';
+import { tasksBy } from '../math/todo.js?v=0da269b2';
+import { safeToSpend, coverFrom } from '../math/safe.js?v=0da269b2';
+import { GROUPS } from '../math/actual.js?v=0da269b2';
+import { terms } from '../terms.js?v=0da269b2';
+import { eventsFold } from './events.js?v=0da269b2';
+import { money, pct, dayMonth, localDay } from '../math/fmt.js?v=0da269b2';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -60,10 +62,7 @@ export function logCard(p, again, now = new Date()) {
       g: d.what === 'out' ? d.g : null,
     };
     if (!(move.amt > 0) || !move.from || !move.to) return;
-    store.change(
-      pp => logMove(pp, { ...move, at: now.toISOString().slice(0, 10) }),
-      'Logged. Your balances are updated.'
-    );
+    store.change(pp => logMove(pp, { ...move, at: localDay(now) }), 'Logged.');
     draft = null;
     again();
   };
@@ -114,7 +113,12 @@ export function logCard(p, again, now = new Date()) {
             h(
               'li',
               {},
-              h('div', {}, h('span', {}, r.text), h('small', { class: 'muted' }, r.at)),
+              h(
+                'div',
+                {},
+                h('span', {}, r.text),
+                h('small', { class: 'muted' }, [r.day, r.ev, r.note].filter(Boolean).join(' \u00b7 '))
+              ),
               btn(
                 'Undo',
                 () => {
@@ -126,7 +130,12 @@ export function logCard(p, again, now = new Date()) {
             )
           )
         )
-      : h('p', { class: 'muted' }, 'Nothing logged yet. Log a move and the balances of both places follow.')
+      : h(
+          'p',
+          { class: 'muted' },
+          'Nothing logged yet. Log a move and the balances of both places follow, once they have an amount.'
+        ),
+    eventsFold(p, again, now)
   );
   // Arriving from "Log a spend": bring the log into view once, when the page is drawn.
   if (d.jump) {
@@ -175,6 +184,10 @@ export function upToCard(p, go, now = new Date()) {
   );
 }
 
+// A thing to do that waits its turn: a tap opens what it means and its limits.
+export const explain = t =>
+  h('details', { class: 'math' }, h('summary', {}, t.title), h('p', { class: 'small' }, terms(t.why)));
+
 // Everything open, by when: today, this week, this month, later. An empty group is left out.
 export const tasksCard = (p, su, now = new Date()) =>
   h(
@@ -188,7 +201,7 @@ export const tasksCard = (p, su, now = new Date()) =>
         h(
           'ul',
           { class: 'list' },
-          g.items.map(t => h('li', {}, t))
+          g.items.map(t => h('li', {}, t.why ? explain(t) : t.title))
         ),
       ])
   );
@@ -201,9 +214,9 @@ export function calendarCard(p, go, again, now = new Date()) {
   const date = iso => new Date(`${iso}T12:00:00Z`),
     wd = iso =>
       date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
-  const next14 = [...Array(14)].map((_, i) => new Date(now.getTime() + i * 864e5).toISOString().slice(0, 10));
-  const setDay = iso => {
-    store.change(pp => (pp.a.payday = iso), `Next payday: ${dayMonth(date(iso))}`);
+  const next14 = [...Array(14)].map((_, i) => localDay(new Date(now.getTime() + i * 864e5)));
+  const setDay = (key, iso) => {
+    store.change(pp => (pp.a[key] = iso), `Next payday: ${dayMonth(date(iso))}`);
     again();
   };
   return h(
@@ -211,16 +224,14 @@ export function calendarCard(p, go, again, now = new Date()) {
     { class: 'card' },
     h('h2', {}, 'Cash flow calendar'),
     h('p', { class: 'muted small' }, `${c.hub}, the next five weeks. It has ${money(c.start)} today.`),
-    c.needsPayday
-      ? [
-          h('div', { class: 'label' }, 'When is your next payday?'),
-          h(
-            'div',
-            { class: 'chips wrap' },
-            next14.map(d => chip(wd(d), null, false, () => setDay(d)))
-          ),
-        ]
-      : null,
+    c.asks.map(x => [
+      h('div', { class: 'label' }, x.ask),
+      h(
+        'div',
+        { class: 'chips wrap' },
+        next14.map(d => chip(wd(d), null, false, () => setDay(x.key, d)))
+      ),
+    ]),
     h(
       'ul',
       { class: 'list stmt' },
@@ -257,9 +268,9 @@ export function calendarCard(p, go, again, now = new Date()) {
     h(
       'div',
       { class: 'row' },
-      p.a.payday
-        ? btn('Change payday', () => (store.change(pp => delete pp.a.payday, null, true), again()), 'ghost small')
-        : null,
+      c.given.map(x =>
+        btn(x.change, () => (store.change(pp => delete pp.a[x.key], null, true), again()), 'ghost small')
+      ),
       btn('Day home is paid', () => go('q/rent_day?from=tasks'), 'ghost small'),
       btn('Day debts are paid', () => go('q/min_day?from=tasks'), 'ghost small')
     ),
@@ -339,7 +350,8 @@ export function passCard(p, go) {
         )
       )
     ),
-    b.line ? h('p', { class: 'muted small' }, b.line) : null
+    b.line ? h('p', { class: 'muted small' }, b.line) : null,
+    btn('Ways to budget: six looks at this month', () => go('deck/budget'), 'ghost small')
   );
 }
 
@@ -348,7 +360,7 @@ export function passCard(p, go) {
 let stillOpen = false;
 export function stillCard(p, data, go, again, now = new Date()) {
   const s = premises(p, data, now),
-    today = now.toISOString().slice(0, 10),
+    today = localDay(now),
     n = s.rows.length;
   if (!n && !s.yearly) return null;
   const keep = (fn, label) => {

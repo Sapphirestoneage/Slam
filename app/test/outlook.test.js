@@ -105,8 +105,8 @@ test('safety net counts only what applies to you', () => {
     s.items.map(i => i.label),
     [
       'Health coverage',
-      'Little e saved',
-      'Big e saved',
+      'Starter emergency fund',
+      'Full emergency fund',
       'Minimums on autopay',
       'No high-interest debt',
       'Beneficiaries named',

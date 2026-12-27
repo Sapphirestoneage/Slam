@@ -95,3 +95,17 @@ test('the game\'s copy is current, and the page is on the hub and the layout che
   assert.match(read('js/solo/hub.js'), /giving\.html/);
   assert.match(read('.prettierignore'), /game\/core\/giving\.js/);
 });
+
+test('volunteer hours next to the share (backlog BL.7): by hand', async () => {
+  const { gvVolunteer } = await import('../js/math/volunteer.js');
+  const target = G.gvTarget({ pct: 0.1, given: 300, base: 'net', takeHome: 5000 }); // the share is 500 a month; 300 is given
+  assert.equal(target.value, 500);
+  assert.deepEqual(gvVolunteer({ wage: 25, target }).needs, ['the hours you volunteer'], 'blank hours are not zero hours');
+  assert.deepEqual(gvVolunteer({ hours: 6, target }).needs, ['your pay']);
+  const off = gvVolunteer({ hours: 6, wage: 25, target }); // 6 x 25 = 150, shown and not counted
+  assert.equal(off.value, 150); assert.equal(off.counted, 0); assert.equal(off.gap, 200); assert.equal(off.yearValue, 1800); assert.equal(off.yearHours, 72);
+  const on = gvVolunteer({ hours: 6, wage: 25, count: true, target }); // 300 + 150 = 450, 50 to go
+  assert.equal(on.withHours, 450); assert.equal(on.gap, 50); assert.equal(on.gapMoney, 200);
+  assert.equal(gvVolunteer({ hours: 10, wage: 25, count: true, target }).gap, -50, 'past the share');
+  assert.equal(gvVolunteer({ hours: 6, wage: 25, count: true, target: G.gvTarget({ pct: 0.1, base: 'net', takeHome: 5000 }) }).gap, null, 'no giving typed: no gap made up');
+});

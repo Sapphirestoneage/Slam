@@ -1,15 +1,15 @@
 // The ways to take money out that the retirement engine knows, with its settings for each, and the plan as the
 // plain facts the adapter starts from. This file does not call the engine (js/math/retireplan.js is the one
 // adapter that does).
-import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=93cb3678';
-import { couple, both, takeHome } from './picture.js?v=93cb3678';
-import { basics, monthlyFor } from './retire.js?v=93cb3678';
-import { isRetired } from './income.js?v=93cb3678';
-import { forecast } from './forecast.js?v=93cb3678';
-import { socialSecurity, payFacts } from './social.js?v=93cb3678';
-import { healthChoices } from './later.js?v=93cb3678';
-import { money } from './fmt.js?v=93cb3678';
-import { medicareMonth } from './after.js?v=93cb3678';
+import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=0da269b2';
+import { couple, both, takeHome, val } from './picture.js?v=0da269b2';
+import { basics, monthlyFor } from './retire.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
+import { forecast } from './forecast.js?v=0da269b2';
+import { socialSecurity, payFacts } from './social.js?v=0da269b2';
+import { healthChoices } from './later.js?v=0da269b2';
+import { money } from './fmt.js?v=0da269b2';
+import { medicareMonth, onTop, pensionAt } from './after.js?v=0da269b2';
 
 // The ways to take money out: id, name, one plain line. The first is the one the plan uses.
 export const WAYS = [
@@ -108,8 +108,7 @@ export function factsOf(p, x = {}, now = new Date()) {
   // Money with no account behind it (a typed total) counts as pre-tax, the most common kind.
   const listed = have.pre + have.free + have.taxable;
   if (b.invested > listed) have.pre += b.invested - listed;
-  const people = couple(p) ? 2 : 1,
-    // The plan's own forecast invests what is left over once debts and cash goals are done. The same pace goes in
+  const // The plan's own forecast invests what is left over once debts and cash goals are done. The same pace goes in
     // here, so both answers are about one plan: the money the forecast has at the stop age, as an even amount a
     // month. What is over the retirement money from pay goes to a regular investing account.
     onPace = x.monthly == null && fc ? fc.vals[stop - age] : null,
@@ -135,14 +134,30 @@ export function factsOf(p, x = {}, now = new Date()) {
     spend: x.spend ?? b.s * 12,
     // Health: your own cover until Medicare, then Medicare premiums and out-of-pocket costs for each person.
     cover: Number(healthChoices(p, stop)?.[1]?.[0] ?? 0) * 12,
-    medicare: medicareMonth(p) * 12 * people,
+    medicare: medicareMonth(p) * 12 * onTop(p, stop).length,
     benefit: ss ? ss.people.reduce((sum, who) => sum + who.full + (who.topUp ?? 0), 0) : 0,
     claim,
+    // A pension the person typed in, as the engine takes an income: before tax, from its start age. One with no
+    // rise for prices is left to fade (the engine counts inflation itself).
+    pension: pensionAt(p, RULES.planToAge - 1) > 0 ? pensionIncome(p) : null,
     stocks: x.stocks ?? 0.75,
     inflation: SIM.inflation,
     fixed: x.fixed ?? null,
   };
 }
+
+const pensionIncome = p => ({
+  id: 'pension',
+  owner: 'self',
+  label: 'Pension',
+  type: 'pension',
+  annualAmount: val(p, 'pension_amt') * 12,
+  startAge: val(p, 'pension_age') ?? RULES.retireAge,
+  inflationAdjusted: p.a?.pension_cola === 'yes',
+  growthRate: 0,
+  taxable: true,
+  endsAtRetirement: false,
+});
 
 // Income after work in words: what comes in now (already retired), a benefit, or the plain fact that none is counted.
 export const incomeSay = f =>
@@ -150,5 +165,6 @@ export const incomeSay = f =>
     ? `, less the ${money(f.comes)} a year that comes in now`
     : f.benefit > 0
       ? `, less Social Security from ${f.claim}` +
+        (f.pension ? ` and your pension from ${f.pension.startAge}` : '') +
         (f.estimated ? ' (an estimate from take-home pay, until filing status and state are answered)' : '')
       : '. Social Security is not counted: the plan has no pay and no benefit from a statement to go by';

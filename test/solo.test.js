@@ -413,3 +413,11 @@ test('how much home: the lower of the 28% and 36% lines', async () => {
   assert.equal(b.back, 1680); assert.equal(b.payment, 1680); assert.equal(b.by, 'back');
   assert.equal(homeFitsOf({ grossMonthly: 8000, otherDebt: 4000 }).payment, 0);
 });
+
+test('what a habit costs, in hours of work (the latte factor in time): by hand', async () => {
+  const { habitCostOf } = await import('../js/solo.js');
+  assert.equal(habitCostOf({ amount: 25, per: 'week', ref }).hours, null, 'no wage, no hours: a blank is not a zero');
+  const H = habitCostOf({ amount: 25, per: 'week', wage: 20, ref }).hours;
+  // $25 a week at $20 an hour: 1.25 hours each week, 25 x 52 = 1,300 a year = 65 hours = 8.125 work days of 8 hours
+  assert.equal(H.each, 1.25); assert.equal(H.aYear, 65); assert.equal(H.days, 8.125); assert.equal(H.over, 650);
+});

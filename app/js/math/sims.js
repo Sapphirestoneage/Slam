@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { RULES, SIM } from './rules.js?v=93cb3678';
+import { RULES, SIM } from './rules.js?v=0da269b2';
 import {
   val,
   usableCash,
@@ -14,14 +14,15 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=93cb3678';
-import { retirement, returnOf } from './retire.js?v=93cb3678';
-import { payoff } from './debt.js?v=93cb3678';
-import { MONEY } from './sims-money.js?v=93cb3678';
-import { taxes } from './tax.js?v=93cb3678';
-import { labelOf } from './flow.js?v=93cb3678';
-import { typicalHome } from './homes.js?v=93cb3678';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=93cb3678';
+} from './picture.js?v=0da269b2';
+import { retirement, returnOf } from './retire.js?v=0da269b2';
+import { payoff, drawTax, noDebt } from './debt.js?v=0da269b2';
+import { MONEY } from './sims-money.js?v=0da269b2';
+import { taxes } from './tax.js?v=0da269b2';
+import { labelOf } from './flow.js?v=0da269b2';
+import { typicalHome, moveTax } from './homes.js?v=0da269b2';
+import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=0da269b2';
+import { simWaits } from './waits.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -49,6 +50,9 @@ function shift(q, dIn, dOut) {
   }
   return q;
 }
+const leftBy = v =>
+  v == null ? 'Not known yet' : v ? `${money(Math.abs(v))} ${v < 0 ? 'less' : 'more'} left over` : 'The same left over';
+const more = v => (v ? `${money(v)} a month` : 'The same');
 // A one-time cost: from cash first (biggest account first), then from investments.
 function once(
   q,
@@ -63,6 +67,7 @@ function once(
       a.bal -= take;
       amount -= take;
     }
+  if (amount > 0) q.a.adj_owed = (q.a.adj_owed ?? 0) + amount; // still to find: every date pays it back first
   return q;
 }
 /** @param {Plan} p */
@@ -75,11 +80,15 @@ const instead = (p, amount) => [
 const most = (p, vals, make) =>
   retirement(p).onTrack ? (vals.filter(v => retirement(make(v)).onTrack).pop() ?? null) : null;
 
+// What a move changes in a month of spending: housing, the share of everything else, health cover.
+const moveCosts = (p, x) =>
+  x.rent + Math.round(x.other * ((spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0))) + (x.health ?? 0);
+
 export const RUN = {
   ...MONEY,
   payoff(p, x) {
     const d = realDebts(p).find(z => z.id === x.debt) ?? realDebts(p)[0];
-    if (!d) return { rows: [], line: 'You have no debts, so every spare dollar can go to investing.', how: '' };
+    if (!d) return { rows: [], line: noDebt(p), how: '' };
     const a = payoff([d]),
       b = payoff([d], { extra: x.extra }),
       g = (1 + returnOf(p)) ** (1 / 12),
@@ -133,7 +142,7 @@ export const RUN = {
       ].filter(Boolean),
       line: n
         ? `The loan adds ${money(pay * n - x.price)} in interest to a ${money(x.price)} car.`
-        : `Cash means no interest. It comes out of your cushion first.`,
+        : `Cash means no interest. It comes out of your emergency fund first.`,
       how: 'Insurance, gas and repairs are not counted here; they are in your Getting around number.',
     };
   },
@@ -176,10 +185,7 @@ export const RUN = {
   },
   break(p, x) {
     const out = (spending(p).v ?? 0) + (minimums(p).v ?? 0),
-      make = m => {
-        const q = shift(once(copy(p), m * out + m * (retirement(p).monthly ?? 0)), x.back * (takeHome(p).v ?? 0), 0);
-        return q;
-      };
+      make = m => shift(once(copy(p), m * out + m * (retirement(p).monthly ?? 0)), x.back * (takeHome(p).v ?? 0), 0);
     const cost = x.months * out,
       cash = usableCash(p) ?? 0,
       short = cost - cash,
@@ -200,7 +206,9 @@ export const RUN = {
         ],
         max ? ['Most time off that still gets you there', `${max} months`] : null,
       ].filter(Boolean),
-      line: `${x.months} months off costs ${money(cost)}, plus the saving you skip while away.`,
+      line:
+        `${x.months} months off costs ${money(cost)}, plus the saving you skip while away.` +
+        (short > 0 && invested > 0 ? drawTax(p) : ''),
       how:
         `${money(out)} a month of spending and minimums, times ${x.months} months, with no pay. ` +
         `Retirement saving pauses for those months.`,
@@ -250,22 +258,31 @@ export const RUN = {
     };
   },
   city(p, x) {
-    const other = (spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0),
-      dOut = x.rent + Math.round(x.other * other);
+    const dOut = moveCosts(p, x),
+      tax = moveTax(p, x.tax),
+      net = tax == null ? null : x.pay - tax - dOut,
+      first = p.a?.filing ? 'state' : 'filing';
     return {
-      q: once(shift(copy(p), x.pay, dOut), x.move),
+      // An unknown tax is not zero: no "with this" until it is known, and one tap to the answer it needs.
+      ...(net == null
+        ? { to: `q/${first}?from=sims/city`, go: first === 'state' ? 'Add your state' : 'Add how you file' }
+        : { q: once(shift(copy(p), x.pay - tax, dOut), x.move) }),
       rows: [
-        ['Spending change', `${money(dOut)} a month`],
-        ['Pay change', `${money(x.pay)} a month`],
+        ['Spending change', more(dOut)],
+        ['Pay change', more(x.pay)],
+        ['Income tax change', tax == null ? 'Not known yet' : more(tax)],
+        ['All of it, each month', leftBy(net)],
         ['Cost to move', money(x.move)],
       ],
       line:
-        dOut < 0
-          ? 'Lower costs help twice: more left over now, and a smaller FI number.'
-          : dOut > 0
-            ? 'Higher costs count twice: less left over now, and a bigger FI number.'
-            : 'Same costs: only the pay changes.',
-      how: 'The spending change stays for good, so it moves your FI number. State taxes are not counted yet.',
+        net == null
+          ? 'What is left over after a move depends on the income tax there, which needs how you file and your state.'
+          : `${dOut ? `${dOut < 0 ? 'Lower' : 'Higher'} costs make your FI number ${dOut < 0 ? 'smaller' : 'bigger'}` : 'Same costs'}.` +
+            ` With pay and tax counted, ${net ? `${net < 0 ? 'less' : 'more'} is` : 'the same is'} left over each month.`,
+      how:
+        'Spending is housing, everything else and health cover. It stays for good, so it moves your FI number. The tax is ' +
+        'today\u2019s pay taxed there less taxed here: New York by its own tables, another state by the one rate you tapped. ' +
+        'Another country has its own tax and health rules, which are not counted.',
     };
   },
   spend(p, x) {
@@ -293,7 +310,7 @@ export const RUN = {
       const r = retirement(q);
       return [
         `Age ${a}${a === s ? ' (the age you picked)' : ''}`,
-        r.onTrack ? 'today’s pace gets you there' : r.need == null ? '?' : `${money(r.need)} a month`,
+        r.onTrack ? 'today’s pace gets you there' : r.need == null ? UNKNOWN : `${money(r.need)} a month`,
       ];
     });
     return {
@@ -320,8 +337,8 @@ export const RUN = {
         [`To cover ${x.months} months`, short ? `${money(short)} more` : 'covered'],
       ],
       line: short
-        ? `Turn the panic into a number: ${money(short)} is the gap. Big e, a trim, or a short gig closes it.`
-        : `You could go ${x.months} months without a paycheck. That is what the cushion is for.`,
+        ? `Turn the panic into a number: ${money(short)} is the gap. Your full emergency fund, a trim, or a short gig closes it.`
+        : `You could go ${x.months} months without a paycheck. That is what the emergency fund is for.`,
       how:
         `Spending${x.trim ? ` trimmed ${pct(x.trim)}` : ''} plus minimums, minus ` +
         `${pct(x.benefit)} of your take-home from unemployment. Cash you can reach: ${money(cash)}.`,
@@ -345,10 +362,10 @@ export const EFFECTS = {
     { months: 60, spend: x.care },
     { months: 216, spend: x.cost },
   ],
-  city: (p, x) => {
-    const other = (spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0);
-    return [{ once: x.move }, { months: null, income: x.pay, spend: x.rent + Math.round(x.other * other) }];
-  },
+  city: (p, x) => [
+    { once: x.move },
+    { months: null, income: x.pay - (moveTax(p, x.tax) ?? 0), spend: moveCosts(p, x) },
+  ],
   car: (p, x) => {
     const n = { l48: 48, l72: 72 }[x.how];
     return n ? [{ months: n, spend: pmt(x.price, x.rate, n) }] : [{ once: x.price }];
@@ -377,5 +394,5 @@ export function mine(p, sim) {
 export function runSim(p, sim, x = {}, now = new Date()) {
   const own = mine(p, sim),
     full = Object.fromEntries(sim.inputs.map(i => [i.k, x[i.k] ?? own[i.k] ?? i.d]));
-  return { x: full, ...RUN[sim.id](p, full, now) };
+  return { x: full, ...(simWaits(p, sim.id) ?? RUN[sim.id](p, full, now)) };
 }

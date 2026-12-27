@@ -86,7 +86,8 @@ function nvTextTidy(o) {
 
 /* Part of nvRow() in nav.js. Adds the line "You came here from ..." and the progress track below the row. */
 function nvRowTidy(h) {
-  return h + tdFrom() + tdTrack();
+  /* levels.js: one tap back to Your level from a screen that a level opened */
+  return h + tdFrom() + tdTrack() + (typeof wlBackRow === "function" ? wlBackRow() : "");
 }
 
 /* Part of drawSheet() in ui.js. draw() draws the sheet one time.

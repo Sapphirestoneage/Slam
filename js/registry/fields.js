@@ -335,6 +335,7 @@ export const AREAS = [
       f('rothPct', 'Roth part %', 'pct', { kinds: ['account'] }), f('rothPerPaycheck', 'Roth part a paycheck', 'money', { kinds: ['account'] }),
       pick('vestingSchedule', 'Vesting schedule', ['Immediate', 'Cliff', 'Graded'], { kinds: ['account'] }),
       f('vestYears', 'Fully vested after (years)', 'number', { kinds: ['account'] }),
+      f('vestDate', 'Fully vested in (month)', 'month', { kinds: ['account'] }), // BL.6 (Dec 27 2026): a date does not go stale the way "years from now" does; it drives the unvested amount by date
       f('contributionsYtd', 'Put in this year', 'money', { kinds: ['account'] }),
       f('contributionsToDate', 'Contributions to date', 'money', { kinds: ['account'] }),
       f('costBasis', 'Cost basis', 'money', { kinds: ['account'] }), f('rothBasis', 'Roth IRA contributions so far', 'money', { kinds: ['account'] }),
@@ -396,6 +397,7 @@ export const AREAS = [
       pick('w4Status', 'W-4 filing status', ['Single or married filing separately', 'Married filing jointly', 'Head of household']),
       f('w4Extra', 'Extra withheld a paycheck', 'money'),
       f('quarterlyPaid', 'Quarterly estimates paid this year', 'money'),
+      f('itemized', 'Itemized deductions a year (blank: the standard deduction)', 'money'), // spec F039: the larger of this and the standard deduction is used (income.householdTax)
     ],
   },
   {
@@ -567,7 +569,13 @@ export const NOT_IN_SHEET = {
   scorecard: 'the Scorecard: the coach\'s ratings, reasons, efforts, typed payoffs, chosen holes and the next chapter; the Scorecard tab shows it',
   'session.feedback': 'Report this notes (coach only; the Coach notes tab when coach-only is ticked)',
   'session.timer': 'the onboarding timer (coach only; the Coach notes tab when coach-only is ticked)',
-  'assumptions.socialSecurity': 'Social Security on Plan › Goals: parked (spec F222); the answer is kept, no math uses it yet',
+  'assumptions.socialSecurity': 'Social Security on Plan › Goals (spec F222): Full scheduled, Reduced % or None; the lifetime plan (M9U, M9J) reads it. The sheet has the same switch as SsTrustCut',
+  'settings.googleSheet': 'the live Google Sheets link (off by default, js/sheet/google-config.js): the connected sheet\'s id, link and name, and whether it updates on save. A pointer to the person\'s own file, not a money input; the sign-in token is never kept',
+  'settings.lenses': 'the lenses on the planner (SLAM-APP-ALL-1, sitting 3): where each Budget category sits on the Life Pyramid, tapped by the person. Screen choices on numbers the plan already has, not money inputs, so no column',
+  'settings.lifeSim': 'spec F233 and F210: the life simulator\'s events on Plan › Goals (a kind, a year, amounts; an expected inheritance is one of them). A what-if kept apart from the plan: no money input of the plan, so no column',
+  'assumptions.pensionMonthly': 'spec F209: the pension a month the client expects, typed on Plan › Goals from the pension statement; the lifetime plan (M9U) counts it as income for life from its start age (js/math/pension.js). The workbook has no lifetime plan, so no column',
+  'assumptions.pensionStartAge': 'spec F209: the age the pension starts (blank: the default retire age)',
+  'assumptions.pensionRises': 'spec F209: Yes when the pension rises with prices; else it buys less each year by the plan\'s inflation',
   history: 'dated history of every change; kept in the app and the backup file',
   snapshots: 'snapshots for change since last session; kept in the app and the backup file',
   parking: 'parking lot notes; kept in the app and the backup file',

@@ -6,22 +6,26 @@ import {
   bucket,
   usableCash,
   realDebts,
+  owed,
+  invested,
   toPay,
   isHeavy,
   leftOver,
   netWorth,
   takeHome,
   spending,
-} from './picture.js?v=93cb3678';
-import { retirement, returnOf, drawOf } from './retire.js?v=93cb3678';
-import { debtPlan } from './moves.js?v=93cb3678';
-import { labelOf, ladder } from './flow.js?v=93cb3678';
-import { forecast } from './forecast.js?v=93cb3678';
-import { rangeFor } from './sharpen.js?v=93cb3678';
-import { taxes } from './tax.js?v=93cb3678';
-import { isRetired } from './income.js?v=93cb3678';
-import { RULES, DEBT_KINDS } from './rules.js?v=93cb3678';
-import { money, pct, months as span } from './fmt.js?v=93cb3678';
+  minimumOf,
+  rateOf,
+} from './picture.js?v=0da269b2';
+import { retirement, returnOf, drawOf } from './retire.js?v=0da269b2';
+import { debtPlan } from './moves.js?v=0da269b2';
+import { ladder, nameIn } from './flow.js?v=0da269b2';
+import { forecast } from './forecast.js?v=0da269b2';
+import { taxes } from './tax.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
+import { notCounted, gapFirst } from './waits.js?v=0da269b2';
+import { RULES, DEBT_KINDS } from './rules.js?v=0da269b2';
+import { money, pct, months as span, localDay } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -41,7 +45,7 @@ export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
     rest = !rm.length ? null : rm.every(m => m != null) ? Math.max(...rm) : null;
   return { heavy, all, rest, two: heavy != null && (rest == null || heavy < rest) };
 }
-export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
+export const HEAVY_GONE = `High-interest debt (${pct(RULES.heavyApr)} and up) gone`;
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").
@@ -49,7 +53,8 @@ export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
 export function keyDates(p, now = new Date()) {
   const plan = debtPlan(p, now),
     debts = toPay(p).filter(d => !d.pif),
-    ret = retirement(p, now);
+    ret = retirement(p, now),
+    nc = notCounted(p);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
   const dd = debtDates(p, now, plan),
     allAt = (q, n) => debtPlan(q, n).months;
@@ -57,8 +62,13 @@ export function keyDates(p, now = new Date()) {
   return [
     ...debts.map(d => ({
       id: d.id,
-      label: `${labelOf(d)} paid off`,
+      label: `${nameIn(p.debts, d)} paid off`,
       m: plan.debts.find(x => x.id === d.id)?.doneAt ?? null,
+      // A mortgage with no payment typed runs on a new 30-year loan, so its date is only as good as that.
+      note:
+        DEBT_KINDS[d.kind]?.inSpending && typeof d.min !== 'number'
+          ? 'Assumes 30 years from today. Add your payment to get your real date.'
+          : null,
       metric: debtAt(d.id),
     })),
     dd.two ? { id: 'heavyfree', label: HEAVY_GONE, m: dd.heavy, metric: (q, n) => debtDates(q, n).heavy } : null,
@@ -66,16 +76,24 @@ export function keyDates(p, now = new Date()) {
       ? { id: 'debtfree', label: dd.two ? 'All debt gone' : 'Debt free', m: plan.months, metric: allAt }
       : null,
     ...[
-      ['littlee', 'Little e full', 'littleAt'],
-      ['bige', 'Big e full', 'bigAt'],
+      ['littlee', 'Starter emergency fund saved', 'littleAt'],
+      ['bige', 'Full emergency fund saved', 'bigAt'],
     ]
       .map(([id, label, key]) => {
         const metric = (q, n) => forecast(q, n)?.[key] ?? null;
         return { id, label, m: metric(p, now), metric };
       })
-      .filter(d => d.m),
-    ret.fi != null && !isRetired(p) ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt } : null,
-  ].filter(Boolean);
+      .filter(d => d.m || nc.n),
+    (ret.fi != null || nc.n) && !isRetired(p)
+      ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt }
+      : null,
+  ]
+    .filter(Boolean)
+    .map(d => {
+      // A date that reads a line with no amount yet is not a date: it says what it needs (math/waits.js).
+      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'paid') ?? gapFirst(p);
+      return waits ? { ...d, m: null, waits } : { ...d, waits: null };
+    });
 }
 
 // Invested money by year, two ways: at today's pace (vals) and following the whole plan (plan). To a little past
@@ -85,7 +103,7 @@ export function growth(p, now = new Date()) {
   const ret = retirement(p, now),
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
-  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop)) + 5),
+  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop), Math.ceil(ret.planAge ?? 0)) + 5),
     G = (1 + returnOf(p)) ** (1 / 12);
   const ages = [],
     vals = [];
@@ -116,7 +134,7 @@ export function growth(p, now = new Date()) {
 /** @param {Plan} p */
 export function debtCurve(p, now = new Date()) {
   const plan = debtPlan(p, now);
-  if (!plan.owed || plan.owed[0] <= 0) return null;
+  if (!(plan.owed?.[0] > 0)) return null; // nothing owed, or a plan that waits for an amount
   const step = Math.max(1, Math.ceil(plan.owed.length / 60));
   const months = [],
     vals = [];
@@ -207,15 +225,6 @@ export const fiMoved = (base, after) =>
     ? 'The FI number moves with the age work stops: health and insurance are counted from that age.'
     : null;
 
-// How sure the work-optional age is: the range the guesses allow. null when there is no age or nothing is a guess.
-/** @param {Plan} p */
-export function fiRange(p, now = new Date()) {
-  const age = val(p, 'age'),
-    r = rangeFor(p, (q, n) => forecast(q, n)?.fiAt ?? null, now);
-  if (!r || age == null || Math.round(r.high - r.low) < 12) return null;
-  return { low: Math.round(age + r.low / 12), high: Math.round(age + r.high / 12) };
-}
-
 // Assumption presets Eli uses to show how much they matter (Nov 2026).
 export const RETURNS = [
   [0.06, '6%'],
@@ -234,16 +243,19 @@ export const WITHDRAWALS = [
 export function safety(p) {
   const ld = ladder(p),
     debts = realDebts(p),
+    nc = notCounted(p),
     a = p.a ?? {};
   // A year of pay: before tax when the tax questions are answered, else take-home.
   const pay = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
     need = pay * RULES.lifeTimes;
   const items = [
     ['Health coverage', a.health && a.health !== 'idk' ? a.health !== 'none' : null],
-    ld.hold ? ['Little e saved (on hold: your cash is your runway)', null] : ['Little e saved', ld.littlee.done],
-    ['Big e saved', ld.bige.done],
+    ld.hold
+      ? ['Starter emergency fund (on hold: your cash is your runway)', null]
+      : ['Starter emergency fund', ld.littlee.done, nc.needs('starter')],
+    ['Full emergency fund', ld.bige.done, nc.needs('starter')],
     debts.length ? ['Minimums on autopay', a.autopay ? a.autopay === 'yes' : null] : null,
-    debts.length ? ['No high-interest debt', !debts.some(isHeavy)] : null,
+    debts.length ? ['No high-interest debt', debts.some(isHeavy) ? false : nc.needs('owed') ? null : true] : null,
     [].concat(a.dependents ?? []).some(x => !['none', 'pet'].includes(x))
       ? ['Life insurance', a.life ? a.life !== 'no' : null]
       : null,
@@ -257,8 +269,19 @@ export function safety(p) {
     a.proxy ? ['Health care proxy and power of attorney', a.proxy === 'yes'] : null,
   ]
     .filter(Boolean)
-    .map(([label, ok]) => ({ label, ok }));
-  return { have: items.filter(i => i.ok).length, of: items.length, items };
+    .map(([label, ok, needs = null]) => ({ label, ok, needs }));
+  // A line that waits for an amount is not "to do": it is left out of the count, and the count says so.
+  const have = items.filter(i => i.ok).length,
+    wait = items.filter(i => i.needs).length;
+  return {
+    have,
+    of: items.length,
+    wait,
+    items,
+    say: wait
+      ? `${have} in place, ${wait} ${wait === 1 ? 'needs an amount' : 'need amounts'}`
+      : `${have} of ${items.length}`,
+  };
 }
 
 // The money feeling comes back after 30 days; the change is shown from the first answer to the latest.
@@ -278,18 +301,34 @@ export function feelCheck(p, now = new Date()) {
 }
 
 // The monthly check-in: a snapshot each time, and what moved since the one before.
+// The first one, kept at the reveal: not while an amount is missing, or a net worth that left lines out would stand
+// in the history as if it were real.
+/** @param {Plan} p */
+export const firstSnapshot = (p, now = new Date()) => (notCounted(p).n ? undefined : [snapshot(p, now)]);
 /** @param {Plan} p */
 export function snapshot(p, now = new Date()) {
   return {
-    at: now.toISOString().slice(0, 10),
+    at: localDay(now),
     nw: netWorth(p).v,
     cash: usableCash(p),
-    inv: (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
-    owe: realDebts(p).reduce((t, d) => t + d.bal, 0),
+    inv: invested(p),
+    owe: owed(p),
     // What came in and went out a month, as the plan had it then: the month-by-month page shows how they moved.
     in: takeHome(p).v ?? null,
     out: spending(p).v ?? null,
   };
+}
+// A debt's likely balance at this check-in: its interest added and its minimum taken off, for each month since the
+// last one. null when the plan cannot say (paid in full, on pause, or nothing owed).
+/** @param {Plan} p */
+export function likelyNow(p, d, now = new Date()) {
+  if (!d.kind || !(d.bal > 0) || d.pif || d.status === 'deferred' || !(p.debts ?? []).includes(d)) return null;
+  const last = d.at ?? p.history?.at(-1)?.at,
+    months = last ? Math.min(12, Math.round((now.getTime() - new Date(last).getTime()) / 864e5 / 30.44)) : 1;
+  if (months < 1) return null;
+  let bal = d.bal;
+  for (let i = 0; i < months; i += 1) bal = Math.max(0, bal * (1 + rateOf(d) / 12) - minimumOf({ ...d, bal }));
+  return Math.round(bal);
 }
 /** @param {Plan} p */
 export function checkin(p, now = new Date()) {

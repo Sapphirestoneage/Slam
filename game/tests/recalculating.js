@@ -311,7 +311,6 @@
   X("mautag", "mistake", ev[1].id);
   X("mautag", "unavoidable", ev[2].id);
   const A = mauCalc(c),
-    d5 = derive(c),
     perDay = ((c.take - c.spend) * 12) / 365;
   chk(
     "the totals by tag",
@@ -321,7 +320,7 @@
   chk("FI days: the cost divided by a day of saving", Math.abs(A.rows[0].fiDays - 50 / perDay) < 1e-9);
   chk(
     "over time: grown at the return of the plan until work is optional",
-    Math.abs(A.rows[0].later - 50 * Math.pow(1 + sleptRate(c), d5.yrs + 0.5)) < 0.01,
+    Math.abs(A.rows[0].later - 50 * Math.pow(1 + sleptRate(c), freeAt(c) / 12 + 0.5)) < 0.01,
     A.rows[0].later
   );
   chk(

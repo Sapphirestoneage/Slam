@@ -12,9 +12,9 @@
                (js/solo/hub.js) and of SOLO in js/solo.js. tools/game_toollib_build.mjs makes it. Add a
                page to the front door, then run the tool. game/tests/first-week.js fails when a page at
                the top of the repository is in neither list.
-   SOURCE-HASH  964c113705b1df4c
+   SOURCE-HASH  566ddd541e73fcfa
    ========================================================================= */
-const TOOL_LIB_GROUPS = [["path","The path, one thing at a time"],["explore","Bigger tools"],["small","Small calculators"],["quick","Quick calculators"],["frameworks","Frameworks"],["gig","Working for yourself"],["family","Family money"],["estate","Estate and marriage"],["hard","Hard moments"]];
+const TOOL_LIB_GROUPS = [["path","The path, one thing at a time"],["explore","Bigger tools"],["small","Small calculators"],["quick","Quick calculators"],["frameworks","Frameworks"],["lens","More ways to look at it"],["gig","Working for yourself"],["family","Family money"],["estate","Estate and marriage"],["hard","Hard moments"]];
 const TOOL_LIB = [
   ["first.html","What is my first move?","path"],
   ["end.html","Start at the finish line","path"],
@@ -86,6 +86,16 @@ const TOOL_LIB = [
   ["sayno.html","Saying no to lending money","hard"],
   ["crisis.html","After a fire, a flood or an eviction","hard"],
   ["safety.html","A money plan, kept private","hard"],
+  ["commute.html","What my drive to work costs","lens"],
+  ["pocket.html","In my pocket, or out of it?","lens"],
+  ["quadrant.html","Where my income comes from","lens"],
+  ["stage.html","Building my pile, or living on it?","lens"],
+  ["dreamline.html","What my dream life costs","lens"],
+  ["offer.html","How strong my offer is","lens"],
+  ["popup.html","What my side business test paid","lens"],
+  ["algebra.html","Where my wealth is held back","lens"],
+  ["regret.html","Which I would regret more","lens"],
+  ["couplestage.html","The two of us, step by step","lens"],
   ["heirs.html","What would my people receive?","estate"],
   ["married.html","Married or partners?","estate"],
 ];

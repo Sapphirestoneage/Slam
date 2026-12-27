@@ -4,18 +4,28 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=93cb3678';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=93cb3678';
-import { moveOut } from './edges.js?v=93cb3678';
-import { healthPile } from './after.js?v=93cb3678';
-import { returnOf, drawOf } from './retire.js?v=93cb3678';
-import { forecast } from './forecast.js?v=93cb3678';
-import { ownHealth } from './later.js?v=93cb3678';
-import { taxes } from './tax.js?v=93cb3678';
-import { learned, GROUPS } from './actual.js?v=93cb3678';
-import { joy } from './joy.js?v=93cb3678';
-import { itemName } from '../flow.js?v=93cb3678';
-import { labelOf } from './flow.js?v=93cb3678';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, needKeys } from './rules.js?v=0da269b2';
+import {
+  val,
+  both,
+  takeHome,
+  spending,
+  minimums,
+  bucket,
+  realDebts,
+  bareDebts,
+  business,
+} from './picture.js?v=0da269b2';
+import { moveOut } from './edges.js?v=0da269b2';
+import { healthPile } from './after.js?v=0da269b2';
+import { returnOf, drawOf } from './retire.js?v=0da269b2';
+import { forecast } from './forecast.js?v=0da269b2';
+import { ownHealth } from './later.js?v=0da269b2';
+import { taxes } from './tax.js?v=0da269b2';
+import { learned, GROUPS } from './actual.js?v=0da269b2';
+import { joy } from './joy.js?v=0da269b2';
+import { itemName } from '../flow.js?v=0da269b2';
+import { labelOf } from './flow.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -80,9 +90,11 @@ export function book(p, { test = null } = {}, now = new Date()) {
   // ---- What you own and owe
   const live = list => (p[list] ?? []).filter(x => !x.biz && !GONE.includes(x.status)),
     accounts = live('accounts'),
-    debts = realDebts(p).filter(d => !d.biz),
+    // A line with no amount is in the file too, as a cell to type in: its note says it is not counted yet.
+    blank = 'No amount yet: not counted until you type it here',
+    debts = [...realDebts(p), ...bareDebts(p)],
     own = accounts.reduce((n, x) => n + (x.bal ?? 0), 0),
-    owe = debts.reduce((n, d) => n + d.bal, 0),
+    owe = debts.reduce((n, d) => n + (d.bal ?? 0), 0),
     biz = business(p);
   section('What you own');
   const line = (list, x) => ({ id: `${list}.${x.id}` });
@@ -91,7 +103,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
       `acct${i}`,
       itemName(x, ACCOUNT_KINDS),
       x.bal ?? 0,
-      ACCOUNT_KINDS[x.kind]?.name,
+      x.bal == null ? blank : ACCOUNT_KINDS[x.kind]?.name,
       `accounts:${x.id}:bal`,
       line('accounts', x)
     )
@@ -99,7 +111,14 @@ export function book(p, { test = null } = {}, now = new Date()) {
   calc('own', 'All you own', range(accounts.map((_, i) => `acct${i}`)), own, 'The accounts above, added up');
   section('What you owe');
   debts.forEach((d, i) =>
-    input(`debt${i}`, labelOf(d), d.bal, DEBT_KINDS[d.kind]?.name, `debts:${d.id}:bal`, line('debts', d))
+    input(
+      `debt${i}`,
+      labelOf(d),
+      d.bal,
+      d.bal == null ? blank : DEBT_KINDS[d.kind]?.name,
+      `debts:${d.id}:bal`,
+      line('debts', d)
+    )
   );
   calc('owe', 'All you owe', range(debts.map((_, i) => `debt${i}`)), owe, 'The debts above, added up');
   if (biz.any)
@@ -154,7 +173,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
   const hp = fc?.hp ?? healthPile(p, { draw, grow, at: Math.max(age, RULES.medicareAge) }),
     fi = draw ? Math.max(0, after / draw + hp.v) : 0,
     M = RULES.medicareAge,
-    gap = hp.people > 1 ? (val(p, 'p_age') ?? age) - age : 0;
+    gap = hp.ages.some(a => a !== hp.at) ? (val(p, 'p_age') ?? age) - age : 0;
   carried(
     'planage',
     'The age your plan gets you there',
@@ -177,9 +196,10 @@ export function book(p, { test = null } = {}, now = new Date()) {
   calc(
     'fihealth',
     'The part of the FI number for health and insurance',
-    `${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage})` +
-      (hp.people > 1 ? `+${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage}-${at.gap})` : '') +
-      `+${at.coveryear}*MAX(0,${M}-${at.planage}${gap ? `-MIN(0,${at.gap})` : ''})`,
+    // Nobody is left out but a retired person already on Medicare: those costs are in their spending.
+    hp.ages
+      .map(a => `${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage}${a === hp.at ? '' : `-${at.gap}`})+`)
+      .join('') + `${at.coveryear}*MAX(0,${M}-${at.planage}${gap ? `-MIN(0,${at.gap})` : ''})`,
     hp.health,
     `From ${M}: a year of it over the share you take, marked down for the years it grows until ${M}. ` +
       `Before ${M}: your own cover, each year marked down for the years it waits`
@@ -207,7 +227,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
   );
   // Lean and Fat FI each carry the health part for the age that kind gets there (Eli, answer to 683). The app works
   // that age out year by year, so the two health parts are carried.
-  const leanDay = draw ? (NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0) * 12 * factor) / draw : 0,
+  const leanDay = draw ? (needKeys(p).reduce((s, k) => s + (val(p, k) ?? 0), 0) * 12 * factor) / draw : 0,
     fatDay = draw ? (after / draw) * fat : 0,
     healthOf = everyday => (fc && draw ? ownHealth(p, fc, everyday).health : hp.v),
     carriedNote =
@@ -217,9 +237,10 @@ export function book(p, { test = null } = {}, now = new Date()) {
   calc(
     'lean',
     'Lean FI number',
-    `MAX(0,(${NEEDS.map(k => at[k]).join('+')})*12*${at.factor}/${at.draw}+${at.leanhealth})`,
+    `MAX(0,(${['0', ...needKeys(p).map(k => at[k])].slice(p.needs ? 0 : 1).join('+')})*12*${at.factor}/${at.draw}+${at.leanhealth})`,
     Math.max(0, leanDay + healthOf(leanDay)),
-    'Home, food, getting around and bills only, plus health and insurance for the age Lean FI is reached'
+    `${p.needs ? 'The groups you tapped as needs' : 'Home, food, getting around and bills'} only, ` +
+      'plus health and insurance for the age Lean FI is reached'
   );
   calc(
     'fatfi',
@@ -269,7 +290,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
   }
 
   // ---- After work stops
-  if (test) {
+  if (test && !test.covered) {
     const note = 'From the replay of market history in the app.';
     section('After work stops');
     carried(

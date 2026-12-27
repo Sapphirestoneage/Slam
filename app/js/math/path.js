@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The SLAM path (Eli's order of operations). Each step: a plain action, the step's name, what you get, and whether it
-// is
-// done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
-// which never counts as done.
-import { RULES } from './rules.js?v=93cb3678';
-import { REF } from './ref.js?v=93cb3678';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple } from './picture.js?v=93cb3678';
-import { ladder, retiredDraw } from './flow.js?v=93cb3678';
-import { retirement } from './retire.js?v=93cb3678';
-import { money } from './fmt.js?v=93cb3678';
-import { soloWork, isRetired } from './income.js?v=93cb3678';
+// is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. The
+// first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which
+// never counts as done.
+import { RULES } from './rules.js?v=0da269b2';
+import { REF } from './ref.js?v=0da269b2';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=0da269b2';
+import { ladder, retiredDraw } from './flow.js?v=0da269b2';
+import { retirement } from './retire.js?v=0da269b2';
+import { money } from './fmt.js?v=0da269b2';
+import { soloWork, isRetired } from './income.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -59,8 +59,9 @@ export function path(p) {
           },
     {
       id: 'littlee',
-      act: `Save ${money(le)} for small surprises`,
-      name: 'Little e',
+      act: `Save ${money(le)} for a starter emergency fund`,
+      name: 'Starter emergency fund',
+      coach: 'Little e',
       get: 'A flat tire stops being a crisis.',
       // While the cash is the runway, little e waits.
       done: ld.hold ? 'hold' : ld.littlee.done,
@@ -96,14 +97,16 @@ export function path(p) {
     {
       id: 'heavy',
       act: 'Pay off high-interest debt',
-      name: 'Heavy debt (8% and up)',
+      name: 'High-interest debt (8% and up)',
       get: 'Your money stops working for the bank.',
-      done: debts.some(d => d.bal == null) ? null : heavy.length === 0,
+      // A debt with no balance yet is not "no debt": the step is not done until its number is in.
+      done: heavy.length ? false : blankDebts(p).length ? null : true,
     },
     {
       id: 'bige',
-      act: be.v == null ? 'Build your big cushion' : `Build your big cushion to ${money(be.v)}`,
-      name: 'Big e (Rule of 5)',
+      act: `Build your full emergency fund${be.v == null ? '' : ` to ${money(be.v)}`}`,
+      name: 'Full emergency fund (Rule of 5)',
+      coach: 'Big e',
       get: 'Losing a job becomes a plan, not a panic.',
       // While the cash is the runway, big e waits with little e: the same cash is not also a cushion that is done.
       done: ld.hold ? 'hold' : ld.bige.done,
@@ -119,21 +122,23 @@ export function path(p) {
     },
     {
       id: 'quiet',
-      act: `Reach Quiet Quitting FI: ${n(ret.quiet)} invested`,
+      act: ret.quiet == null ? 'Invest enough that any job will do' : `Invest ${n(ret.quiet)}, so any job will do`,
       name: 'Quiet Quitting FI',
+      sub: 'Any job will do',
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
       done: retired ? 'skip' : ret.fi ? ret.quietDone : null,
     },
     {
       id: 'coast',
-      act: `Reach Coast FI: ${n(ret.coast)} invested`,
+      act: ret.coast == null ? 'Invest enough that saving can stop' : `Invest ${n(ret.coast)}, so saving can stop`,
       name: 'Coast FI',
+      sub: 'Saving can stop',
       get: 'You could stop saving for retirement completely and still get there.',
       done: retired ? 'skip' : ret.fi ? ret.coastDone : null,
     },
     {
       id: 'fi',
-      act: `Reach FI: ${n(ret.fi)} invested`,
+      act: ret.fi == null ? 'Reach FI' : `Reach FI: ${n(ret.fi)} invested`,
       name: 'Financial independence',
       get: 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
       done: ret.fi ? ret.invested >= ret.fi : null,
@@ -179,14 +184,14 @@ export function beside(p, now = new Date()) {
       line: open
         ? 'Open. What you have invested gets you to FI without adding more, so your time can go to what you want ' +
           'to build. One check each year keeps it true.'
-        : `Opens at Coast FI${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
+        : `Opens once saving can stop${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
           'without adding more, so your time can go to what you want to build.',
     },
     giving: {
       can: done('heavy'),
       on,
       line: !done('heavy')
-        ? 'You can turn this on once the heavy debt is gone. Until then, every spare dollar there does more.'
+        ? 'You can turn this on once the high-interest debt is gone. Until then, every spare dollar there does more.'
         : !on
           ? 'Off. Turn it on to count what you give as money going out, so your dates include it.'
           : give

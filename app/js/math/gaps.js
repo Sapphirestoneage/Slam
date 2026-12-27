@@ -2,13 +2,24 @@
 // Things to do that come from a gap a planner would point at: tax nobody takes out, spending with no name on it, a
 // move out that would leave the month short, too little insurance, papers not signed, and money left over with no
 // job. moves.js puts them in the list beside the steps of the road. Pure.
-import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, payOf, netWorth } from './picture.js?v=93cb3678';
-import { RULES, GONE } from './rules.js?v=93cb3678';
-import { TOTAL, fill } from './guess.js?v=93cb3678';
-import { afterMove } from './edges.js?v=93cb3678';
-import { isRetired } from './income.js?v=93cb3678';
-import { taxes, setAside } from './tax.js?v=93cb3678';
-import { money, pct, addDays } from './fmt.js?v=93cb3678';
+import {
+  val,
+  takeHome,
+  leftOver,
+  spending,
+  couple,
+  SPEND_KEYS,
+  payOf,
+  netWorth,
+  blankDebts,
+} from './picture.js?v=0da269b2';
+import { RULES, GONE } from './rules.js?v=0da269b2';
+import { REF } from './ref.js?v=0da269b2';
+import { TOTAL, fill } from './guess.js?v=0da269b2';
+import { afterMove } from './edges.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
+import { taxes, setAside } from './tax.js?v=0da269b2';
+import { money, pct, addDays, addMonths, mo } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -188,23 +199,29 @@ export function gapWhy(p, aim, debtPay) {
   );
 }
 
-// A goal in words: what it costs, what already covers part of it, and what is left to set aside.
-export function goalWhy(g, left) {
-  const got = [g.help && `${money(g.help)} from others`, g.mine && `${money(g.mine)} you have above your cushion`]
+// A goal as a thing to do: what it costs, what already covers part of it, what is left to set aside, and from when.
+/** @param {any} g one line of goalPlans (goalplans.js) */
+export function goalMove(g, now = new Date()) {
+  const got = [
+    g.help && `${money(g.help)} from others`,
+    g.mine && `${money(g.mine)} you have above your emergency fund`,
+  ]
     .filter(Boolean)
     .join(' and ');
-  return (
-    `${money(g.cost)} by ${g.by}: that's ${g.months} months.${got ? ` Counted already: ${got}.` : ''} ` +
-    (!g.monthly
-      ? 'That covers it. '
-      : g.starts
-        ? 'It starts once the high-interest debt is gone, so no dollar is asked for twice. '
-        : g.fits
-          ? 'It fits in what is left over. '
-          : `With your goals together it's more than the ${money(Math.max(0, left ?? 0))} left over now, ` +
-            `so a date or a cost may need to move. `) +
-    `Keep it in its own savings account so it doesn't get spent.`
-  );
+  return {
+    id: g.id,
+    title:
+      g.at == null
+        ? `Then set aside money for ${g.name}`
+        : g.monthly
+          ? `Set aside ${money(g.put)} a month for ${g.name}`
+          : `Keep ${money(g.mine)} aside for ${g.name}`,
+    why:
+      `${money(g.cost)} by ${g.want}: that's ${g.months} ${g.months === 1 ? 'month' : 'months'}.` +
+      `${got ? ` Counted already: ${got}.` : ''} ${g.say} Keep it in its own savings account so it doesn't get spent.`,
+    date: g.at == null ? null : g.starts ? addMonths(now, g.starts) : addDays(now, 14),
+    waits: g.starts !== 0,
+  };
 }
 
 // A card nobody uses that still charges a yearly fee.
@@ -260,3 +277,46 @@ export function accountMoves(p, now = new Date()) {
   }
   return out;
 }
+
+// An HSA used as a retirement account: no tax going in, none on the growth, none coming out for health costs. It waits for
+// high-interest debt and the full emergency fund (the path's own order), and is not named while a debt has no amount. The
+// rules are the IRS's own, read Dec 27 2026: Publication 969 (www.irs.gov/publications/p969: the limit is zero from the
+// first month on Medicare, so it is not named from 65 on), and the newsroom page "Treasury, IRS provide guidance on new
+// tax benefits for health savings account participants under the One, Big, Beautiful Bill" (bronze and catastrophic
+// Exchange plans count from Jan 1 2026).
+/** @param {Plan} p */
+export function hsaMove(p, waits, now = new Date()) {
+  const a = p.a ?? {},
+    age = val(p, 'age');
+  if (a.hsa_ok !== 'yes' || age == null || age >= 65 || isRetired(p) || blankDebts(p).length) return null;
+  const family = a.couple === 'yes' || [].concat(a.dependents ?? []).includes('kids'),
+    L = REF.limits.hsa,
+    most = (family ? L.family : L.self) + (age >= 55 ? L.catchUp55 : 0),
+    put = val(p, 'hsa_put'),
+    ded = val(p, 'deductible');
+  return {
+    id: 'hsa',
+    title: `${waits ? 'Then use' : 'Use'} your HSA as a retirement account`,
+    why:
+      `Up to ${money(most)} can go in for ${REF.year}${family ? ' when the plan covers a family' : ''}, what your job adds ` +
+      `included${put == null ? '' : `; you put in ${money(put)} a year now`}. Keep ` +
+      `${ded == null ? 'one year\u2019s deductible' : `your deductible (${money(ded)})`} in cash inside it and invest the rest. ` +
+      'Pay small health costs from everyday money and keep the receipts: taking money out for them later is tax free when ' +
+      'nothing else paid them and the HSA was open first. From 65, money for anything else is taxed like income, with no ' +
+      'extra 20%. Putting money in stops with the first month you are on Medicare, and Medicare can start months back, ' +
+      'so stop before you sign up (IRS Publication 969).',
+    date: waits ? null : addDays(now, 30),
+    waits,
+  };
+}
+
+// Time off with no pay, saved in the plan (forecast.js timeOff): what carries the months until pay is back.
+export const timeOffMove = (off, out, cash, now) => ({
+  id: 'timeoff',
+  title: `Cover the months until pay is back in ${off.back}`,
+  why:
+    `${off.say}, and ${money(out)} a month goes out. Your cash covers about ${mo(cash / Math.max(1, out))} of it. ` +
+    (cash < out * off.months ? 'The rest comes from investments, or has to be borrowed or found. ' : '') +
+    'Saving and extra debt payments start again once pay is back.',
+  date: addDays(now, 7),
+});

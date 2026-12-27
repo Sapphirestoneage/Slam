@@ -7,7 +7,7 @@ import { takeHome, leftOver, littleE } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { nextMoves, candidates } from '../js/math/moves.js';
 import { focus, focusAll, wants, CAME_FOR } from '../js/math/focus.js';
-import { steps, roundMap, subMap, because, progress, answered, bandsOf, stillOpen } from '../js/flow.js';
+import { steps, wayIn, roadOf, roundMap, subMap, because, progress, answered, bandsOf, stillOpen } from '../js/flow.js';
 import { checkMoves } from '../js/math/checks.js';
 import { safety } from '../js/math/outlook.js';
 
@@ -46,20 +46,54 @@ const base = () => ({
   done: {},
 });
 const keys = p => steps(p, data).map(s => s.key);
+// A stand-in answer of the right shape for a step: a shared screen takes one for each of its questions.
+const standIn = (p, s) => {
+  if (s.of) for (const m of s.of) p.a[m.id] = 'x';
+  else if (s.q.parts) for (const k of s.q.parts) p.a[k] = 1;
+  else if (s.q.type === 'pad') p.a.balances_done = true;
+  else if (s.q.type === 'ledger') p.a[`${s.q.fill ? s.key : s.q.list}_done`] = true;
+  else if (s.q.type === 'sources') p.a.sources_done = true;
+  else p.a[s.key] = s.q.type === 'amount' || s.q.type === 'rate' ? 1 : s.q.type === 'multi' ? ['x'] : 'x';
+};
 
-test('onboarding opens with why you came and the taps about you, before any number', () => {
-  // The taps about you: what brought you here, age, work, how you get paid, who is in it. No number of dollars.
-  assert.deepEqual(keys(base()).slice(0, 8), [
-    'why',
-    'age',
-    'work',
-    'pay_every',
-    'couple',
-    'dependents',
-    'home',
-    'feel',
-  ]);
+test('the way in is answered from your head: taps and one number each, and it ends at the plan', () => {
+  // Four taps about you, then pay, spending, what you have and owe (Eli, Dec 25 2026). SLAM-ROADS-1: everything a
+  // paper answers waits on road 2, behind the plan. Nothing is deleted: it is all still a step.
+  const p = base();
+  for (const k of ['spend_food', 'spend_move', 'spend_bills', 'spend_fun']) delete p.a[k];
+  p.debts = [{ id: 'c', kind: 'card' }];
+  p.a.spend_total = 2600;
+  assert.deepEqual(
+    wayIn(p, data).map(s => s.key),
+    ['why', 'age', 'work', 'couple', 'pay_every', 'pay_amt', 'spend_total', 'accounts', 'have_total', 'debts'].concat([
+      'owe_total',
+      'match',
+      'retire_age',
+      'checks',
+    ])
+  );
+  // No typed amount a paper answers is on the way in, and no balance is asked line by line.
+  const papers = ['accounts_amt', 'debts_amt', 'balances', 'spend_split', 'retire_monthly'];
+  const all = keys(p);
+  for (const k of [...papers, 'safety', 'deductible'])
+    assert.equal(roadOf(data, steps(p, data).find(s => s.key === k)?.round), 2, `${k} waits until after the plan`);
+  assert.ok(papers.every(k => all.indexOf(k) > all.indexOf('checks')));
+  // The rough total is its own screen, asked only when there is a line to total.
+  assert.ok(!wayIn({ ...p, debts: [] }, data).some(s => s.key === 'owe_total'));
   assert.equal(Object.keys(CAME_FOR).length, data.questions.find(q => q.id === 'why').options.length);
+});
+
+test('screens to the plan: 14 or fewer for one person, 20 or fewer for a couple with a job each', () => {
+  const one = {
+    a: { couple: 'no', work: ['job'] },
+    st: {},
+    debts: [{ id: 'c', kind: 'card' }],
+    accounts: [{ id: 'k', kind: 'checking' }],
+  };
+  assert.ok(wayIn(one, data).length <= 14, `${wayIn(one, data).length}`);
+  const two = structuredClone(one);
+  Object.assign(two.a, { couple: 'yes', p_work: ['job'], money_split: 'some' });
+  assert.ok(wayIn(two, data).length <= 20, `${wayIn(two, data).length}`);
 });
 
 test('between jobs: no payday questions; asks what comes in, when the job starts, and what it pays', () => {
@@ -139,7 +173,7 @@ test('the plan opens with the answer to why you came', () => {
   p.debts = [{ id: 'c', kind: 'card', bal: 3000, rate: 0.24 }];
   assert.match(focus(p, NOW).line, /^Debt free by \w+ \d{4}/);
   p.debts.push({ id: 's', kind: 'student', bal: 20000, rate: 0.05 });
-  assert.match(focus(p, NOW).line, /^Heavy debt \(8% and up\) gone by \w+ \d{4}\. All debt gone by \w+ \d{4}/);
+  assert.match(focus(p, NOW).line, /^High-interest debt \(8% and up\) gone by \w+ \d{4}\. All debt gone by \w+ \d{4}/);
   p.debts.pop();
   p.a.why = 'together';
   assert.match(focus(p, NOW).line, /The two of us/);
@@ -168,25 +202,30 @@ test('round bubbles: one per round, filled by what is answered, each opening its
   delete p.a.spend_fun;
   delete p.a.spend_bills;
   p.a.debts_done = false;
+  // The bar shows the road the question is on: the papers have their own four parts.
   const r = roundMap(p, data, 'spend_bills');
   assert.deepEqual(
     r.map(x => x.short),
-    ['You', 'Check', 'Lists', 'In', 'Out', 'Have', 'Future'] // nothing owed: no Owe amounts to ask
+    ['Balances', 'Split', 'Pay stub', 'Safety']
   );
-  const sp = r.find(x => x.id === 'spend');
-  assert.equal(sp.fill, 3 / 5);
+  const sp = r.find(x => x.id === 'split');
+  assert.equal(sp.fill, 4 / 6);
   assert.ok(sp.here);
-  assert.equal(sp.first, 'spend_home');
-  assert.equal(r.find(x => x.id === 'you').fill, 1);
-  assert.equal(r.find(x => x.id === 'lists').fill, 0.5);
-  assert.ok(!r.some(x => x.id === 'debt'), 'no debts on the list: no amounts to ask for');
+  assert.equal(sp.first, 'home');
+  const head = roundMap(p, data, 'age');
+  assert.deepEqual(
+    head.map(x => x.short),
+    ['You', 'In', 'Out', 'Have', 'Owe', 'Future', 'Checks']
+  );
+  assert.equal(head.find(x => x.id === 'you').fill, 1);
+  assert.equal(head.find(x => x.id === 'debt').fill, 0);
 });
 
-test('the lists come with no amounts, the amounts come later, and a blank never holds anyone back', () => {
+test('the lists are taps on the way in; balances come on road 2, and a blank never holds anyone back', () => {
   const p = base();
   const k = keys(p);
-  assert.ok(k.indexOf('cover') < k.indexOf('debts') && k.indexOf('accounts') < k.indexOf('pay_amt'));
-  assert.ok(k.indexOf('spend_fun') < k.indexOf('accounts_amt'), 'balances are asked after the money in and out');
+  assert.ok(k.indexOf('pay_amt') < k.indexOf('accounts') && k.indexOf('accounts') < k.indexOf('debts'));
+  assert.ok(['accounts', 'debts'].every(id => data.questions.find(q => q.id === id).taps));
   assert.ok(!k.includes('debts_amt'), 'nothing owed: no amounts visit');
   // Two kinds tapped, no balances: the list itself is done, and the amounts visit is waiting.
   p.debts = [
@@ -200,8 +239,10 @@ test('the lists come with no amounts, the amounts come later, and a blank never 
   p.a.debts_amt_done = true;
   assert.ok(answered(step('debts_amt'), p));
   delete p.a.debts_amt_done;
+  // The number pad pass and the rough total both wait while a line has no balance. The lines answer them all.
+  assert.ok(!answered(step('balances'), p) && !answered(step('owe_total'), p));
   p.debts.forEach(d => (d.bal = 500));
-  assert.ok(answered(step('debts_amt'), p));
+  assert.ok(answered(step('debts_amt'), p) && answered(step('balances'), p) && answered(step('owe_total'), p));
 });
 
 test('pick more than one reason: each gets its own line, and the order of the taps means nothing', () => {
@@ -245,18 +286,41 @@ test('sub-tabs: every question in the current round, answered ones marked, the c
   const subs = subMap(p, data, 'spend_bills');
   assert.deepEqual(
     subs.map(s => s.key),
-    ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun']
+    ['home', 'spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun']
   );
   assert.deepEqual(
     subs.map(s => s.done),
-    [true, true, true, false, true]
+    [true, true, true, true, false, true]
   );
-  assert.ok(subs[3].here);
+  assert.ok(subs[4].here);
 });
 
-test("three quick checks come right after the taps about you, and each takes I don't know", () => {
-  const k = keys(base());
-  assert.deepEqual(k.slice(k.indexOf('feel') + 1, k.indexOf('feel') + 4), ['health', 'behind', 'cover']);
+test("the quick checks come once the money is in, and each takes I don't know", () => {
+  // One screen holds the three, after the money and before the plan.
+  const k = keys(base()),
+    checks = steps(base(), data).find(s => s.key === 'checks');
+  assert.ok(k.indexOf('checks') > k.indexOf('retire_age') && k.indexOf('feel') > k.indexOf('checks'));
+  assert.equal(roadOf(data, checks.round), 1);
+  assert.deepEqual(
+    checks.of.map(m => m.id),
+    ['health', 'behind', 'cover']
+  );
+  assert.ok(!k.includes('health'), 'a question on a shared screen is not a screen of its own');
+  const p = base();
+  delete p.a.cover;
+  assert.ok(
+    !answered(
+      steps(p, data).find(s => s.key === 'checks'),
+      p
+    )
+  );
+  p.st = { cover: 'skip' };
+  assert.ok(
+    answered(
+      steps(p, data).find(s => s.key === 'checks'),
+      p
+    )
+  );
   for (const id of ['health', 'behind', 'cover'])
     assert.ok(
       data.questions.find(q => q.id === id).options.some(o => o[0] === 'idk'),
@@ -286,7 +350,9 @@ test('progress counts the questions still open', () => {
   const p = base();
   delete p.a.cover;
   delete p.a.spend_fun;
-  assert.equal(progress(p, data, 'age').left, 2);
+  // The way in counts its own road; the papers count theirs.
+  assert.equal(progress(p, data, 'age').left, 1);
+  assert.equal(progress(p, data, 'spend_food').left, 2);
 });
 
 test("health coverage marked I don't know is unknown in the safety net, not in place", () => {
@@ -353,12 +419,7 @@ test('stillOpen: nothing to show once every question has an answer', () => {
   const p = base(),
     left = () => steps(p, data).filter(s => !answered(s, p));
   // Answer whatever is open with a stand-in of the right shape, as many times as new questions open.
-  for (let i = 0; i < 6 && left().length; i++)
-    for (const s of left()) {
-      if (s.q.type === 'ledger') p.a[`${s.q.fill ? s.key : s.q.list}_done`] = true;
-      else if (s.q.type === 'sources') p.a.sources_done = true;
-      else p.a[s.key] = s.q.type === 'amount' || s.q.type === 'rate' ? 1 : s.q.type === 'multi' ? ['x'] : 'x';
-    }
+  for (let i = 0; i < 6 && left().length; i++) for (const s of left()) standIn(p, s);
   const so = stillOpen(p, data);
   assert.deepEqual([so.open, so.skipped, so.areas.length, so.next], [0, 0, 0, null]);
 });
@@ -373,13 +434,76 @@ test('askNext: open questions first, then guesses to check, then skipped amounts
   // Nothing open on the way in: the list moves on to what sharpens the plan, and every line comes back to the call.
   const done = base(),
     left = () => steps(done, data).filter(s => !answered(s, done));
-  for (let i = 0; i < 6 && left().length; i++)
-    for (const s of left()) {
-      if (s.q.type === 'ledger') done.a[`${s.q.fill ? s.key : s.q.list}_done`] = true;
-      else if (s.q.type === 'sources') done.a.sources_done = true;
-      else done.a[s.key] = s.q.type === 'amount' || s.q.type === 'rate' ? 1 : s.q.type === 'multi' ? ['x'] : 'x';
-    }
+  for (let i = 0; i < 6 && left().length; i++) for (const s of left()) standIn(done, s);
   const later = askNext(done, data, NOW);
   assert.ok(later.length > 0 && later.every(x => x.why !== 'Not answered yet' && /from=call/.test(x.to)));
   assert.ok(later.some(x => /^Level \d/.test(x.why)));
+});
+
+// SLAM-NIGHT-1: progress never jumps. Every made-up client answers the questions one by one, as the screen would.
+test('walking every client answer by answer: "about N left" never goes up, and the bar always has all its parts', async () => {
+  const { CLIENTS } = await import('./clients.js');
+  const { leftShown, nextOpen } = await import('../js/flow.js');
+  const PARTS = road => data.rounds.filter(r => !r.level && (r.road ?? 1) === road).map(r => r.id);
+  let grew = 0;
+  for (const c of CLIENTS) {
+    const p = { a: {}, st: {}, debts: [], accounts: [], sources: [], done: {}, log: [] };
+    let shown = null;
+    for (let n = 0; n < 200; n += 1) {
+      let s = nextOpen(p, data);
+      // The way in ends at the plan. Once it is shown, the papers are next, with a count of their own.
+      if (!s && !p.revealed) {
+        assert.ok(n <= 22, `${c.id}: ${n} screens to the plan`);
+        p.revealed = true;
+        shown = null;
+        s = nextOpen(p, data);
+      }
+      if (!s) break;
+      const pr = progress(p, data, s.key),
+        seen = leftShown(shown, pr),
+        bar = roundMap(p, data, s.key);
+      assert.ok(!shown || seen.left <= shown.left, `${c.id} at ${s.key}: ${shown?.left} then ${seen.left}`);
+      assert.equal(
+        seen.added,
+        shown ? Math.max(0, pr.total - shown.total) : 0,
+        'the questions an answer added, said once'
+      );
+      assert.deepEqual(
+        bar.map(r => r.id),
+        PARTS(roadOf(data, s.round)),
+        `${c.id} at ${s.key}: every part of the bar`
+      );
+      assert.ok(bar.every(r => r.fill >= 0 && r.fill <= 1));
+      grew += seen.added > 0 ? 1 : 0;
+      shown = seen;
+      // The client's own answer, or "Skip for now" where they have none. A list page takes the whole list.
+      if (s.q.type === 'ledger') {
+        p[s.q.list] = structuredClone(c.plan[s.q.list]);
+        p.a[`${s.q.list}_done`] = true;
+        p.a[`${s.key}_done`] = true;
+      } else if (s.q.type === 'sources') {
+        p.sources = structuredClone(c.plan.sources);
+        p.a.sources_done = true;
+      } else if (s.q.type === 'pad') {
+        p.a.balances_done = true;
+      } else {
+        const mine = s.of?.map(m => m.id) ?? s.q.parts ?? [s.key, s.q.into ?? s.key];
+        for (const k of mine) if (c.plan.a[k] != null) p.a[k] = c.plan.a[k];
+        for (const k of s.of ? mine : [s.key]) if (!answered(s, p) && p.a[k] == null) p.st[k] = 'skip';
+      }
+    }
+    assert.equal(nextOpen(p, data), null, `${c.id}: the walk reaches the end`);
+  }
+  assert.ok(grew > 0, 'some answers do add questions: the count held and the screen said so');
+  // The count itself: 12 left, an answer adds 2, and it reads 12 (not 13) with "That added 2 questions".
+  const held = leftShown({ left: 12, total: 30, key: 'work' }, { left: 13, total: 32 }, 'debts');
+  assert.deepEqual(held, { total: 32, left: 12, added: 2, key: 'debts' });
+  assert.deepEqual(leftShown(null, { left: 20, total: 30 }, 'why'), { total: 30, left: 20, added: 0, key: 'why' });
+  // The same question drawn again (a reload, a window resized) shows what it showed: the count held, and "That added
+  // 2 questions" still there. On the next question the line is gone and the count goes on down.
+  assert.deepEqual(leftShown(held, { left: 13, total: 32 }, 'debts'), held, 'drawn twice: the same line');
+  assert.deepEqual(leftShown(held, { left: 11, total: 32 }, 'match'), { total: 32, left: 11, added: 0, key: 'match' });
+  // What a reload gives back is what was kept: the count never starts again from a higher number.
+  const kept = JSON.parse(JSON.stringify(held));
+  assert.equal(leftShown(kept, { left: 13, total: 32 }, 'debts').left, 12);
 });

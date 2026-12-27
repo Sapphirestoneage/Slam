@@ -193,8 +193,8 @@ function dashSheet() {
     off = {};
   o.forEach(k => (off[k] = dashOff(k)));
   return (
-    head("Home", "Rearrange this screen") +
-    `<div class="small muted">Move things up or down, or hide what you don't use. Your next step always stays on top.</div><div class="stack">${o.map((k, i) => `<div class="tile row between" style="${off[k] ? "opacity:.5" : ""}"><b class="small">${DASH.find(x => x[0] === k)[1]}</b><span class="row"><button class="ghost slim" data-a="dashmv" data-k="${k}" data-v="-1" ${i === 0 ? "disabled" : ""}>Up</button><button class="ghost slim" data-a="dashmv" data-k="${k}" data-v="1" ${i === o.length - 1 ? "disabled" : ""}>Down</button><button class="ghost slim" data-a="dashtog" data-k="${k}">${off[k] ? "Show" : "Hide"}</button></span></div>`).join("")}</div><button class="ghost wide" data-a="dashreset">Put it back the way it was</button>`
+    head("Home", "Arrange Home") +
+    `<div class="small muted">Move things up or down, or hide what you don't use. Your next step always stays on top.</div>${typeof dashSheetCards === "function" ? dashSheetCards() /* arrange.js: the cards under Your next win, and the modes */ : ""}<div class="stack">${o.map((k, i) => `<div class="tile row between" style="${off[k] ? "opacity:.5" : ""}"><b class="small">${DASH.find(x => x[0] === k)[1]}</b><span class="row"><button class="ghost slim" data-a="dashmv" data-k="${k}" data-v="-1" ${i === 0 ? "disabled" : ""}>Up</button><button class="ghost slim" data-a="dashmv" data-k="${k}" data-v="1" ${i === o.length - 1 ? "disabled" : ""}>Down</button><button class="ghost slim" data-a="dashtog" data-k="${k}">${off[k] ? "Show" : "Hide"}</button></span></div>`).join("")}</div><button class="ghost wide" data-a="dashreset">Put it back the way it was</button>`
   );
 }
 /* extra Today items: seasonal lists and the monthly investment check-in */
@@ -227,8 +227,8 @@ function statementSheet(kind, ym) {
   let b = "";
   if (kind === "nw") {
     const base = c.base || c.hist[0];
-    b = `<div class="tile stack" style="gap:4px"><div class="eyebrow">What you have</div>${c.cashes.map(x => stRow(esc(x.k), money(x.amt), x.s ? "" : "guess")).join("")}${c.invs.map(x => stRow(esc(x.k), money(x.amt), x.s ? "" : "guess")).join("")}${stRow("<b>Total you have</b>", money(cash + c.inv))}</div>
-  <div class="tile stack" style="gap:4px"><div class="eyebrow">What you owe</div>${c.debts.length ? c.debts.map(x => stRow(esc(x.k) + (x.rate != null && x.rate > 0 ? " · " + x.rate + "%" : ""), money(x.amt), x.s ? "" : "guess")).join("") : `<div class="small muted">Nothing.</div>`}${stRow("<b>Total you owe</b>", money(c.debt))}</div>
+    b = `<div class="tile stack" style="gap:4px"><div class="eyebrow">What you have</div>${c.cashes.map(x => stRow(esc(x.k), money(x.amt), x.s ? "" : "guess")).join("")}${c.invs.map(x => stRow(esc(x.k), money(x.amt), x.s ? "" : "guess")).join("")}${stRow("<b>Total you have</b>", money(cash + c.inv))}${balKnown(c, "cash") ? "" : `<div class="small muted">Your cash is not known yet, so it is not in this total.</div>`}</div>
+  <div class="tile stack" style="gap:4px"><div class="eyebrow">What you owe</div>${c.debts.length ? c.debts.map(x => stRow(esc(x.k) + (x.rate != null && x.rate > 0 ? " · " + x.rate + "%" : ""), money(x.amt), x.s ? "" : "guess")).join("") : `<div class="small muted">${balKnown(c, "debt") ? "Nothing." : BAL_OPEN + "."}</div>`}${stRow("<b>Total you owe</b>", balTxt(c, "debt", c.debt))}</div>
   <div class="tile">${stRow("<b>What you have, minus what you owe</b>", `<span class="big">${money(d.nw)}</span>`)}${base ? `<div class="tiny muted" style="margin-top:4px">On ${nice(base.d)} it was ${money(base.nw)}. That's a change of ${signed(Math.round(d.nw - base.nw))}.</div>` : ""}</div><div class="tiny muted">Faded numbers are guesses that aren't exact yet yet.</div>`;
   } else if (kind === "cf") {
     const ms = c.moves.filter(m => m.d.slice(0, 7) === ym),
@@ -382,6 +382,7 @@ Object.assign(ACT, {
   },
   dashreset: () => {
     delete G.dash;
+    if (typeof arrReset === "function") arrReset(C());
     save();
     render();
     drawSheet();

@@ -6,6 +6,7 @@
 import { money } from './shell.js';
 import { qcHysa, qcDca, qcNominal, qcWarranty, qcPerUse, qcHassle, qcWorth, qcInflation, qcStart, qcCutInvest, QC_CUT_RULE, qcKids, qcPet, qcApartment, qcUiNy, qcBenefitRunway } from '../math/quick.js';
 import { qcConsolidate, qcLeave, qcRoommates, qcW4, qcGlance, qcCutFi, QC_SPLIT } from '../math/quickplan.js';
+import { lnPriceFi } from '../math/lenses.js';
 import { metrics } from '../math/metrics.js';
 
 const pct = (v, d = 0) => `${+(v * 100).toFixed(d)}%`, big = v => money(Math.round(v)), cents = v => `$${v.toFixed(2)}`;
@@ -14,6 +15,9 @@ const opt = (list, f = String) => list.map(v => [f(v), v]);
 const ROOMIES = 12, ROOMIE_NS = Array.from({ length: ROOMIES }, (_, i) => i + 1), roomiesOk = n => Number.isInteger(n) && n >= 2 && n <= ROOMIES;
 const rates = list => opt(list, v => pct(v, v < 0.01 && v > 0 ? 2 : 1));
 const months = v => (v == null ? 'a long time' : v >= 24 ? `${(v / 12).toFixed(1)} years` : `${v.toFixed(1)} months`);
+// What the plan's own date is worked out with, so a hand sum lands on the same days (lnPriceFi).
+const fiHow = f => `Both grow ${pct(f.rate, 1)} a year after inflation, a month at a time, with ${big(f.monthly)} a month going in${f.wait ? `, starting after the first ${f.wait.months} ${f.wait.months === 1 ? 'month' : 'months'}, when what is left over goes to ${[f.wait.debt ? 'the high-interest debt' : null, f.wait.fund ? 'the emergency fund' : null].filter(Boolean).join(' and then ')}` : ''}.`;
+const useTime = h => (h * 60 < 90 ? `${(h * 60).toFixed(0)} minutes` : `${+h.toFixed(1)} hours`); // 240 minutes reads "4 hours"
 const hrs = v => `${v} ${v === 1 ? 'hour' : 'hours'}`;
 const AGES = [22, 25, 30, 35, 40, 45, 50, 55];
 const PAY = [3000, 4000, 5000, 6500, 8000, 10000], SPEND = [2000, 3000, 4000, 5000, 6500];
@@ -89,9 +93,14 @@ export const QUICK_SPECS = {
       { key: 'price', label: 'The price', picks: [50, 150, 400, 1000, 2500] },
       { key: 'uses', label: 'How many times you will use it, or did', unit: 'uses', picks: [1, 5, 20, 50, 100, 365] },
       hourly, { key: 'resale', label: 'What it sells for after', picks: [0, 25, 100, 300], start: 0, optional: true }],
-    run: v => qcWorth(v),
-    answer: R => ({ lead: R.direction === 'after' ? 'It cost you this much of your work' : 'It would cost you this much of your work', big: `${R.hours.toFixed(1)} hours`, line: `${money(R.kept)} at ${cents(R.wage)} an hour. ${R.direction === 'after' ? `Used ${R.uses} times, that was ${cents(R.perUse)} and ${(R.hoursPerUse * 60).toFixed(0)} minutes of work a use. Knowing that, would you buy it again?` : `Used ${R.uses} times, that is ${cents(R.perUse)} and ${(R.hoursPerUse * 60).toFixed(0)} minutes of work a use. Picture the last time you used something like it.`}`,
-      rows: [['Hours of work', null, `${R.hours.toFixed(1)} hours`], ['A use', null, cents(R.perUse)]],
+    // the FI days beside the hours (lnPriceFi): the plan's own date with the price paid today; with no plan on file, no row
+    run: (v, ref, api) => { const R = qcWorth(v); return R.ready ? { ...R, fi: lnPriceFi(planOf(api), R.kept, { back: R.direction === 'after' }) } : R; },
+    answer: R => ({ lead: R.direction === 'after' ? 'It cost you this much of your work' : 'It would cost you this much of your work', big: `${R.hours.toFixed(1)} hours`, line: `${money(R.kept)} at ${cents(R.wage)} an hour. ${R.direction === 'after' ? `Used ${R.uses} times, that was ${cents(R.perUse)} and ${useTime(R.hoursPerUse)} of work a use. Knowing that, would you buy it again?` : `Used ${R.uses} times, that is ${cents(R.perUse)} and ${useTime(R.hoursPerUse)} of work a use. Picture the last time you used something like it.`}`,
+      rows: [['Hours of work', null, `${R.hours.toFixed(1)} hours`], ['A use', null, cents(R.perUse)],
+        ...(R.fi ? [[R.direction === 'after' ? 'Your FI date, if the same money were invested today' : 'Your FI date, if you buy it today', 'the whole plan\'s own date, at its own return', R.fi.days === 0 ? 'Under a day' : `${days(R.fi.days)} ${R.fi.later ? 'later' : 'sooner'}`]] : [])],
+      math: [`${money(R.kept)} divided by ${cents(R.wage)} an hour = ${R.hours.toFixed(1)} hours of work.`, `${money(R.kept)} divided by ${R.uses} uses = ${cents(R.perUse)} a use.`,
+        ...(R.fi ? [`Your plan's date for work becoming optional is worked out twice: once as it is, and once with ${money(R.kept)} ${R.direction === 'after' ? 'more' : 'less'} invested today. The two dates are ${days(R.fi.days)} apart.`, fiHow(R.fi), 'It is days and not the price over a day of spending, because the money would have grown until that date.'] : [])],
+      small: R.fi ? `The FI days are your plan's own date for work becoming optional, worked out again with ${money(R.kept)} ${R.direction === 'after' ? 'more' : 'less'} invested today. Hours are what it costs you now; days are what it costs the you who stops working.` : 'With a plan on file (what you have invested, what you add, what you spend), this also shows the days it moves your FI date.',
       fold: [['Whose idea this is', 'Pricing things in hours of your life is from Your Money or Your Life, by Vicki Robin and Joe Dominguez. Their question for every line of spending: did I get fulfillment in proportion to the life energy it cost?', 'There is no right answer here. The number is so the choice is made with it in view.']] }),
   },
   inflation: {

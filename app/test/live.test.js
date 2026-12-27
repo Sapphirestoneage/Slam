@@ -52,7 +52,7 @@ test('the gentle way in: net worth under zero or FI over 20 years off leads with
   assert.equal(lead(house('F'), NOW).gentle, false);
   const c = house('C');
   c.accounts = [{ id: 'chk', kind: 'checking', bal: 100 }];
-  assert.equal(lead(c, NOW).milestone, 'Next: $500 buffer');
+  assert.equal(lead(c, NOW).milestone, 'Next: a starter emergency fund of $500');
 });
 
 test('the what-if side by side: the same plan shows the same, spending less moves the FI date sooner', () => {

@@ -206,7 +206,7 @@ function path() {
 function numbers() {
   const R = A.ratiosOf(store.doc, ref), seen = site().seen || [], fresh = A.newlyOpen(R, seen);
   if (fresh.length) { ui.fresh = fresh; for (const id of fresh) track('ratio_unlocked', id, { once: false }); keep({ seen: [...seen, ...fresh] }); }
-  const WHERE = { in: 'In the healthy range', out: 'Outside the usual range' };
+  const WHERE = { in: 'Inside the usual range', out: 'Outside the usual range' };
   const openCard = r => h(`div.st-card.ac-ratio${ui.fresh.includes(r.id) ? '.ac-new' : ''}`, { 'data-ratio': r.id }, ui.fresh.includes(r.id) ? h('span.st-tag', {}, 'Just unlocked') : null, h('div.st-eyebrow', {}, r.name), h('div.st-big', {}, show(r)),
     h('p.st-small', { style: { margin: '0 0 6px' } }, [r.where ? `${WHERE[r.where]}. ` : '', r.range].join('')), r.conf ? small(`Built on numbers marked ${r.conf}.`) : null, math(r.math));
   const locked = r => h('div.st-card.st-waiting.ac-ratio', { 'data-ratio': r.id, 'data-locked': '1' }, h('div.st-eyebrow', {}, r.name), h('p', { style: { fontWeight: 700, margin: '0 0 8px' } }, A.lockLine(r)),

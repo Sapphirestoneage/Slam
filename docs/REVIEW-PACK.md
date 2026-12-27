@@ -68,15 +68,17 @@ Source file for all rows: `app/js/math/rules.js` (`RULES` and `SIM`). The dates 
 
 Source file: `data/reference-2026.json`. The app reads a copy, `app/js/math/ref.js`. The "Source" column is the source text in `js/registry/assumptions.js` or in the reference file.
 
+A row whose date ends "checked against the official page, 2026-12-26" was checked by Eli against the official page on that day, and is marked here at his word (the prompt SLAM-NIGHT-1). The build machine did not open the pages. The same mark is on one row of 3.4 and one row of 3.5. The 2027 figures are in 3.9.
+
 | Assumption | Value | Source | Date | Where in code |
 |---|---|---|---|---|
-| Brackets, single | 10% from $0. 12% from $12,400. 22% from $50,400. 24% from $105,700. 32% from $201,775. 35% from $256,225. 37% from $640,600 | IRS 2026 inflation adjustments, via Journal of Accountancy | 2026-10-28 | `tax.brackets.single` |
-| Brackets, married filing jointly | 12% from $24,800. 22% from $100,800. 24% from $211,400. 32% from $403,550. 35% from $512,450. 37% from $768,700 | Same | 2026-10-28 | `tax.brackets.joint` |
+| Brackets, single | 10% from $0. 12% from $12,400. 22% from $50,400. 24% from $105,700. 32% from $201,775. 35% from $256,225. 37% from $640,600 | IRS 2026 inflation adjustments, via Journal of Accountancy | 2026-10-28; checked against the official page, 2026-12-26 | `tax.brackets.single` |
+| Brackets, married filing jointly | 12% from $24,800. 22% from $100,800. 24% from $211,400. 32% from $403,550. 35% from $512,450. 37% from $768,700 | Same | 2026-10-28; checked against the official page, 2026-12-26 | `tax.brackets.joint` |
 | Brackets, head of household | 12% from $17,700. 22% from $67,450. 24% from $105,700. 32% from $201,750. 35% from $256,200. 37% from $640,600 | IRS Rev. Proc. 2025-32, as quoted by fedratecalc.com and Current Federal Tax Developments | Read 2026-11-06 | `tax.brackets.head` |
-| Standard deduction | $16,100 single. $32,200 joint. $24,150 head of household | IRS 2026 inflation adjustments, via Journal of Accountancy. Head of household: Rev. Proc. 2025-32 through other sites | 2026-10-28 and 2026-11-06 | `tax.standardDeduction` |
-| Extra standard deduction at 65 | $2,050 single or head of household. $1,650 each spouse | IRS Rev. Proc. 2025-32, read through a web search (Kiplinger, NerdWallet, ThinkAdvisor) | 2026-12-05 | `tax.seniorExtra` |
+| Standard deduction | $16,100 single. $32,200 joint. $24,150 head of household | IRS 2026 inflation adjustments, via Journal of Accountancy. Head of household: Rev. Proc. 2025-32 through other sites | 2026-10-28 and 2026-11-06; checked against the official page, 2026-12-26 | `tax.standardDeduction` |
+| Extra standard deduction at 65 | $2,050 single or head of household. $1,650 each spouse | IRS Rev. Proc. 2025-32, read through a web search (Kiplinger, NerdWallet, ThinkAdvisor) | 2026-12-05; checked against the official page, 2026-12-26 | `tax.seniorExtra` |
 | Added deduction at 65, tax years 2025 to 2028 | $6,000 a person, less 6% of income over $75,000 ($150,000 joint) | The 2025 tax law, read through a web search of IRS pages | 2026-12-05 | `tax.seniorBonus` |
-| Social Security tax | 6.2% of pay up to $184,500, for each person | Rate: the law. Limit: SSA 2026 announcement | 2026-10-28 | `tax.socialSecurityRate`, `tax.socialSecurityWageBase` |
+| Social Security tax | 6.2% of pay up to $184,500, for each person | Rate: the law. Limit: SSA 2026 announcement | 2026-10-28. The pay limit, $184,500: checked against the official page, 2026-12-26 | `tax.socialSecurityRate`, `tax.socialSecurityWageBase` |
 | Medicare tax | 1.45% of pay. 0.9% more on pay over $200,000 ($250,000 joint) | The law (IRC 3101) | 2026-10-28 | `tax.medicareRate`, `tax.additionalMedicareOver` |
 | Self-employment tax | 15.3% of 92.35% of profit. Half comes off income | The law | 2026-10-28 | `tax.selfEmployedRate`, `tax.selfEmployedBase` |
 | Child Tax Credit | $2,200 a child under 17. Up to $1,700 paid back, at 15% of earnings over $2,500. $500 for another dependent. Less $50 for each $1,000 over $200,000 ($400,000 joint) | IRC 24 as amended by P.L. 119-21. Rev. Proc. 2025-32, as quoted by Current Federal Tax Developments and fedratecalc.com | Read 2026-11-06 | `tax.ctc` |
@@ -84,11 +86,14 @@ Source file: `data/reference-2026.json`. The app reads a copy, `app/js/math/ref.
 | Saver's credit | 50%, 20% or 10% of up to $2,000 a person. Single lines: $24,250, $26,250, $40,250 | IRS Notice 2025-67, read through a web search (Ascensus and others) | 2026-12-05 | `tax.saversCredit` |
 | Earned income credit | No child: most $664, ends at $19,540 ($26,820 joint). One child: most $4,427, ends at $51,593 ($58,863 joint) | IRS Rev. Proc. 2025-32 sec. 4, via Current Federal Tax Developments | Read 2026-11-06 | `cliff.eitc` |
 | Long-term capital gains | 0% up to $49,450 of taxable income (single), $98,900 (joint). 15% up to $545,500 (single), $613,700 (joint). Then 20% | IRS Rev. Proc. 2025-32 sec. 4.03, read through a web search (Kiplinger, Experian) | 2026-11-27 | `tax.capitalGains` |
-| Limit on the state and local tax deduction | $40,400 | P.L. 119-21 sec. 70120. The registry marks it "unverified: from memory" | 2026-11-06 | `tax.saltCap` |
+| Limit on the state and local tax deduction | $40,400 | P.L. 119-21 sec. 70120. The registry marks it "unverified: from memory" | 2026-11-06; checked against the official page, 2026-12-26 | `tax.saltCap` |
 | Mortgage interest counts on debt up to | $750,000 | IRC 163(h)(3)(F). The registry marks it "unverified: from memory" | 2026-11-06 | `tax.mortgageDebtLimit` |
 | Giving | When itemizing: only the part over 0.5% of income. Without itemizing: up to $1,000 ($2,000 joint) | P.L. 119-21 sec. 70425. IRS IR-2026-135 and Publication 6196, read through a web search | 2026-11-26 | `tax.charity` |
 | Student loan interest | Up to $2,500. Fades from $85,000 to $100,000 (single), $175,000 to $205,000 (joint) | IRC 221. Rev. Proc. 2025-32 via beancount.io. The registry marks the income lines "unverified against the Rev. Proc. itself" | 2026-11-06 | `studentLoans.interestDeduction` |
-| Retirement account limits | 401(k) $24,500, plus $8,000 at 50, or $11,250 at 60 to 63. IRA $7,500, plus $1,100 at 50 | IRS Notice 2025-67 | 2026-10-28 | `limits` |
+| 401(k) limit and catch-up at 50 | $24,500, plus $8,000 at 50 | IRS Notice 2025-67 | 2026-10-28; checked against the official page, 2026-12-26 | `limits.401k` |
+| 401(k) catch-up at 60 to 63 | $11,250, in place of the amount at 50 | IRS Notice 2025-67 | 2026-10-28 | `limits.401k.catchUp60to63` |
+| IRA limit | $7,500 | IRS Notice 2025-67 | 2026-10-28; checked against the official page, 2026-12-26 | `limits.ira.base` |
+| IRA catch-up at 50 | $1,100 | IRS Notice 2025-67 | 2026-10-28 | `limits.ira.catchUp50` |
 | HSA limits | $4,400 self. $8,750 family. $1,000 more at 55 | IRS, via HR Morning | 2026-10-28 | `limits.hsa` |
 
 ### 3.3 New York State and New York City, 2026
@@ -117,7 +122,7 @@ Source for all rows: `socialSecurity` in `data/reference-2026.json`.
 | A survivor keeps | The larger benefit, never less than 82.5% of the full benefit of the one who died | SSA POMS RS 00615.320 | Read 2026-11-06 | `survivorFloor` |
 | "The law as it stands" choice | 83% of benefits from 2034 | The 2026 Trustees Report, June 9 2026 | 2026-11-06 | `trustFund` |
 | Tax on benefits | Lines of $25,000 and $34,000 (single), $32,000 and $44,000 (joint). Up to 50%, then up to 85% | IRC 86 and IRS Publication 915. "From the statute, not re-read on irs.gov" | Added 2026-12-05 | `taxation` |
-| Limit on pay while a benefit has started early | $1 held back for each $2 earned over $24,480 | ssa.gov/oact/cola/rtea.html | Read 2026-12-08 | `earningsTest` |
+| Limit on pay while a benefit has started early | $1 held back for each $2 earned over $24,480 | ssa.gov/oact/cola/rtea.html | Read 2026-12-08; the limit, $24,480: checked against the official page, 2026-12-26 | `earningsTest` |
 
 ### 3.5 Health costs after work stops
 
@@ -125,7 +130,7 @@ Source for all rows: `socialSecurity` in `data/reference-2026.json`.
 |---|---|---|---|---|
 | Health insurance before 65 (the benchmark plan for a 40-year-old, a month) | $703 US average. $1,041 New York. Plan year 2027 | KFF, Marketplace Average Monthly Benchmark Premiums, 2027 | Read 2026-11-06 | `cliff.aca.benchmarkUs`, `cliff.aca.benchmark40` |
 | How the price rises with age | The federal age curve (about 3 times the age-21 price at 64). New York and Vermont do not price by age | 45 CFR 147.102, read from a CMS paper. The two states from KFF | Read 2026-12-08 | `cliff.acaAgeCurve` |
-| Medicare Part B, a month | $202.90 | CMS 2026 premiums. "Checked against several published tables. Not yet read off the CMS notice itself" | 2026-11-14 | `cliff.medicare.partB` |
+| Medicare Part B, a month | $202.90 | CMS 2026 premiums. "Checked against several published tables. Not yet read off the CMS notice itself" | 2026-11-14; checked against the official page, 2026-12-26 | `cliff.medicare.partB` |
 | Medicare drug plan (Part D), a month | $38.99 | CMS 2026 national base premium, read through a web search | 2026-12-12 | `healthAfter65.partD` |
 | Out of pocket on Medicare, a month | $271 ($3,250 a year, 2023 data) | MedPAC Data Book, July 2026, section 3 | 2026-12-12 | `healthAfter65.pocket` |
 | Medicare supplement | Not added, so that it is not counted twice. About $190 a month if the person adds one | Four price guides, read through a web search | 2026-12-12 | `healthAfter65.supplement` |
@@ -177,6 +182,49 @@ Source file: `app/data/payroll-2026.json`. Every rule in it has the date 2026-12
 | Mix | Stocks: 70% US large, 15% US small, 15% abroad. The rest: 85% bonds, 15% inflation-protected bonds. Default 75% stocks | SLAM rule | `mixOf` in `app/js/math/retireways.js` |
 | Target in the solver | 90 of 100 | SLAM rule | `TARGET` |
 
+### 3.9 Next year: the 2027 figures in the data
+
+Source file: `data/reference-2026.json`, the blocks `rules2027` and `limits2027`. The app reads a copy, `app/js/math/ref2027.js`, and lays it over the 2026 rules for next year in the tax view (`app/js/math/taxrules.js`). Eli gave the first figures with their sources on 2026-12-26. The same day the IRS documents were opened on irs.gov from the build machine and every figure below was read off them; none of Eli's figures differed. One figure could not be checked: ssa.gov would not open, so the earnings limit is Eli's figure, and the tax view shows it with the tag "not confirmed yet". The 2026 rows above stay as they are, and this year's tax is worked out from them alone.
+
+| Assumption | Value | Source | Date | Where in code |
+|---|---|---|---|---|
+| Standard deduction, 2027 | $16,600 single. $33,200 joint. $24,925 head of household | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.standardDeduction` |
+| Brackets, single, 2027 | 10% from $0. 12% from $12,800. 22% from $52,025. 24% from $109,125. 32% from $208,325. 35% from $264,550. 37% from $661,375 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.brackets.single` |
+| Brackets, married filing jointly, 2027 | 12% from $25,600. 22% from $104,050. 24% from $218,250. 32% from $416,650. 35% from $529,100. 37% from $793,650 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.brackets.joint` |
+| Brackets, head of household, 2027 | 12% from $18,250. 22% from $69,650. 24% from $109,100. 32% from $208,300. 35% from $264,550. 37% from $661,350 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.brackets.head` |
+| Extra deduction at 65 or blind, 2027 | $2,100 unmarried. $1,700 each spouse | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.seniorExtra` |
+| Standard deduction of a dependent, 2027 | The larger of $1,400 and earned income plus $500 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.dependentStandard` |
+| Child Tax Credit, 2027 | $2,300 a child. Up to $1,800 paid back | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.ctc` |
+| Earned income credit, 2027 | The most: $685 with no child, $4,573 with one, $7,552 with two, $8,496 with three or more. Ends at $20,164, $53,277, $60,519, $65,002 of income ($27,684, $60,787, $68,029, $72,512 joint) | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.eitc.rows` |
+| Long-term gains, 2027 | 0% up to $51,050 single, $102,100 joint, $68,350 head of household. 15% up to $563,200, $633,600, $598,400 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.capitalGains` |
+| Student loan interest, 2027 | Up to $2,500. Fades from $90,000 to $105,000 ($180,000 to $210,000 joint) | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.loanInterest` |
+| Business income deduction, 2027: counted in full up to | $208,300 of taxable income. $416,600 joint | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.qbiFullUnder` |
+| Saver's credit, 2027: 50%, 20%, 10% up to | $25,000, $27,000, $41,500 single. $37,500, $40,500, $62,250 head of household. $50,000, $54,000, $83,000 joint. From 2027 for ABLE contributions only (see below) | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026), with its footnote 2 | Read 2026-12-26 | `rules2027.saversCredit` |
+| Saver's Match, from 2027 | Up to 50% of the first $2,000 put in, at most $1,000 a person a year, paid into the retirement account. Named in the tax view, no amount worked out | IRS news release IR-2026-148, Dec. 3, 2026 (irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027) | Read 2026-12-26 | `rules2027.saversMatch` |
+| Traditional IRA deduction with a plan at work, 2027 | Fades from $83,000 to $93,000 single or head of household. $133,000 to $153,000 joint | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026) | Read 2026-12-26 | `rules2027.iraDeduction` |
+| 401(k) limit, 2027 | $25,500, plus $8,500 at 50, or $11,750 at 60 to 63 | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026) | 2026-12-19, read 2026-12-26 | `limits2027` |
+| IRA limit, 2027 | $7,500, plus $1,100 at 50 | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026) | 2026-12-19, read 2026-12-26 | `limits2027` |
+| Roth IRA income range, 2027 | $158,000 to $173,000 single or head of household. $250,000 to $260,000 joint | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026) | 2026-12-19, read 2026-12-26 | `limits2027` |
+| HSA limit, 2027 | $4,500 for one person. $9,000 for a family. $1,000 more at 55 | IRS Rev. Proc. 2026-24 (irs.gov/pub/irs-drop/rp-26-24.pdf, May 29, 2026) | Read 2026-12-26 | `benefits.hsa` |
+| Tax taken from pay, 2027: Worksheet 1A line 1g | $12,900 joint. $8,600 otherwise | IRS Publication 15-T (2027), Dec. 2, 2026 (irs.gov/pub/irs-pdf/p15t.pdf) | Read 2026-12-26 | `rules2027.withholding` |
+| Social Security pay limit, 2027 | $192,300, for each person | Checked against IRS Publication 15 (2027), Dec. 8, 2026 (irs.gov/pub/irs-pdf/p15.pdf). Eli gave the same figure from the SSA 2027 fact sheet | Read 2026-12-26 | `rules2027.socialSecurityWageBase` |
+| Limit on pay while a benefit has started early, 2027 | $25,560 | Eli's figure, 2026-12-26 (SSA 2027 fact sheet); ssa.gov would not open from here, not checked against the SSA page | 2026-12-26 | `rules2027.earningsTestExempt` |
+
+A rule that changes in 2027: the saver's credit. Footnote 2 of Notice 2026-66: for tax years that begin after December 31, 2026, Saver's Match contributions (section 6433) take the place of the saver's credit (section 25B) for money put in retirement plans and IRAs, and the credit stays for ABLE accounts only. So next year's tax view gives no saver's credit on 401(k) or IRA money. In its place it shows one row, "Saver's Match", with no dollar amount: IR-2026-148 gives the 50% and the $2,000, but the income lines of the match were not on a page that was opened, so the app does not work the amount out. This year (2026) is unchanged.
+
+The tax taken from each paycheck next year runs the same rule as this year (4.3) on the 2027 standard deduction and brackets. No table is copied in. A test checks the rule against all 48 rows of the six 2027 tables of Publication 15-T, and against the 24 Step 2 rows of the 2026 edition, to the cent.
+
+No 2027 figure is in the data for these, so next year's tax view keeps the 2026 number and marks the row "2026 rule":
+
+- The limit on the state and local tax deduction ($40,400).
+- The care credit and the education credits.
+- New York State and City tax, and the one flat rate for any other state.
+- The poverty lines and income shares of the premium credit.
+- Medicare Part B ($202.90 a month).
+- Every other line and limit not in the table above.
+
+Left out: married filing separately. The 2027 documents give it its own brackets and ranges, but the app has no such filing status.
+
 ## 4. Methods
 
 Each method is in one math file. Each number on a screen has a "Show the math" line, which the code calls `how`. A missing input gives no number, never a made-up one.
@@ -208,6 +256,7 @@ File: `app/js/math/paycheck.js`. Rules: `app/data/payroll-2026.json`.
 
 - Taxed pay = gross pay - the lines that lower income tax.
 - Federal tax for one paycheck follows IRS Publication 15-T, Worksheet 1A: ((taxed pay x paychecks a year + Step 4(a) - Step 4(b) - standard deduction) through the brackets - Step 3) / paychecks + Step 4(c).
+- With the Step 2 box ticked, the standard deduction and every bracket edge are halved. Where half an edge ends in 50 cents, Publication 15-T prints the next whole dollar (2026, single: $108,937.50 is printed $108,938) and keeps the amount of the exact edge. Payroll systems run on the printed table, so the app rounds the edge up the same way. Against the exact halves this moves a year's withholding by at most 18 cents, and only for a single filer with Step 2 ticked and $108,938 to $328,350 of yearly pay in 2026. Source: IRS Publication 15-T, 2026 and 2027 editions, the Percentage Method Tables for Automated Payroll Systems.
 - Social Security = 6.2% of pay that payroll tax reaches, until the year's limit. Medicare = 1.45%, plus 0.9% over $200,000.
 - State and city income tax for one paycheck = a year of this pay through the state's brackets / paychecks. This line is an estimate: payroll tables differ a little from the tax.
 - The app compares its stub with the real one. It flags a line that is off by more than $5 and gives a likely reason.
@@ -220,7 +269,7 @@ File: `app/js/math/taxview.js`.
 - It holds no tax rule. Every amount comes from the function in 4.2.
 - It lays the year out by the lines of Form 1040: wages (1a), adjustments (10), AGI (11), deduction (12), taxable income (15), tax (16), credits (19, 20, 27), total tax (24), tax taken from pay (25), refund (34) or amount owed (37).
 - It also shows the rate on the next dollar (the marginal rate), federal tax as a share of AGI, and the room left in the bracket.
-- "Next year" uses the 2026 brackets and limits, a full year of today's pay, and everyone one year older.
+- "Next year" uses the 2027 figures that are in the data (3.9), a full year of today's pay, and everyone one year older. A rule with no 2027 figure keeps its 2026 number. The screen lists the numbers next year runs on, each marked "2027" or "2026 rule". The marginal rate, the effective rate and the room left in the bracket use the 2027 bracket starts (single and joint).
 - The screen shows the list of what it does not count (section 7).
 
 ### 4.5 The FI number
@@ -579,7 +628,10 @@ The test names each one. It fails if one of them starts to agree and the list is
 - No alternative minimum tax, and no extra tax on investment income at high pay.
 - The new deductions for tips, overtime and car loan interest are not counted.
 - Tax taken from pay by a partner's job is not counted, unless the person adds it.
-- Next year's tax view uses the 2026 rules.
+- Next year's tax view uses the 2027 figures of 3.9 and the 2026 rule for everything else: the limit on state and local tax, the care and education credits, state and city tax, the premium credit's poverty lines, Medicare Part B.
+- Next year's Saver's Match is named with no amount: its income lines are not in the data.
+- The 2027 earnings limit for Social Security ($25,560) is not checked against the SSA page.
+- Married filing separately is not a filing status in the app, this year or next.
 - The New York household credit is not counted (limit A).
 - The limit on itemized deductions for very high New York income is not confirmed and not applied (limit B).
 - The Empire State child credit uses $500 a child. A child under 4 gets $1,000 in the law.
@@ -606,7 +658,7 @@ The test names each one. It fails if one of them starts to agree and the list is
 
 **Documents.**
 
-- The document reader reads text PDFs and CSV files only. It does not read photos or scans yet.
+- The document reader reads text PDFs, CSV files and photos. On a rough photo it misses about a third of the values, and marks the ones it is not sure of "Check this one" (`docs/PHOTO-PROOF.md`). It does not read 1099 forms.
 
 **Questions this pack raised.**
 
@@ -634,14 +686,14 @@ This appendix is a compact copy of `docs/BENCHMARK.md` (written 2026-12-26). Tha
 
 The SLAM column was filled by reading the code on branch `beta` on 2026-12-26.
 
-Count: 108 rows. 50 "has it". 35 "has it differently". 23 "missing".
+Count: 108 rows. 51 "has it". 35 "has it differently". 22 "missing".
 
 ### Gaps left
 
 Most useful first. Copied from `docs/BENCHMARK.md`.
 
-1. **Next year's tax rules.** The tax view's next year uses 2026 numbers, and there is no choice of future tax law. Needs the 2027 numbers in the data.
-2. **Photos and scans.** The document reader takes text PDFs and CSV only. No 1099. Later (`SPEC-DRIFT.md` F042, Parked).
+1. **Next year's tax rules.** The tax view's next year uses the 2027 figures that are in the data (3.9) and the 2026 rule for the rest, marked row by row. There is no choice of future tax law. Still needs the income lines of the Saver's Match, the 2027 state numbers, the 2027 limit on state and local tax, the care and education credits and the premium credit's 2027 poverty lines.
+2. **1099 forms.** The document reader takes a text PDF, a CSV or a photo of a pay stub, a W-2, a tax return or a statement. It has no 1099.
 3. **Medicare premium tiers by income.** Not counted, in the tax view or with Roth conversions.
 4. **Amount to pay during the year to avoid a penalty.** The paycheck page gives the refund or the amount owed only.
 5. **States other than New York.** One rate stands in for the state's brackets.
@@ -679,10 +731,10 @@ Not planned: a place that stores documents. A document is read in the browser an
 | Input: income | One-time money coming in (a windfall, an inheritance) | missing | Later: `SPEC-DRIFT.md` F210 (expected inheritance). |
 | Input: taxes | Filing status | has it | `filing` in `app/data/questions.json`; `app/js/math/tax.js`. |
 | Input: taxes | State of residence, for state tax | has it differently | Gap: New York (state and city) by its own brackets and credits. Any other state by one rate. `app/js/math/statetax.js`. |
-| Input: taxes | Bring in a federal return (Form 1040) as a PDF | has it differently | On purpose: the browser reads a text PDF, nothing is uploaded, and the person confirms every value. No scans yet. `app/js/math/docread.js`, screen `#/docs`. In the build now (not in the tree on 2026-12-26). |
-| Input: taxes | Bring in a W-2, a 1099 or a pay stub | has it differently | Gap: pay stub and W-2 as text PDFs only, no 1099 and no photo. `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Input: taxes | Bring in a federal return (Form 1040) as a PDF | has it differently | On purpose: the browser reads a text PDF, nothing is uploaded, and the person confirms every value. A photo of a pay stub, a W-2 or a statement is read on the device as well (`app/js/math/photoread.js`). `app/js/math/docread.js`, screen `#/docs`. |
+| Input: taxes | Bring in a W-2, a 1099 or a pay stub | has it differently | Gap: a pay stub and a W-2 as a text PDF or a photo, but no 1099. `app/js/math/docread.js`, `app/js/math/photoread.js`. |
 | Input: taxes | Deductions: the standard amount or an itemized list | has it | `app/js/math/tax.js` takes the larger one; `app/js/math/taxview.js` shows which. `SPEC-DRIFT.md` F039 still lists this as not built. |
-| Input: taxes | Choice of which future tax law to assume | missing | Gap: next year in the tax view uses the 2026 rules. The 2027 numbers are not in the data yet. |
+| Input: taxes | Choice of which future tax law to assume | missing | Gap: no choice of tax law. Next year in the tax view uses the 2027 figures that are in the data (3.9) and the 2026 rule for the rest. |
 | Input: spending | Living costs as one total | has it | `spend_total`; `app/js/math/guess.js`. |
 | Input: spending | A budget by category | has it | Five spending groups in `app/data/questions.json`; `app/js/math/safe.js`, `app/js/math/keep.js`. |
 | Input: spending | Spending after work stops, set apart from spending today | has it | `ret_spend`; everyday spending by age in `app/js/math/after.js`. |
@@ -726,7 +778,7 @@ Not planned: a place that stores documents. A document is read in the browser an
 | Output: net worth and cash flow | Budget next to real spending | has it | From the money log and bank files: `app/js/math/safe.js`, `app/js/math/actual.js`. |
 | Output: net worth and cash flow | Debt payoff schedule | has it | Month by month: `app/js/math/debt.js`; chart in `app/js/screens/charts.js`. |
 | Output: tax | The year's tax in the order of Form 1040 | has it | `app/js/math/taxview.js`, screen `#/taxview`. From the plan's own numbers, each line with its math. |
-| Output: tax | Reads an uploaded return, including scans | has it differently | On purpose: text PDFs only, read in the browser. No server and no AI calls in this run, so no scan reading. `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Output: tax | Reads an uploaded return, including scans | has it differently | On purpose: a text PDF is read in the browser, and a photo is read on the device. No server and no AI calls. The person confirms every value. `app/js/math/docread.js`, `app/js/math/photoread.js`. |
 | Output: tax | Room left in the tax bracket | has it | `app/js/math/taxview.js`; "bracket room" in `app/js/math/depth.js`. |
 | Output: tax | Marginal rate and effective rate | has it | `app/js/math/taxview.js`. |
 | Output: tax | What Roth conversions change, year by year | has it | The same plan with and without conversions: `tryConversions` in `app/js/math/retireplan.js`. The screen is in the build now. |
@@ -734,7 +786,7 @@ Not planned: a place that stores documents. A document is read in the browser an
 | Output: tax | Capital gains brackets and the 3.8% tax on investment income | has it differently | Gap: gains are taxed by their own lines after work stops (`app/js/math/tax.js`, `app/js/math/later.js`). The tax view has no gains lines and the 3.8% tax is not counted. |
 | Output: tax | State tax estimate | has it | `app/js/math/statetax.js`. New York in full; any other state by one rate (see the state row above). |
 | Output: tax | Amount to pay during the year to avoid a penalty | missing | Gap. `app/js/math/paycheck.js` gives the refund or the amount owed for the year, not the penalty-safe amount. |
-| Output: tax | Two tax years or two cases side by side | has it differently | Gap: this year and next year side by side (`taxYears` in `app/js/math/taxview.js`), but next year uses the 2026 rules. |
+| Output: tax | Two tax years or two cases side by side | has it differently | Gap: this year and next year side by side (`taxYears` in `app/js/math/taxview.js`), and next year uses the 2027 figures that are in the data (3.9), with the 2026 rule for the rest. |
 | Output: retirement | Random market runs | has it | 1,000 runs with a fixed seed: `app/js/math/retireplan.js`, on the MIT-licensed engine of Zack Williams in `game/vendor`. The screen is in the build now. |
 | Output: retirement | Replay of real market history | has it | Every stretch since 1871: `app/js/math/later.js`, `app/js/screens/later.js`, `app/data/history.json`. |
 | Output: retirement | Share of runs in which the money lasts | has it differently | On purpose: shown as a count, "X of 100 work", which reads plainer than a percent and carries no verdict. `app/js/math/retireplan.js`. |
@@ -765,7 +817,7 @@ Not planned: a place that stores documents. A document is read in the browser an
 | Output: documents | Reads estate documents | missing | Gap. |
 | Output: documents | Reads pay stubs | has it differently | Gap: a pay stub as a text PDF only (`app/js/math/docread.js`, in the build now (not in the tree on 2026-12-26)). A stub can also be typed in on `#/paycheck`. |
 | Output: documents | Leaves out Social Security and account numbers when it reads | has it differently | On purpose: nothing leaves the browser, so no server sees these numbers. Not checked here: whether `app/js/math/docread.js` drops them from what the plan keeps. |
-| Output: documents | A phone photo as the source | missing | Later: a later batch. `SPEC-DRIFT.md` F042 lists the pay stub or 1040 reader as Parked. |
+| Output: documents | A phone photo as the source | has it | Read on the device and never uploaded. `app/js/math/photoread.js`, `docs/PHOTO-PROOF.md`. |
 | Output: documents | The client can add documents alone | has it | The person adds files in their own browser: `app/js/screens/actual.js`, and screen `#/docs`. |
 | Output: linked data | Bank and investment accounts linked for live balances | has it differently | Gap: the person brings in bank and card files by hand (`app/js/math/actual.js`, `app/js/math/bankfile.js`). No live link. |
 | Output: linked data | Insurance carriers linked | missing | Gap. |

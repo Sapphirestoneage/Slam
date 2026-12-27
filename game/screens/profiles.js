@@ -48,6 +48,8 @@ function profSheet() {
   let h = profSheetBase();
   if (typeof profSheetAddon === "function") h = profSheetAddon(h); /* addon.js: the card for the add-ons */
   if (typeof profSheetFounding === "function") h = profSheetFounding(h); /* founding.js: the mark "Founding Tester" */
+  if (typeof profSheetTogether === "function")
+    h = profSheetTogether(h); /* twophones.js: the row "One plan, two phones" */
   return h;
 }
 function profSheetBase() {
@@ -96,6 +98,8 @@ function meTabPeople(h) {
     if (typeof mePeopleFair === "function") rows = mePeopleFair(rows); /* fair.js: the row "Sharing costs fairly" */
     if (typeof mePeopleKids === "function") rows = mePeopleKids(rows); /* kids.js: the row "Kids mode" */
     if (typeof mePeopleGuild === "function") rows = mePeopleGuild(rows); /* guild.js: the row "Your guild" */
+    if (typeof mePeopleTogether === "function")
+      rows = mePeopleTogether(rows); /* twophones.js: the row "One plan, two phones" */
     if (G.coach && n > 1) rows += `<button class="ghost wide slim" data-a="coach">See everyone on one screen</button>`;
     let set = `<div class="small">These people are:</div><div class="seg"><button class="${G.coach ? "" : "on"}" data-a="pmode" data-v="house">My household</button><button class="${G.coach ? "on" : ""}" data-a="pmode" data-v="coach">People I coach</button></div><div class="tiny muted">${G.coach ? "Each person's money stays separate. Nothing is added together." : "Money can be looked at together on Home once there are two or more."}</div>${G.coach ? "" : q("Who you combine money with", chipsRow("share", ["No one", "A partner", "More than one partner", "Family"], G.house.share, "gh"))}<button class="ghost wide slim" data-a="pname">Change my name</button>${n > 1 ? `<div class="small">Remove someone:</div><div class="chips">${G.chars.map((c, i) => `<button class="ghost slim" data-a="prm" data-v="${i}">Remove ${esc(c.name)}</button>`).join("")}</div>` : ""}`;
     if (typeof mePeopleHandoff === "function") set = mePeopleHandoff(set); /* moneylog.js: a person with a code */

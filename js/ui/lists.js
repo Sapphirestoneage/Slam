@@ -9,7 +9,7 @@ import { cardPickLink } from './cards-ui.js';
 import { libraryCardOf } from '../cardlib.js';
 import { creditMove } from '../math/cards.js';
 import { splitBlock, viewPart, viewLineAmount } from './staples.js';
-import { tapPick, openSource, recordList as S_recordList, popover as S_popover, closePop as S_closePop, moreBlock as S_moreBlock, secWrap as S_secWrap, fromButton, confirmBox, toast, button, warnTag, moneyText, value, amount, iconButton, moneyInput, pctInput, textInput, perPicker, perChip, nameInput, toggle, select, labelled, payoffCell, summaryStrip, whoPays, WHO, whoOf, hoursChip, park, parkProfile, metricCard, ownerToggle } from './staples.js';
+import { tapPick, openSource, recordList as S_recordList, popover as S_popover, closePop as S_closePop, moreBlock as S_moreBlock, secWrap as S_secWrap, fromButton, confirmBox, toast, button, warnTag, moneyText, value, amount, iconButton, moneyInput, pctInput, textInput, perPicker, perChip, nameInput, toggle, select, labelled, payoffCell, summaryStrip, whoPays, WHO, whoOf, hoursChip, park, parkGroup, parkButtons, parkProfile, metricCard, ownerToggle } from './staples.js';
 import { paidInFull } from '../completion.js';
 import { pct } from '../format.js';
 import { feeApr, promoPayoffOf } from '../math/debt.js';
@@ -415,6 +415,11 @@ function shareChip(ctx, r) {
 // F3: the coach's hassle score for Return on Hassle (hassle score over balance, highest first; answer 161).
 const hassle = (r, up) => labelled('Hassle 1 to 5', toggle(['1', '2', '3', '4', '5'], r.values.hassle ? String(r.values.hassle) : null, v => up({ hassle: v == null ? null : Number(v) }), { label: 'Hassle', clearable: true }), { note: 'For Return on Hassle: how much this debt nags, per dollar' });
 const yn3 = (v, on, label) => toggle(['Yes', 'No', 'Not sure'], v ?? null, on, { label });
+// BL.1 (SLAM-APP-ALL-1, sitting 3): Will get it on a field that is read off a statement or an app. It shows while the
+// box is empty (or while it is parked), so a filled box stays slim. The Homework list says where to look (js/homework.js).
+const blankBox = x => x === null || x === undefined || x === '';
+const lookUp = (ctx, r, f, has = !blankBox(r.values?.[f])) => { const l = park(ctx, r, f).later; return has && !l.on ? {} : { later: l }; };
+const lookUpGroup = (ctx, r, fs) => { const l = parkGroup(ctx, r, fs).later; return fs.every(f => !blankBox(r.values?.[f])) && !l.on ? {} : { later: l }; };
 function debtSecondary(ctx, r, up) {
   const g = ctx.gates();
   const v = r.values;
@@ -425,10 +430,10 @@ function debtSecondary(ctx, r, up) {
       carries ? labelled('Pay', toggle(['Minimum', 'Custom', 'In full'], choice, x => up({ payChoice: x }), { label: 'Pay' })) : labelled('Pay', h('span.computed', {}, 'In full each month')),
       choice === 'Custom' ? labelled('Custom $ a month', moneyInput(v.payment, x => up({ payment: x }), { hint: 'Add payment' })) : null, // R020
       carries ? labelled('0% promo: rate and end', h('span.row-line', { style: { gap: '6px', flexWrap: 'nowrap' } }, pctInput(v.promoApr, x => up({ promoApr: x }), { hint: 'e.g. 0' }),
-        textInput(v.promoEnd, x => up({ promoEnd: x }), { hint: 'YYYY-MM', width: 110 })), { note: promoPayoffOf(r, ctx.now())?.text ?? 'Warns 60 days before it ends' }) : null,
-      labelled('Due day', textInput(v.dueDay, x => up({ dueDay: x }), { hint: 'Add day', width: 96, key: `${r.id}:dueDay` }), { note: 'Shows on the cash flow calendar; a fixed line with no day sits on the 1st with a ? badge' }),
+        textInput(v.promoEnd, x => up({ promoEnd: x }), { hint: 'YYYY-MM', width: 110 })), { note: promoPayoffOf(r, ctx.now())?.text ?? 'Warns 60 days before it ends', ...lookUpGroup(ctx, r, ['promoApr', 'promoEnd']) }) : null,
+      labelled('Due day', textInput(v.dueDay, x => up({ dueDay: x }), { hint: 'Add day', width: 96, key: `${r.id}:dueDay` }), { note: 'Shows on the cash flow calendar; a fixed line with no day sits on the 1st with a ? badge', ...lookUp(ctx, r, 'dueDay') }),
       labelled('Statement closes on day', dayBox(v.statementDay, x => up({ statementDay: x })), { note: 'The balance reported to the bureaus', ...park(ctx, r, 'statementDay') }),
-      labelled('Credit limit', moneyInput(v.limit, x => up({ limit: x }), { hint: 'Add limit', key: `${r.id}:limit` }), { note: 'For utilization' }),
+      labelled('Credit limit', moneyInput(v.limit, x => up({ limit: x }), { hint: 'Add limit', key: `${r.id}:limit` }), { note: 'For utilization', ...lookUp(ctx, r, 'limit') }),
       labelled('Utilization', v.limit && v.balance != null ? h('span.computed', { title: 'Balance divided by limit' }, pct(v.balance / v.limit)) : h('span.muted', {}, 'Needs balance and limit'),
         { note: v.limit && v.balance / v.limit > 0.3 ? 'Over 30% can lower your score' : null }),
       labelled('Autopay', toggle(['On', 'Off'], v.autopay ?? null, x => up({ autopay: x }), { label: 'Autopay', clearable: true }), { note: v.autopay === 'Off' ? 'Turn it on for at least the minimum: one late payment hurts' : null, ...park(ctx, r, 'autopay') }),
@@ -441,8 +446,8 @@ function debtSecondary(ctx, r, up) {
   if (r.type === 'Student loan') {
     return [
       labelled('Federal or private', toggle(['Federal', 'Private'], v.federal ?? null, x => up({ federal: x }), { label: 'Federal or private', key: `${r.id}:federal` })),
-      applies('repaymentPlan', { g, r }) ? labelled('Repayment plan', tapPick(['Standard', 'Income-driven', 'Other'], v.plan ?? null, x => up({ plan: x }), { label: 'Repayment plan' })) : null,
-      labelled('Servicer', textInput(v.servicer, x => up({ servicer: x }), { hint: 'Add servicer', width: 170 })),
+      applies('repaymentPlan', { g, r }) ? labelled('Repayment plan', tapPick(['Standard', 'Income-driven', 'Other'], v.plan ?? null, x => up({ plan: x }), { label: 'Repayment plan' }), lookUp(ctx, r, 'plan')) : null,
+      labelled('Servicer', textInput(v.servicer, x => up({ servicer: x }), { hint: 'Add servicer', width: 170 }), lookUp(ctx, r, 'servicer')),
       stress(r, up), hassle(r, up)];
   }
   if (r.type === 'Car loan' || r.type === 'Mortgage') {
@@ -451,16 +456,16 @@ function debtSecondary(ctx, r, up) {
     return [
       labelled(`Linked ${kind.toLowerCase()}`, select(things.map(a => [a.id, a.name || kind]), r.linkedTo, x => up({ linkedTo: x }), { label: `Linked ${kind.toLowerCase()}`, hint: things.length ? `Pick the ${kind.toLowerCase()}` : `No ${kind.toLowerCase()} on Assets yet`, width: 190 }),
         { note: 'The same loan shows on the asset' }),
-      r.type === 'Car loan' ? labelled('Months left', textInput(v.monthsLeft, x => up({ monthsLeft: x === null ? null : Number(x) }), { hint: 'Add months', width: 130 }), { note: 'Checks the payoff date' })
-        : labelled('Fixed or adjustable', toggle(['Fixed', 'Adjustable'], v.rateType ?? null, x => up({ rateType: x }), { label: 'Fixed or adjustable' })),
-      r.type === 'Mortgage' ? labelled('Years left', textInput(v.yearsLeft, x => up({ yearsLeft: x === null ? null : Number(x) }), { hint: 'Add years', width: 100 })) : null,
+      r.type === 'Car loan' ? labelled('Months left', textInput(v.monthsLeft, x => up({ monthsLeft: x === null ? null : Number(x) }), { hint: 'Add months', width: 130 }), { note: 'Checks the payoff date', ...lookUp(ctx, r, 'monthsLeft') })
+        : labelled('Fixed or adjustable', toggle(['Fixed', 'Adjustable'], v.rateType ?? null, x => up({ rateType: x }), { label: 'Fixed or adjustable' }), lookUp(ctx, r, 'rateType')),
+      r.type === 'Mortgage' ? labelled('Years left', textInput(v.yearsLeft, x => up({ yearsLeft: x === null ? null : Number(x) }), { hint: 'Add years', width: 100 }), lookUp(ctx, r, 'yearsLeft')) : null,
       stress(r, up), hassle(r, up)];
   }
   // Any other debt: the fields unique to its type (Mockup: Debt › Any other debt).
   const unique = {
     Medical: () => labelled('In collections', yn3(v.collections, x => up({ collections: x }), 'In collections')),
     'Family or friend': () => labelled('Terms agreed', textInput(v.terms, x => up({ terms: x }), { hint: 'What was agreed', width: 260 })),
-    'Buy now, pay later': () => labelled('Payments left', textInput(v.paymentsLeft, x => up({ paymentsLeft: x === null ? null : Number(x) }), { hint: 'Add number', width: 110 })),
+    'Buy now, pay later': () => labelled('Payments left', textInput(v.paymentsLeft, x => up({ paymentsLeft: x === null ? null : Number(x) }), { hint: 'Add number', width: 110 }), lookUp(ctx, r, 'paymentsLeft')),
     'Payday or cash advance': () => {
       const apr = feeApr({ fee: v.fee ?? null, amount: v.balance ?? null, periodsPerYear: v.periods ?? null });
       return h('span.row-line', { style: { gap: '12px' } },
@@ -587,7 +592,7 @@ function debtTertiary(ctx, r, up) {
   const notes = labelled('Coach notes', textInput(r.privateNote, x => up({ privateNote: x }), { hint: 'Add a private note', width: 360 }));
   if (r.type === 'Credit card') {
     return [labelled('Opened', openedPicker(ctx, r), { note: 'Card age' }), // batch 11: two taps, no typing
-      labelled('Annual fee', moneyInput(v.annualFee, x => up({ annualFee: x }), { hint: 'Add fee' })),
+      labelled('Annual fee', moneyInput(v.annualFee, x => up({ annualFee: x }), { hint: 'Add fee' }), lookUp(ctx, r, 'annualFee')),
       labelled('Sign-up bonus: $, spend, by when', h('span.row-line', { style: { gap: '6px', flexWrap: 'wrap' } },
         moneyInput(v.bonus, x => up({ bonus: x }), { hint: 'Bonus' }), moneyInput(v.bonusSpend, x => up({ bonusSpend: x }), { hint: 'Spend' }),
         (() => { const d = h('input', { type: 'date', value: v.bonusBy || '', 'aria-label': 'Bonus by' }); d.onchange = () => up({ bonusBy: d.value || null }); return h(`label.field${v.bonusBy ? '.filled' : ''}`, { style: { width: '170px' } }, d); })())), notes]; // batch 13: a date picker, not typed YYYY-MM-DD
@@ -698,6 +703,7 @@ function timingRow(ctx, r, up) {
     h('p.timing-sentence', {}, h('strong', {}, r.amount != null ? money(r.amount) : isFaded(r) ? `${money(typicalOf(r))} typical` : 'No amount yet'), ' · ', timingWords(r)),
     chips(FREQS, t.freq, v => tap({ freq: v }), 'How often'),
     t.freq === 'month' || (t.freq === 'year' && t.month) ? dayChips : null,
+    t.freq === 'month' && lookUp(ctx, r, 'dueDay').later ? parkButtons(lookUp(ctx, r, 'dueDay'), 'due day') : null, // BL.1: the due day is on the bill; Will get it puts it on the homework list
     t.freq === 'week' ? chips(WEEKDAY_CHIPS, t.weekday, v => tap({ weekday: v }), 'Weekday', `${r.id}:weekday`) : null,
     t.freq === 'year' ? chips(MONTH_CHIPS, t.month, v => tap({ month: v }), 'Month', `${r.id}:monthDue`) : null,
     h('div.row-line', { style: { gap: '8px', flexWrap: 'wrap' } }, h('span.label.has-tip', { title: 'Same amount every time feeds the fixed floor: what you pay no matter what' }, 'Each time'),
@@ -722,7 +728,7 @@ function whoRow(ctx, r, up) {
       way === 'card' && cards.length > 1 ? select(cards.map(c => [c.id, c.name || 'Credit card']), cards.some(c => c.id === p) ? p : null, v => up({ paidWith: v }), { label: 'Which card', hint: 'Which card', width: 160 }) : null,
       way === 'card' && !cards.length ? h('span.muted.small', {}, 'No cards yet: add them under Debt') : null),
     top === 'Not for me' ? null : back ? h('div.row-line', { style: { gap: '8px' } }, h('span.label.has-tip', { title: 'By an employer, an HSA or FSA, or someone who pays you back. It comes off your share.' }, 'Paid back to you'),
-      moneyInput(r.values.reimbursed ?? null, x => up({ reimbursed: x }), { hint: `Per ${r.per}` }))
+      moneyInput(r.values.reimbursed ?? null, x => up({ reimbursed: x }), { hint: `Per ${r.per}` }), lookUp(ctx, r, 'reimbursed').later ? parkButtons(lookUp(ctx, r, 'reimbursed'), 'the amount paid back') : null)
       : h('button.link-btn', { type: 'button', onclick: () => { PANEL.back = r.id; ctx.refresh(); } }, '+ Someone pays me back'));
 }
 function startsInBox(r, up) {

@@ -2,12 +2,34 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=93cb3678';
-import { minimumOf, rateOf, afterRate, cardMin } from './picture.js?v=93cb3678';
+import { RULES } from './rules.js?v=0da269b2';
+import {
+  minimumOf,
+  rateOf,
+  afterRate,
+  cardMin,
+  toPay,
+  promoLeft,
+  isHeavy,
+  blankDebts,
+  blankAccounts,
+  leftOver,
+  val,
+} from './picture.js?v=0da269b2';
+import { money } from './fmt.js?v=0da269b2';
+import { ladder, retiredDraw } from './flow.js?v=0da269b2';
+// forecast.js reads this file too: each uses the other only inside a function, never while loading.
+import { walk, lifeChanges } from './forecast.js?v=0da269b2';
+/** @typedef {import('../types.js').Plan} Plan */
 
-// debts: [{ id, bal, rate, min }]. extra: a month. delay: months before the extra starts (filling little e first).
+// debts: [{ id, bal, rate, min }]. extra: a month (or a list, one amount for each month). delay: months before the
+// extra starts (filling little e first).
 // smallestFirst: the snowball order.
 // heavyOnly: the extra only goes to debts that pass that test (Eli's rule: the surplus goes to heavy debt first).
+/**
+ * @param {any[]} debts
+ * @param {{extra?: number | number[], delay?: number, heavyOnly?: any, smallestFirst?: boolean, maxMonths?: number}} [how]
+ */
 export function payoff(
   debts,
   { extra = 0, delay = 0, heavyOnly = null, smallestFirst = false, maxMonths = RULES.maxMonths } = {}
@@ -36,7 +58,7 @@ export function payoff(
   const owed = [list.reduce((t, d) => t + d.left, 0)]; // total owed after each month, for the payoff chart
   while (list.some(d => d.left > 0.005) && month < maxMonths) {
     month += 1;
-    let pool = month > delay ? extra : 0;
+    let pool = Array.isArray(extra) ? (extra[month - 1] ?? 0) : month > delay ? extra : 0;
     for (const d of list) if (d.left <= 0.005 && d.takesExtra) pool += d.pay;
     for (const d of list) {
       if (d.left <= 0.005) continue;
@@ -68,3 +90,73 @@ export function payoff(
     debts: list.map(({ id, doneAt, interest: i, rate }) => ({ id, doneAt, interest: i, rate })),
   };
 }
+
+// The one debt plan every screen shows. The standard order (the one a planner gives): the hub buffer and the starter
+// emergency fund first, then every dollar left over goes to high-interest debt, highest rate first, minimums on the
+// rest. A debt or a cash line with no amount: the order and every date wait (waits), and nothing is dated.
+/** @param {Plan} p */
+export function debtPlan(p, now = new Date()) {
+  const debts = toPay(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) }));
+  if (blankDebts(p).length || blankAccounts(p, ['cash']).length)
+    return { waits: true, months: null, interest: null, owed: [], debts: debts.map(d => ({ id: d.id, doneAt: null })) };
+  // The one walk through the months (forecast.js): a life change saved in the plan, such as time off, moves these dates.
+  const { open } = walk(p, { changes: lifeChanges(p, now), heavyGone: Infinity });
+  return payoff(debts, { extra: open, heavyOnly: isHeavy });
+}
+
+// Cash above the full emergency fund pays high-interest debt now, highest rate first. The usual order of a financial
+// plan: emergency fund, then debt at a high rate, and only then more into a savings account. null: nothing to say
+// (cash or a debt not known yet, cash that is the runway while no pay comes in, no such debt, no cash above the fund).
+// With `first` (the id of the debt the plan pays first) and its name: the words of that task.
+/** @param {Plan} p */
+export function cashToDebt(p, first = null, name = '') {
+  const ld = ladder(p);
+  if (ld.over == null || ld.hold || blankDebts(p).length) return null;
+  let rest = Math.floor(ld.over);
+  const pays = toPay(p)
+    .filter(d => isHeavy(d) && !d.rough && d.bal > 0)
+    .sort((a, b) => rateOf(b) - rateOf(a))
+    .map(d => {
+      const pay = Math.min(rest, d.bal);
+      rest -= pay;
+      return { id: d.id, pay, clears: pay >= d.bal };
+    })
+    .filter(x => x.pay > 0);
+  const one = pays.find(x => x.id === first);
+  if (!pays.length) return null;
+  return {
+    v: pays.reduce((s, x) => s + x.pay, 0),
+    over: Math.floor(ld.over),
+    pays,
+    clears: !!one?.clears,
+    title: !one
+      ? null
+      : one.clears
+        ? `Pay off the ${name} now, from cash above your full emergency fund`
+        : `Put ${money(one.pay)} of your cash on the ${name} now`,
+    why: !one
+      ? ''
+      : `You hold ${money(Math.floor(ld.over))} in cash above your full emergency fund, and this debt costs more than ` +
+        'cash earns. It comes before moving cash to a savings account. ',
+  };
+}
+
+// What money out of investments can cost on top, said and not counted.
+/** @param {Plan} p */
+export const drawTax = p =>
+  ' What comes out of investments can be taxed' +
+  (val(p, 'age') >= 60
+    ? '.'
+    : ', and an extra 10% may apply to retirement accounts before 59½. That is not counted here.');
+// No debt to pay extra on: only money that is left over can be invested.
+/** @param {Plan} p */
+export const noDebt = p => {
+  const left = leftOver(p).v;
+  return left > 0
+    ? 'You have no debts, so every spare dollar can go to investing.'
+    : retiredDraw(p)?.ok && left < 0
+      ? `You have no debts. ${money(-left)} a month comes out of your savings now, so there is no spare dollar to invest.`
+      : left < 0
+        ? `You have no debts. ${money(-left)} more goes out than comes in each month, so closing that gap comes first.`
+        : 'You have no debts to pay extra on.';
+};

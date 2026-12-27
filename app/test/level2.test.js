@@ -39,7 +39,7 @@ const base = () => ({
 });
 const keys = (p, l) => steps(p, data, l).map(s => s.key);
 
-test('Level 1 never shows Level 2 questions, and the round bubbles stay the same seven', () => {
+test('Level 1 never shows Level 2 questions, and the round bubbles stay the seven of the way in', () => {
   const p = base();
   assert.ok(!keys(p, 1).some(k => ['ret_spend', 'yearly', 'goal_kind'].includes(k)));
   assert.equal(roundMap(p, data, 'age').length, 7);
@@ -89,6 +89,7 @@ test('what you actually save, and a slow month', () => {
 
 test('a goal becomes a monthly amount and a move with a date', () => {
   const p = base();
+  p.accounts = [{ id: 'c', kind: 'checking', bal: 5000 }]; // the starter emergency fund comes before a goal
   Object.assign(p.a, { goal_kind: 'wedding', goal_amt: 24000, goal_when: 'y2' });
   const g = goalPlan(p, NOW);
   assert.deepEqual([g.monthly, g.months, g.fits], [1000, 24, true]);

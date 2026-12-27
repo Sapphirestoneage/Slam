@@ -30,17 +30,57 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 776. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 821. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (84)
+### December 2026: open (124)
 
 | # | What it is about |
 |---|---|
+| [820](docs/questions/2026-12.md#q820) | The app's last backlog rows: the calls made while building. |
+| [819](docs/questions/2026-12.md#q819) | SLAM-GAME-ALL-1, sitting 4 of the game (Dec 27 2026): what I chose, for your yes or no. |
+| [818](docs/questions/2026-12.md#q818) | SLAM-GAME-ALL-1, sitting 3 of the game (Dec 27 2026): what I chose, for your yes or no. |
+| [817](docs/questions/2026-12.md#q817) | SLAM-GAME-ALL-1, sittings 1 and 2 of the game (Dec 27 2026): what I chose, for your yes or no. |
+| [816](docs/questions/2026-12.md#q816) | From SLAM-APP-ALL-1, sitting 3 (the web app's rows, Dec 27): nine choices to confirm. (a) The Life Pyramid lens starts e |
+| [815](docs/questions/2026-12.md#q815) | The app fix round after the second tester's report (Dec 26): five choices to confirm. (a) A retired person who is alread |
+| [814](docs/questions/2026-12.md#q814) | From the app fix round (M9): the cautious-returns line is a clamp (it never reads sooner than the plan's own age). Shoul |
+| [813](docs/questions/2026-12.md#q813) | From the app fix round (M6): "A pension" is on every working client's missing list, so "N of M pieces in" drops by one u |
+| [812](docs/questions/2026-12.md#q812) | From the app fix round: a second bank file for the same month takes the place of the first. Replace, as now, or add to t |
+| [811](docs/questions/2026-12.md#q811) | From the app fix round (M17): should the plan count the smaller Social Security amount when work stops before 67 and the |
+| [810](docs/questions/2026-12.md#q810) | From the app fix round (docs/krug-app-all-1/SITTING-1.md, Fixes, M7): should the amount needed hold the years before Soc |
+| [809](docs/questions/2026-12.md#q809) | Sitting 2, Today's two (BL.13): the days in a row are read from the dates the plan already keeps, so nothing new is stor |
+| [808](docs/questions/2026-12.md#q808) | Sitting 2, the Google Sheets link: built in the web planner only, behind a switch that is off; ELI-TODO.md section 6 has |
+| [807](docs/questions/2026-12.md#q807) | Sitting 2, volunteer hours (BL.7): the hours are worth hours x the real hourly wage and are shown beside the money; coun |
+| [806](docs/questions/2026-12.md#q806) | Sitting 2, the Life simulator (spec F233 and F210): order is by Earlier and Later buttons, not by dragging; a home is ty |
+| [805](docs/questions/2026-12.md#q805) | Sitting 2, a pension in the web planner (spec F209): a pension that does not rise with prices is taken off the amount ne |
+| [804](docs/questions/2026-12.md#q804) | Sitting 2, itemizing (spec F039): one typed number, the total of Schedule A, federal only; the larger of it and the stan |
+| [803](docs/questions/2026-12.md#q803) | Sitting 2, the web planner's FI date: the FI card and every other screen read the simple path (M53), which counts no Soc |
+| [802](docs/questions/2026-12.md#q802) | Sitting 2 of SLAM-APP-ALL-1, the coach planner's own words: "big e", "little e", "heavy debt" and "cushion" are still on |
+| [801](docs/questions/2026-12.md#q801) | SLAM-APP-ALL-1, sitting 1 (Dec 27 2026): the one-page plan's "Once work stops" block, Ways to budget, and the spec rows. |
+| [800](docs/questions/2026-12.md#q800) | SLAM-ROADS-1 (Dec 26 2026): Take a picture and Pick a file open the documents page on that line. |
+| [799](docs/questions/2026-12.md#q799) | SLAM-ROADS-1 (Dec 26 2026): the screen count leaves out the graphs. |
+| [798](docs/questions/2026-12.md#q798) | SLAM-ROADS-1 (Dec 26 2026): a credit report number is saved as Close, not Exact. |
+| [797](docs/questions/2026-12.md#q797) | SLAM-ROADS-1 (Dec 26 2026): the credit report reader has never seen a real report. |
+| [796](docs/questions/2026-12.md#q796) | SLAM-ROADS-1 (Dec 26 2026): the Safety screen shows a will, a health care proxy and disability cover. |
+| [795](docs/questions/2026-12.md#q795) | SLAM-ROADS-1 (Dec 26 2026): what stayed on the way in though the five numbers do not need it. |
+| [794](docs/questions/2026-12.md#q794) | SLAM-ROADS-1 (Dec 26 2026): "Where do you live" and rent moved to the papers. |
+| [793](docs/questions/2026-12.md#q793) | SLAM-ROADS-1 (Dec 26 2026): the three danger questions share one screen. |
+| [792](docs/questions/2026-12.md#q792) | SLAM-ROADS-1 (Dec 26 2026): work-optional date at the first plan. |
+| [788](docs/questions/2026-12.md#q788) | SLAM-NIGHT-1, Task 1 (Dec 26 2026), blank balances: what I chose, for your yes or no. |
+| [785](docs/questions/2026-12.md#q785) | SLAM-PHOTO-1: the marks for pen ink, glare and a far or dim picture were tuned on drawn pictures only. Can a few real ph |
+| [784](docs/questions/2026-12.md#q784) | SLAM-PHOTO-1: a value from a picture is now "clear" only when the reading was sure, its place on the picture is clean an |
+| [783](docs/questions/2026-12.md#q783) | SLAM-PHOTO-1: after the fix of the picture reader the app's own code is over its limit of 32,000 lines (the run prints t |
+| [782](docs/questions/2026-12.md#q782) | INTAKE-1, the faster questions (Dec 26 2026). What I chose, for your yes or no. |
+| [781](docs/questions/2026-12.md#q781) | SLAM-PHOTO-1: the app page's policy now allows compiled code from this site (`'wasm-unsafe-eval'`) and a worker from thi |
+| [780](docs/questions/2026-12.md#q780) | SLAM-PHOTO-1: a picture of a bank or card statement gives its totals (start, in, out, end, last 4) and not its dated row |
+| [779](docs/questions/2026-12.md#q779) | SLAM-PHOTO-1: the limits for blurry, dark, glare and cut off were set on drawn pictures only. A soft picture made three  |
+| [778](docs/questions/2026-12.md#q778) | SLAM-PHOTO-1: a value the reader was less than 80 of 100 sure of is always a "Check this one" row, on top, even when the |
+| [777](docs/questions/2026-12.md#q777) | SLAM-PHOTO-1: in "Read it to me", Next keeps the number as Close, so it shows in the card's list with Yes and Change, th |
+| [776](docs/questions/2026-12.md#q776) | SLAM-PHOTO-1: the picture reader keeps 13 MB of files in the repository (`vendor/read`: the reading code twice, for newe |
 | [775](docs/questions/2026-12.md#q775) | PROOF-1 (Dec 26 2026): What if, work left. |
 | [774](docs/questions/2026-12.md#q774) | PROOF-1 (Dec 26 2026): what a kid costs. |
 | [773](docs/questions/2026-12.md#q773) | PROOF-1 (Dec 26 2026): a tuition calculator. |
@@ -139,10 +179,15 @@ Newest month first. The number opens the full text.
 | [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [680](docs/questions/2026-12.md#q680) | SLAM app, the overnight batch (39 pieces): what is live, what waits for you, and the calls I made (Dec 12 2026). |
 
-### December 2026: answered (16)
+### December 2026: answered (21)
 
 | # | What it is about |
 |---|---|
+| [791](docs/questions/2026-12.md#q791) | SLAM-NIGHT-1, after Eli's answers of Dec 26 2026 (built: Quiet Quitting FI and Coast FI as labels with the plain phrase  |
+| [790](docs/questions/2026-12.md#q790) | SLAM-NIGHT-1, Task 7 (Dec 26 2026), next year's tax view: what I chose, for your yes or no. |
+| [789](docs/questions/2026-12.md#q789) | SLAM-NIGHT-1, Tasks 2 to 5 (Dec 26 2026): what I chose, for your yes or no. |
+| [787](docs/questions/2026-12.md#q787) | SLAM-NIGHT-1, Task 8 (Dec 26 2026): the reference answers for windfall and rent or buy need four rules from you. |
+| [786](docs/questions/2026-12.md#q786) | SLAM-NIGHT-1, Task 6 (Dec 26 2026): on the wide road, Quiet Quitting FI is step 7 with "about age 44" and Coast FI is st |
 | [726](docs/questions/2026-12.md#q726) | SLAM-CLIENTS-1, the one-page plan (Dec 25 2026). What I chose, for your yes or no. |
 | [714](docs/questions/2026-12.md#q714) | SLAM-INVITE-3 (Dec 20 2026). (a) The game's own files still name play.stresslessaboutmoney.com (the QR data, the front d |
 | [713](docs/questions/2026-12.md#q713) | SLAM-INVITE-2 (Dec 20 2026). (a) The sent tips migration is not applied to the live database: the database tool asked fo |

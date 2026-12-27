@@ -81,7 +81,10 @@ for f in order:
         acts.setdefault(m.group(1), []).append(f)
 actmulti = {k: v for k, v in acts.items() if len(v) > 1}
 
-unused = sorted(k for k in decl if len(re.findall(r'(?<![\w$])' + re.escape(k) + r'(?![\w$])', allsrc)) == 1)
+# One pass over the source counts each whole name (the same count as one search for each name, which took minutes).
+from collections import Counter
+uses = Counter(re.findall(r'(?<![\w$])[A-Za-z_$][\w$]*', allsrc))
+unused = sorted(k for k in decl if uses[k] == 1)
 
 # A function with no caller can stay when a comment directly above it starts with "NO CALLER IN THIS REPOSITORY" and gives the reason.
 def kept_note(n):

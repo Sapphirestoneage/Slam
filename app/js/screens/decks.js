@@ -2,16 +2,17 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { terms } from '../terms.js?v=93cb3678';
-import { deck, eventOf, tick, quote } from '../math/decks.js?v=93cb3678';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=93cb3678';
-import { monthOf } from '../math/forecast.js?v=93cb3678';
-import { compare } from './outlook.js?v=93cb3678';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { terms } from '../terms.js?v=0da269b2';
+import { deck, eventOf, tick, quote, choose } from '../math/decks.js?v=0da269b2';
+import { toolsFor } from '../math/levels.js?v=0da269b2';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=0da269b2';
+import { monthOf } from '../math/forecast.js?v=0da269b2';
+import { compare } from './outlook.js?v=0da269b2';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=93cb3678')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=0da269b2')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
@@ -26,7 +27,13 @@ let goTo = () => {};
 // The amounts in a list of rows as bars, so the sizes can be seen. Rows that are not money are left out.
 export function graph(rows) {
   const bars = rows.map(([a, b]) => [a, /^-?\$[\d,]+$/.test(b) ? Number(b.replace(/[$,]/g, '')) : null]),
-    top = Math.max(...bars.map(x => Math.abs(x[1] ?? 0)));
+    top = Math.max(...bars.map(x => Math.abs(x[1] ?? 0))),
+    // An amount below zero: every bar starts at a zero line in the middle, left for below, right for above.
+    zero = bars.some(x => x[1] < 0),
+    bar = v => {
+      const w = Math.round((100 * Math.abs(v)) / top) / (zero ? 2 : 1);
+      return `width:${w}%${zero ? `;margin-left:${v < 0 ? 50 - w : 50}%` : ''}`;
+    };
   if (bars.filter(x => x[1] != null).length < 2 || !top) return null;
   return h(
     'div',
@@ -37,8 +44,8 @@ export function graph(rows) {
         : h(
             'div',
             {},
-            h('small', {}, a),
-            h('div', { class: 'fbar' }, h('i', { style: `width:${Math.round((100 * Math.abs(v)) / top)}%` }))
+            h('small', {}, zero ? `${a} (${v < 0 ? 'below' : 'above'} zero)` : a),
+            h('div', { class: `fbar${zero ? ' zero' : ''}` }, h('i', { style: bar(v) }))
           )
     )
   );
@@ -83,7 +90,9 @@ const numRow = (n, again) => {
           quote(
             pp,
             n.key,
-            box.value.trim() ? parseFloat(box.value.replace(/[$,%]/g, '')) / (n.f === 'pct' ? 100 : 1) : null
+            box.value.trim()
+              ? parseFloat(box.value.replace(/[$,%]/g, '')) / (n.f === 'pct' || n.f === 'share' ? 100 : 1)
+              : null
           ),
         again
       );
@@ -95,6 +104,38 @@ const numRow = (n, again) => {
     h('div', { class: 'row' }, box, btn('Use mine', use, 'ghost small'))
   );
 };
+
+// A choice on a slider: the card is worked out again when the thumb is let go.
+const slide = (t, set) => {
+  const [min, max, step] = t.range;
+  return h(
+    'div',
+    { class: 'whatif' },
+    h(
+      'label',
+      { class: 'slide' },
+      h('span', { class: 'srow' }, h('span', {}, t.label), h('strong', {}, t.show)),
+      h('input', { type: 'range', min, max, step, value: t.on, onchange: e => set(Number(e.target.value)) })
+    )
+  );
+};
+
+// One choice of a card: its name, and a chip for each answer.
+const picks = (t, set) =>
+  h(
+    'div',
+    { class: 'pre', role: 'group', 'aria-label': t.label },
+    t.range
+      ? slide(t, set)
+      : [
+          h('div', { class: 'label' }, t.label),
+          h(
+            'div',
+            { class: 'chips wrap' },
+            t.opts.map(([v, label]) => chip(label, null, t.on === v, () => set(v)))
+          ),
+        ]
+  );
 
 const OPEN = new Set(),
   keep = (k, e) => OPEN[e.target.open ? 'add' : 'delete'](k);
@@ -117,6 +158,7 @@ const card = (c, again, now, only = false) =>
         )
       : null,
     graph(c.rows),
+    c.taps.map(t => picks(t, v => quiet(pp => choose(pp, c.key, t, v, now), again))),
     c.nums.length
       ? h(
           'ul',
@@ -136,6 +178,9 @@ const card = (c, again, now, only = false) =>
             c.done ? 'ghost small' : 'primary small'
           )
         : null,
+      c.acts.map(a =>
+        btn(a.label, () => quiet(pp => choose(pp, c.key, a, a.v, now), again), a.soft ? 'ghost small' : 'primary small')
+      ),
       c.to ? door(c.to, c.go ?? 'Open', 'btn ghost small') : null,
       c.kind === 'event'
         ? btn(
@@ -160,7 +205,12 @@ export async function deckScreen(root, go, data, id, now = new Date()) {
   if (!d) return go('calc');
   goTo = go;
   const f = deck(store.get(), d, data, now, all),
-    again = () => deckScreen(root, go, data, id, now);
+    // A tap redraws the page where it is: it never jumps to the top.
+    again = async () => {
+      const y = window.scrollY;
+      await deckScreen(root, go, data, id, now);
+      window.scrollTo(0, y);
+    };
   let layer = null;
   mount(
     root,
@@ -180,24 +230,61 @@ export async function deckScreen(root, go, data, id, now = new Date()) {
   );
 }
 
+// A deck's one card, closed, inside another page (the four questions at the check-in). It fills in once the cards are read.
+export function deckCard(go, data, id, now = new Date()) {
+  const box = h('div');
+  const draw = async () => {
+    const all = await loadDecks(),
+      f = deck(
+        store.get(),
+        all.decks.find(d => d.id === id),
+        data,
+        now,
+        all
+      );
+    goTo = go;
+    box.replaceChildren(card(f.cards[0], draw, now));
+  };
+  draw();
+  return box;
+}
+
 // The library: every calculator, deck and tool, in its group.
 export async function library(go) {
   const [sims, all] = await Promise.all([loadSims(), loadDecks()]);
   goTo = go;
   const pick = (to, title, sub) => door(to, [h('span', {}, title), h('small', {}, sub)], 'chip');
-  return all.groups.map(g => {
-    const rows = [
-      ...sims.filter(s => s.group === g).map(s => pick(`sims/${s.id}`, s.title, s.sub)),
-      ...all.decks.filter(d => d.group === g).map(d => pick(`deck/${d.id}`, d.title, d.sub)),
-      ...all.links.filter(l => l[0] === g).map(l => pick(l[1], l[2], l[3])),
-    ];
-    return h(
-      'details',
-      { class: 'card fold', open: OPEN.has(g) ? true : null, ontoggle: e => keep(g, e) },
-      h('summary', {}, `${g}: ${rows.length} to try`),
-      h('div', { class: 'simlist' }, rows)
-    );
-  });
+  const every = [
+    ...sims.map(s => [s.group, `sims/${s.id}`, s.title, s.sub]),
+    ...all.decks.map(d => [d.group, `deck/${d.id}`, d.title, d.sub]),
+    ...all.links,
+  ];
+  const fit = toolsFor(store.get())
+    .map(to => every.find(x => x[1] === to))
+    .filter(Boolean);
+  return [
+    fit.length
+      ? h(
+          'section',
+          { class: 'card' },
+          h('h2', {}, 'Good ones for you right now'),
+          h(
+            'div',
+            { class: 'simlist' },
+            fit.map(([, ...x]) => pick(...x))
+          )
+        )
+      : null,
+    all.groups.map(g => {
+      const rows = every.filter(x => x[0] === g).map(([, ...x]) => pick(...x));
+      return h(
+        'details',
+        { class: 'card fold', open: OPEN.has(g) ? true : null, ontoggle: e => keep(g, e) },
+        h('summary', {}, `${g}: ${rows.length} to try`),
+        h('div', { class: 'simlist' }, rows)
+      );
+    }),
+  ];
 }
 
 // Main and the sims, side by side. A sim becomes Main with one tap, and Undo brings the old Main back.

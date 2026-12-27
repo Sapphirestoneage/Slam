@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { joy, joyLines, hourly } from '../js/math/joy.js';
+import { CLIENTS } from './clients.js';
 import { book, bookText } from '../js/math/book.js';
 import { afterWork } from '../js/math/later.js';
 import { forecast } from '../js/math/forecast.js';
@@ -143,6 +144,26 @@ test('the sheet: every live formula gives the number the app shows', () => {
   data.rows.find(r => r.label === 'Food').v = 700;
   assert.equal(at('spend'), spending(p).v + 200);
   assert.equal(at('left'), leftOver(p).v - 200);
+});
+
+test('the FI number in the sheet for a retired couple: one on Medicare, one not yet, is the app\u2019s own', () => {
+  // You 68, already on Medicare: those costs are in your spending. Your partner 60: theirs are added, from 65.
+  const both = structuredClone(CLIENTS.find(c => c.id === 'retired-couple').plan),
+    data = p => book(p, {}, NOW),
+    ages = p => forecast(p, NOW).hp.ages.length;
+  for (const [p_age, n] of [
+    [66, 0],
+    [60, 1],
+  ]) {
+    const p = { ...both, a: { ...both.a, age: 68, p_age } },
+      d = data(p),
+      value = reader(d);
+    assert.equal(ages(p), n);
+    for (const key of ['fihealth', 'fi']) {
+      const at = Number(d.cells[key].slice(1));
+      near(value(at), d.rows[at - 2].v, `${key} with a partner of ${p_age}`);
+    }
+  }
 });
 
 test('the sheet: inputs are plain, what a spreadsheet cannot follow is carried with a note', () => {
@@ -303,4 +324,11 @@ test('a file that is not a SLAM export changes nothing and says so; an untouched
   assert.equal(sheetDiff(p, null).ok, false);
   const clean = sheetDiff(p, await fileOf(p), {}, NOW);
   assert.deepEqual([clean.ok, clean.rows, clean.left], [true, [], []]);
+});
+
+test('the Google Sheets buttons: off in the repository, and the app names no Google host while they are', async () => {
+  const { sheetsOn, GOOGLE_POLICY } = await import('../../js/sheet/google.js');
+  if (sheetsOn()) return; // switched on by the owner: ELI-TODO.md section 6 says what the page's policy needs then
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const host of Object.values(GOOGLE_POLICY).flat()) assert.ok(!page.includes(host), host);
 });

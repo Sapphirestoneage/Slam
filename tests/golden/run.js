@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Runs each made-up household through the app's real math (app/js/math) and compares every number with the
-// answer worked out on its own in expected.js. Prints one table. Exits 1 when any row is FAIL.
+// answer worked out on its own in expected.js. Prints one table. Exits 1 when any row is FAIL. The rows marked TODO are
+// reference answers for features not built yet (reference.js): shown and counted, never a FAIL.
 // Usage: node tests/golden/run.js        (or: node tests/golden/run.js --json for the rows as JSON)
 import { readFileSync, readdirSync } from 'node:fs';
 import { expected } from './expected.js';
+import { REFERENCE, agrees } from './reference.js';
 import {
   takeHome,
   spending,
@@ -136,8 +138,33 @@ export function runAll() {
   return rows;
 }
 
+// Reference answers for features not built yet (reference.js). When a feature is built, add its function here under
+// the case id: it takes the case's inputs and returns the app's answer for each row, by the row's key. Until then
+// every row of the case is TODO: printed and counted, never a FAIL.
+export const BUILT = {};
+
+export function runReference() {
+  const rows = [];
+  for (const c of REFERENCE) {
+    const got = BUILT[c.id]?.(structuredClone(c.inputs));
+    for (const r of c.rows) {
+      const kind = typeof r.stated === 'string' || r.kind === 'exact' ? 'exact' : 'cash',
+        hand = agrees(r.kind, r.hand, r.stated) ? '' : `hand math says ${show(kind, r.hand)}`;
+      rows.push({
+        household: 'ref',
+        number: `${c.title}: ${r.key}`,
+        app: got ? show(kind, got[r.key]) : 'not built',
+        expected: kind === 'exact' ? String(r.stated) : show(kind, r.stated),
+        result: !got ? 'TODO' : agrees(r.kind, got[r.key], r.stated) ? 'PASS' : 'FAIL',
+        note: [got ? '' : `waiting for ${c.waitingFor}`, hand].filter(Boolean).join('; '),
+      });
+    }
+  }
+  return rows;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const rows = runAll();
+  const rows = [...runAll(), ...runReference()];
   if (process.argv.includes('--json')) console.log(JSON.stringify(rows, null, 1));
   else {
     const cols = ['household', 'number', 'app', 'expected', 'result'];
@@ -147,11 +174,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(width.map(w => '-'.repeat(w)).join('-|-'));
     for (const r of rows) console.log(line(r) + (r.note ? `  (${r.note})` : ''));
   }
-  const fails = rows.filter(r => r.result === 'FAIL').length,
-    judged = rows.filter(r => r.result === 'JUDGMENT').length;
+  const count = result => rows.filter(r => r.result === result).length,
+    fails = count('FAIL'),
+    judged = count('JUDGMENT'),
+    todo = count('TODO'),
+    checked = rows.length - todo;
   console.log(
-    `\n${rows.length} numbers checked: ${rows.length - fails - judged} PASS, ${fails} FAIL, ${judged} JUDGMENT ` +
-      '(two reasonable answers, waiting for Eli).'
+    `\n${checked} numbers checked: ${checked - fails - judged} PASS, ${fails} FAIL, ${judged} JUDGMENT ` +
+      `(two reasonable answers, waiting for Eli). ${todo} TODO (reference answers, the feature is not built yet).`
   );
   if (fails) {
     console.error(`\n*** ${fails} FAIL: the app and the hand math disagree. ***`);

@@ -153,10 +153,15 @@ const WB = [
   [
     "slam",
     "Session summary, plan report and FIRE dashboard",
-    "n",
-    null,
-    "Not ported. In the web app: Report, One-pager (the session summary, drafted for you), the Plan report, and Plan, FIRE.",
-    null,
+    "b",
+    () =>
+      WB_HAS("firedash") &&
+      typeof fireSheetRows === "function" &&
+      typeof sessionRecap === "function" &&
+      WB_FN("fxRead") &&
+      WB_FN("fxRecap"),
+    "Menu, FIRE dashboard and reports. The FIRE dashboard: one row for each year to the last year of your plan, the plain spreadsheet way, with the game's own FI number beside it. The session summary: what moved since the start of this visit and your next steps, as a draft to copy. The plan report: one page to print or save as a PDF. The rows and the summary are the web app's own math (core/firesheet.js is a copy of js/math/firesheet.js and js/math/recap.js).",
+    "firedash",
   ],
   ["in", "Subscription hunt from a statement", "b", () => WB_HAS("subs"), "", "subs"],
   ["in", "Log money in, out, debt payments and moves", "b", () => WB_HAS("flow") && WB_FN("applyFlow"), "", null],
@@ -191,7 +196,14 @@ const WB = [
     "Run CC-1, item 17. A small card names one place of Home in one line, and that place pulses. While the tour runs it is the only pulse. Home offers it one time, and the menu row Take the tour starts it again.",
     "tour",
   ],
-  ["in", "60-second find-your-era demo", "n", null, "Not built.", null],
+  [
+    "in",
+    "60-second find-your-era demo",
+    "b",
+    () => WB_FN("erIn") && WB_FN("erResult") && WB_FN("erNext"),
+    'The page game/era/. The row "Find your era in 60 seconds" below says what it does.',
+    null,
+  ],
   [
     "in",
     "Time to the first number, for the admin",
@@ -371,10 +383,15 @@ const WB = [
   [
     "plan",
     "Platform P&L: fees and payout timing by app",
-    "n",
-    null,
-    "In the web app (gigapps.html): each app's fee, when it pays out and the money still on its way, from the app's own help page (Uber, DoorDash, Upwork) or your taps. The game has no list of apps yet.",
-    null,
+    "b",
+    () =>
+      WB_HAS("gigapps") &&
+      WB_FN("gaRead") &&
+      WB_FN("gigPayoutsOf") &&
+      typeof GIG_PLATFORMS !== "undefined" &&
+      WB_HAS("gaadd"),
+    "Menu, Your apps: fees and payouts (also Working for yourself, More, Your apps). For each app: what it showed as earned, what it kept, when it pays, what reached your bank and how much can still be on its way. When an app pays comes from your own taps, or from the app's own help page with the day it was read (Uber, DoorDash, Upwork, read 2026-11-26). No typical figure is used. The math is the web app's (core/gigcore.js).",
+    "gigapps",
   ],
   [
     "plan",
@@ -565,7 +582,14 @@ const WB = [
     "Inside the multipliers board, with the finish line taxed and tax-free.",
     "mult",
   ],
-  ["plan", "Investments scored 1 to 5 on safety, access and taxes", "n", null, "Not built.", null],
+  [
+    "plan",
+    "Investments scored 1 to 5 on safety, access and taxes",
+    "b",
+    () => WB_HAS("places") && WB_FN("psOf") && typeof PS_SCALE !== "undefined",
+    "Menu, Safety, access and taxes. Each place your money sits, 1 to 5 on three things, each with its reason and what the account suits. The numbers are about the kind of account, made by hand from its rules, not about the player. There is no total. What is not answered yet has no number.",
+    "places",
+  ],
   [
     "plan",
     "One-way door notes on moves that are hard to undo",
@@ -746,7 +770,7 @@ const WB = [
     "Roth or traditional, account by account",
     "b",
     () => WB_HAS("ivroth") && WB_FN("ivRoth") && WB_FN("crRothTrad"),
-    "Federal + state marginal rate now next to an estimate for retirement, for each account with a choice, on the launch window's rule. City tax is in the web app only.",
+    "Federal + state marginal rate now next to an estimate for retirement, for each account with a choice, on the launch window's rule. City tax is not in these two rates: it is in Your tax view.",
     "ivroth",
   ],
   [
@@ -760,10 +784,10 @@ const WB = [
   [
     "plan",
     "City income tax in the tax view",
-    "n",
-    null,
-    "Not built. State tax is in. City tax (for example New York City) is not.",
-    null,
+    "b",
+    () => WB_FN("ctCalc") && WB_FN("ctAsk") && typeof ctStateTax === "function" && typeof CT_REF !== "undefined",
+    "Your tax view asks if your city taxes your pay. New York City comes from the city's own brackets in the reference data, on New York taxable income, with the web app's own function; Show the math says how far that source was checked. Any other city is your own rate on pay: the game has no rate on file for it and guesses none. The take-home pay and the average rate count it.",
+    "taxv",
   ],
   [
     "plan",
@@ -890,7 +914,7 @@ const WB = [
       WB_FN("cbLaterView") &&
       WB_HAS("cblaterdo") &&
       WB_HAS("cblaterset"),
-    "Batch B, phase 2c. A way of What it is / What it could be: a pension, and a home loan that is paid off. Up to three taps ask for them and write the game's own answers. A pension pays part of each year from 65; a payment that ends makes each year cost less from the age it ends. Partly: the pension starts at 65 until setup has your own age, and the value of the home itself (selling, a smaller home) is not counted.",
+    "Batch B, phase 2c. A way of What it is / What it could be: a pension, and a home loan that is paid off. Up to four taps ask for them and write the game's own answers. A pension pays part of each year from the age you tap; a payment that ends makes each year cost less from the age it ends. Partly: the value of the home itself (selling, a smaller home) is not counted.",
     "cb",
   ],
   [
@@ -1051,10 +1075,10 @@ const WB = [
   [
     "plan",
     "A second engine checking the math inside the game",
-    "n",
-    null,
-    "Not built in the game. The math is checked by a second engine outside it before each release.",
-    null,
+    "b",
+    () => WB_HAS("mathcheck") && WB_FN("vfyOf") && WB_FN("vfyPhases") && WB_FN("vfyReplay"),
+    "Menu, Check the math twice. Net worth, the retirement number, the coast number, the payoff of high-interest debt and the time until work is optional are worked out a second way with the player's own numbers. Both answers show side by side. What the second way cannot check is named with the reason. It checks the math, not the future.",
+    "mathcheck",
   ],
   ["feel", "Ten eras, from Digging Out to Legacy", "b", () => Array.isArray(ERAS) && ERAS.length === 10, "", null],
   [
@@ -1062,16 +1086,19 @@ const WB = [
     "Galaxy: the skills as a star map",
     "b",
     () => WB_HAS("galaxy") && WB_FN("starsLayout") && WB_FN("starsLanes") && WB_FN("drawSheetStars"),
-    "25 constellations that spiral out from you to the FI ring, 625 stars on one canvas. Bright is done, the next one pulses, gateway stars have a ring, and a tap on a star gives a button that opens its screen. The list stays the default.",
+    "50 constellations that spiral out from you to the FI ring, 750 stars on one canvas. Bright is done, the next one pulses, gateway stars have a ring, and a tap on a star gives a button that opens its screen. The list stays the default.",
     "galaxy",
   ],
   [
     "feel",
     "Skill trees",
-    "p",
-    () => !!window.SKILLS && Object.keys(window.SKILLS).length > 0,
-    () => Object.keys(window.SKILLS || {}).length + " trees so far. About 50 were talked about.",
-    null,
+    "b",
+    () =>
+      Object.keys(window.SKILLS || {}).length >= 50 && Object.keys(SKILLS_SHORT).length === 25 && WB_FN("treeShort"),
+    () =>
+      Object.keys(window.SKILLS || {}).length +
+      " trees with plain names. The first 25 have 25 steps each. The other 25 are short, with one step for each level, and each step opens the screen that does it. A short tree joins your path when you put it in focus.",
+    "galaxy",
   ],
   [
     "feel",
@@ -1081,7 +1108,7 @@ const WB = [
     () => {
       const k = cxCoverage();
       return (
-        CX_E.length + " links between the 25 tracks. " + k.n + " of " + k.tot + " skills open a screen that helps."
+        CX_E.length + " links between the 50 tracks. " + k.n + " of " + k.tot + " skills open a screen that helps."
       );
     },
     "connect",
@@ -1245,7 +1272,7 @@ const WB = [
     "feel",
     "Theme blends",
     "b",
-    () => WB_FN("tbBlend") && WB_FN("tbVO") && WB_FN("tbPick") && WB_HAS("tbmix"),
+    () => WB_FN("tbBlend") && WB_FN("tbVO") && WB_FN("trdPick") && WB_HAS("tbmix"),
     "One theme's look with another's voice, and now a second voice mixed in: praise and whispers from both, and the step names the first voice lacks from the second. Theme, Blend two themes.",
     "themes",
   ],
@@ -1351,10 +1378,10 @@ const WB = [
   [
     "who",
     "Money together as a household",
-    "p",
-    () => WB_HAS("pmode"),
-    "A household can look at money together on Home. One plan that two people both edit from their own phones is not built.",
-    null,
+    "b",
+    () => WB_HAS("pmode") && WB_FN("duoSync") && WB_FN("duoNoteLine") && WB_HAS("duouse") && WB_FN("homeTogetherNote"),
+    "A household can look at money together on Home. One plan that two people both change from their own phones: Menu, One plan, two phones. Each part of the plan (pay, spending, each list) is kept on its own, so two people who change two parts never write over each other. For one part the later change stays, the other phone says who changed it, and the earlier value is one tap away. With no connection the changes wait on the phone and go out after. The game side is built. Between accounts it waits on one database file (2026-12-27) that only the owner can run; until then the screen says that it waits.",
+    "duo",
   ],
   [
     "who",
@@ -1428,8 +1455,22 @@ const WB = [
     "Eight were built for the web app. The what-ifs are in Quick math. The rest are Key numbers.",
     "quick",
   ],
-  ["slam", "The 20 levels", "n", null, "Not ported. The game uses eras instead.", null],
-  ["slam", "Read my papers: a tax return, a W-2, a pay stub", "n", null, "Not ported. It lives in the web app.", null],
+  [
+    "slam",
+    "The 10 levels",
+    "b",
+    () => WB_HAS("levels") && WB_FN("wlOf") && WB_FN("rsRouteLevel") && typeof WEB_LEVELS !== "undefined",
+    "Menu, Your level. The game keeps its eras, and shows the web app's level next to the era (also on the card You are here). The web app has 10 levels: the same names, order and unlocks, copied by a tool. Where each level stands comes from what your game already knows. A level the game has no answer for asks one tap: a car, your health cover, the age work is optional, and between jobs when the next job starts.",
+    "levels",
+  ],
+  [
+    "slam",
+    "Read my papers: a tax return, a W-2, a pay stub",
+    "b",
+    () => WB_HAS("papers") && WB_FN("ppPicture") && WB_FN("ppGaps") && WB_FN("ppFile") && typeof PAPERS === "object",
+    "Menu, Read my papers. Pick a PDF file or type the lines of a pay stub, a W-2 or a Form 1040. The game says what the paper shows in plain numbers and where it does not match your plan, with both numbers and no verdict. The file is read on your device and never sent. Numbers are kept only after a tap, and a number of your plan changes only by its own tap. The reader and the math are the web app's (core/papers.js). A photo is not read here.",
+    "papers",
+  ],
   [
     "slam",
     "Before you sign: what a new loan really costs",
@@ -1457,9 +1498,14 @@ const WB = [
   [
     "slam",
     "Benefits cliff map",
-    "p",
-    () => WB_FN("bpHealthCliff") && WB_FN("bpCoverage"),
-    "The health part is in the game: on Benefits and health, Coverage, what a raise does to your health coverage, from the web app's own chain. Food help, the EITC and child care stay in the web app (New York and federal). Other states wait for their dated rules.",
+    "b",
+    () =>
+      WB_FN("bpHealthCliff") &&
+      typeof raiseOf === "function" &&
+      WB_FN("clRead") &&
+      WB_FN("clTab") &&
+      typeof CL_REF !== "undefined",
+    "Benefits and health, A raise (also in the Menu: A raise and your benefits). Where you stand on food help, the EITC, child care help and the children's coverage, and what a raise keeps after tax and after the benefits you tapped as yours, on the web app's own math. Child care help and the children's coverage are New York's; food help has New York's and New Jersey's own lines and the federal ones for every other state. Other states wait for their dated rules.",
     "benefits",
   ],
   [
@@ -1495,9 +1541,9 @@ const WB = [
   [
     "slam",
     "If the pay stopped: what to use first",
-    "p",
-    () => WB_HAS("ladder") && WB_FN("ldOf"),
-    "Your own money in order, and the rungs that cost extra. Unemployment pay, family help and tripwires are not in it yet.",
+    "b",
+    () => WB_HAS("ladder") && WB_FN("ldOf") && WB_FN("trLadderPart") && WB_FN("trTrips"),
+    "Fire drills, If the pay stopped. Your own money in order, the rungs that cost extra, then the same ladder with unemployment pay and help from family (your own numbers: the amount differs by state, so the game does not guess it) and the three tripwires with your plan B. The answers are shared with Break in case of emergency.",
     "ladder",
   ],
   [
@@ -1511,16 +1557,30 @@ const WB = [
   ["biz", "Career and city atlases", "n", null, "Not built. Waiting on public data files.", null],
   ["biz", "A way to pay for it", "n", null, "Not built, and not decided.", null],
   ["biz", "An app in the app stores", "n", null, "Not built. Today it runs as a page.", null],
-  ["plan", "Catch cards: the risk behind chasing extra return", "n", null, "From the multipliers talk.", null],
+  [
+    "plan",
+    "Catch cards: the risk behind chasing extra return",
+    "b",
+    () => WB_HAS("ccards") && WB_FN("ccOf") && typeof CC_CARDS !== "undefined",
+    "Menu, Catch cards (in Plans and what-ifs). Twelve well-known ways to reach for more return, each with what it offers, the risk it carries, one question to answer first and the tool that shows it on your numbers. On top: your high-interest debt and how long your cash lasts. Tap the ways you use or think about. No figure on a card and no verdict.",
+    "ccards",
+  ],
   [
     "plan",
     "Tax-path chains: one move that opens the next",
-    "n",
-    null,
-    "A home, then an exchange, then the next step, with the rule to know, follow and document.",
-    null,
+    "b",
+    () => WB_HAS("chains") && WB_FN("txcOf") && WB_FN("txcSource") && typeof TAX27 !== "undefined",
+    "Menu, Tax chains (next to Your tax view). Five short paths of federal tax rules for 2027: pre-tax pay first, a low-income year, birthdays that open room, a child on the return, working for yourself. Each link has the rule to know, how to follow it, the paper to keep, what it opens, and the source of each figure with the day it was checked. Your own income from Your tax view sits next to each line. It explains and moves no money.",
+    "chains",
   ],
-  ["plan", "Best case, likely, worst case on any plan", "n", null, "What if shows one line today.", null],
+  [
+    "plan",
+    "Best case, likely, worst case on any plan",
+    "b",
+    () => WB_HAS("range") && WB_FN("rgPlan") && WB_FN("rgMove") && WB_FN("movesSheetRange") && WB_FN("summaryRange"),
+    "Menu, Best case, likely, worst case. Your plan and each What if, run three times on the same month-by-month plan: with the plan's growth, with growth 2 points lower and with growth 2 points higher (you pick 1 to 4 points). Each line names its one assumption. The open move in What if and My plan on one page show the three lines too. A spread, not a forecast.",
+    "range",
+  ],
   [
     "plan",
     "Life event blocks you can stack: home, car, kid, job change, sabbatical, a move",
@@ -1627,22 +1687,52 @@ const WB = [
   [
     "plan",
     "The trade-off board: one move across money, time, stress and people",
-    "n",
-    null,
-    "Thirteen measures were drafted.",
-    null,
+    "b",
+    () => WB_HAS("tboard") && WB_FN("trdBoard") && WB_FN("movesSheetTrade") && typeof TRD_GROUPS !== "undefined",
+    "Menu, The trade-off board (or the button in an open move of What if). One move across thirteen measures: three of money from your numbers (left over each month, when work is optional, your next era or goal) and ten of time, stress and people that you tap, because only you know them. No score, no total, no color on an answer.",
+    "tboard",
   ],
   [
     "plan",
     "The pro-tier strategy library",
-    "n",
-    null,
-    "Drafted as notes. The figures need a fresh check before anything ships.",
-    null,
+    "b",
+    () =>
+      WB_HAS("prolib") &&
+      WB_FN("prOf") &&
+      typeof PR_LIST !== "undefined" &&
+      PR_LIST.every(s => s.rows.every(r => txcSource(r))),
+    () =>
+      "Menu, Strategy library (in Plans and what-ifs). " +
+      PR_LIST.length +
+      " bigger tax and account strategies: who each one fits, who it does not, the 2027 rule, the steps, what to watch, and the source of each figure with the day it was checked. " +
+      PR_WAIT.length +
+      " more wait, by name, with what is not checked yet. It is open to everyone: there is no paid tier.",
+    "prolib",
   ],
-  ["plan", "Advice that fits you now, and advice to unlearn", "n", null, "Not built.", null],
-  ["plan", "Start from one worry", "n", null, "The web app has a version. Not in the game.", null],
-  ["plan", "Risk guesses you write down, checked later: luck or skill", "n", null, "Not built.", null],
+  [
+    "plan",
+    "Advice that fits you now, and advice to unlearn",
+    "b",
+    () => WB_HAS("unlearn") && WB_FN("ulOf") && WB_FN("fwTranslate") && typeof FW_UNLEARN !== "undefined",
+    "Menu, Advice that fits you now (in Learn). The 14 well-known rules of the web app's list, each with the steps where it fits and the step where it stops fitting, next to your own step and era. The rule that stops fitting at your step is on top. Tap the rules you follow and the sheet says which fit your step. No verdict on a rule.",
+    "unlearn",
+  ],
+  [
+    "plan",
+    "Start from one worry",
+    "b",
+    () => WB_HAS("worry") && WB_FN("wrOf") && WB_FN("wrGo") && typeof WEB_WORRIES !== "undefined",
+    "Menu, Start from one worry. Tap the one thing on your mind (work, people or money: 26 worries, the web app's own list and words). The game opens the one screen that answers it and shows a few first steps to tick off. A tick changes no number of your plan.",
+    "worry",
+  ],
+  [
+    "plan",
+    "Risk guesses you write down, checked later: luck or skill",
+    "b",
+    () => WB_HAS("guesses") && WB_FN("guRecord") && WB_FN("guDue") && WB_FN("homeGuessNote"),
+    "Menu, Risk guesses (in Plans and what-ifs). Write a guess in your own words, say how sure you are (5 to 9 times of 10) and pick a day to check. On that day Home has one row and the sheet asks what happened. The record counts, for each level of how sure, how many happened of how many checked. Luck or skill on one guess is your own tap. No score.",
+    "guesses",
+  ],
   [
     "plan",
     "Mistake audit (opt-in): what a past money event cost, then and over time",
@@ -1675,10 +1765,38 @@ const WB = [
     "A letter to money, your earliest money memory, a shame inventory, finish these sentences, scarcity and abundance, your alter ego, a forgiveness letter, values and spending, the Enough exercise, your money autobiography; then Why journal, Little p purpose and who you are after work. The letter from your calm self is the first card. Typed or spoken. Me only unless you share one with your coach.",
     "exercises",
   ],
-  ["see", "A dashboard you can rearrange, with modes for who you are", "n", null, "Not built.", null],
-  ["see", "One number shown as a thermometer, a bucket or a bar", "n", null, "Not built.", null],
-  ["see", "Money weather: how it feels, Clear to Storm", "n", null, "Not built.", null],
-  ["see", "What you own next to what you owe, as a picture", "n", null, "Not built.", null],
+  [
+    "see",
+    "A dashboard you can rearrange, with modes for who you are",
+    "b",
+    () => WB_HAS("dash") && WB_HAS("arrmode") && WB_FN("arrOf") && WB_FN("homeArrange") && WB_FN("dashSheetCards"),
+    "Home, the button Arrange Home (or Menu, Rearrange Home). The cards under Your next win are a list: move a card up or down, hide it, or show one more, by taps. Five modes set the cards in one tap (The usual, New here, I like numbers, I go by how it feels, Basics first). The order is kept with each person. Your next win stays on top.",
+    "dash",
+  ],
+  [
+    "see",
+    "One number shown as a thermometer, a bucket or a bar",
+    "b",
+    () => WB_HAS("numshape") && WB_FN("shpOf") && WB_FN("shpSvg"),
+    "Menu, One number, three shapes (in My money), or its card on Home. Pick a number with a mark to reach (the emergency fund, the retirement number, or one of your goals) and a shape: a thermometer, a bucket or a bar. The shape fills to what is there, and the words say the mark and what is left. A number the game does not have shows the empty shape and the words not known yet.",
+    "numshape",
+  ],
+  [
+    "see",
+    "Money weather: how it feels, Clear to Storm",
+    "b",
+    () => WB_HAS("weather") && WB_FN("wxOf") && WB_FN("weatherScore") && typeof WEATHER_QUESTIONS !== "undefined",
+    "Menu, Money weather (in My money), or the card on Home. Six lines about the last two weeks, three answers each, by taps (the web app's own lines). After four answers: one of four words, Clear skies to Rough weather today, with what the clouds are made of in your own answers. Three numbers of your game sit next to the feeling. Each day's reading is kept. It describes and does not judge.",
+    "weather",
+  ],
+  [
+    "see",
+    "What you own next to what you owe, as a picture",
+    "b",
+    () => WB_HAS("ownowe") && WB_FN("ooOf") && WB_FN("ooPicture") && WB_FN("ledgSheetOwnOwe"),
+    "Menu, Own next to owe, or the button in the ledger. Two stacks on one scale: each account and the home on the left, each debt and the home loan on the right, with every number in words under it. The home counts here and not in the net worth of the other screens, and the screen says so.",
+    "ownowe",
+  ],
   [
     "feel",
     "The first $1,000 bonus hunt",
@@ -1751,7 +1869,14 @@ const WB = [
     "Roots: your saved check-ins, steps done, tracks finished and proof kept. The trunk: today. Branches: the years to work optional as you are, with $100 more a month, with 10% more of take-home, and after a year with no saving. Menu, My money.",
     "roots",
   ],
-  ["feel", "Small wins: the under-$100 fixes, batched", "n", null, "Not built.", null],
+  [
+    "feel",
+    "Small wins: the under-$100 fixes, batched",
+    "b",
+    () => WB_HAS("smallwins") && WB_FN("swOf") && WB_FN("swPick") && WB_HAS("fwwin"),
+    "Menu, Small wins: one sitting, or its card on Home. A short batch of the fixes of Quick wins, picked by what the game can see about you (your cover, your accounts, your debts, your work, your spending), each with the reason in your own answers and the tool that helps. Tick each one you do and tap what it saved, up to $100 a month each. The ticks are the same ones as Quick wins.",
+    "smallwins",
+  ],
   [
     "feel",
     "Where you think you rank, next to where you are",
@@ -1808,7 +1933,14 @@ const WB = [
     "Menu, Privacy: what is stored, where, who can see it. Share with my coach starts off, or on through a coach's invite. Delete my account removes the saved game and the copy on this device; the sign-in too after one database step that waits for Eli.",
     "tuprivacy",
   ],
-  ["who", "Each person signs in to their own account", "n", null, "Not built. It is the next thing planned.", null],
+  [
+    "who",
+    "Each person signs in to their own account",
+    "b",
+    () => WB_HAS("duo") && WB_FN("duoShare") && WB_FN("duoJoin") && WB_FN("duoGateLine") && WB_FN("profSheetTogether"),
+    "Menu, One plan, two phones (also in the list of people). A person of your game gets their own sign-in by an invite link that works one time: they make their own account on their own phone, and the plan opens there. A game with no account works as before. The game side is built. Between accounts it waits on one database file (2026-12-27) that only the owner can run; until then the screen says that it waits.",
+    "duo",
+  ],
   [
     "who",
     "Share by email and pick what each person sees",
@@ -1857,10 +1989,38 @@ const WB = [
     "A guild member who finished a whole skill track can offer to be asked about it. The others see who to ask on that track's steps and in the money date.",
     "guild",
   ],
-  ["slam", "A coach's session agenda and checklist", "n", null, "Not built. The coach view shows each person.", null],
-  ["slam", "A board of cards with a limit on how many are in play", "n", null, "Not built. Parked for later.", null],
-  ["slam", "Three career paths side by side", "n", null, "Built once as its own tool. Not in the game.", null],
-  ["slam", "Needs first: the life pyramid lens", "n", null, "Not built.", null],
+  [
+    "slam",
+    "A coach's session agenda and checklist",
+    "b",
+    () => WB_HAS("agenda") && WB_FN("agOf") && WB_FN("coachSheetAgenda"),
+    "Coach view, Open agenda next to each person, or Menu, Session agenda. An agenda for the next session, filled from that person's game, in the usual order of a coaching session: check in, look back, make one number real, one focus, one next step. A checklist of six lines to tick during the session. It ends with one agreed step and the date of the next session, and each closed session is kept. How money felt shows only when the player turned on Show diary to coach.",
+    "agenda",
+  ],
+  [
+    "slam",
+    "A board of cards with a limit on how many are in play",
+    "b",
+    () => WB_HAS("wipboard") && WB_FN("wipOf") && WB_FN("wipMove") && WB_FN("planTabWip"),
+    "Next Steps, The card board (or Menu, My money). The steps of Next Steps as cards in columns: In play, To do, Waiting on someone, Done. The player sets how many can be in play at one time (1 to 4, 3 to start). At the limit a new card moves in only after one is finished or put back. The cards are the steps of Next Steps, not a copy, so a move on one screen shows on the other.",
+    "wipboard",
+  ],
+  [
+    "slam",
+    "Three career paths side by side",
+    "b",
+    () => WB_HAS("career") && WB_FN("crgSide") && WB_HAS("crsidepick") && WB_FN("crCompare"),
+    "Menu, Career and education, Side by side. Three paths in three columns: the whole price, the raise after tax, the lifetime value and the days on your freedom date. You pick the three: a 4-year degree, trade school, a certificate, one skill, your own path, or staying as you are. Each pair says what differs the most. The math is the web app's career engine (core/career.js).",
+    "career",
+  ],
+  [
+    "slam",
+    "Needs first: the life pyramid lens",
+    "b",
+    () => WB_HAS("pyramid") && WB_FN("pyrOf") && WB_FN("lnPyramid") && typeof LN_PYRAMID !== "undefined",
+    "Menu, Needs first: your month as a pyramid (in My money), or its card on Home. A month of your spending on five levels: Basics at the base, then Safety, Belonging, Growth and Purpose. Move a kind of spending to the level it is for. It names the lowest level with nothing on it. The levels and the sum are the SLAM app's own lens. There is no right shape.",
+    "pyramid",
+  ],
   [
     "biz",
     "A profit engine for a one-person business: leads, capacity, price",

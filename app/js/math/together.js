@@ -3,12 +3,14 @@
 //  1. A file the coach started for you: it fills your blanks, and each filled answer asks "Is this right?".
 //  2. What the coach sees of someone who has not turned coach on (the people on a plan are in math/income.js).
 //  3. The read-only copy a share link shows: only what the person switched on is in it.
+//     And a card for one milestone, with no amount and no name on it.
 //  4. The changes the admin made to the questions, laid over the questions the app ships with.
-import { pathView, fourNumbers } from './today.js?v=93cb3678';
-import { thingsToDo } from './todo.js?v=93cb3678';
-import { milestones } from './life.js?v=93cb3678';
-import { realDebts } from './picture.js?v=93cb3678';
-import { money } from './fmt.js?v=93cb3678';
+import { pathView, fourNumbers } from './today.js?v=0da269b2';
+import { thingsToDo } from './todo.js?v=0da269b2';
+import { milestones } from './life.js?v=0da269b2';
+import { realDebts } from './picture.js?v=0da269b2';
+import { retiredDraw } from './flow.js?v=0da269b2';
+import { money } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LISTS = ['debts', 'accounts', 'sources', 'goals'];
@@ -95,6 +97,44 @@ export function shareView(p, show = {}, now = new Date()) {
   };
 }
 
+// The milestone cards: one for each step of the road that is reached, and one for the step the person is on. The words are
+// fixed here, so no balance, name, age or date can be on a card. The newest step comes first.
+const CARD = {
+  cover: 'My money in covers my money out', // living on savings after work has its own words (below)
+  littlee: 'I have a starter emergency fund',
+  match: 'I get the full match at work',
+  heavy: 'I have no high-interest debt',
+  bige: 'My full emergency fund is in place',
+  invest: 'I am saving enough to retire on time',
+  quiet: 'From here, any job will do for me',
+  coast: 'I could stop saving and still retire on time',
+  fi: 'Work is optional for me',
+};
+const LIVES = 'What I take from my savings is small enough to last';
+/** @param {Plan} p */
+export function shareCards(p, now = new Date()) {
+  const road = /** @type {any[]} */ (pathView(p, now)),
+    here = road.find(s => s.state === 'now'),
+    // Retired with more going out than coming in: what is true is that savings cover the rest, not that the month does.
+    lives = (retiredDraw(p)?.gap ?? 0) > 0,
+    now1 = { cover: 'Bringing in more than I spend', match: 'The full match at work' };
+  return [
+    ...road
+      .filter(s => s.state === 'done' && CARD[s.id])
+      .reverse()
+      .map(s => ({ id: s.id, top: 'Reached', words: lives && s.id === 'cover' ? LIVES : CARD[s.id] })),
+    ...(here
+      ? [
+          {
+            id: 'now',
+            top: 'Working on it',
+            words: now1[here.id] ?? here.sub ?? here.name.replace(/ \(.*\)/, ''),
+          },
+        ]
+      : []),
+  ];
+}
+
 // 4. The questions with the admin's changes laid over them, oldest first; a change that was undone is left out.
 //    A change may set the wording, the help text, the short label, a typical value and when the question shows, and
 //    may move the question ("after": the id it now follows, or "" for first in its round). A change to an id the app
@@ -127,6 +167,9 @@ export function applyEdits(data, edits = []) {
     for (const f of FIELDS) if (f in e.change) e.change[f] == null ? delete q[f] : (q[f] = e.change[f]);
     if (typeof e.change.after === 'string') {
       qs.splice(qs.indexOf(q), 1);
+      // Behind a question of another part, it moves to that part: the parts are asked in order (flow.js).
+      const lead = e.change.after && qs.find(x => x.id === e.change.after);
+      if (lead && (lead.level ?? 1) === (q.level ?? 1)) q.round = lead.round;
       const at = e.change.after
         ? qs.findIndex(x => x.id === e.change.after) + 1
         : qs.findIndex(x => x.round === q.round);

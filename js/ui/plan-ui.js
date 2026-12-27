@@ -8,6 +8,11 @@ import { goalsCompletion } from '../completion.js';
 import { h, clear, icon } from './dom.js';
 import { simpleMath } from '../math/simple.js';
 import * as S from './staples.js';
+import { socialSecurityChange, pensionChange, topAges } from '../lifetime/goals.js'; // specs F222 and F209, on the lifetime engine
+import { lcSsWords, lcPensionWords, lcTopLine } from '../math/lifechange.js';
+import { historyData } from './history-data.js';
+import { pensionOf, pensionWords } from '../math/pension.js'; // spec F209
+import { lifeSimSection } from './lifesim-ui.js'; // spec F233 and F210: the life simulator
 import { enoughSection } from './enough-ui.js';
 import { curveSection, richSection } from './joy-ui.js'; // run Finish everything partly built, Part 8
 import { recalcParts } from './recalc-ui.js';
@@ -23,6 +28,7 @@ import { moneyAsTime } from '../math/fi.js';
 import { compareOf, proposedOf, setProposed, clearProposed, makeProposedThePlan } from '../math/proposed.js';
 import { confidenceOf } from '../program.js';
 import { addMonths, ymOf, monthName, dateOf, monthsBetween } from '../month.js';
+import { goalFundSection } from './goalfund-ui.js'; // BL.4: a purpose tag on an account funds the goal of its name
 import { winSources } from './spending-ui.js';
 import { money, pct } from '../format.js';
 import { yearItems, usualDates, sinkingOf, takingOver } from '../year.js';
@@ -106,7 +112,7 @@ export function goalsScreen(app, ctx) {
   const reveal = PUI.reveal;
   const top = h('div', {}, goalsTop(app, ctx, { reveal }));
   ctx.onRefresh(() => S.keepPlace(() => clear(top, goalsTop(app, ctx))));
-  return [head('Goals', 'FI target, assumptions, milestones', S.live(ctx, () => fillCounter(app, goalsCompletion(ctx)) ?? h('span'))), S.live(ctx, () => gapCard(app, ctx, ctx.metrics(), { where: 'goals' }) ?? h('span')), affordSection(app, ctx), top, S.live(ctx, () => goalChipSuggestions(ctx)), S.recordList(ctx, { ...milestoneList(), open: false })]; // batch 14: X of Y filled in the head; batch 13: milestones start closed
+  return [head('Goals', 'FI target, assumptions, milestones', S.live(ctx, () => fillCounter(app, goalsCompletion(ctx)) ?? h('span'))), S.live(ctx, () => gapCard(app, ctx, ctx.metrics(), { where: 'goals' }) ?? h('span')), affordSection(app, ctx), top, S.live(ctx, () => goalChipSuggestions(ctx)), S.recordList(ctx, { ...milestoneList(), open: false }), goalFundSection(app, ctx)]; // batch 14: X of Y filled in the head; batch 13: milestones start closed
 }
 // Batch 10 (item 4): the goal chips from About you › Why now that match a Plan goal or FOO step, each with Add. The
 // coach confirms; nothing is added on its own. Not now sets one aside for this client.
@@ -123,6 +129,19 @@ function goalChipSuggestions(ctx) {
         : S.button('Add', { size: 'small', iconName: 'plus', kind: 'primary', onClick: () => { ctx.store.add('milestone', { name: g.name, values: { mode: g.type === 'Custom' ? 'date' : 'when' } }, { type: g.type }); S.toast(`${g.name} added to the milestones.`, { undo: () => ctx.store.undo() }); } }),
       S.button('Not now', { size: 'small', onClick: () => ctx.store.setDoc('profile', { goalSuggest: [...(p.goalSuggest || []), g.chip] }) }))))), 'goals:why-now', { summary: `${list.length} to add` });
 }
+// Under the date at the top: which rule its age follows, and the two ages of the Lifetime plan by name (question 803 keeps
+// the date itself as it is). The rule is there at once; the two ages take a moment (every stretch of market history is
+// run), so they are worked out after the screen is drawn, and once for each change of the file.
+let topKept = { key: null, ages: null };
+function topRuleLine(ctx, m, top) {
+  const doc = ctx.store.doc, key = `${doc.id}|${doc._rev}|${doc.updatedAt}|${ctx.store.version ?? ''}`, el = h('div.small.fi-rule', { 'aria-live': 'polite' });
+  const say = ages => { el.textContent = lcTopLine({ top, ...(ages || {}) }) ?? ''; };
+  say(topKept.key === key ? topKept.ages : null);
+  if (topKept.key !== key) historyData().then(hist => setTimeout(() => { if (!el.isConnected) return;
+    let ages = null; try { ages = topAges(doc, ctx.ref, m, hist, { now: ctx.now() }); } catch { ages = null; }
+    topKept = { key, ages }; say(ages); }, 0));
+  return el;
+}
 function goalsTop(app, ctx, { reveal = false } = {}) {
   const m = ctx.metrics();
   const a = ctx.store.doc.assumptions;
@@ -132,6 +151,8 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
   const solve = solveFor(m, fiAge);
   const fiWhen = m.monthsToFi.value;
   const gate = fiGate(ctx);
+  // What the date at the top is, for the lines that give an age by another rule (js/math/lifechange.js lcBasis).
+  const topDate = gate.unlocked && fiWhen != null ? { rate: m.inputs.withdrawalRate, age: ageAt(m, fiWhen) } : null;
   const inflation = a.inflation ?? ref.presets.inflation.default;
   const nominal = (ctx.store.doc.settings.dollars || 'real') === 'nominal';
   const left = h('div.stack', { style: { gap: '12px' } },
@@ -143,6 +164,7 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
       // Batch 41 (M9R): the likely month is the big one; the range is one quiet line under it.
       gate.unlocked && fiWhen != null ? rangeLine(ctx, 'fi') : null,
       gate.unlocked && fiWhen != null ? h('span.muted', {}, `${ageAt(m, fiWhen) != null ? `At ${ageAt(m, fiWhen)} · ` : ''}${fiWordsOf(m, null, { now: ctx.now() }).years}`) : null,
+      topDate && !m.inputs.stoppedWork ? topRuleLine(ctx, m, topDate) : null,
       gate.unlocked ? investingLine(ctx, m) : null,
       changesLines(ctx, m)),
     h('div', {}, h('span.label', {}, nominal ? 'FI number, in future dollars' : 'FI number'), h('div', { style: { fontSize: '1.5rem', fontWeight: 700 } }, m.fiNumber.value != null ? (nominal && fiWhen != null
@@ -175,9 +197,32 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
       h('div.preset-row', {}, h('span.label', {}, 'Worth doing'), S.toggle([1, 2, 4, 8].map(v => [v, `${v} ${v === 1 ? 'hour' : 'hours'}`]), a.materialHours ?? RULES.materialHours, v => setA({ materialHours: v }), { label: 'Worth doing: hours at your real hourly wage' }),
         S.toggle([50, 100, 250, 500].map(v => [v, `at least $${v}`]), a.materialFloor ?? RULES.materialFloor, v => setA({ materialFloor: v }), { label: 'Worth doing: never under' }),
         h('span.muted.small', {}, 'A fix counts when it saves more a year than this much of your time is worth')),
-      h('div.preset-row', {}, h('span.label', {}, 'Social Security'), S.tapPick(['Full scheduled', 'Reduced %', 'None'], a.socialSecurity ?? null, v => setA({ socialSecurity: v }), { label: 'Social Security' })),
+      h('div.preset-row', {}, h('span.label', {}, 'Social Security'), S.tapPick(['Full scheduled', 'Reduced %', 'None'], a.socialSecurity ?? 'Full scheduled', v => setA({ socialSecurity: v }), { label: 'Social Security', clearable: false }),
+        a.socialSecurity ? null : h('span.tag.plain.ss-default', {}, 'Full scheduled is used until you pick'), // tester's N11: the chip of what the math uses is lit
+        ref.socialSecurity?.trustFund ? h('span.muted.small', {}, `Full scheduled: benefits as the law sets them. Reduced: ${Math.round(ref.socialSecurity.trustFund.payable * 100)}% of them from ${ref.socialSecurity.trustFund.year}, the Trustees' 2026 estimate if nothing changes. None: left out.`) : null),
+      // Spec F222: what the answer changes, said on the row. The lifetime engine (M9U) run once for each answer, on the
+      // same input the Lifetime plan uses (js/lifetime/goals.js), in whole years. Built only while this block is open.
+      (() => { let C = null; try { C = socialSecurityChange(ctx.store.doc, ref, m, { now: ctx.now() }); } catch { C = null; }
+        if (!C) return null;
+        if (!C.ready) return h('div.small.ss-changes', {}, 'To see what each answer changes: ', S.needLinks(ctx, C.needs));
+        const W = lcSsWords(C, v => money(Math.round(v)), { top: topDate });
+        return h('div.nudge.ss-changes', { 'aria-live': 'polite' }, h('strong', {}, W.lead), W.basis ? h('div.muted.small.ss-card-note', {}, W.basis) : null, C.left ? h('div.small.ss-left', {}, C.left) : null,
+          W.rows.length ? S.moreBlock('goals:ss:each', () => h('div.stack.small', { style: { gap: '4px' } }, W.rows.map(r => h('span', { style: r.picked ? { fontWeight: 700 } : null }, r.text)), W.math.map(t => h('span.muted', {}, t)), C.notes.map(t => h('span.muted', {}, t))), { label: 'All three answers, and the math' }) : null); })(),
+      // Spec F209: a pension the client expects. Their own number from the pension statement; the lifetime engine
+      // counts it as income for life from its start age (js/math/pension.js, the same rule as the SLAM app).
+      h('div.preset-row.pension-row', {}, h('span.label', {}, 'Pension'), S.moneyInput(a.pensionMonthly ?? null, v => setA({ pensionMonthly: v }), { hint: 'A month', key: 'g:pension', width: 120 }),
+        h('span.muted.small', {}, 'from age'), S.textInput(a.pensionStartAge ?? null, v => setA({ pensionStartAge: v === null || !Number.isFinite(Number(v)) ? null : Number(v) }), { hint: String(ref.defaults.retireAge), width: 70, label: 'Pension start age' }),
+        h('span.muted.small', {}, 'Rises with prices?'), S.tapPick(['Yes', 'No'], a.pensionRises ?? null, v => setA({ pensionRises: v }), { label: 'Does the pension rise with prices?' }),
+        h('span.muted.small', {}, 'A month, from your pension statement. No or no answer on prices: it stays the same, so it buys less each year. Blank: no pension.')),
+      (() => { const w = pensionWords(pensionOf(a, a.inflation ?? ref.presets.inflation.default), v => money(Math.round(v)), { defaultAge: ref.defaults.retireAge, toAge: a.lifeExpectancy ?? ref.defaults.lifeExpectancy, age: m.inputs.age }); if (!w) return null;
+        // What it changes: the same plan without it and with it, on the Social Security answer above.
+        let P = null; try { P = pensionChange(ctx.store.doc, ref, m, { now: ctx.now() }); } catch { P = null; }
+        const ch = P?.ready ? lcPensionWords(P, v => money(Math.round(v)), { top: topDate }) : null;
+        return h('div.nudge.pension-line', { 'aria-live': 'polite' }, w.text, ch ? h('strong.pension-change', { style: { display: 'block', marginTop: '4px' } }, ch.text) : null,
+          P && !P.ready ? h('div.small', {}, 'To see what it changes: ', S.needLinks(ctx, P.needs)) : null, ch ? h('div.muted.small', {}, ch.basis) : null, P?.left ? h('div.small', {}, P.left) : null,
+          S.moreBlock('goals:pension:math', () => h('div.stack.small', { style: { gap: '4px' } }, [...w.math, ...(ch?.math ?? []), ...(P?.notes ?? [])].map(t => h('span', {}, t))), { label: 'Show the math' })); })(),
       // Batch 48 (QUESTIONS 357, 360): the Lender's view reads this client's mortgage rate and taxes-and-insurance share.
-      lenderTermsControls(ctx)), { label: 'More: inflation, life expectancy, worth doing, Social Security, mortgage rate' }));
+      lenderTermsControls(ctx)), { label: 'More: inflation, life expectancy, worth doing, Social Security, pension, mortgage rate' }));
   const fiCard = h('div.card.fi-card', { style: { marginBottom: '16px' } }, left, right);
   // Batch 13 (item 1): the FI date and its assumptions are the core (open); the big deals, the FI ladder and the
   // outsource lens are caret sections, closed, each with its one line.
@@ -188,7 +233,8 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
   const dests = destinationSections(ctx, m, gate); // run of Nov 25 2026: the destination views, the stress table, the pod
   const enough = enoughSection(ctx); // run Not built, groups 1 to 5, Part 3: Enough and room for error (Housel)
   const curve = curveSection(ctx), rich = richSection(ctx); // run Finish everything partly built, Part 8: the fulfillment curve, the rich-life list
-  return reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, enough, curve, rich, ...dests, lens];
+  const sim = lifeSimSection(ctx, { top: topDate }); // spec F233: life events on the lifetime engine
+  return (reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, sim, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, sim, enough, curve, rich, ...dests, lens]).filter(Boolean);
 }
 
 // Batch 15, items 6 and 13: the known changes ahead, one line each ("Benefits end Jan 2027: your month changes by
@@ -261,6 +307,7 @@ function ladderCard(ctx, m, gate = { unlocked: true }) {
 function milestoneList() {
   return {
     kind: 'milestone', area: 'goals', title: 'Milestones', thing: { one: 'milestone', plural: 'milestones' },
+    doneWord: 'named', // what the count counts here (the row's name): "1 of 1 done" read as a goal reached while it was 40% funded (sitting 3, minor 7)
     filter: r => r.kind === 'milestone',
     picker: ctx => ({ top: ['Coast FI', 'Regular FI', 'Debt free', 'Lean FI'], other: ctx.store.doc.session?.community ? [...MILESTONES, TUITION_GOAL, YESHIVA_GOAL] : MILESTONES }),
     newValues: type => ({ name: type === 'Custom' ? null : type, values: { mode: type === 'Custom' || type === TUITION_GOAL || type === YESHIVA_GOAL ? 'date' : 'when' } }),

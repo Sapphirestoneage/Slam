@@ -1,36 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=93cb3678';
-import { forecast } from './forecast.js?v=93cb3678';
-import { outlook, debtDates } from './outlook.js?v=93cb3678';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=93cb3678';
-import {
-  littleE,
-  bigE,
-  leftOver,
-  spending,
-  minimums,
-  toPay,
-  isHeavy,
-  val,
-  netWorth,
-  blankDebts,
-  blankSay,
-} from './picture.js?v=93cb3678';
-import { ladder, retiredDraw } from './flow.js?v=93cb3678';
-import { safeToSpend, nextGoal } from './safe.js?v=93cb3678';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=93cb3678';
-import { candidates, debtPlan } from './moves.js?v=93cb3678';
-import { DEBT_KINDS, RULES } from './rules.js?v=93cb3678';
-import { drawTile } from './retired.js?v=93cb3678';
-import { netWorthPath } from './live.js?v=93cb3678';
+import { path, currentStep } from './path.js?v=0da269b2';
+import { forecast } from './forecast.js?v=0da269b2';
+import { outlook, debtDates } from './outlook.js?v=0da269b2';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=0da269b2';
+import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=0da269b2';
+import { notCounted, gapFirst } from './waits.js?v=0da269b2';
+import { ladder, retiredDraw } from './flow.js?v=0da269b2';
+import { safeToSpend, nextGoal } from './safe.js?v=0da269b2';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=0da269b2';
+import { candidates, debtPlan } from './moves.js?v=0da269b2';
+import { DEBT_KINDS, RULES } from './rules.js?v=0da269b2';
+import { drawTile } from './retired.js?v=0da269b2';
+import { netWorthPath } from './live.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
+const SHORT = 'The month is short right now';
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
 export const HAVE = {
   cover: 'Your month is covered.',
-  littlee: 'Small surprises are covered.',
+  littlee: 'Your starter emergency fund is full.',
   match: 'You get every free dollar from work.',
   heavy: 'You carry no high-interest debt.',
   bige: 'A hard season is covered.',
@@ -85,13 +75,17 @@ export function pathView(p, now = new Date()) {
   const heavy = toPay(p)
     .filter(isHeavy)
     .reduce((sum, d) => sum + (d.bal ?? 0), 0);
+  // A blank line is not zero: a step that reads one shows no amount and no date, only what it needs.
+  const nc = notCounted(p),
+    READS = { littlee: 'starter', heavy: 'paid', bige: 'full', invest: 'invested', quiet: 'fi', coast: 'fi', fi: 'fi' };
   const inMonths = m => (m == null ? null : addMonths(now, m));
   const yearsLeft = age => Math.max(0, ret.stop - age);
-  // Quiet Quitting and Coast FI are numbers that move with your age: find the first year the plan reaches them.
+  // Quiet Quitting and Coast FI are numbers that move with your age: the first year the plan reaches them, and the
+  // number at that age (then).
   // Never later than FI itself: once work is optional, the steps before it are behind you.
   const ageWhen = need => {
     const i = fc ? fc.ages.findIndex((age, k) => fc.vals[k] >= need(age)) : -1;
-    return i < 0 ? null : Math.min(fc.ages[i], fc.fiAge ?? Infinity);
+    return i < 0 ? {} : { age: Math.min(fc.ages[i], fc.fiAge ?? Infinity), then: need(fc.ages[i]) };
   };
   const more = {
     cover: {
@@ -105,7 +99,7 @@ export function pathView(p, now = new Date()) {
               : `${money(-left)} short each month`,
     },
     littlee: { have: ld.cash == null ? null : ld.littlee.have, need: littleE(p), when: inMonths(fc?.littleAt) },
-    heavy: { figure: heavy ? `${money(heavy)} to go` : null, when: inMonths(look.heavyFree) },
+    heavy: { figure: heavy ? `${nc.total('owed', heavy)} to go` : null, when: inMonths(look.heavyFree) },
     bige: { have: ld.cash == null ? null : ld.bige.have, need: bigE(p).v, when: inMonths(fc?.bigAt) },
     invest: !ret.need // nothing more is needed each month: no figure
       ? {}
@@ -115,22 +109,29 @@ export function pathView(p, now = new Date()) {
       ? {
           have: ret.invested,
           need: ret.quiet,
-          age: ageWhen(a => Math.max(quietYear(p), quietNeed(p, ret.fiStop, yearsLeft(a)))),
+          ...ageWhen(a => Math.max(quietYear(p), quietNeed(p, ret.fiStop, yearsLeft(a)))),
         }
       : {},
     coast: ret.fi
       ? {
           have: ret.invested,
           need: ret.coast,
-          age: ageWhen(a => coastNeed(p, ret.coastFi, Math.max(0, ret.coastAge - a))),
+          ...ageWhen(a => coastNeed(p, ret.coastFi, Math.max(0, ret.coastAge - a))),
         }
       : {},
     fi: ret.fi ? { have: ret.invested, need: ret.fi, age: fc?.fiAge ?? null } : {},
   };
   return steps.map(s => {
-    const x = more[s.id] ?? {},
+    const dated = s.state === 'now' || s.state === 'next',
+      wait = dated ? nc.needs(READS[s.id]) : null,
+      got = more[s.id] ?? {},
+      gap = dated && (got.when || got.age != null) ? gapFirst(p) : null,
+      x = wait
+        ? { figure: got.figure?.startsWith('at least') ? got.figure : null }
+        : gap
+          ? { ...got, when: null, age: null }
+          : got,
       filling = x.have != null && x.need > 0;
-    const dated = s.state === 'now' || s.state === 'next';
     return {
       ...s,
       have: x.have ?? null,
@@ -139,10 +140,18 @@ export function pathView(p, now = new Date()) {
       figure:
         s.state === 'skip'
           ? null
-          : (x.figure ?? (filling && s.state !== 'done' ? `${money(x.have)} of ${money(x.need)}` : null)),
+          : (x.figure ??
+            (filling && s.state !== 'done'
+              ? `${money(x.have)} of ${money(x.need)}${x.then > x.need ? ` today, ${money(x.then)} by then` : ''}`
+              : null)),
       when: dated ? (x.when ?? null) : null,
       age: dated ? (x.age ?? null) : null,
+      then: x.then ?? null,
+      gap,
+      waits: wait,
       whenText:
+        wait ??
+        gap ??
         s.word ??
         STATE_WORD[s.state] ??
         (x.when
@@ -186,12 +195,18 @@ export function fourNumbers(p, now = new Date()) {
     dd = debtDates(p, now),
     months = dd.two ? dd.heavy : dd.rest,
     by = m => (m == null ? 'not in view yet' : `by ${monthYear(addMonths(now, m))}`);
+  const nc = notCounted(p);
   // Safe to spend (math/safe.js): what is left this month for wants after needs, bills, debt payments and what the
   // plan saves, with what was spent so far taken off. With only a rough total for spending, left over stands in.
   const free = safe
     ? { label: 'Safe to spend this month', value: safe.value, how: safe.how, log: true }
-    : { label: 'Left over each month', value: left.v == null ? 'Not yet' : money(left.v), how: left.how };
-  const ahead = nextStop(p, now);
+    : {
+        label: 'Left over each month',
+        value: left.v == null ? (nc.needs('left') ?? 'Not yet') : money(left.v),
+        how: left.how,
+      };
+  // With an amount missing no step has an honest date yet, and neither has the next net worth mark.
+  const ahead = nc.n ? null : nextStop(p, now);
   const span = m =>
     m < 3 ? `${Math.round((m * 52) / 12)} weeks` : m < 24 ? `${m} months` : `${Math.round(m / 12)} years`;
   // More goes out than comes in: the minimums are not covered yet, so every debt date waits on that.
@@ -199,48 +214,62 @@ export function fourNumbers(p, now = new Date()) {
   return [
     {
       ...free,
-      sub: !safe ? 'What comes in, less what goes out' : safe.of === 0 ? 'The month is short right now' : safe.sub,
+      sub: !safe
+        ? 'What comes in, less what goes out'
+        : safe.of > 0
+          ? safe.sub
+          : retiredDraw(p)?.ok
+            ? `Your savings cover ${money(-left.v)} a month`
+            : SHORT,
       tone: (left.v ?? 0) > 0 ? 'good' : 'warn',
     },
     {
       label: 'Net worth',
-      value: nw.v == null ? 'Not yet' : money(nw.v),
-      sub: nw.v < 0 ? 'Zero is your first milestone' : 'What you have minus what you owe',
+      value: nw.v == null && !nc.n ? 'Not yet' : nc.total('nw', nw.v),
+      sub: nc.n ? nc.say : nw.v < 0 ? 'Zero is your first milestone' : 'What you have minus what you owe',
       how: nw.how,
     },
     {
       // Two dates: the big one is the heavy debt, so the tile is named for it and the line under it has the rest.
-      label: debts.length && dd.two ? 'Heavy debt gone' : 'Debt-free date',
-      value: !debts.length
-        ? blankDebts(p).length
-          ? 'Not yet'
-          : house
+      label: debts.length && dd.two ? 'High-interest debt gone' : 'Debt-free date',
+      value:
+        nc.needs('paid') ??
+        (!debts.length
+          ? house
             ? 'Only the mortgage'
             : 'No debt'
-        : months == null
-          ? 'Not in view'
-          : monthYear(addMonths(now, months)),
-      sub: !debts.length
-        ? blankDebts(p).length
-          ? blankSay(blankDebts(p).length)
-          : house
+          : months == null
+            ? 'Not in view'
+            : monthYear(addMonths(now, months))),
+      sub: nc.needs('paid')
+        ? nc.say
+        : !debts.length
+          ? house
             ? 'Everything else is paid'
             : 'Nothing owed that counts here'
-        : dd.two
-          ? `Debt at ${pct(RULES.heavyApr)} and up. All ${house ? 'but the mortgage' : 'debt'} gone ${by(dd.rest)}.${short}`
-          : (left.v ?? 0) > 0
-            ? `Following your plan${house ? ', not counting the mortgage' : ''}`
-            : `On minimums for now.${short}`,
-      how: debts.length
-        ? `Every debt on its minimum, and what is left over each month (${money(Math.max(0, left.v ?? 0))}) on the ` +
-          'heaviest one first.' +
-          (dd.two ? ' Your plan pushes for the first date; debt at a low rate stays on its minimums until then.' : '')
-        : '',
+          : dd.two
+            ? `Debt at ${pct(RULES.heavyApr)} and up. All ${house ? 'but the mortgage' : 'debt'} gone ${by(dd.rest)}.${short}`
+            : (left.v ?? 0) > 0
+              ? `Following your plan${house ? ', not counting the mortgage' : ''}`
+              : `On minimums for now.${short}`,
+      how:
+        debts.length && !nc.needs('paid')
+          ? (debts.some(isHeavy)
+              ? `Every debt on its minimum, and what is left over each month (${money(Math.max(0, left.v ?? 0))}) on the ` +
+                'highest-rate one first.'
+              : `Every debt on its own payment. None is at ${pct(RULES.heavyApr)} or more` +
+                (left.v > 0 ? `, so the ${money(left.v)} left over each month goes to your other steps.` : '.')) +
+            (dd.two ? ' Your plan pushes for the first date; debt at a low rate stays on its minimums until then.' : '')
+          : '',
     },
     drawTile(p) ?? {
       label: 'Time to your next goal',
       value: ahead ? span(ahead.m) : 'Not yet',
-      sub: ahead ? `${ahead.label}, ${monthYear(addMonths(now, ahead.m))}` : 'No step or goal of yours has a date yet',
+      sub: ahead
+        ? `${ahead.label}, ${monthYear(addMonths(now, ahead.m))}`
+        : nc.n
+          ? `The dates ${nc.needs('fi').replace('needs', 'need')} first`
+          : 'No step or goal of yours has a date yet',
       how: ahead ? 'The nearest date ahead among the steps of your road, being debt-free and your own goals.' : '',
     },
   ];

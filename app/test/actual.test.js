@@ -281,3 +281,13 @@ test('the names of places stay on the device unless the person shares them', () 
   assert.equal(forAccount(open), open);
   assert.deepEqual(withDevice(open, { seen: { other: {} } }).seen, p.seen);
 });
+
+test('a mortgage, a student loan servicer and a transit pass do not land in Fun', () => {
+  const g = d => groupOf(d, words);
+  assert.equal(g('PENNYMAC LOAN SERVICES'), 'spend_home');
+  assert.equal(g('ROCKET MORTGAGE LOAN PAYMENT'), 'spend_home');
+  assert.equal(g('DEPT EDUCATION STUDENT LN'), 'debt');
+  assert.equal(g('EDFINANCIAL SVCS'), 'debt');
+  assert.equal(g('SEPTA KEY PASS'), 'spend_move');
+  assert.equal(g('CAPITAL TRANSIT MONTHLY PASS'), 'spend_move');
+});

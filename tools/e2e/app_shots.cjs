@@ -57,7 +57,7 @@ const TAPS = [
 ];
 const NEW = ['start', 'q/why', 'q/age', 'q/pay_amt', 'q/debts', 'q/accounts', 'signin', 'profile'];
 const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later', 'actual', 'export', 'joy', 'quiz', 'cards', 'checkin', 'statements', 'reveal',
-  'q/spend_food', 'q/debts', 'q/accounts', 'q/health', 'plan']; // plan last: its tap marks a move done
+  'q/spend_food', 'q/debts', 'q/accounts', 'q/health', 'q/safety', 'q/spend_split', 'q/balances', 'gather', 'docs', 'plan']; // plan last: its tap marks a move done
 
 (async () => {
   const out = process.argv[2];

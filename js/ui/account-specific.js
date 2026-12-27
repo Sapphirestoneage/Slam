@@ -6,6 +6,8 @@ import { moneyInput, pctInput, textInput, toggle, select, tapPick, labelled, mor
 import { uninvestedOf, matchFromTiers, contributionSplit, vestedOf, hsaFeeCompare, paychecksPerYear, link401k, hsaProgress, rothLog } from '../math/portfolio.js';
 import { benefitYearly } from '../benefits.js';
 import { money, pct } from '../format.js';
+import { vsPlan } from '../math/vesting.js'; // BL.6
+import { ymOf, monthName } from '../month.js';
 
 const row = (...kids) => h('span.row-line', { style: { gap: '6px', flexWrap: 'nowrap' } }, ...kids);
 const shown = (text, title = null) => h('span.computed', { title }, text);
@@ -51,8 +53,32 @@ function matchBlock(ctx, r, up, L) {
     h('div.form-grid', {},
       labelled('Vesting schedule', tapPick(['Immediate', 'Cliff', 'Graded'], v.vestingSchedule ?? null, x => up({ vestingSchedule: x }), { label: 'Vesting schedule' }), { later: L('vestingSchedule') }),
       v.vestingSchedule && v.vestingSchedule !== 'Immediate' ? labelled('Fully vested after', row(numInput(v.vestYears ?? null, x => up({ vestYears: x }), { hint: 'Years', width: 72 }), h('span.muted', {}, 'years'))) : null,
+      // BL.6: the month it is all yours. A date does not go stale the way "years from now" does; with it, the schedule gives the unvested amount by date.
+      v.vestingSchedule && v.vestingSchedule !== 'Immediate' ? labelled('Fully vested in', (() => { const d = h('input', { type: 'month', value: v.vestDate || '', 'aria-label': 'Fully vested in (month)' }); d.onchange = () => up({ vestDate: d.value || null }); return h(`label.field${v.vestDate ? '.filled' : ''}`, { style: { width: '160px' } }, d); })(),
+        { note: 'On the benefits portal or the plan summary. With a month here, the years box is not used', later: v.vestDate ? null : L('vestDate') }) : null,
       labelled('Unvested (match not yours yet)', moneyInput(v.unvested ?? null, x => up({ unvested: x }), { hint: 'Add amount', width: 136 }), { later: L('unvested') }),
-      vest ? labelled('Vested (yours if you leave)', shown(money(vest.vested), 'Balance minus unvested')) : null));
+      vest ? labelled('Vested (yours if you leave)', shown(money(vest.vested), 'Balance minus unvested')) : null),
+    vestingByDate(ctx, r));
+}
+// BL.6 (Dec 27 2026): the unvested amount by date, from the schedule. Formatting only: js/math/vesting.js works it out.
+function vestingByDate(ctx, r) {
+  const v = r.values, P = vsPlan({ unvested: v.unvested ?? null, schedule: v.vestingSchedule ?? null, vestDate: v.vestDate ?? null, vestYears: v.vestYears ?? null, nowYm: ymOf(ctx.now()) });
+  if (!P.ready) return v.unvested > 0 && v.vestingSchedule ? h('p.muted.small.vest-plan', { style: { margin: '8px 0 0' } }, `To see when it becomes yours, this needs ${P.needs.join(' and ')}.`) : null;
+  if (P.immediate) return h('p.muted.small.vest-plan', { style: { margin: '8px 0 0' } }, 'A match that vests right away is yours the day it lands, so nothing should be unvested. Check the amount against the benefits portal.');
+  if (P.passed) return h('p.muted.small.vest-plan', { style: { margin: '8px 0 0' } }, `The fully vested month (${monthName(P.fullYm, 'short')}) has passed, so it should all be yours. Check the unvested amount against the benefits portal.`);
+  const first = P.steps[0];
+  return h('div.nudge.vest-plan', { style: { marginTop: '10px' } },
+    h('strong', {}, P.steps.length === 1 ? `All ${money(P.today)} becomes yours in ${monthName(first.ym, 'short')}. Leaving before then, it stays with the job.`
+      : `${money(first.amount)} becomes yours in ${monthName(first.ym, 'short')}, and the same each year until ${monthName(P.fullYm, 'short')}. Leaving today, ${money(P.today)} stays with the job.`),
+    // one line a step (not a table: this block sits in a column that can be 210px wide)
+    h('ul.vest-steps', { 'aria-label': 'The unvested amount by date' },
+      P.steps.map(s => h('li', {}, h('strong', {}, monthName(s.ym, 'short')), `: ${money(s.amount)} becomes yours. `, s.left > 0 ? `${money(s.left)} still unvested.` : 'Nothing left unvested.'))),
+    P.from === 'years' ? h('div.muted.small', {}, `The month is counted from today (${v.vestYears} ${v.vestYears === 1 ? 'year' : 'years'}). Type the month above and it stays put.`) : null,
+    moreBlock(`acct:${r.id}:vestmath`, () => h('div.stack.small', { style: { gap: '4px' } },
+      h('span', {}, P.schedule === 'Cliff' ? 'A cliff schedule: none of it is yours before the month, all of it from then on.'
+        : `A graded schedule: it becomes yours in equal steps a year apart, the last one in ${monthName(P.fullYm, 'short')}. ${P.steps.length} ${P.steps.length === 1 ? 'step is' : 'steps are'} left: ${money(P.today)} ÷ ${P.steps.length} = ${money(first.amount)} each.`),
+      h('span', {}, 'Only the unvested money in the account today is counted. Match money the job adds later starts its own clock, and growth is not guessed.'),
+      h('span', {}, 'The schedules a plan may use are set by the IRS: at least as fast as a 3-year cliff, or a graded schedule of 20% a year from year 2 to year 6. Your plan summary has yours.')), { label: 'Show the math' }));
 }
 
 // ---------- HSA: cash vs invested, managed vs self-directed (B3.5 to B3.7) ----------

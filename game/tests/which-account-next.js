@@ -174,3 +174,35 @@
   G.active = 0;
   save();
 }
+
+/* ---- the tester's major 16 of sitting 2: one amount for the gap to the full emergency fund ---- */
+{
+  const c = C(),
+    was = { cashes: JSON.stringify(c.cashes), debts: JSON.stringify(c.debts), debt: c.debt, cash: c.cash };
+  c.debts = [];
+  c.debt = 0;
+  D = derive(c);
+  const gap = nxaCushionGap(c),
+    line = fwNextDollarLine(c) || "",
+    G2 = summaryGaps(c, derive(c)).find(g => g.area === "Cushion");
+  chk(
+    "the gap is the target less the cash, by hand",
+    Math.abs(gap - Math.max(0, derive(c).target * c.spend - derive(c).cash)) < 1,
+    gap
+  );
+  chk(
+    "Home's line of the next dollar gives that amount",
+    /the full cushion/.test(line) && line.includes(money(gap) + " to go"),
+    line
+  );
+  chk(
+    "the plan summary gives the same amount",
+    !!G2 && G2.impact === money(Math.round(gap)) + " to go",
+    G2 && G2.impact
+  );
+  c.cashes = JSON.parse(was.cashes);
+  c.debts = JSON.parse(was.debts);
+  c.debt = was.debt;
+  c.cash = was.cash;
+  D = derive(c);
+}

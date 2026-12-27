@@ -346,7 +346,10 @@ test('stopping at an age uses the number for that age; Coast FI uses the number 
   assert.equal(r45.coast, r65.coast);
   near(r65.coast, 1023867 / 1.07 ** 34);
   assert.equal(Math.round(r65.coast), 102611);
-  assert.match(r65.how, /Coast FI: the number for stopping at 65 is \$1,023,867\. .* the 34 years to 65 = \$102,611\./);
+  assert.match(
+    r65.how,
+    /Saving can stop: the number for stopping at 65 is \$1,023,867\. .* the 34 years to 65 = \$102,611\./
+  );
   // Someone already past 65 has no years to grow and no markdown.
   const old = retirement(base({ age: 67, retire_age: 70 }), NOW);
   near(old.coast, old.coastFi);

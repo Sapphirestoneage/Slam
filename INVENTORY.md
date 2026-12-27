@@ -31,13 +31,14 @@ NEXTQ-1 (Dec 20 2026): a spec can carry `ladder` (The next question, under the a
 | Quick (`js/solo/quick.js`) | `hysa`, `dca`, `warranty`, `peruse`, `hassle`, `worthit`, `inflation`, `timemachine`, `cutinvest`, `waiting`, `consolidate`, `jobless`, `leave`, `kids`, `pet`, `apartment`, `roommates`, `w4`, `glance` |
 | Working for yourself (`js/solo/gig.js`) | `freelance`, `setaside`, `gigretire`, `gigapps`, `profitfirst`, `invoices` |
 | Frameworks (`js/solo/canonfw.js`) | `swan`, `trust`, `peak`, `zerotax`, `earned` |
+| More ways to look at it (`js/solo/lenses.js`) | `commute`, `pocket`, `quadrant`, `stage`, `dreamline`, `offer`, `popup`, `algebra`, `regret`, `couplestage` |
 | Family (`js/solo/family.js`) | `sandwich`, `boomerang`, `tuition` |
 | Private pages, neutral tab title (`js/solo/ownpath.js`, `hard.js`) | `carecost`, `idpapers`, `twosides`, `package`, `ownway`, `searchfund`, `plancheck`, `family`, `agecare`, `untangle`, `roomexit`, `grief`, `widowed`, `medicalbills`, `sayno`, `crisis`, `safety` |
 | From the whole plan (`js/solo/plans.js`) | `afford`, `cost`, `student` |
 | Own modules | `debt`, `runway`, `habit`, `loan`, `trip`, `first`, `end`, `skills`, `cards`, `career`, `giving`, `invest`, `peers`, `ladder`, `drills`, `aliyah`, `return`, `heirs`, `married`, `kin` |
 | Hubs | `one` (the self-serve front door), `pro` (for coaches), `start` (the self-serve plan), `quiz`, `staples` (a design demo) |
 
-`index.html` at the top is the coach's planner (five tabs, client records on the device), not a public home page.
+`planner.html` is the coach's planner (five tabs, client records on the device). `index.html` at the top is the public home page.
 
 ### The 20 questions of the new front page
 
@@ -180,7 +181,7 @@ Left in public code and not part of an add-on: a giving tracker with a tenth as 
 
 ## 10. The game layer
 
-Eras (10), quests and missions, the skill tree (25 tracks, 625 skills), six looks (sapphire, fae, coven, tabletop,
+Eras (10), quests and missions, the skill tree (50 tracks, 750 skills; the web app's own self-check, `skills.html`, still has 25 trees and 625 skills), six looks (sapphire, fae, coven, tabletop,
 north, rings), a rival, guilds (partial, its database file is not applied), peers (partial), small games. **works**.
 
 ## 11. Trust and plumbing

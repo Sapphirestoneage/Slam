@@ -248,9 +248,13 @@ function enEnoughCard(c, R) {
     return dkCard("Enough and room for error", picks + `<div class="small muted">Needs your spending first.</div>`, {
       right: ib("term:enoughnum"),
     });
+  const plain = fxPlainNote(c);
   return dkCard(
     "Enough and room for error",
     picks +
+      (plain && N.value != null
+        ? `<div class="tiny muted" data-fid="fx:note" style="margin-top:6px">Enough starts from ${money(derive(c).fiBase)}. ${esc(plain)}</div>`
+        : "") +
       `<div class="small" style="margin-top:8px">${N.past ? "You have " + money(N.margin) + " past enough. Past it, more is a choice." : "You have " + Math.round((N.pct || 0) * 100) + "% of enough today: " + money(N.left) + " to go" + (N.withRoom != null ? ", with the room" : "") + "."}</div>` +
       dkProgress((N.pctRoom != null ? N.pctRoom : N.pct || 0) * 100, {
         text: N.withRoom != null ? "Enough with room" : "Enough",

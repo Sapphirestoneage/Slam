@@ -19,7 +19,7 @@ const whenMonth = at => {
 };
 function eraWhen(c, d, sim, e) {
   if (e <= d.era) return "You're here";
-  const at = sim.eraAt[e];
+  const at = eraDates(c, d, sim).at[e];
   return at == null
     ? "Not on the calendar yet"
     : at <= 0

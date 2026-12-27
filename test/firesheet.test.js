@@ -306,3 +306,11 @@ test('the lifetime plan\'s own run is what the app columns carry (one function, 
   assert.ok(vals.some(v => v[1] > 0), 'withdrawals after the stop age'); assert.ok(vals.every(v => typeof v[2] === 'number'), 'a balance every year');
   assert.ok(vals.filter(v => v[1] === null).length > 0, 'no withdrawal while working: blank');
 });
+
+// Dec 27 2026 (the tester's footnote on Export): the blank FIRE sheet button is a link to docs.google.com. In the web
+// app it says so on the button itself, before the tap.
+test('the web app\'s blank FIRE sheet button says it opens Google Sheets', () => {
+  const ui = readFileSync(join(root, 'js/ui/sheet-ui.js'), 'utf8');
+  assert.match(ui, /a\[data-fire-blank\]'\)\?\.append\(' \(opens Google Sheets in a new tab\)'\)/);
+  assert.match(fireBlankButton({}), /data-fire-blank="1" href="https:\/\/docs\.google\.com\//, 'the shared button is the link the words are put on');
+});

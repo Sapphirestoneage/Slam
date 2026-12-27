@@ -2,17 +2,18 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=93cb3678';
-import { retirement, returnOf } from './retire.js?v=93cb3678';
-import { labelOf, withJob } from './flow.js?v=93cb3678';
-import { val, takeHome, spending, minimums } from './picture.js?v=93cb3678';
-import { standing } from './today.js?v=93cb3678';
-import { versus, GROUPS } from './actual.js?v=93cb3678';
-import { said } from './audit.js?v=93cb3678';
-import { holds } from '../flow.js?v=93cb3678';
-import { REF } from './ref.js?v=93cb3678';
-import { snapshot } from './outlook.js?v=93cb3678';
-import { money, pct, dayMonth } from './fmt.js?v=93cb3678';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=0da269b2';
+import { retirement, returnOf } from './retire.js?v=0da269b2';
+import { labelOf, withJob } from './flow.js?v=0da269b2';
+import { val, takeHome, spending, minimums, couple } from './picture.js?v=0da269b2';
+import { standing } from './today.js?v=0da269b2';
+import { versus, GROUPS } from './actual.js?v=0da269b2';
+import { said } from './audit.js?v=0da269b2';
+import { holds } from '../flow.js?v=0da269b2';
+import { REF } from './ref.js?v=0da269b2';
+import { snapshot } from './outlook.js?v=0da269b2';
+import { timeOff } from './forecast.js?v=0da269b2';
+import { money, pct, dayMonth, localDay } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -31,7 +32,7 @@ const find = (p, id) => (p.accounts ?? []).find(x => x.id === id) ?? (p.debts ??
 // One end of a move changes one balance. Money leaving an account lowers it; a charge on a debt raises what is owed.
 function touch(p, id, amt, leaving) {
   const x = find(p, id);
-  if (!x) return;
+  if (!x || x.bal == null) return; // no amount yet: it stays not known, never zero less this move
   const owed = (p.debts ?? []).includes(x);
   const bal = Math.round(((x.bal ?? 0) + (leaving === owed ? amt : -amt)) * 100) / 100;
   x.bal = owed ? Math.max(0, bal) : bal;
@@ -41,10 +42,20 @@ const GROUP_NAME = Object.fromEntries(GROUPS);
 /** @param {Plan} p */
 export function logMove(p, { amt, from, to, at, g }) {
   if (!(amt > 0) || from === to) return;
+  // open: the places with no amount yet. The amount typed later is what is there that day, this move behind it.
+  const open = [from, to].filter(id => find(p, id) && find(p, id).bal == null);
   touch(p, from, amt, true);
   touch(p, to, amt, false);
   // g: the spending group, for money that went out (math/safe.js counts it against that group's amount).
-  const move = { id: `f${Date.now().toString(36)}`, at, amt, from, to, ...(to === 'out' && g ? { g } : {}) };
+  const move = {
+    id: `f${Date.now().toString(36)}`,
+    at,
+    amt,
+    from,
+    to,
+    ...(to === 'out' && g ? { g } : {}),
+    ...(open.length && { open }),
+  };
   p.flows = [move, ...(p.flows ?? [])].slice(0, 200);
 }
 // Take a logged move back: the balances go back too.
@@ -52,8 +63,8 @@ export function logMove(p, { amt, from, to, at, g }) {
 export function unlog(p, id) {
   const f = (p.flows ?? []).find(x => x.id === id);
   if (!f) return;
-  touch(p, f.from, f.amt, false);
-  touch(p, f.to, f.amt, true);
+  if (!f.open?.includes(f.from)) touch(p, f.from, f.amt, false);
+  if (!f.open?.includes(f.to)) touch(p, f.to, f.amt, true);
   p.flows = p.flows.filter(x => x !== f);
 }
 // The log in words, newest first, and this month's totals: in, out, and moved between your own places.
@@ -62,10 +73,12 @@ export function moneyLog(p, now = new Date()) {
   const name = id =>
       id === 'in' ? null : id === 'out' ? null : find(p, id) ? labelOf(find(p, id)) : 'a closed account',
     kind = f => (f.from === 'in' ? 'in' : f.to === 'out' ? 'out' : 'moved'),
-    month = now.toISOString().slice(0, 7);
+    month = localDay(now).slice(0, 7);
   const rows = (p.flows ?? []).map(f => ({
     ...f,
     kind: kind(f),
+    day: dayMonth(new Date(`${f.at}T12:00:00`)),
+    note: (f.open ?? []).map(id => `${name(id)} had no amount yet, so no balance changed there.`).join(' '),
     text:
       f.from === 'in'
         ? `In: ${money(f.amt)} to ${name(f.to)}`
@@ -76,6 +89,52 @@ export function moneyLog(p, now = new Date()) {
   const sum = k => rows.filter(r => r.kind === k && r.at.startsWith(month)).reduce((s, r) => s + r.amt, 0);
   return { rows, in: sum('in'), out: sum('out'), moved: sum('moved') };
 }
+
+// Several moves under one name (a day trip, a move of house): one total for what it really cost (BL.16). Money that came
+// in under the same name (a friend's share) comes off; a transfer between your own places costs nothing. A tag never
+// changes a balance or a month's amount. ids: the moves; name: the event, or nothing to take the tag off.
+/** @param {Plan} p @param {string[]} ids */
+export function tagEvent(p, ids, name) {
+  const ev = String(name ?? '')
+    .trim()
+    .slice(0, 40);
+  for (const f of p.flows ?? [])
+    if (ids.includes(f.id)) {
+      if (ev) f.ev = ev;
+      else delete f.ev;
+    }
+}
+/** @param {Plan} p */
+export function events(p) {
+  const { rows } = moneyLog(p),
+    names = [...new Set(rows.map(r => r.ev).filter(Boolean))],
+    /** @param {any[]} xs */
+    sum = (xs, k) => xs.filter(r => r.kind === k).reduce((s, r) => s + r.amt, 0);
+  return names.map(name => {
+    const mine = rows.filter(r => r.ev === name),
+      out = sum(mine, 'out'),
+      back = sum(mine, 'in'),
+      moved = mine.filter(r => r.kind === 'moved').length,
+      days = mine.map(r => r.at).sort(),
+      day = d => dayMonth(new Date(`${d}T12:00:00`));
+    return {
+      name,
+      n: mine.length,
+      total: out - back,
+      when: days[0] === days.at(-1) ? day(days[0]) : `${day(days[0])} to ${day(days.at(-1))}`,
+      how:
+        `${money(out)} went out${back ? ` - ${money(back)} came in under the same name = ${money(out - back)}` : ''}, from ` +
+        `${mine.length} ${mine.length === 1 ? 'move' : 'moves'} you logged.` +
+        (moved ? ' A move between your own places is not a cost, so it is not counted.' : '') +
+        ((p.flows ?? []).length >= 200 ? ' The log keeps your last 200 moves, so an older one may be missing.' : ''),
+    };
+  });
+}
+// Ready names to tap, each with the day, so two day trips in one month stay two events.
+export const eventNames = (now = new Date()) =>
+  ['Day trip', 'Trip', 'Birthday', 'Holiday', 'Moving'].map(
+    n => `${n}, ${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+  );
 
 // The investments statement: each account that is invested, its share of the whole, what goes in each month, and
 // the growth the plan assumes. Cash and a home are on the net worth statement, not here.
@@ -138,13 +197,37 @@ const iso = d => d.toISOString().slice(0, 10);
 const plus = (d, n) => new Date(d.getTime() + n * 864e5),
   noon = d => new Date(`${iso(d)}T12:00:00Z`);
 const STEP = { week: 7, two_weeks: 14 };
-const PERS = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1 }; // paydays in a month
+export const PERS = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1 }; // paydays in a month
+// Whose paycheck lands on days that repeat: you, and a partner when the plan is for two. pay: one paycheck, per: how many
+// a month, day: the next payday tapped (none yet: its question to ask).
 /** @param {Plan} p */
-export function paydays(p, from, to) {
-  const every = p.a?.pay_every,
+export const payers = p =>
+  [
+    { pre: '', label: 'Pay lands', ask: 'When is your next payday?', change: 'Change payday' },
+    ...(couple(p)
+      ? [
+          {
+            ...{ pre: 'p_', label: 'Your partner\u2019s pay lands', ask: 'When is your partner\u2019s next payday?' },
+            change: 'Change your partner\u2019s payday',
+          },
+        ]
+      : []),
+  ]
+    .map(x => ({
+      ...x,
+      key: `${x.pre}payday`,
+      pay: val(p, `${x.pre}pay_amt`) ?? 0,
+      per: PERS[p.a?.[`${x.pre}pay_every`]],
+      day: p.a?.[`${x.pre}payday`],
+    }))
+    .filter(x => x.pay > 0 && x.per);
+/** @param {Plan} p */
+export function paydays(p, from, to, pre = '') {
+  const every = p.a?.[`${pre}pay_every`],
+    day1 = p.a?.[`${pre}payday`],
     out = [];
-  if (!p.a?.payday || !every) return out;
-  const first = new Date(`${p.a.payday}T12:00:00Z`);
+  if (!day1 || !every) return out;
+  const first = new Date(`${day1}T12:00:00Z`);
   if (STEP[every]) {
     let d = first;
     while (iso(d) < iso(from)) d = plus(d, STEP[every]); // a payday in the past rolls forward
@@ -162,31 +245,36 @@ export function paydays(p, from, to) {
   return out.filter(d => d >= iso(from) && d <= iso(to));
 }
 /** @param {Plan} p */
-export function calendar(p, now = new Date(), days = 35) {
-  const hub = withJob(p, 'accounts', 'hub') ?? live(p.accounts).find(x => x.kind === 'checking'),
+export function calendar(p, at = new Date(), days = 35) {
+  const now = new Date(`${localDay(at)}T12:00:00Z`), // the device's own day
+    hub = withJob(p, 'accounts', 'hub') ?? live(p.accounts).find(x => x.kind === 'checking'),
     comes = takeHome(p).v,
     out = spending(p).v;
-  if (!hub || comes == null || out == null) return null;
+  // The account's own amount and every debt payment have to be in: a blank one is not zero.
+  if (!hub || comes == null || out == null || hub.bal == null || minimums(p).v == null) return null;
   const end = plus(noon(now), days),
-    pays = paydays(p, now, end),
-    perPay = val(p, 'pay_amt') ?? 0,
-    PER = PERS[p.a?.pay_every] ?? 0;
+    who = payers(p),
+    dated = who.filter(x => x.day).map(x => ({ ...x, days: paydays(p, now, end, x.pre) })),
+    known = dated.filter(x => x.days.length).reduce((s, x) => s + x.pay * x.per, 0);
   const home = val(p, 'spend_home') ?? 0,
     mins = minimums(p).v ?? 0,
-    daily = (out - home - (pays.length ? comes - perPay * PER : comes)) / (365.25 / 12);
+    daily = (out - home - (comes - known)) / (365.25 / 12);
   const on = (key, fallback) => ({ day: +(p.a?.[key] ?? fallback), assumed: p.a?.[key] == null });
   const rent = on('rent_day', 1),
     min = on('min_day', 15);
+  // A month of time off has no pay in it: no payday, and nothing coming in a little each day.
+  const away = d => timeOff(p, at, d.getUTCMonth() - at.getMonth() + 12 * (d.getUTCFullYear() - at.getFullYear())),
+    fall = d => (away(d) ? (out - home) / (365.25 / 12) : daily);
   let bal = hub.bal ?? 0,
     low = { date: iso(now), bal };
   const rows = [];
   for (let d = plus(noon(now), 1); iso(d) <= iso(end); d = plus(d, 1)) {
     const items = [
-      pays.includes(iso(d)) && { label: 'Pay lands', amt: perPay },
+      ...dated.filter(x => x.days.includes(iso(d)) && !away(d)).map(x => ({ label: x.label, amt: x.pay })),
       home > 0 && d.getUTCDate() === rent.day && { label: 'Home', amt: -home, assumed: rent.assumed },
       mins > 0 && d.getUTCDate() === min.day && { label: 'Debt minimums', amt: -mins, assumed: min.assumed },
     ].filter(Boolean);
-    bal += items.reduce((t, i) => t + i.amt, 0) - daily;
+    bal += items.reduce((t, i) => t + i.amt, 0) - fall(d);
     if (bal < low.bal) low = { date: iso(d), bal };
     if (items.length) rows.push({ date: iso(d), items, bal: Math.round(bal) });
   }
@@ -195,8 +283,10 @@ export function calendar(p, now = new Date(), days = 35) {
     hub: labelOf(hub),
     start: hub.bal ?? 0,
     rows,
-    daily: Math.round(daily),
-    needsPayday: !p.a?.payday && perPay > 0 && p.a?.pay_every in PERS,
+    daily: Math.round(fall(now)),
+    // The paydays to ask for, and the ones given (to change).
+    asks: who.filter(x => !x.day),
+    given: who.filter(x => x.day),
     low: { ...low, bal: Math.round(low.bal) },
     line:
       low.bal < 0
@@ -204,7 +294,10 @@ export function calendar(p, now = new Date(), days = 35) {
         : `Lowest point: about ${money(low.bal)} around ${day}.`,
     how:
       `Starts at ${money(hub.bal ?? 0)} in ${labelOf(hub)}. Pay lands on its days. Home leaves on day ${rent.day}, ` +
-      `debt minimums on day ${min.day}. Everything else, about ${money(daily)} a day, leaves a little each day.`,
+      `debt minimums on day ${min.day}. Everything else, about ${money(Math.abs(fall(now)))} a day, ` +
+      (fall(now) < 0
+        ? 'comes in a little each day: money with no payday yet, less what you spend.'
+        : 'leaves a little each day.'),
   };
 }
 

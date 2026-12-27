@@ -10,7 +10,8 @@ import { settleIncome } from '../js/math/income.js';
 import { onePage, pieces } from '../js/math/onepage.js';
 import { candidates } from '../js/math/moves.js';
 import { goalPlans } from '../js/math/goalplans.js';
-import { takeHome, leftOver, netWorth } from '../js/math/picture.js';
+import { takeHome, leftOver, netWorth, savingsRate } from '../js/math/picture.js';
+import { retirement } from '../js/math/retire.js';
 import { fourNumbers } from '../js/math/today.js';
 import { ratios } from '../js/math/ratios.js';
 import { setAside, taxOn } from '../js/math/tax.js';
@@ -44,6 +45,7 @@ test('every client has a page: a bottom line, five numbers, something to do, and
 
 test('the month and the net worth add up, to the dollar', () => {
   each((p, id) => {
+    if (id === 'blanks') return; // lines with no amount: nothing adds up yet, each row says what it needs (inputs.test.js)
     const o = onePage(p, NOW),
       sum = rows => rows.slice(0, -1).reduce((s, r) => s + r[1], 0);
     assert.ok(Math.abs(sum(o.month) - o.month.at(-1)[1]) <= 1, `${id}: month ${sum(o.month)} ${o.month.at(-1)[1]}`);
@@ -69,7 +71,7 @@ test('no dollar is asked for twice: what starts now never asks for more than is 
 test('one date for one thing: a step and the dates ahead agree', () => {
   each((p, id) => {
     const o = onePage(p, NOW),
-      full = o.dates.find(d => d[0] === 'Emergency fund full'),
+      full = o.dates.find(d => d[0] === 'Full emergency fund saved'),
       step = [...o.steps, ...o.then].find(s => /^Build your emergency fund/.test(s.title));
     if (full && step) assert.ok(step.when.endsWith(full[1]), `${id}: ${step.when} and ${full[1]}`);
   });
@@ -85,7 +87,14 @@ test('every missing piece opens a question that is there for this person, and an
       );
     }
   });
-  const p = get('cards', { yearly: 2400, disability: 'yes', will: 'no', proxy: 'no', goal_kind: 'none' });
+  const p = get('cards', {
+    yearly: 2400,
+    disability: 'yes',
+    will: 'no',
+    proxy: 'no',
+    goal_kind: 'none',
+    pension: 'no',
+  });
   Object.assign(p.a, { filing: 'single', state: 'NYC' });
   const o = onePage(p, NOW);
   assert.equal(o.have, o.of);
@@ -164,4 +173,52 @@ test('while the cushion fills, investing goes only as far as the match', () => {
   assert.equal(move(get('couple-kids'), 'invest').waits, true);
   assert.doesNotMatch(move(get('part-time'), 'bige')?.why ?? '', /full match/); // no match at this job
   assert.equal(onePage(get('cards'), NOW).steps[0].title, 'Raise your 401(k) to the full match');
+});
+
+// SLAM-NIGHT-1: the age asked for, and a savings rate that is only possible so far.
+test('the plan gets there sooner than asked: it says so; "To stop at X" shows only when the plan falls short', () => {
+  const row = (p, start) => onePage(p, NOW).retire.find(r => r[0].startsWith(start));
+  const early = get('blanks');
+  for (const x of [...early.debts, ...early.accounts]) x.bal ??= 0;
+  early.a.retire_age = 67; // the plan reaches work optional at about 60
+  const age = Math.round(retirement(early, NOW).planAge),
+    said = `This plan gets there about ${67 - age} years sooner.`;
+  assert.deepEqual(row(early, 'You asked'), ['You asked for 67.', said]);
+  assert.equal(row(early, 'To stop at'), undefined);
+  early.a.retire_age = 40; // sooner than the plan can do
+  assert.equal(row(early, 'You asked'), undefined);
+  assert.match(row(early, 'To stop at 40')[1], /^\$[\d,]+ a month$/);
+});
+
+// $6,283 comes in and $1,279 is left: 1,279 / 6,283 = 20%. With $300 a month to retirement before pay lands:
+// (300 + 1,279) / (6,283 + 300) = 24% is possible, and 300 / 6,583 = 5% is going in. Once the person says they put
+// the $1,279 away each month, all of it is going in and the rate stands as it is.
+test('the savings rate says what is going in and what is only possible', () => {
+  const p = get('blanks');
+  for (const x of [...p.debts, ...p.accounts]) x.bal ??= 0;
+  const row = q => onePage(q, NOW).health.find(r => r.label === 'Savings rate'),
+    tile = q => onePage(q, NOW).top.find(t => t.label === 'Savings rate'),
+    all = q => ratios(q).find(r => r.id === 'save');
+  assert.equal(Math.round(leftOver(p).v), 1279);
+  assert.deepEqual([savingsRate(p).say, savingsRate(p).sure], ['20% is possible', false]);
+  assert.deepEqual(
+    [row(p).show, row(p).ok, all(p).show, all(p).ok],
+    ['20% is possible', null, '20% is possible', null]
+  );
+  assert.deepEqual(
+    [tile(p).value, tile(p).sub],
+    ['20%', 'is possible, if what is left over goes to your high-interest debt']
+  );
+  p.a.retire_monthly = 300;
+  assert.equal(savingsRate(p).say, '5% going in, 24% is possible');
+  assert.deepEqual([row(p).show, row(p).ok], ['5% going in, 24% is possible', null], 'no "on target" for a part');
+  // The tile leads with what goes in, as the other screens do.
+  assert.deepEqual(
+    [tile(p).value, tile(p).sub],
+    ['5%', 'is going in now. 24% is possible, if what is left over goes to your high-interest debt']
+  );
+  p.a.save_now = 1279;
+  assert.deepEqual([savingsRate(p).say, row(p).show, row(p).ok], ['24%', '24%', true]);
+  assert.equal(tile(p).sub, 'of what you earn is saved');
+  assert.equal(savingsRate(p).iff, '', 'once all of it goes in, no screen heads the rate with an "if"');
 });

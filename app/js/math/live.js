@@ -2,17 +2,17 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=93cb3678';
-import { goalPlans } from './goalplans.js?v=93cb3678';
-import { forecast } from './forecast.js?v=93cb3678';
-import { retirement } from './retire.js?v=93cb3678';
-import { debtPlan } from './moves.js?v=93cb3678';
-import { path, currentStep } from './path.js?v=93cb3678';
-import { thingsToDo } from './todo.js?v=93cb3678';
-import { fourNumbers } from './today.js?v=93cb3678';
-import { keyDates, pickedSay } from './outlook.js?v=93cb3678';
-import { labelOf } from './flow.js?v=93cb3678';
-import { money, monthYear, addMonths } from './fmt.js?v=93cb3678';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=0da269b2';
+import { goalPlans } from './goalplans.js?v=0da269b2';
+import { forecast } from './forecast.js?v=0da269b2';
+import { retirement } from './retire.js?v=0da269b2';
+import { debtPlan } from './moves.js?v=0da269b2';
+import { path, currentStep } from './path.js?v=0da269b2';
+import { thingsToDo } from './todo.js?v=0da269b2';
+import { fourNumbers } from './today.js?v=0da269b2';
+import { keyDates, pickedSay } from './outlook.js?v=0da269b2';
+import { labelOf } from './flow.js?v=0da269b2';
+import { money, monthYear, addMonths } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).
@@ -73,7 +73,7 @@ export function recapText(p, { changed = [], steps = [], name = '' } = {}, now =
   ].join('\n');
 }
 
-// The next milestone on the road, in a few words, for the gentle way in ("Next: $1,000 buffer").
+// The next milestone on the road, in a few words, for the gentle way in ("Next: your full 401(k) match").
 /** @param {Plan} p */
 export function nextMilestone(p, now = new Date()) {
   const step = currentStep(path(p))?.id,
@@ -84,11 +84,11 @@ export function nextMilestone(p, now = new Date()) {
       .sort((a, b) => a.doneAt - b.doneAt)[0],
     when = m => monthYear(addMonths(now, m));
   if (step === 'cover') return 'Next: a month that ends with money left';
-  if (step === 'littlee') return `Next: ${money(littleE(p))} buffer`;
+  if (step === 'littlee') return `Next: a starter emergency fund of ${money(littleE(p))}`;
   if (step === 'match') return 'Next: your full 401(k) match';
   if (step === 'heavy' && first)
     return `Next: ${labelOf(heavy.find(d => d.id === first.id))} paid off by ${when(first.doneAt)}`;
-  if (step === 'bige' && bigE(p).v != null) return `Next: big e, ${money(bigE(p).v)} saved`;
+  if (step === 'bige' && bigE(p).v != null) return `Next: a full emergency fund of ${money(bigE(p).v)}`;
   if ((netWorth(p).v ?? 0) < 0) return 'Next: net worth back to $0';
   return 'Next: keep the plan going this month';
 }

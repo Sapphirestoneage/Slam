@@ -90,7 +90,8 @@ for (let i = 0; i < N; i++) {
     const r = fiStress(x, x, { from: NOW }); add('fiStress', x, { rows: r.rows.map(row => ({ target: row.target, months: row.cells.map(c => c.months) })), soonest: r.soonest, latest: r.latest }); }
   // The FIRE sheet (M9I): every year row of the tab, for each way to take money out the sheet can write as a formula
   { const age = whole(18, 70), x = { year: 2026, age, stopAge: age + whole(-2, 35), lastAge: pick([90, 95]), income: rnd() < 0.1 ? 0 : money(20000, 400000), spending: money(12000, 200000), spendingAfter: money(12000, 200000), invested: rnd() < 0.15 ? 0 : money(500, 3000000),
-      contributions: [rnd() < 0.2 ? 0 : money(1000, 31000), rnd() < 0.4 ? 0 : whole(500, 7500), rnd() < 0.4 ? 0 : money(500, 60000)], realReturn: pick([0, 0.03, 0.05, 0.07]), safeRate: pick([0.03, 0.04, 0.05]), other: rnd() < 0.2 ? 0 : money(8000, 48000), otherAge: pick([62, 67, 70]), kind: pick(['steady', 'share', 'floor', 'guardrails', 'guardrails']), rate: pick([0.035, 0.04, 0.05]) };
+      contributions: [rnd() < 0.2 ? 0 : money(1000, 31000), rnd() < 0.4 ? 0 : whole(500, 7500), rnd() < 0.4 ? 0 : money(500, 60000)], realReturn: pick([0, 0.03, 0.05, 0.07]), safeRate: pick([0.03, 0.04, 0.05]), other: rnd() < 0.2 ? 0 : money(8000, 48000), otherAge: pick([62, 67, 70]), kind: pick(['steady', 'share', 'floor', 'guardrails', 'guardrails']), rate: pick([0.035, 0.04, 0.05]),
+      more: Array.from({ length: pick([0, 0, 1, 2]) }, () => ({ amount: money(3000, 40000), age: whole(45, 80) })) }; // a second benefit, rent, a pension
     add('fireSheet', x, { rows: fireSheetRows(x).map(r => [r.balance, r.withdrawal, r.spending, r.savingsRate, r.pctToFi]) }); }
   { const x = { invested: rnd() < 0.2 ? 0 : money(500, 800000), realReturn: pick([0.05, 0.06, 0.07, 0.08]), target: money(300000, 4000000), months: whole(24, 480) }; add('solveSaving', x, { monthly: v(solveMonthlySaving(x)) }); }
   { const x = { s: whole(1, 99) / 100, realReturn: pick([0.03, 0.05, 0.07]), withdrawalRate: pick([0.03, 0.04, 0.05]) }; add('yearsAtRate', x, { years: yearsAtRate(x.s, x) }); }
@@ -312,7 +313,7 @@ for (let i = 0; i < N; i++) {
   { const x = { gains: money(500, 900000), ordinaryTaxable: rnd() < 0.2 ? 0 : money(1000, 700000), key: pick(['single', 'joint', 'head']) }; add('gainsTax', x, { tax: gainsTax(x.gains, x.ordinaryTaxable, x.key) }); }
   { const x = { age: whole(60, 104), pretax: money(1000, 5000000), startAge: pick([73, 75]) }; add('rmd', x, { out: requiredWithdrawal(x.age, x.pretax, x.startAge) }); }
   { const x = { income: money(8000, 160000), benchmark: money(3000, 30000), people: whole(1, 4) }; add('premiumCredit', x, { credit: premiumCredit(x.income, x.benchmark, x.people) }); }
-  { const x = { ordinary: rnd() < 0.15 ? 0 : money(1000, 400000), ss: rnd() < 0.5 ? 0 : money(6000, 70000), gains: rnd() < 0.5 ? 0 : money(500, 300000), tax: { filingStatus: pick(STATUS), place: pick(PLACES) } }; add('yearTax', x, { tax: yearTax(x, x.tax, ref) }); }
+  { const x = { ordinary: rnd() < 0.15 ? 0 : money(1000, 400000), ss: rnd() < 0.5 ? 0 : money(6000, 70000), gains: rnd() < 0.5 ? 0 : money(500, 300000), over65: pick([0, 1, 2]), year: pick([null, 2026, 2028, 2029]), tax: { filingStatus: pick([...STATUS, 'Married separately']), place: pick(PLACES) } }; add('yearTax', x, { tax: yearTax(x, x.tax, ref) }); }
   { const x = { magi: money(40000, 900000), filingStatus: pick(STATUS) }; add('medicare', x, { extra: medicareSurcharge(x.magi, x.filingStatus, ref) }); }
 }
 // The Job of Existing (js/math/jobs.js, run JOE-1): the jobs from the answers, the admin hours, Running it and Living it.
@@ -528,15 +529,24 @@ const lifeCase = () => {
     spendingAfter, eras: rnd() < 0.6 ? { slowGoAge: 75, noGoAge: 85, slowGo: 0.85, noGo: 0.75 } : null,
     ss: { claimAge: pick([62, 67, 70]), yearly: rnd() < 0.15 ? 0 : money(8000, 48000) }, partTime: rnd() < 0.25 ? { yearly: money(6000, 40000), untilAge: 64 } : null, blocks,
     strategy: { id: pick(['fixed', 'fixed', 'guardrails', 'floor', 'percent']), rate: pick([0.035, 0.04, 0.05]) },
-    tax: { filingStatus: two ? 'Married jointly' : pick(['Single', 'Head of household']), place: pick(PLACES), fill: pick(['none', 'none', 'deduction', '12', '22', '24']), health: pick([0, 0, 6000, 9600]), aca: rnd() < 0.7 },
+    tax: { filingStatus: two ? 'Married jointly' : pick(['Single', 'Head of household']), place: pick(PLACES), fill: pick(['none', 'none', 'deduction', '12', '22', '24']), health: pick([0, 0, 6000, 9600]), aca: rnd() < 0.7, year: pick([null, 2026, 2026]) },
     partner: two ? { age: age + whole(-8, 8), ss: { claimAge: pick([62, 67, 70]), yearly: money(6000, 40000) } } : null,
   };
 };
+// The parts Plan, Goals puts on that engine (Dec 27 2026): a pension (taxed income, for life, a year at a time when it
+// does not rise), pay changes that count only while working, money in once, and the Social Security cut.
+const planCase = () => { const x = lifeCase(), last = 130, B = [];
+  if (rnd() < 0.6) { const from = x.age + whole(-5, 40), a = money(2000, 90000); if (rnd() < 0.5) B.push({ fromAge: Math.max(x.age, from), toAge: last, income: a, taxed: true }); else for (let g = Math.max(x.age, from); g <= 100; g++) B.push({ fromAge: g, toAge: g, income: a * 1.02 ** -(g - from), taxed: true }); }
+  if (rnd() < 0.6) { const f = x.age + whole(1, 20); B.push({ fromAge: f, toAge: pick([f, f + 4, last]), income: pick([1, -1]) * money(1000, 60000), when: 'work' }); }
+  if (rnd() < 0.3) B.push({ fromAge: x.age, toAge: last, income: money(1000, 40000), when: 'free' });
+  if (rnd() < 0.6) { const f = x.age + whole(1, 40); B.push({ fromAge: f, toAge: f, once: -money(5000, 900000) }); }
+  return { ...x, blocks: [...x.blocks, ...B], ssCut: rnd() < 0.5 ? { fromAge: x.age + whole(-3, 20), payable: 0.83 } : null }; };
 const slim = run => ({ ok: run.ok, ranOutAge: run.ranOutAge, atRetire: run.atRetire, end: run.end, lifetimeTax: run.lifetimeTax, penalties: run.penalties, surcharges: run.surcharges, lowestSpend: run.lowestSpend, creditHeld: run.creditHeld.map(c => [c.age, c.line]),
   years: run.years.map(y => [y.age, y.total, y.tax, y.spend, y.withdraw, y.convert, y.penalty, y.short, y.taxable, y.pretax, y.roth]) });
 const L = Math.max(20, Math.round(N * 0.6));
 for (let i = 0; i < L; i++) { const x = lifeCase(); add('lifetime', x, slim(lifetime(x, ref))); }
-for (let i = 0; i < Math.round(L / 6); i++) { const x = lifeCase(); x.strategy = { id: 'fixed' }; add('earliest', x, { age: earliestFreedom(x, ref).age }); }
+for (let i = 0; i < L; i++) { const x = planCase(); add('lifetime', x, slim(lifetime(x, ref))); }
+for (let i = 0; i < Math.round(L / 6); i++) { const x = i % 2 ? planCase() : lifeCase(); x.strategy = { id: 'fixed' }; add('earliest', x, { age: earliestFreedom(x, ref).age }); }
 // The ways to take money out (js/math/withdraw.js): every way in the list, the ones that are switched off on screen
 // too, each with a made-up market: stocks and bonds that swing, inflation, a CAPE and the two yields.
 const custom = () => wayCustom({ kind: pick(['steady', 'guardrails', 'floor', 'share', 'market']), rate: pick([0.03, 0.0375, 0.045, 0.06]), timing: pick(['start', 'monthly', 'end']), horizon: pick([null, 30, 40]) });

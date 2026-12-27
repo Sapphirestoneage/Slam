@@ -1,83 +1,208 @@
 {
-  "groups": ["Paycheck", "Debt", "Home", "Big purchases", "Growth", "FI", "Retirement", "Life"],
+  "groups": [
+    "Paycheck",
+    "Debt",
+    "Home",
+    "Big purchases",
+    "Growth",
+    "FI",
+    "Retirement",
+    "Life"
+  ],
   "links": [
-    ["Paycheck", "in", "Money in", "Take-home, tax, and your real hourly wage"],
-    ["Debt", "cards", "Card vault", "Which card for what, and which to keep"],
-    ["Home", "../roommates.html", "Roommates", "Split a home fairly, in the older SLAM"],
-    ["FI", "joy", "Joy per dollar", "What each kind of spending gives back"],
-    ["FI", "ratios", "My ratios", "All 23, each as a card"],
-    ["Retirement", "later", "After work stops", "What you can spend, year by year"],
-    ["Life", "quiz", "Quizzes", "Short ones, with a card at the end"]
+    [
+      "Paycheck",
+      "in",
+      "Money in",
+      "Take-home, tax, and your real hourly wage"
+    ],
+    [
+      "Debt",
+      "cards",
+      "Card vault",
+      "Which card for what, and which to keep"
+    ],
+    [
+      "Home",
+      "../roommates.html",
+      "Roommates",
+      "Split a home fairly, in the older SLAM"
+    ],
+    [
+      "FI",
+      "joy",
+      "Joy per dollar",
+      "What each kind of spending gives back"
+    ],
+    [
+      "FI",
+      "ratios",
+      "My ratios",
+      "All 23, each as a card"
+    ],
+    [
+      "Retirement",
+      "later",
+      "After work stops",
+      "What you can spend, year by year"
+    ],
+    [
+      "Life",
+      "quiz",
+      "Quizzes",
+      "Short ones, with a card at the end"
+    ]
   ],
   "goals": [
-    ["debtfree", "Debt-free"],
-    ["bige", "Big e"],
-    ["home", "Buy a home"],
-    ["coast", "Coast FI"],
-    ["job", "Change or quit a job"]
+    [
+      "debtfree",
+      "Debt-free"
+    ],
+    [
+      "bige",
+      "Full emergency fund"
+    ],
+    [
+      "home",
+      "Buy a home"
+    ],
+    [
+      "coast",
+      "Coast FI"
+    ],
+    [
+      "job",
+      "Change or quit a job"
+    ]
   ],
   "levers": [
     {
       "type": "Earn more",
       "label": "A raise or a better-paid job: $500 more a month",
-      "goals": ["debtfree", "bige", "home", "coast", "job"],
-      "w": {"earn": 500},
+      "goals": [
+        "debtfree",
+        "bige",
+        "home",
+        "coast",
+        "job"
+      ],
+      "w": {
+        "earn": 500
+      },
       "joy": 0
     },
     {
       "type": "Earn more",
       "label": "Side income: $300 more a month",
-      "goals": ["debtfree", "bige", "home", "coast", "job"],
-      "w": {"earn": 300},
+      "goals": [
+        "debtfree",
+        "bige",
+        "home",
+        "coast",
+        "job"
+      ],
+      "w": {
+        "earn": 300
+      },
       "joy": -1
     },
     {
       "type": "Big costs",
       "label": "A cheaper home, or someone to share it: $400 less a month",
-      "goals": ["debtfree", "bige", "home", "coast", "job"],
-      "w": {"spend": 400},
+      "goals": [
+        "debtfree",
+        "bige",
+        "home",
+        "coast",
+        "job"
+      ],
+      "w": {
+        "spend": 400
+      },
       "joy": -1
     },
     {
       "type": "Big costs",
       "label": "A cheaper car, or none: $250 less a month",
-      "goals": ["debtfree", "bige", "home", "coast", "job"],
-      "w": {"spend": 250},
+      "goals": [
+        "debtfree",
+        "bige",
+        "home",
+        "coast",
+        "job"
+      ],
+      "w": {
+        "spend": 250
+      },
       "joy": 0
     },
     {
       "type": "Big costs",
       "label": "Shop insurance and the phone plan: $75 less a month",
-      "goals": ["debtfree", "bige", "home", "coast", "job"],
-      "w": {"spend": 75},
+      "goals": [
+        "debtfree",
+        "bige",
+        "home",
+        "coast",
+        "job"
+      ],
+      "w": {
+        "spend": 75
+      },
       "joy": 0
     },
     {
       "type": "One-time money",
       "label": "Sell something you do not use: $2,000 once",
-      "goals": ["debtfree", "bige", "home", "job"],
-      "w": {"once": 2000},
+      "goals": [
+        "debtfree",
+        "bige",
+        "home",
+        "job"
+      ],
+      "w": {
+        "once": 2000
+      },
       "joy": 0
     },
     {
       "type": "One-time money",
       "label": "A tax refund or a bonus, sent straight to it: $3,000 once",
-      "goals": ["debtfree", "bige", "home", "job"],
-      "w": {"once": 3000},
+      "goals": [
+        "debtfree",
+        "bige",
+        "home",
+        "job"
+      ],
+      "w": {
+        "once": 3000
+      },
       "joy": 0
     },
     {
       "type": "Lower the cost of debt",
       "label": "Refinance or move a balance: about $60 less interest a month",
-      "goals": ["debtfree"],
-      "w": {"spend": 60},
+      "goals": [
+        "debtfree"
+      ],
+      "w": {
+        "spend": 60
+      },
       "joy": 0
     },
     {
       "type": "Small spending",
       "label": "Trim small everyday spending: $100 less a month",
-      "goals": ["debtfree", "bige", "home", "coast", "job"],
-      "w": {"spend": 100},
+      "goals": [
+        "debtfree",
+        "bige",
+        "home",
+        "coast",
+        "job"
+      ],
+      "w": {
+        "spend": 100
+      },
       "joy": -1,
       "last": true
     }
@@ -96,9 +221,12 @@
       "lever": "a transfer that runs by itself on payday"
     },
     "retrate": {
-      "step": ["match", "invest"],
+      "step": [
+        "match",
+        "invest"
+      ],
       "fed": "what goes to retirement from pay, and the match",
-      "feeds": "retirement saved for your age, Coast FI",
+      "feeds": "retirement saved for your age, when saving can stop",
       "lever": "taking the full match"
     },
     "needs": {
@@ -134,14 +262,14 @@
     "cushion": {
       "step": "bige",
       "fed": "cash, against what goes out each month",
-      "feeds": "runway, big e, how a job loss lands",
+      "feeds": "runway, your full emergency fund, how a job loss lands",
       "lever": "a standing transfer to savings"
     },
     "cashcards": {
       "step": "littlee",
       "fed": "cash, against card balances",
       "feeds": "whether a surprise goes on a card",
-      "lever": "little e first, then the card"
+      "lever": "the starter emergency fund first, then the card"
     },
     "d2a": {
       "step": "heavy",
@@ -165,7 +293,7 @@
       "step": "invest",
       "fed": "what is invested, against all you own",
       "feeds": "how fast net worth grows",
-      "lever": "investing past big e instead of holding cash"
+      "lever": "investing past your full emergency fund instead of holding cash"
     },
     "util": {
       "step": "heavy",
@@ -304,22 +432,34 @@
             }
           ]
         },
-        {"id": "p_work", "layer": "Life premises", "q": "work"},
-        {"id": "p_home", "layer": "Life premises", "q": "home"},
-        {"id": "p_dependents", "layer": "Life premises", "q": "dependents"}
+        {
+          "id": "p_work",
+          "layer": "Life premises",
+          "q": "work"
+        },
+        {
+          "id": "p_home",
+          "layer": "Life premises",
+          "q": "home"
+        },
+        {
+          "id": "p_dependents",
+          "layer": "Life premises",
+          "q": "dependents"
+        }
       ]
     },
     {
       "id": "gates-bige",
       "group": "Life",
-      "title": "Gates to big e",
+      "title": "Gates to a full emergency fund",
       "sub": "Months of what goes out, in cash",
       "cards": [
         {
           "id": "home",
           "kind": "check",
           "layer": "What you control",
-          "title": "The cushion has its own account",
+          "title": "The emergency fund has its own account",
           "text": "A savings account apart from the one you spend from, so it is not spent by accident."
         },
         {
@@ -349,7 +489,7 @@
           "id": "search",
           "layer": "What the world controls",
           "title": "How long a job search takes",
-          "text": "Big e is sized in months. This is one way to check the size.",
+          "text": "Your full emergency fund is sized in months. This is one way to check the size.",
           "nums": [
             {
               "k": "weeks",
@@ -358,7 +498,17 @@
               "f": "n",
               "date": "April 2026",
               "source": "Bureau of Labor Statistics, median weeks unemployed",
-              "adj": [[["age", "gt", 49], 4, "Longer here: searches run longer after 50"]]
+              "adj": [
+                [
+                  [
+                    "age",
+                    "gt",
+                    49
+                  ],
+                  4,
+                  "Longer here: searches run longer after 50"
+                ]
+              ]
             }
           ]
         },
@@ -376,15 +526,42 @@
           "to": "q/family_help?from=plan",
           "go": "Tell the plan about family help",
           "rows": [
-            ["Your own cash", "{cash}: {own} months"],
-            ["Family help, counted {as}", "{counted}", "counted"],
-            ["Together", "{all}: {months} months", "counted"]
+            [
+              "Your own cash",
+              "{cash}: {own} months"
+            ],
+            [
+              "Family help, counted {as}",
+              "{counted}",
+              "counted"
+            ],
+            [
+              "Together",
+              "{all}: {months} months",
+              "counted"
+            ]
           ]
         },
-        {"id": "p_work", "layer": "Life premises", "q": "work"},
-        {"id": "p_health", "layer": "Life premises", "q": "health"},
-        {"id": "p_dependents", "layer": "Life premises", "q": "dependents"},
-        {"id": "p_deductible", "layer": "Life premises", "q": "deductible"}
+        {
+          "id": "p_work",
+          "layer": "Life premises",
+          "q": "work"
+        },
+        {
+          "id": "p_health",
+          "layer": "Life premises",
+          "q": "health"
+        },
+        {
+          "id": "p_dependents",
+          "layer": "Life premises",
+          "q": "dependents"
+        },
+        {
+          "id": "p_deductible",
+          "layer": "Life premises",
+          "q": "deductible"
+        }
       ]
     },
     {
@@ -399,7 +576,19 @@
           "layer": "What you control",
           "title": "The down payment is a goal on your plan",
           "text": "With an amount and a date, it becomes a monthly number.",
-          "auto": [["goal_kind", "in", ["home"]], ["goal_amt", "told"]],
+          "auto": [
+            [
+              "goal_kind",
+              "in",
+              [
+                "home"
+              ]
+            ],
+            [
+              "goal_amt",
+              "told"
+            ]
+          ],
           "to": "life",
           "go": "Open goals"
         },
@@ -446,7 +635,14 @@
               "source": "Freddie Mac weekly survey",
               "adj": [
                 [
-                  ["work", "in", ["self", "gigs"]],
+                  [
+                    "work",
+                    "in",
+                    [
+                      "self",
+                      "gigs"
+                    ]
+                  ],
                   0.0025,
                   "A little higher here: lenders often price pay that varies higher"
                 ]
@@ -460,7 +656,13 @@
               "source": "National Association of Realtors",
               "adj": [
                 [
-                  ["state", "in", ["NYC"]],
+                  [
+                    "state",
+                    "in",
+                    [
+                      "NYC"
+                    ]
+                  ],
                   340000,
                   "Raised for New York City, where homes cost far more: a rough step, replace it with a real listing"
                 ]
@@ -476,16 +678,32 @@
           "to": "sims/rentbuy",
           "go": "Open rent or buy"
         },
-        {"id": "p_work", "layer": "Life premises", "q": "work"},
-        {"id": "p_couple", "layer": "Life premises", "q": "couple"},
-        {"id": "p_state", "layer": "Life premises", "q": "state"},
-        {"id": "p_dependents", "layer": "Life premises", "q": "dependents"}
+        {
+          "id": "p_work",
+          "layer": "Life premises",
+          "q": "work"
+        },
+        {
+          "id": "p_couple",
+          "layer": "Life premises",
+          "q": "couple"
+        },
+        {
+          "id": "p_state",
+          "layer": "Life premises",
+          "q": "state"
+        },
+        {
+          "id": "p_dependents",
+          "layer": "Life premises",
+          "q": "dependents"
+        }
       ]
     },
     {
       "id": "gates-coast",
       "group": "FI",
-      "title": "Gates to Coast FI",
+      "title": "Gates to the day saving can stop",
       "sub": "Enough invested that time can do the rest",
       "cards": [
         {
@@ -494,7 +712,13 @@
           "layer": "What you control",
           "title": "You take the full match at work",
           "text": "It is part of your pay. Skipping it is turning down a raise.",
-          "if": ["work", "in", ["job"]]
+          "if": [
+            "work",
+            "in",
+            [
+              "job"
+            ]
+          ]
         },
         {
           "id": "auto",
@@ -517,7 +741,7 @@
           "kind": "check",
           "layer": "What you control",
           "title": "You leave it alone when markets fall",
-          "text": "Coast FI only works if the money stays invested through the dips."
+          "text": "Stopping your saving only works if the money stays invested through the dips."
         },
         {
           "id": "return",
@@ -538,9 +762,21 @@
           "how": "Each number is a year of that spending / {draw}.",
           "layer": "What the world controls"
         },
-        {"id": "p_retire_age", "layer": "Life premises", "q": "retire_age"},
-        {"id": "p_retire_monthly", "layer": "Life premises", "q": "retire_monthly"},
-        {"id": "p_couple", "layer": "Life premises", "q": "couple"}
+        {
+          "id": "p_retire_age",
+          "layer": "Life premises",
+          "q": "retire_age"
+        },
+        {
+          "id": "p_retire_monthly",
+          "layer": "Life premises",
+          "q": "retire_monthly"
+        },
+        {
+          "id": "p_couple",
+          "layer": "Life premises",
+          "q": "couple"
+        }
       ]
     },
     {
@@ -592,7 +828,17 @@
               "f": "n",
               "date": "April 2026",
               "source": "Bureau of Labor Statistics, median weeks unemployed",
-              "adj": [[["age", "gt", 49], 4, "Longer here: searches run longer after 50"]]
+              "adj": [
+                [
+                  [
+                    "age",
+                    "gt",
+                    49
+                  ],
+                  4,
+                  "Longer here: searches run longer after 50"
+                ]
+              ]
             }
           ]
         },
@@ -604,10 +850,26 @@
           "to": "../career.html",
           "go": "Open the career tool"
         },
-        {"id": "p_work", "layer": "Life premises", "q": "work"},
-        {"id": "p_health", "layer": "Life premises", "q": "health"},
-        {"id": "p_couple", "layer": "Life premises", "q": "couple"},
-        {"id": "p_dependents", "layer": "Life premises", "q": "dependents"}
+        {
+          "id": "p_work",
+          "layer": "Life premises",
+          "q": "work"
+        },
+        {
+          "id": "p_health",
+          "layer": "Life premises",
+          "q": "health"
+        },
+        {
+          "id": "p_couple",
+          "layer": "Life premises",
+          "q": "couple"
+        },
+        {
+          "id": "p_dependents",
+          "layer": "Life premises",
+          "q": "dependents"
+        }
       ]
     },
     {
@@ -633,7 +895,10 @@
               "label": "More going out each month",
               "v": 1932,
               "source": "A typical US rent. Zillow, September 2026",
-              "own": ["own_place", "spend_home"],
+              "own": [
+                "own_place",
+                "spend_home"
+              ],
               "ownNote": "From your answers: a place of your own, less what you pay for home now"
             }
           ]
@@ -1043,9 +1308,20 @@
           "to": "q/family_help?from=plan",
           "go": "Tell the plan about family help",
           "rows": [
-            ["Your own cash", "{cash}: {own} months"],
-            ["Family help, counted {as}", "{counted}", "counted"],
-            ["Together", "{all}: {months} months", "counted"]
+            [
+              "Your own cash",
+              "{cash}: {own} months"
+            ],
+            [
+              "Family help, counted {as}",
+              "{counted}",
+              "counted"
+            ],
+            [
+              "Together",
+              "{all}: {months} months",
+              "counted"
+            ]
           ]
         }
       ]
@@ -1069,9 +1345,19 @@
           "to": "q/filing?from=plan",
           "go": "Open the tax questions",
           "rows": [
-            ["Taxable income this year", "{taxable}"],
-            ["Your federal bracket", "{rate}"],
-            ["Room before the {next} bracket", "{room}", "room"]
+            [
+              "Taxable income this year",
+              "{taxable}"
+            ],
+            [
+              "Your federal bracket",
+              "{rate}"
+            ],
+            [
+              "Room before the {next} bracket",
+              "{room}",
+              "room"
+            ]
           ]
         },
         {
@@ -1087,7 +1373,11 @@
           "layer": "What you control",
           "title": "Credits: for children and care",
           "text": "The Child Tax Credit, and a credit for child care so you can work.",
-          "if": ["dependents", "has", "kids"]
+          "if": [
+            "dependents",
+            "has",
+            "kids"
+          ]
         },
         {
           "id": "eitc",
@@ -1102,7 +1392,11 @@
           "layer": "What you control",
           "title": "Deductions: student loan interest",
           "text": "Up to $2,500 a year, with no need to itemize.",
-          "if": ["debts", "kind", "student"]
+          "if": [
+            "debts",
+            "kind",
+            "student"
+          ]
         },
         {
           "id": "hsa",
@@ -1252,15 +1546,24 @@
           "calc": "oxygen",
           "lines": {
             "on": "Your own mask is on: giving can grow with the plan. One percent of take-home more is {one} a month.",
-            "first": "Your own mask goes on first. Until little e is in place and the high-interest debt is gone, giving stays small and steady, a size you never have to take back. Then it grows."
+            "first": "Your own mask goes on first. Until your starter emergency fund is in place and the high-interest debt is gone, giving stays small and steady, a size you never have to take back. Then it grows."
           },
           "how": "The oxygen mask rule: secure your own before helping others, so the help can last.",
           "to": "q/giving_on?from=plan",
           "go": "Keep giving in view",
           "rows": [
-            ["Little e in place", "{little}"],
-            ["High-interest debt", "{heavy}"],
-            ["Giving now", "{give} a month"]
+            [
+              "Starter emergency fund in place",
+              "{little}"
+            ],
+            [
+              "High-interest debt",
+              "{heavy}"
+            ],
+            [
+              "Giving now",
+              "{give} a month"
+            ]
           ]
         },
         {
@@ -1420,9 +1723,21 @@
           "title": "One person knows where it all is",
           "text": "The accounts, the passwords, the papers."
         },
-        {"id": "p_will", "layer": "Life premises", "q": "will"},
-        {"id": "p_proxy", "layer": "Life premises", "q": "proxy"},
-        {"id": "p_benef", "layer": "Life premises", "q": "benef"},
+        {
+          "id": "p_will",
+          "layer": "Life premises",
+          "q": "will"
+        },
+        {
+          "id": "p_proxy",
+          "layer": "Life premises",
+          "q": "proxy"
+        },
+        {
+          "id": "p_benef",
+          "layer": "Life premises",
+          "q": "benef"
+        },
         {
           "id": "old",
           "title": "What your heirs would get",
@@ -1479,6 +1794,223 @@
       ]
     },
     {
+      "id": "budget",
+      "group": "Paycheck",
+      "title": "Ways to budget",
+      "sub": "Six looks at the same month",
+      "cards": [
+        {
+          "id": "zero",
+          "title": "Give every dollar a job",
+          "calc": "zero",
+          "lines": {
+            "none": "This needs your pay, your spending and an amount on every debt.",
+            "short": "{open} more goes out than the {take} that comes in. Closing that gap is the first job.",
+            "zero": "Every dollar of your {take} has a job.",
+            "open": "{open} of your {take} has no job yet. Your plan gives it one: {next}."
+          },
+          "how": "{take} comes in. Each line is a job that money already has. {rest}",
+          "by": "Zero-based budgeting, as Jesse Mecham teaches it (YNAB)"
+        },
+        {
+          "id": "split",
+          "title": "Needs, wants, saved",
+          "calc": "split",
+          "lines": {
+            "none": "This needs your pay and your spending.",
+            "debts": "Your debts are what is missing here: this {needs} on the list of what you owe.",
+            "short": "Needs, bills and debt payments take {needs} of {all} (take-home plus what goes to retirement from pay) and wants {wants}. More goes out than comes in right now, so nothing is saved yet.",
+            "ok": "Needs, bills and debt payments take {needs} of {all} (take-home plus what goes to retirement from pay), wants {wants}, and {saved} is saved. The split beside each is yours to set. Tap a group below to call it a need or a want."
+          },
+          "how": "Shares of {all}: take-home plus what goes to retirement from pay, so that saving is counted whole. Needs here are {which} (the mid-month check keeps its own line: needs, bills, then fun). Saved: what is left over plus the retirement money. Wants: the rest. A group you move counts on its new side here, in the Needs and Wants ratios, in Lean FI and in the stress test's floor.",
+          "by": "Elizabeth Warren and Amelia Warren Tyagi, All Your Worth"
+        },
+        {
+          "id": "mid",
+          "title": "The mid-month check",
+          "calc": "mid",
+          "lines": {
+            "none": "This needs pay and all five spending groups.",
+            "zero": "{gone} of the month is gone. Nothing is free to spend this month: needs, bills and debt payments take all that comes in.",
+            "nolog": "{gone} of the month is gone. Nothing is logged yet, so all {left} still shows as free to spend. Add a bank file or log what you spent to see where the month is.",
+            "past": "{gone} of the month is gone and the free-to-spend money is used up, with {past} past it. Covering it from another category keeps your dates where they are.",
+            "ok": "{gone} of the month is gone and {used} of your free-to-spend money is used. {left} is left."
+          },
+          "how": "{math}",
+          "to": "out",
+          "by": "A check on the 15th, asked for in the beta"
+        },
+        {
+          "id": "subs",
+          "title": "What each bill costs in months of work",
+          "calc": "subs",
+          "lines": {
+            "none": "This needs a few months of bank or card files, so the bills that repeat can be found, and a plan that reaches work optional.",
+            "ok": "Your {n} repeating bills come to {sum} a month. Each one is shown as how much sooner work would be optional without it. {most} moves the date most."
+          },
+          "how": "For each bill the forecast runs again with that much less spent each month: the amount you need is smaller and the money goes where your plan sends it. The months are the gap between the two dates: the forecast moves a month at a time.",
+          "to": "actual",
+          "by": "Vicki Robin and Joe Dominguez, Your Money or Your Life"
+        },
+        {
+          "id": "dials",
+          "title": "Your money dials",
+          "calc": "dials",
+          "lines": {
+            "none": "Rate what your spending brings you on Joy per dollar, and your dials show here.",
+            "flat": "Nothing is rated 4 or 5 yet. A dial is a part of spending you love: when one shows up it will be here.",
+            "ok": "Your dials: {names}. {share} of what you spend goes there."
+          },
+          "how": "The spending groups you rated 4 or 5 of 5 on Joy per dollar, each as a share of the five groups together.",
+          "to": "joy",
+          "by": "Ramit Sethi, I Will Teach You to Be Rich"
+        },
+        {
+          "id": "more",
+          "title": "Room to spend more",
+          "calc": "more",
+          "lines": {
+            "none": "This needs your pay, your spending and an amount on every account and debt.",
+            "late": "Your plan reaches work optional around age {at}, later than {stop}, the age your plan stops work at, so there is no room to spend more and keep that age.",
+            "tight": "Your plan reaches work optional around age {at}. Nothing is left over each month right now, so there is no room to spend more yet.",
+            "ok": "You could spend about {v} more a month and work would still be optional by {stop}. Your plan gets there around age {at} as it is.",
+            "short": "No room: more goes out than comes in each month. Closing that gap comes first.",
+            "never": "Your plan does not reach work optional yet, so there is no room to spend more and still get there.",
+            "goal": "You could spend about {v} more a month and work would still be optional by {stop}. But {aside} of that is money your plan sets aside each month for {goal}: spend it and that date or cost has to move."
+          },
+          "how": "The forecast runs again with more spent each month (so more is needed, and less is saved) until work optional lands on the age your plan stops work at. Rounded down to $10. In today's dollars. To try an amount, raise a spending group on Money out and read the age on Today.",
+          "by": "Bill Perkins, Die with Zero",
+          "if": [
+            "work",
+            "notin",
+            [
+              "retired"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "four",
+      "group": "Paycheck",
+      "title": "Four questions a month",
+      "sub": "What you have, what goes out, what to keep, what to change",
+      "cards": [
+        {
+          "id": "month",
+          "title": "Four questions for this month",
+          "calc": "four",
+          "lines": {
+            "part": "What is not known yet fills in once your pay, spending and debts have amounts. The last question does not need them.",
+            "open": "{left} is left over in a usual month. Two answers are yours to tap.",
+              "short": "In a usual month {left} more goes out than comes in. Closing that gap comes before putting money away, so one answer is yours to tap.",
+              "shortdone": "Next month the one thing is: {better}. What it frees goes to closing your {left} gap first.",
+              "draw": "Your savings cover {left} a month, as your plan counts on, so there is nothing more to put away. One answer is yours to tap.",
+              "away": "No pay comes in until {back}, so there is nothing to put away now. One answer is yours to tap.",
+              "awaydone": "Next month the one thing is: {better}. What it frees makes your savings last longer.",
+              "drawdone": "Next month the one thing is: {better}. What it frees stays in your savings.",
+            "done": "Next month you want to keep {save}, and the one thing is: {better}. What you keep goes to {place}."
+          },
+          "how": "Goes out is spending ({out}) plus debt payments ({mins}). The amounts to tap are a quarter, half and all of what is left over, rounded, and never more than there is. When nothing is left over there is nothing to keep yet, so that question is not asked. Where it goes follows your plan: starter emergency fund, high-interest debt, your goals, full emergency fund, then investing.",
+          "by": "The four questions of the kakeibo, Hani Motoko's household account book"
+        }
+      ]
+    },
+    {
+      "id": "careful",
+      "group": "Paycheck",
+      "title": "A careful month",
+      "sub": "Thirty days of only what you planned, one tick a day",
+      "cards": [
+        {
+          "id": "days",
+          "title": "A careful month",
+          "calc": "careful",
+          "lines": {
+            "off": "For thirty days, spend only on what you planned: home, food at home, getting around and bills. One tick a day. What you keep goes to {place}.",
+            "on": "Day {n} of {of}, {got} ticked. Did you spend only on what you planned today?",
+            "ticked": "Day {n} of {of}, {got} ticked, today too. See you tomorrow.",
+            "over": "The {of} days are over: {got} ticked. What you kept goes to {place}."
+          },
+          "how": "{most} {food} A day with no tick is only a day with no tick.",
+          "by": "The Uber Frugal Month of Mrs. Frugalwoods (Frugalwoods)"
+        }
+      ]
+    },
+    {
+      "id": "movedays",
+      "group": "Paycheck",
+      "title": "The days your money moves",
+      "sub": "What lands, what leaves and what to set up on its own",
+      "cards": [
+        {
+          "id": "map",
+          "title": "The days your money moves",
+          "calc": "moveDays",
+          "lines": {
+            "none": "This needs your pay, your spending and an amount on every debt.",
+            "ask": "This needs your next payday. It is one tap on the calendar on Tasks.",
+            "ok": "Set up a transfer for the day after each payday: {each}. Then it happens without you.",
+              "loose": "Your money has no fixed day, so work with a share: when an amount lands, set its tax aside if none was taken out, then move {share} of the rest to {place}. A slow month then asks for less by itself.",
+            "tight": "Nothing is left over to move right now, so this map shows only what lands and what leaves."
+          },
+          "how": "{sum} Set every card to pay by itself, at least the minimum, so no date is missed. A day marked as a guess is the 1st for home and the 15th for debts until you give yours.",
+          "to": "tasks",
+          "go": "Open the calendar",
+          "by": "Ramit Sethi, I Will Teach You to Be Rich, and David Bach, The Automatic Millionaire"
+        }
+      ]
+    },
+    {
+      "id": "choice",
+      "group": "Big purchases",
+      "title": "What one choice costs elsewhere",
+      "sub": "You can afford anything, not everything: see what waits",
+      "cards": [
+        {
+          "id": "cost",
+          "title": "What one choice costs elsewhere",
+          "calc": "choice",
+          "lines": {
+            "none": "This needs your pay, your spending, your cash and an amount on every debt.",
+            "moves": "{what} is a yes to one thing and a wait for these. {heavy}",
+            "same": "{what} does not move a date on your plan by a whole month. {heavy}",
+              "borrow": "{what} is {short} more than your cash, so that much would have to be borrowed or found. Every date here counts paying it back first. {heavy}",
+              "cannot": "{what} cannot be paid for as things are: {why}. So there is no date to show. Something else has to give first.",
+              "cash": "{what} fits in your cash, but more goes out than comes in each month, so your cash runs out sooner.",
+              "savings": "{what} comes out of your savings. After it you still take no more a year than the plan counts on lasting.",
+              "over": "{what} comes out of your savings. After it you take a bigger share a year than the plan counts on lasting, so something else would have to give."
+          },
+          "how": "The same plan run twice: as it is, and with {what} {from}. Each line is the date with it and the date without it; a step known only by its age moves a year at a time. Money to borrow or find is paid back first, with no interest counted, so a loan makes each date later still. The hours are the amount over your real hourly wage, when you gave the hours and costs of your work. As close as the numbers in your plan.",
+          "to": "sims/afford",
+          "go": "Can I afford it?",
+          "by": "Paula Pant, Afford Anything"
+        }
+      ]
+    },
+    {
+      "id": "selves",
+      "group": "FI",
+      "title": "You now and you later",
+      "sub": "One slider between enjoying it now and stopping sooner",
+      "cards": [
+        {
+          "id": "slide",
+          "title": "You now and you later",
+          "calc": "selves",
+          "lines": {
+            "none": "This needs your age, your pay, your spending, your cash and an amount on every debt.",
+            "short": "Nothing is left over right now, so there is nothing to split yet. Closing that gap comes first.",
+            "wait": "What is left over has a job first: your starter emergency fund, then high-interest debt. The slider opens once both are done.",
+            "start": "{left} is left over each month. All of it goes to later now: work optional at {base}. Move the slider to see both lives.",
+            "ok": "{amt} a month for you now, {invest} for you later. Neither end is the right one: it is yours to pick."
+          },
+          "how": "What you enjoy now is added to your monthly spending for good, so less is invested and the amount work optional needs grows too. The rest goes where your plan sends it. Work optional moves from {base}. In today's dollars, and as close as your numbers and the return the plan assumes.",
+          "by": "Bill Perkins, Die With Zero, and the FIRE community"
+        }
+      ]
+    },
+    {
       "id": "csp",
       "group": "Paycheck",
       "title": "The Conscious Spending Plan",
@@ -1495,10 +2027,22 @@
           "how": "Shares of {take} take-home. Fixed: home, food, getting around, bills and debt minimums. Saving: what is left over.",
           "by": "Ramit Sethi, I Will Teach You To Be Rich",
           "rows": [
-            ["Fixed costs", "{fixedAmt}, {fixed}. The guide: 50 to 60%"],
-            ["Investing", "{investAmt}, {invest}. The guide: 10%"],
-            ["Saving", "{saveAmt}, {save}. The guide: 5 to 10%"],
-            ["Guilt-free spending", "{funAmt}, {fun}. The guide: 20 to 35%"]
+            [
+              "Fixed costs",
+              "{fixedAmt}, {fixed}. The guide: 50 to 60%"
+            ],
+            [
+              "Investing",
+              "{investAmt}, {invest}. The guide: 10%"
+            ],
+            [
+              "Saving",
+              "{saveAmt}, {save}. The guide: 5 to 10%"
+            ],
+            [
+              "Guilt-free spending",
+              "{funAmt}, {fun}. The guide: 20 to 35%"
+            ]
           ]
         }
       ]
@@ -1520,7 +2064,7 @@
             "plain": "Step {at} of {of}. This step: {act}. {hold}",
             "done": "All {of} steps of your road are done."
           },
-          "how": "Your step is the first one on your road that is not done. The share is how full that step is: what you have against what it needs. A measure holds you when it belongs to that step and sits outside its healthy range. There is no mark out of 10.",
+          "how": "Your step is the first one on your road that is not done. The share is how full that step is: what you have against what it needs. A measure holds you when it belongs to that step and sits outside its usual range. There is no mark out of 10.",
           "by": "One score for a whole plan is an idea from the show Financial Audit (Caleb Hammer). SLAM words it as progress on your road, with no mark",
           "to": "ratios",
           "go": "Open every ratio"
@@ -1777,15 +2321,93 @@
         },
         {
           "id": "coast",
-          "title": "Coast FI, Barista FI, Lean and Fat FI",
+          "title": "When saving can stop, Barista FI, Lean and Fat FI",
           "text": "Names that grew up in the FIRE community.",
           "by": "The FIRE community"
         },
         {
           "id": "slam",
-          "title": "Little e, big e, the cash ladder, Return on Hassle, Fork Theory",
+          "title": "The starter and full emergency fund, the cash ladder, Return on Hassle, Fork Theory",
           "text": "SLAM's own, by Eli.",
           "by": "Stress Less About Money"
+        }
+      ]
+    },
+    {
+      "id": "wrapped",
+      "group": "Life",
+      "title": "Your year so far",
+      "sub": "What changed, and what you did. Tap through.",
+      "cards": [
+        {
+          "id": "did",
+          "title": "What you did {span}",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "You came by on {days}, gave or changed {answers}, marked {moves} done and {skills}.",
+            "none": "You came by on {days}, gave or changed {answers}, marked {moves} done and {skills}."
+          }
+        },
+        {
+          "id": "nw",
+          "title": "Net worth",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "From {from} to {to}, over {months} check-ins: {nw}.",
+            "none": "This card fills in after two monthly check-ins {span}."
+          },
+          "to": "progress",
+          "go": "See each month",
+          "rows": [
+            [
+              "Net worth, {from}",
+              "{nwFrom}",
+              "nwFrom"
+            ],
+            [
+              "Net worth, {to}",
+              "{nwTo}",
+              "nwTo"
+            ]
+          ]
+        },
+        {
+          "id": "owe",
+          "title": "What you owe",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "From {from} to {to}: {owe}.",
+            "none": "This card fills in after two monthly check-ins {span}."
+          },
+          "to": "owe",
+          "go": "Open what you owe"
+        },
+        {
+          "id": "saved",
+          "title": "Cash and investments",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "From {from} to {to}: {saved}.",
+            "none": "This card fills in after two monthly check-ins {span}."
+          },
+          "to": "have",
+          "go": "Open what you have"
+        },
+        {
+          "id": "best",
+          "title": "The month net worth moved most",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "{best}.",
+            "none": "This card fills in after two monthly check-ins {span}."
+          }
+        },
+        {
+          "id": "next",
+          "title": "Next",
+          "text": "These cards fill in from your check-ins and from what you answer.",
+          "to": "daily",
+          "go": "Open today's two"
         }
       ]
     }

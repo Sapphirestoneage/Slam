@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=93cb3678';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=0da269b2';
 import {
   val,
   usableCash,
@@ -18,15 +18,18 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=93cb3678';
-import { goalPlans } from './goalplans.js?v=93cb3678';
-import { ladder } from './flow.js?v=93cb3678';
-import { basics, monthsTo } from './retire.js?v=93cb3678';
-import { healthPlan, healthPile } from './after.js?v=93cb3678';
-import { debtPlan } from './moves.js?v=93cb3678';
-import { EFFECTS } from './sims.js?v=93cb3678';
-import { moveOut } from './edges.js?v=93cb3678';
-import { sources, monthly, MONTHS_FOR } from './income.js?v=93cb3678';
+  both,
+  bucket,
+} from './picture.js?v=0da269b2';
+import { goalPlans } from './goalplans.js?v=0da269b2';
+import { ladder } from './flow.js?v=0da269b2';
+import { basics, monthsTo, returnOf } from './retire.js?v=0da269b2';
+import { healthPlan, healthPile } from './after.js?v=0da269b2';
+import { debtPlan } from './moves.js?v=0da269b2';
+import { EFFECTS } from './sims.js?v=0da269b2';
+import { moveOut } from './edges.js?v=0da269b2';
+import { sources, monthly, MONTHS_FOR } from './income.js?v=0da269b2';
+import { addMonths, monthYear } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -39,23 +42,47 @@ export const monthOf = (now, monthsAhead) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 
-// Everything that changes the months ahead, as one list: { from, to, income, spend, invest, once, pause }.
+// The life changes saved in the plan (time off, a move, a child), as months from now. Every date reads this one list.
+/** @param {Plan} p */
+export const lifeChanges = (p, now = new Date()) =>
+  (p.stretches ?? []).flatMap(s =>
+    (EFFECTS[s.sim]?.(p, s.x) ?? []).map(e => span(monthsUntil(s.start, now), /** @type {any} */ (e)))
+  );
+const span = (start, e) => {
+  const from = start + (e.after ?? 0);
+  return { ...e, from, to: e.months == null ? Infinity : from + e.months };
+};
+
+// Time off with no pay, `m` months from now: the plan as that month stands (nothing comes in), and the month pay is back.
+// null in a month with pay. The cards about this month read it, so none moves money out of a paycheck that does not come.
+/** @param {Plan} p */
+export function timeOff(p, now = new Date(), m = 0) {
+  const on = lifeChanges(p, now).filter(e => e.pause && e.from <= m && m < e.to),
+    t = takeHome(p).v;
+  if (!on.length || !t) return null;
+  const months = Math.max(...on.map(e => e.to)),
+    when = addMonths(now, months),
+    back = monthYear(when);
+  return {
+    months,
+    when,
+    back,
+    plan: { ...p, a: { ...p.a, adj_in: (p.a.adj_in ?? 0) - t } },
+    say: `No pay comes in until ${back}`,
+  };
+}
+
+// Everything that changes the months ahead, as one list: { from, to, income, spend, invest, once, pause, goal }.
 // from and to are months from now; to is Infinity when the change is for good.
 /** @param {Plan} p */
 export function timeline(p, now = new Date()) {
-  const out = [];
-  const add = (start, e) => {
-    const from = start + (e.after ?? 0);
-    out.push({ ...e, from, to: e.months == null ? Infinity : from + e.months });
-  };
-  for (const s of p.stretches ?? []) {
-    for (const e of EFFECTS[s.sim]?.(p, s.x) ?? []) add(monthsUntil(s.start, now), e);
-  }
-  // Each goal with a cost and a date is set aside each month until then.
-  // It starts once the heavy debt is gone. The cash it already has leaves on the day it is spent.
+  const out = lifeChanges(p, now);
+  const add = (start, e) => out.push(span(start, e));
+  // Each goal with a cost and a date: what the goal calendar sets aside, month by month (goalplans.js). The cash it
+  // already has leaves on the day it is spent.
   for (const goal of goalPlans(p, now)) {
-    add(goal.starts, { months: goal.months - goal.starts, spend: goal.monthly });
-    if (goal.mine) add(goal.months, { months: 0, once: goal.mine });
+    for (const [from, to, spend] of goal.runs) add(from, { months: to - from, spend, goal: true });
+    if (goal.mine && goal.at != null) add(goal.at, { months: 0, once: goal.mine });
   }
   // Between jobs: the pay of the next job starts when it is expected to.
   const nextPay = val(p, 'next_pay');
@@ -72,23 +99,98 @@ export function timeline(p, now = new Date()) {
   return out;
 }
 
-/** @param {Plan} p */
-export function forecast(p, now = new Date()) {
-  const ret = basics(p);
-  if (!ret) return null;
-  const { age, R, W } = ret,
-    growth = (1 + R) ** (1 / 12),
-    left = leftOver(p).v ?? 0,
-    plan = debtPlan(p, now),
-    changes = timeline(p, now);
-  // Each debt: the month it is gone, and the payment that is freed then. A mortgage's payment is in Home spending.
-  const debts = toPay(p)
+// The debts whose payment is freed once they are gone: [the month it is gone, the payment, heavy]. A mortgage's payment
+// is in Home spending.
+export const freed = (p, plan) =>
+  toPay(p)
     .filter(d => !d.pif && !(DEBT_KINDS[d.kind] ?? {}).inSpending)
     .map(d => ({
       gone: plan.debts.find(x => x.id === d.id)?.doneAt ?? Infinity,
       pay: minimumOf(d),
       heavy: isHeavy(d),
     }));
+
+// The one walk through the months that every date reads: the debts (debt.js), the goals (goalplans.js) and the forecast
+// below. Each month's free money goes, in order, to money that had to be found or borrowed (owed), the hub's month of
+// bills, the starter emergency fund, high-interest debt (until heavyGone), the goals, the full emergency fund, then
+// investing. A shortfall comes out of cash, then investments; what is still missing has to be found, and is paid back
+// first (with no interest counted). open: each month's free money once the starter fund is full. each: called at the
+// start of a month with the money as it stands then.
+/** @param {Plan} p */
+export function walk(p, { changes, debts = [], heavyGone = 0, months = RULES.maxMonths, each = null }) {
+  const left = leftOver(p).v,
+    ld = ladder(p),
+    little = littleE(p),
+    big = bigE(p).v ?? 0,
+    growth = (1 + returnOf(p)) ** (1 / 12),
+    monthly = both(p, 'retire_monthly') + both(p, 'match_amt') + (p.a?.adj_invest ?? 0),
+    invested = (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
+    s = { kept: ld.buffer.have, cash: (usableCash(p) ?? 0) - ld.buffer.have, invested, owed: p.a?.adj_owed ?? 0 },
+    out = { open: [], cash: [], missing: s.owed };
+  // A shortfall of cash: the hub's month of bills, then investments, then what has to be found.
+  const cover = () => {
+    for (const k of ['kept', 'invested']) {
+      const from = Math.min(s[k], Math.max(0, -s.cash));
+      s[k] -= from;
+      s.cash += from;
+    }
+    if (s.cash < 0) {
+      s.owed -= s.cash;
+      s.cash = 0;
+    }
+    out.missing = Math.max(out.missing, s.owed);
+  };
+  for (let m = 0; m < months; m += 1) {
+    each?.(m, s);
+    let free = (left ?? 0) + debts.filter(d => d.gone <= m).reduce((sum, d) => sum + d.pay, 0),
+      put = monthly,
+      aside = 0,
+      paused = false;
+    for (const e of changes) {
+      if (e.once && e.from === m) s.cash -= e.once;
+      if (m < e.from || m >= e.to) continue;
+      if (e.goal) aside += e.spend;
+      else free += (e.income ?? 0) - (e.spend ?? 0);
+      put += e.invest ?? 0;
+      paused ||= !!e.pause;
+    }
+    const pay = (k, most) => {
+      const v = Math.max(0, Math.min(free, most));
+      s[k] += k === 'owed' ? -v : v;
+      free -= v;
+    };
+    if (free < 0) {
+      s.cash += free;
+      free = 0;
+    }
+    pay('owed', s.owed);
+    if (s.kept < ld.buffer.need || s.cash < little) {
+      pay('kept', ld.buffer.need - s.kept);
+      pay('cash', Infinity);
+    }
+    out.open.push(left == null ? 0 : free);
+    // To the heavy debt: already counted in the payoff plan.
+    if (m < heavyGone) free = 0;
+    else {
+      free -= aside;
+      if (s.cash < big || free < 0) s.cash += free;
+      else s.invested += free;
+    }
+    cover();
+    out.cash.push(s.cash);
+    s.invested = s.invested * growth + (paused ? 0 : put);
+  }
+  return out;
+}
+
+/** @param {Plan} p */
+export function forecast(p, now = new Date()) {
+  const ret = basics(p);
+  if (!ret) return null;
+  const { age, R, W } = ret,
+    plan = debtPlan(p, now),
+    changes = timeline(p, now),
+    debts = freed(p, plan);
   const heavyGone = Math.max(0, ...debts.filter(d => d.heavy).map(d => d.gone));
   // A change in spending that lasts for good changes the FI number too.
   const lasting = changes.filter(e => e.to === Infinity && !e.counted).reduce((sum, e) => sum + (e.spend ?? 0), 0);
@@ -98,59 +200,29 @@ export function forecast(p, now = new Date()) {
     everyday = (ret.s * 12) / W,
     health = healthPlan(p, { draw: W, grow: R, from: age }),
     fiFor = m => Math.max(0, everyday + more + health(m).v);
-  // The cash ladder: the hub keeps its buffer (kept), and the rest (cash) is what little e and big e are counted
-  // from. Spare money tops the buffer up first.
-  const ld = ladder(p),
-    little = littleE(p),
+  const little = littleE(p),
     big = bigE(p).v ?? 0;
-  let kept = ld.buffer.have,
-    cash = (usableCash(p) ?? 0) - kept,
-    invested = ret.invested;
-  // liquid: cash and investments together at the start of each month, for the net worth marks (math/life.js).
-  const out = { fi: null, paceAge: null, littleAt: null, bigAt: null, fiAt: null, ages: [], vals: [], liquid: [] };
+  // liquid: cash and investments together at the start of each month, for the net worth marks (math/life.js). missing:
+  // the most that has to be found or borrowed along the way.
+  /** @type {any} */
+  const out = {
+    ...{ fi: null, paceAge: null, littleAt: null, bigAt: null, fiAt: null },
+    ...{ ages: [], vals: [], liquid: [], missing: 0 },
+  };
   const lastMonth = Math.min(RULES.maxMonths, Math.round((90 - age) * 12));
-  for (let m = 0; m <= lastMonth; m += 1) {
-    if (out.littleAt == null && cash >= little) out.littleAt = m;
-    if (out.bigAt == null && cash >= big) out.bigAt = m;
-    if (out.fiAt == null && invested >= fiFor(m)) out.fiAt = m;
-    out.liquid.push(kept + cash + invested);
-    if (m % 12 === 0) {
-      out.ages.push(Math.floor(age) + m / 12);
-      out.vals.push(Math.round(invested));
-    }
-    let free = left + debts.filter(d => d.gone <= m).reduce((sum, d) => sum + d.pay, 0),
-      toRetirement = ret.monthly,
-      paused = false;
-    for (const e of changes) {
-      if (e.once && e.from === m) cash -= e.once;
-      if (m < e.from || m >= e.to) continue;
-      free += (e.income ?? 0) - (e.spend ?? 0);
-      toRetirement += e.invest ?? 0;
-      paused ||= !!e.pause;
-    }
-    // Where this month's free money goes, in the order of the path. A shortfall comes out of cash, then investments.
-    if (free < 0) cash += free;
-    else if (kept < ld.buffer.need) {
-      const top = Math.min(free, ld.buffer.need - kept);
-      kept += top;
-      cash += free - top;
-    } else if (cash < little) cash += free;
-    else if (m < heavyGone)
-      free = 0; // to the heavy debt: already counted in the payoff plan
-    else if (cash < big) cash += free;
-    else invested += free;
-    // Short: the hub's buffer goes next, then investments.
-    if (cash < 0 && kept > 0) {
-      const from = Math.min(kept, -cash);
-      kept -= from;
-      cash += from;
-    }
-    if (cash < 0) {
-      invested += cash;
-      cash = 0;
-    }
-    invested = Math.max(0, invested) * growth + (paused ? 0 : toRetirement);
-  }
+  out.missing = walk(p, {
+    ...{ changes, debts, heavyGone, months: lastMonth + 1 },
+    each(m, s) {
+      if (out.littleAt == null && !s.owed && s.cash >= little) out.littleAt = m;
+      if (out.bigAt == null && !s.owed && s.cash >= big) out.bigAt = m;
+      if (out.fiAt == null && !s.owed && s.invested >= fiFor(m)) out.fiAt = m;
+      out.liquid.push(s.kept + s.cash + s.invested - s.owed);
+      if (m % 12 === 0) {
+        out.ages.push(Math.floor(age) + m / 12);
+        out.vals.push(Math.round(s.invested));
+      }
+    },
+  }).missing;
   out.fiAge = out.fiAt == null ? null : age + out.fiAt / 12;
   // The one total: the number for the age the plan gets there. A plan that does not get there in view is counted as
   // stopping at 65 or later: no cover before Medicare, no markdown.

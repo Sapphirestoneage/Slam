@@ -9,25 +9,68 @@
         {
           "k": "months",
           "label": "Months to find work",
-          "opts": [[3, ""], [6, ""], [9, ""], [12, ""]],
+          "opts": [
+            [
+              3,
+              ""
+            ],
+            [
+              6,
+              ""
+            ],
+            [
+              9,
+              ""
+            ],
+            [
+              12,
+              ""
+            ]
+          ],
           "d": 6,
           "f": "n"
         },
         {
           "k": "benefit",
           "label": "Unemployment covers",
-          "opts": [[0, "Nothing"], [0.3, "About 30% of pay"], [0.5, "About half"]],
+          "opts": [
+            [
+              0,
+              "Nothing"
+            ],
+            [
+              0.3,
+              "About 30% of pay"
+            ],
+            [
+              0.5,
+              "About half"
+            ]
+          ],
           "d": 0.3
         },
         {
           "k": "trim",
           "label": "Trim spending",
-          "opts": [[0, "Not at all"], [0.1, "10%"], [0.2, "20%"]],
+          "opts": [
+            [
+              0,
+              "Not at all"
+            ],
+            [
+              0.1,
+              "10%"
+            ],
+            [
+              0.2,
+              "20%"
+            ]
+          ],
           "d": 0
         }
       ],
       "needs": "your cash, your spending and your pay.",
-      "do": "Build big e, and know your needs-only month."
+      "do": "Build your full emergency fund, and know your needs-only month."
     },
     {
       "id": "spend",
@@ -38,7 +81,28 @@
         {
           "k": "amount",
           "label": "How much",
-          "opts": [[2000, ""], [5000, ""], [10000, ""], [25000, ""], [50000, ""]],
+          "opts": [
+            [
+              2000,
+              ""
+            ],
+            [
+              5000,
+              ""
+            ],
+            [
+              10000,
+              ""
+            ],
+            [
+              25000,
+              ""
+            ],
+            [
+              50000,
+              ""
+            ]
+          ],
           "d": 10000,
           "f": "money"
         }
@@ -55,14 +119,40 @@
         {
           "k": "months",
           "label": "Months off",
-          "opts": [[3, ""], [6, ""], [12, ""]],
+          "opts": [
+            [
+              3,
+              ""
+            ],
+            [
+              6,
+              ""
+            ],
+            [
+              12,
+              ""
+            ]
+          ],
           "d": 6,
           "f": "n"
         },
         {
           "k": "back",
           "label": "Pay when you go back",
-          "opts": [[-0.1, "10% less"], [0, "The same"], [0.1, "10% more"]],
+          "opts": [
+            [
+              -0.1,
+              "10% less"
+            ],
+            [
+              0,
+              "The same"
+            ],
+            [
+              0.1,
+              "10% more"
+            ]
+          ],
           "d": 0
         }
       ],
@@ -78,14 +168,48 @@
         {
           "k": "pay",
           "label": "Take-home change a month",
-          "opts": [[-500, ""], [250, ""], [500, ""], [1000, ""], [2000, ""]],
+          "opts": [
+            [
+              -500,
+              ""
+            ],
+            [
+              250,
+              ""
+            ],
+            [
+              500,
+              ""
+            ],
+            [
+              1000,
+              ""
+            ],
+            [
+              2000,
+              ""
+            ]
+          ],
           "d": 500,
           "f": "money"
         },
         {
           "k": "match",
           "label": "Match change a month",
-          "opts": [[0, ""], [100, ""], [250, ""]],
+          "opts": [
+            [
+              0,
+              ""
+            ],
+            [
+              100,
+              ""
+            ],
+            [
+              250,
+              ""
+            ]
+          ],
           "d": 0,
           "f": "money"
         }
@@ -102,14 +226,44 @@
         {
           "k": "hours",
           "label": "Hours a week",
-          "opts": [[5, ""], [10, ""], [20, ""]],
+          "opts": [
+            [
+              5,
+              ""
+            ],
+            [
+              10,
+              ""
+            ],
+            [
+              20,
+              ""
+            ]
+          ],
           "d": 10,
           "f": "n"
         },
         {
           "k": "rate",
           "label": "Rate an hour",
-          "opts": [[20, ""], [35, ""], [50, ""], [75, ""]],
+          "opts": [
+            [
+              20,
+              ""
+            ],
+            [
+              35,
+              ""
+            ],
+            [
+              50,
+              ""
+            ],
+            [
+              75,
+              ""
+            ]
+          ],
           "d": 35,
           "f": "money"
         }
@@ -132,25 +286,74 @@
       "sub": "The bank's payment, then the true cost",
       "group": "Home",
       "inputs": [
-        {"k": "price", "label": "Home price", "opts": "homes", "d": 400000, "f": "money"},
+        {
+          "k": "price",
+          "label": "Home price",
+          "opts": "homes",
+          "d": 400000,
+          "f": "money"
+        },
         {
           "k": "down",
           "label": "Down payment",
-          "opts": [[0.05, ""], [0.1, ""], [0.2, ""]],
+          "opts": [
+            [
+              0.05,
+              ""
+            ],
+            [
+              0.1,
+              ""
+            ],
+            [
+              0.2,
+              ""
+            ]
+          ],
           "d": 0.1,
           "f": "pct"
         },
         {
           "k": "rate",
           "label": "Mortgage rate",
-          "opts": [[0.06, ""], [0.065, ""], [0.07, ""]],
+          "opts": [
+            [
+              0.06,
+              ""
+            ],
+            [
+              0.065,
+              ""
+            ],
+            [
+              0.07,
+              ""
+            ]
+          ],
           "d": 0.065,
           "f": "pct1"
         },
         {
           "k": "stay",
           "label": "Years you'd stay",
-          "opts": [[3, ""], [5, ""], [7, ""], [10, ""]],
+          "opts": [
+            [
+              3,
+              ""
+            ],
+            [
+              5,
+              ""
+            ],
+            [
+              7,
+              ""
+            ],
+            [
+              10,
+              ""
+            ]
+          ],
           "d": 7,
           "f": "n"
         }
@@ -161,38 +364,156 @@
     {
       "id": "city",
       "title": "Move to another city",
-      "sub": "Costs, pay, and the move itself",
+      "sub": "Costs, pay, taxes, health cover, and the move",
       "group": "Home",
       "inputs": [
         {
           "k": "rent",
           "label": "Housing change a month",
-          "opts": [[-800, ""], [-400, ""], [400, ""], [800, ""]],
+          "opts": [
+            [
+              -800,
+              ""
+            ],
+            [
+              -400,
+              ""
+            ],
+            [
+              400,
+              ""
+            ],
+            [
+              800,
+              ""
+            ]
+          ],
           "d": -400,
           "f": "money"
         },
         {
           "k": "other",
           "label": "Everything else",
-          "opts": [[-0.1, "10% cheaper"], [0, "The same"], [0.1, "10% pricier"]],
+          "opts": [
+            [
+              -0.1,
+              "10% cheaper"
+            ],
+            [
+              0,
+              "The same"
+            ],
+            [
+              0.1,
+              "10% pricier"
+            ]
+          ],
           "d": 0
         },
         {
           "k": "pay",
           "label": "Pay change a month",
-          "opts": [[-1000, ""], [-500, ""], [0, ""], [500, ""]],
+          "opts": [
+            [
+              -1000,
+              ""
+            ],
+            [
+              -500,
+              ""
+            ],
+            [
+              0,
+              ""
+            ],
+            [
+              500,
+              ""
+            ]
+          ],
           "d": 0,
           "f": "money"
         },
         {
+          "k": "tax",
+          "label": "State income tax there",
+          "opts": [
+            [
+              "same",
+              "The same"
+            ],
+            [
+              "none",
+              "None"
+            ],
+            [
+              0.03,
+              "About 3%"
+            ],
+            [
+              0.05,
+              "About 5%"
+            ],
+            [
+              0.07,
+              "About 7%"
+            ],
+            [
+              "NY",
+              "New York State"
+            ],
+            [
+              "NYC",
+              "New York City"
+            ]
+          ],
+          "d": "same"
+        },
+        {
+          "k": "health",
+          "label": "Health cover there, a month",
+          "opts": [
+            [
+              -200,
+              "$200 less"
+            ],
+            [
+              0,
+              "The same"
+            ],
+            [
+              200,
+              "$200 more"
+            ],
+            [
+              500,
+              "$500 more"
+            ]
+          ],
+          "d": 0
+        },
+        {
           "k": "move",
           "label": "Cost to move",
-          "opts": [[2000, ""], [5000, ""], [10000, ""]],
+          "opts": [
+            [
+              2000,
+              ""
+            ],
+            [
+              5000,
+              ""
+            ],
+            [
+              10000,
+              ""
+            ]
+          ],
           "d": 5000,
           "f": "money"
         }
       ],
-      "needs": "rent and pay there, and the cost of the move.",
+      "needs": "rent and pay there, that state's income tax (its tax page has the rate), what health cover costs there, and the move.",
       "do": "Rent there for a month before you decide."
     },
     {
@@ -204,14 +525,48 @@
         {
           "k": "cost",
           "label": "Cost a month",
-          "opts": [[1000, ""], [1500, ""], [2000, ""], [2500, ""]],
+          "opts": [
+            [
+              1000,
+              ""
+            ],
+            [
+              1500,
+              ""
+            ],
+            [
+              2000,
+              ""
+            ],
+            [
+              2500,
+              ""
+            ]
+          ],
           "d": 1500,
           "f": "money"
         },
         {
           "k": "care",
           "label": "Childcare, first 5 years",
-          "opts": [[0, ""], [800, ""], [1500, ""], [2200, ""]],
+          "opts": [
+            [
+              0,
+              ""
+            ],
+            [
+              800,
+              ""
+            ],
+            [
+              1500,
+              ""
+            ],
+            [
+              2200,
+              ""
+            ]
+          ],
           "d": 1500,
           "f": "money"
         }
@@ -228,20 +583,63 @@
         {
           "k": "price",
           "label": "Price",
-          "opts": [[8000, ""], [15000, ""], [25000, ""], [40000, ""]],
+          "opts": [
+            [
+              8000,
+              ""
+            ],
+            [
+              15000,
+              ""
+            ],
+            [
+              25000,
+              ""
+            ],
+            [
+              40000,
+              ""
+            ]
+          ],
           "d": 25000,
           "f": "money"
         },
         {
           "k": "how",
           "label": "Pay with",
-          "opts": [["cash", "Cash"], ["l48", "A 4-year loan"], ["l72", "A 6-year loan"]],
+          "opts": [
+            [
+              "cash",
+              "Cash"
+            ],
+            [
+              "l48",
+              "A 4-year loan"
+            ],
+            [
+              "l72",
+              "A 6-year loan"
+            ]
+          ],
           "d": "l48"
         },
         {
           "k": "rate",
           "label": "Loan rate",
-          "opts": [[0.05, ""], [0.07, ""], [0.1, ""]],
+          "opts": [
+            [
+              0.05,
+              ""
+            ],
+            [
+              0.07,
+              ""
+            ],
+            [
+              0.1,
+              ""
+            ]
+          ],
           "d": 0.07,
           "f": "pct"
         }
@@ -255,11 +653,33 @@
       "sub": "Which leaves you with more",
       "group": "Debt",
       "inputs": [
-        {"k": "debt", "label": "Which debt", "opts": "debts", "d": null},
+        {
+          "k": "debt",
+          "label": "Which debt",
+          "opts": "debts",
+          "d": null
+        },
         {
           "k": "extra",
           "label": "Extra a month",
-          "opts": [[100, ""], [250, ""], [500, ""], [1000, ""]],
+          "opts": [
+            [
+              100,
+              ""
+            ],
+            [
+              250,
+              ""
+            ],
+            [
+              500,
+              ""
+            ],
+            [
+              1000,
+              ""
+            ]
+          ],
           "d": 250,
           "f": "money"
         }
@@ -276,7 +696,24 @@
         {
           "k": "extra",
           "label": "Extra a month",
-          "opts": [[100, ""], [250, ""], [500, ""], [1000, ""]],
+          "opts": [
+            [
+              100,
+              ""
+            ],
+            [
+              250,
+              ""
+            ],
+            [
+              500,
+              ""
+            ],
+            [
+              1000,
+              ""
+            ]
+          ],
           "d": 250,
           "f": "money"
         }
@@ -293,19 +730,62 @@
         {
           "k": "first",
           "label": "When you first borrowed",
-          "opts": [["new", "July 2014 or later"], ["old", "Before July 2014"]],
+          "opts": [
+            [
+              "new",
+              "July 2014 or later"
+            ],
+            [
+              "old",
+              "Before July 2014"
+            ]
+          ],
           "d": "new"
         },
         {
           "k": "pslf",
           "label": "Public service job (government or nonprofit)",
-          "opts": [[0, "No"], [1, "Yes"]],
+          "opts": [
+            [
+              0,
+              "No"
+            ],
+            [
+              1,
+              "Yes"
+            ]
+          ],
           "d": 0
         },
         {
           "k": "pay",
           "label": "Pay before tax, for a year",
-          "opts": [[0, "What comes in today"], [30000, ""], [45000, ""], [60000, ""], [80000, ""], [120000, ""]],
+          "opts": [
+            [
+              0,
+              "What comes in today"
+            ],
+            [
+              30000,
+              ""
+            ],
+            [
+              45000,
+              ""
+            ],
+            [
+              60000,
+              ""
+            ],
+            [
+              80000,
+              ""
+            ],
+            [
+              120000,
+              ""
+            ]
+          ],
           "d": 0,
           "f": "money"
         }
@@ -319,18 +799,73 @@
       "sub": "A new rate and a new length",
       "group": "Debt",
       "inputs": [
-        {"k": "debt", "label": "Which debt", "opts": "debts", "d": null},
+        {
+          "k": "debt",
+          "label": "Which debt",
+          "opts": "debts",
+          "d": null
+        },
         {
           "k": "rate",
           "label": "New rate",
-          "opts": [[0.04, ""], [0.05, ""], [0.06, ""], [0.07, ""], [0.08, ""], [0.1, ""]],
+          "opts": [
+            [
+              0.04,
+              ""
+            ],
+            [
+              0.05,
+              ""
+            ],
+            [
+              0.06,
+              ""
+            ],
+            [
+              0.07,
+              ""
+            ],
+            [
+              0.08,
+              ""
+            ],
+            [
+              0.1,
+              ""
+            ]
+          ],
           "d": 0.06,
           "f": "pct"
         },
         {
           "k": "years",
           "label": "Years",
-          "opts": [[3, ""], [5, ""], [7, ""], [10, ""], [15, ""], [20, ""]],
+          "opts": [
+            [
+              3,
+              ""
+            ],
+            [
+              5,
+              ""
+            ],
+            [
+              7,
+              ""
+            ],
+            [
+              10,
+              ""
+            ],
+            [
+              15,
+              ""
+            ],
+            [
+              20,
+              ""
+            ]
+          ],
           "d": 10,
           "f": "n"
         }
@@ -348,10 +883,22 @@
           "k": "fee",
           "label": "The fee a year",
           "opts": [
-            [0.0005, "0.05% (index fund)"],
-            [0.005, "0.5%"],
-            [0.01, "1% (many advisors)"],
-            [0.015, "1.5%"]
+            [
+              0.0005,
+              "0.05% (index fund)"
+            ],
+            [
+              0.005,
+              "0.5%"
+            ],
+            [
+              0.01,
+              "1% (many advisors)"
+            ],
+            [
+              0.015,
+              "1.5%"
+            ]
           ],
           "d": 0.01,
           "f": "pct"
@@ -369,21 +916,72 @@
         {
           "k": "amount",
           "label": "This year's amount",
-          "opts": [[3000, ""], [7500, ""], [15000, ""], [23500, ""]],
+          "opts": [
+            [
+              3000,
+              ""
+            ],
+            [
+              7500,
+              ""
+            ],
+            [
+              15000,
+              ""
+            ],
+            [
+              23500,
+              ""
+            ]
+          ],
           "d": 7500,
           "f": "money"
         },
         {
           "k": "now",
           "label": "Your tax rate now",
-          "opts": [[0.12, ""], [0.22, ""], [0.24, ""], [0.32, ""]],
+          "opts": [
+            [
+              0.12,
+              ""
+            ],
+            [
+              0.22,
+              ""
+            ],
+            [
+              0.24,
+              ""
+            ],
+            [
+              0.32,
+              ""
+            ]
+          ],
           "d": 0.22,
           "f": "pct"
         },
         {
           "k": "later",
           "label": "Your tax rate later",
-          "opts": [[0.1, ""], [0.12, ""], [0.22, ""], [0.24, ""]],
+          "opts": [
+            [
+              0.1,
+              ""
+            ],
+            [
+              0.12,
+              ""
+            ],
+            [
+              0.22,
+              ""
+            ],
+            [
+              0.24,
+              ""
+            ]
+          ],
           "d": 0.12,
           "f": "pct"
         }
@@ -400,35 +998,148 @@
         {
           "k": "shared",
           "label": "Shared costs a month",
-          "opts": [[1000, ""], [1500, ""], [2000, ""], [3000, ""], [4000, ""], [6000, ""]],
+          "opts": [
+            [
+              1000,
+              ""
+            ],
+            [
+              1500,
+              ""
+            ],
+            [
+              2000,
+              ""
+            ],
+            [
+              3000,
+              ""
+            ],
+            [
+              4000,
+              ""
+            ],
+            [
+              6000,
+              ""
+            ]
+          ],
           "d": 2000,
           "f": "money"
         },
         {
           "k": "mine",
           "label": "What you bring home a month",
-          "opts": [[0, "From my plan"], [2000, ""], [3000, ""], [4000, ""], [6000, ""], [8000, ""]],
+          "opts": [
+            [
+              0,
+              "From my plan"
+            ],
+            [
+              2000,
+              ""
+            ],
+            [
+              3000,
+              ""
+            ],
+            [
+              4000,
+              ""
+            ],
+            [
+              6000,
+              ""
+            ],
+            [
+              8000,
+              ""
+            ]
+          ],
           "d": 0,
           "f": "money"
         },
         {
           "k": "theirs",
           "label": "What they bring home a month",
-          "opts": [[0, ""], [2000, ""], [3000, ""], [4000, ""], [6000, ""], [8000, ""]],
+          "opts": [
+            [
+              0,
+              ""
+            ],
+            [
+              2000,
+              ""
+            ],
+            [
+              3000,
+              ""
+            ],
+            [
+              4000,
+              ""
+            ],
+            [
+              6000,
+              ""
+            ],
+            [
+              8000,
+              ""
+            ]
+          ],
           "d": 3000,
           "f": "money"
         },
         {
           "k": "hours",
           "label": "Extra hours a week you do at home",
-          "opts": [[0, ""], [5, ""], [10, ""], [20, ""], [30, ""]],
+          "opts": [
+            [
+              0,
+              ""
+            ],
+            [
+              5,
+              ""
+            ],
+            [
+              10,
+              ""
+            ],
+            [
+              20,
+              ""
+            ],
+            [
+              30,
+              ""
+            ]
+          ],
           "d": 0,
           "f": "n"
         },
         {
           "k": "rate",
           "label": "What an hour of that work is worth",
-          "opts": [[15, ""], [20, ""], [25, ""], [35, ""]],
+          "opts": [
+            [
+              15,
+              ""
+            ],
+            [
+              20,
+              ""
+            ],
+            [
+              25,
+              ""
+            ],
+            [
+              35,
+              ""
+            ]
+          ],
           "d": 20,
           "f": "money"
         }
@@ -447,14 +1158,64 @@
         {
           "k": "monthly",
           "label": "A month",
-          "opts": [[25, ""], [50, ""], [100, ""], [200, ""], [500, ""], [1000, ""]],
+          "opts": [
+            [
+              25,
+              ""
+            ],
+            [
+              50,
+              ""
+            ],
+            [
+              100,
+              ""
+            ],
+            [
+              200,
+              ""
+            ],
+            [
+              500,
+              ""
+            ],
+            [
+              1000,
+              ""
+            ]
+          ],
           "d": 100,
           "f": "money"
         },
         {
           "k": "years",
           "label": "For how many years",
-          "opts": [[4, ""], [10, ""], [16, ""], [20, ""], [30, ""], [40, ""]],
+          "opts": [
+            [
+              4,
+              ""
+            ],
+            [
+              10,
+              ""
+            ],
+            [
+              16,
+              ""
+            ],
+            [
+              20,
+              ""
+            ],
+            [
+              30,
+              ""
+            ],
+            [
+              40,
+              ""
+            ]
+          ],
           "d": 16,
           "f": "n"
         }
@@ -465,21 +1226,45 @@
       "title": "Can I afford it?",
       "sub": "The permission meter: always a trade, never a flat no",
       "group": "Big purchases",
-      "needs": "your cash above little e, and what is left over each month.",
+      "needs": "your cash above your starter emergency fund, and what is left over each month.",
       "do": "Pick the trade you would rather make.",
       "inputs": [
         {
           "k": "amount",
           "label": "How much",
           "opts": [
-            [100, ""],
-            [300, ""],
-            [500, ""],
-            [1000, ""],
-            [2500, ""],
-            [5000, ""],
-            [10000, ""],
-            [25000, ""]
+            [
+              100,
+              ""
+            ],
+            [
+              300,
+              ""
+            ],
+            [
+              500,
+              ""
+            ],
+            [
+              1000,
+              ""
+            ],
+            [
+              2500,
+              ""
+            ],
+            [
+              5000,
+              ""
+            ],
+            [
+              10000,
+              ""
+            ],
+            [
+              25000,
+              ""
+            ]
           ],
           "d": 1000,
           "f": "money"
@@ -487,7 +1272,16 @@
         {
           "k": "how",
           "label": "How often",
-          "opts": [["once", "Once"], ["monthly", "Every month"]],
+          "opts": [
+            [
+              "once",
+              "Once"
+            ],
+            [
+              "monthly",
+              "Every month"
+            ]
+          ],
           "d": "once"
         }
       ]

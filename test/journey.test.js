@@ -169,5 +169,5 @@ test('what an answer moved is always a whole sentence, in the measured order (do
   for (const q of QUESTIONS) { q.key === 'card' ? answer(s, 'card', {}, { none: true }) : answer(s, q.key, ANSWERS[q.key]); const a = planOf(s.doc, ref, priors, { flags, now }); said.push(movedWords(p, a)); p = a; }
   for (const t of said) { assert.ok(t, 'every answer says what it moved'); assert.doesNotMatch(t, /null|undefined|NaN/); }
   assert.match(said[2], /Nothing owed/);
-  assert.match(said[3], /cushion now covers/);
+  assert.match(said[3], /emergency fund now covers/);
 });

@@ -5,9 +5,9 @@
 //
 // His engine counts in future dollars. The adapter sets his fixed-inflation mode, so every number can be turned
 // back into today's dollars exactly. The seed is fixed, so the same plan gives the same answer.
-import { RULES } from './rules.js?v=93cb3678';
-import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=93cb3678';
-import { money } from './fmt.js?v=93cb3678';
+import { RULES } from './rules.js?v=0da269b2';
+import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=0da269b2';
+import { money } from './fmt.js?v=0da269b2';
 
 export const CREDIT = 'Random markets by the retirement engine of Zack Williams (MIT license).';
 export const SEED = 20261123;
@@ -95,8 +95,8 @@ export function scenarioOf(E, f, o = {}) {
     ].filter(
       a => a.balance > 0 || a.annualContribution > 0 || a.employerMatch > 0 || (o.conversions && a.id === 'tax-free')
     ),
-    incomeSources:
-      f.gross > 0 && f.age < f.stop
+    incomeSources: [
+      ...(f.gross > 0 && f.age < f.stop
         ? [
             {
               id: 'pay',
@@ -129,7 +129,10 @@ export function scenarioOf(E, f, o = {}) {
                 endsAtRetirement: false,
               },
             ]
-          : [],
+          : []),
+      // A pension the person typed in (retireways.js factsOf), to the end of the plan.
+      ...(f.pension ? [{ ...f.pension, endAge: last }] : []),
+    ],
     expenses: o.plan === false ? [] : costs,
     lifeEvents: [],
     socialSecurity: {
@@ -241,11 +244,6 @@ const firstRate = base => (base.atStop > 0 ? base.first / base.atStop : RULES.wi
 
 // "TRY ANOTHER WAY TO TAKE MONEY OUT": each of his methods on the same plan and the same markets.
 // The method sets the spending here, so each row says what a year pays as well as how often the money lasts.
-export function tryWays(E, f, o = {}) {
-  const base = runPlan(E, f, o);
-  return WAYS.map(w => tryWay(E, f, w[0], base, o));
-}
-// One of the ways (base: what runPlan gave).
 export function tryWay(E, f, id, base, o = {}) {
   const [, name, line] = WAYS.find(w => w[0] === id),
     scn = scenarioOf(E, f, { ...o, plan: false, way: id, rate: firstRate(base) }),

@@ -1,22 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=93cb3678';
-import { retirement } from '../math/retire.js?v=93cb3678';
-import { candidates } from '../math/moves.js?v=93cb3678';
-import { path, currentStep } from '../math/path.js?v=93cb3678';
-import { safety, snapshot, outlook } from '../math/outlook.js?v=93cb3678';
-import { focusAll } from '../math/focus.js?v=93cb3678';
-import * as auth from '../auth.js?v=93cb3678';
-import { money, pct } from '../math/fmt.js?v=93cb3678';
+import { h, btn, mount } from '../ui.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=0da269b2';
+import { retirement } from '../math/retire.js?v=0da269b2';
+import { candidates } from '../math/moves.js?v=0da269b2';
+import { path, currentStep } from '../math/path.js?v=0da269b2';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=0da269b2';
+import { notCounted } from '../math/waits.js?v=0da269b2';
+import { blanksBar } from './openbars.js?v=0da269b2';
+import { focusAll } from '../math/focus.js?v=0da269b2';
+import * as auth from '../auth.js?v=0da269b2';
+import { money, pct } from '../math/fmt.js?v=0da269b2';
 
 export function reveal(root, go) {
   const p = store.get(),
     left = leftOver(p).v,
     nw = netWorth(p).v,
-    sr = savingsRate(p).v,
-    ret = retirement(p);
+    sr = savingsRate(p),
+    ret = retirement(p),
+    nc = notCounted(p);
   const planAge = outlook(p).planAge;
   const f = focusAll(p),
     signedIn = !!auth.A.user,
@@ -37,7 +40,14 @@ export function reveal(root, go) {
     h(
       'main',
       { class: 'reveal' },
-      h('div', { class: 'label' }, "Here's where you stand"),
+      h('div', { class: 'label' }, "Here's where you stand: your rough plan"),
+      h(
+        'p',
+        { class: 'muted small' },
+        'This is from your head, so it is rough. Your papers make it exact, the most useful one first: ' +
+          'What to gather, on Today, has the list.'
+      ),
+      blanksBar(p, go, 'reveal', 'where you stand'),
       f.map(x =>
         h(
           'div',
@@ -48,12 +58,14 @@ export function reveal(root, go) {
       ),
       stat(
         'Left over each month',
-        money(left),
-        left > 0
-          ? 'Yours to put to work'
-          : rw
-            ? 'Paid from your cash until income is back'
-            : 'The first thing to fix, and it is fixable',
+        nc.total('left', left),
+        nc.needs('left')
+          ? nc.say
+          : left > 0
+            ? 'Yours to put to work'
+            : rw
+              ? 'Paid from your cash until income is back'
+              : 'The first thing to fix, and it is fixable',
         0
       ),
       rw
@@ -64,27 +76,32 @@ export function reveal(root, go) {
             1
           )
         : stat(
-            'Savings rate, if you save what\u2019s left',
-            pct(sr),
+            sr.iff ? `Savings rate, ${sr.iff}` : 'Savings rate',
+            nc.needs('left') ?? sr.say,
             p.mode === 'fire'
               ? 'FIRE aims for 50% and up: about 17 years to work optional.'
               : 'The usual guideline is 20% or more. The US average is about 5%.',
             1
           ),
-      stat('Net worth', money(nw), nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe', 2),
+      stat(
+        'Net worth',
+        nc.total('nw', nw),
+        nc.say || (nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe'),
+        2
+      ),
       stat(
         'Work optional, if you follow your plan',
-        planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet',
-        planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
+        nc.needs('fi') ?? (planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet'),
+        nc.n ? nc.say : planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
         3
       ),
       (net =>
         net.of
           ? stat(
               'Safety net',
-              `${net.have} of ${net.of} in place`,
+              net.wait ? net.say : `${net.say} in place`,
               net.items
-                .filter(i => !i.ok)
+                .filter(i => !i.ok && !i.needs)
                 .map(i => i.label)
                 .slice(0, 2)
                 .join(', ')
@@ -102,7 +119,7 @@ export function reveal(root, go) {
           () => {
             store.change(pp => {
               pp.revealed = true;
-              pp.history ??= [snapshot(pp)];
+              pp.history ??= firstSnapshot(pp);
             });
             go('plan');
           },
@@ -118,7 +135,7 @@ export function reveal(root, go) {
                 () => {
                   store.change(pp => {
                     pp.revealed = true;
-                    pp.history ??= [snapshot(pp)];
+                    pp.history ??= firstSnapshot(pp);
                   });
                   go('signin');
                 },

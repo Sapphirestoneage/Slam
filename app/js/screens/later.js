@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { terms } from '../terms.js?v=93cb3678';
-import { lineChart } from '../chart.js?v=93cb3678';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { terms } from '../terms.js?v=0da269b2';
+import { lineChart } from '../chart.js?v=0da269b2';
 import {
   afterWork,
   claimTable,
@@ -16,18 +16,18 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=93cb3678';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=93cb3678';
-import { CLAIMS, SCENES } from '../math/social.js?v=93cb3678';
-import { WITHDRAWALS } from '../math/outlook.js?v=93cb3678';
-import { RULES } from '../math/rules.js?v=93cb3678';
-import { short, money, pct } from '../math/fmt.js?v=93cb3678';
+} from '../math/later.js?v=0da269b2';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=0da269b2';
+import { CLAIMS, SCENES } from '../math/social.js?v=0da269b2';
+import { WITHDRAWALS } from '../math/outlook.js?v=0da269b2';
+import { RULES } from '../math/rules.js?v=0da269b2';
+import { short, money, pct } from '../math/fmt.js?v=0da269b2';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=93cb3678')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=0da269b2')).json());
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
-export { markets } from './markets.js?v=93cb3678';
+export { markets } from './markets.js?v=0da269b2';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -45,6 +45,7 @@ export async function later(root, go, now = new Date()) {
       return out.replaceChildren(
         h('p', { class: 'muted' }, 'This needs your age, spending and what you have invested.')
       );
+    if (r.covered) return out.replaceChildren(h('section', { class: 'card big' }, h('h2', {}, r.say), math(r.how)));
     const all = r.lasted === r.runs,
       lean = r.low < 1 ? ` In the leanest year you spent ${pct(r.low)} of your usual.` : '';
     out.replaceChildren(
@@ -66,6 +67,7 @@ export async function later(root, go, now = new Date()) {
             : `The hardest start was ${r.worst.year}: the money ran out at ${r.worst.outAge}.`,
           lean
         ),
+        !all && r.bridge ? h('p', { class: 'muted small' }, r.bridge) : null,
         lineChart({
           xs: r.ages,
           ys: r.median,
@@ -101,7 +103,7 @@ export async function later(root, go, now = new Date()) {
             'li',
             {},
             h('span', {}, `Health and insurance from ${RULES.medicareAge}, each person`),
-            h('strong', {}, `${money(r.medicare)} a month`)
+            h('strong', {}, r.medicare > 0 ? `${money(r.medicare)} a month` : 'In your spending')
           ),
           r.care > 0
             ? h(
@@ -187,7 +189,7 @@ export async function later(root, go, now = new Date()) {
         ),
         btn('Try random markets', () => go('markets'), 'ghost')
       ),
-      first
+      first && !first.covered
         ? h(
             'section',
             { class: 'card' },
@@ -288,7 +290,7 @@ function kindsCard(p, x, now) {
             'li',
             {},
             h('div', {}, h('strong', {}, terms(k.name), `: ${money(k.number)}`), h('small', {}, k.note)),
-            h('span', { class: 'r' }, k.age == null ? 'Past your plan' : `Age ${k.age}`)
+            h('span', { class: 'r' }, k.age == null ? 'Not in view yet' : `Age ${k.age}`)
           )
         )
       ),

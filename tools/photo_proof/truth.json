@@ -1,0 +1,3973 @@
+{
+ "seed": 20261226,
+ "madeBy": "tools/photo_proof/make.cjs",
+ "note": "The answer key. It comes from docs.cjs only, never from what the reader said.",
+ "pictures": [
+  {
+   "id": "stubA/clean",
+   "file": "stubA__clean.png",
+   "doc": "stubA",
+   "variant": "clean",
+   "group": "clean",
+   "kind": "stub",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/clean, no card named",
+   "file": "stubA__clean.png",
+   "doc": "stubA",
+   "variant": "no card named",
+   "group": "auto",
+   "kind": null,
+   "expectKind": "stub",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/blurry",
+   "file": "stubA__blurry.jpg",
+   "doc": "stubA",
+   "variant": "blurry",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/blurry_harsh",
+   "file": "stubA__blurry_harsh.jpg",
+   "doc": "stubA",
+   "variant": "blurry_harsh",
+   "group": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/tilted",
+   "file": "stubA__tilted.jpg",
+   "doc": "stubA",
+   "variant": "tilted",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/sideways",
+   "file": "stubA__sideways.jpg",
+   "doc": "stubA",
+   "variant": "sideways",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/dark",
+   "file": "stubA__dark.jpg",
+   "doc": "stubA",
+   "variant": "dark",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/dark_harsh",
+   "file": "stubA__dark_harsh.jpg",
+   "doc": "stubA",
+   "variant": "dark_harsh",
+   "group": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/glare",
+   "file": "stubA__glare.jpg",
+   "doc": "stubA",
+   "variant": "glare",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "federal",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/cut_off",
+   "file": "stubA__cut_off.jpg",
+   "doc": "stubA",
+   "variant": "cut_off",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/crumpled",
+   "file": "stubA__crumpled.jpg",
+   "doc": "stubA",
+   "variant": "crumpled",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/screenshot",
+   "file": "stubA__screenshot.png",
+   "doc": "stubA",
+   "variant": "screenshot",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/thumb",
+   "file": "stubA__thumb.jpg",
+   "doc": "stubA",
+   "variant": "thumb",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "net",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/handwriting",
+   "file": "stubA__handwriting.jpg",
+   "doc": "stubA",
+   "variant": "handwriting",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "net",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/pen_on_digit",
+   "file": "stubA__pen_on_digit.jpg",
+   "doc": "stubA",
+   "variant": "pen_on_digit",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "net",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/far",
+   "file": "stubA__far.jpg",
+   "doc": "stubA",
+   "variant": "far",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/far_harsh",
+   "file": "stubA__far_harsh.jpg",
+   "doc": "stubA",
+   "variant": "far_harsh",
+   "group": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/trap_8_as_3",
+   "file": "stubA__trap_8_as_3.jpg",
+   "doc": "stubA",
+   "variant": "trap_8_as_3",
+   "group": "trap",
+   "kind": "stub",
+   "aimed": "ss",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/clean",
+   "file": "stubB__clean.png",
+   "doc": "stubB",
+   "variant": "clean",
+   "group": "clean",
+   "kind": "stub",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/clean, no card named",
+   "file": "stubB__clean.png",
+   "doc": "stubB",
+   "variant": "no card named",
+   "group": "auto",
+   "kind": null,
+   "expectKind": "stub",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/blurry",
+   "file": "stubB__blurry.jpg",
+   "doc": "stubB",
+   "variant": "blurry",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/blurry_harsh",
+   "file": "stubB__blurry_harsh.jpg",
+   "doc": "stubB",
+   "variant": "blurry_harsh",
+   "group": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/tilted",
+   "file": "stubB__tilted.jpg",
+   "doc": "stubB",
+   "variant": "tilted",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/sideways",
+   "file": "stubB__sideways.jpg",
+   "doc": "stubB",
+   "variant": "sideways",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/dark",
+   "file": "stubB__dark.jpg",
+   "doc": "stubB",
+   "variant": "dark",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/dark_harsh",
+   "file": "stubB__dark_harsh.jpg",
+   "doc": "stubB",
+   "variant": "dark_harsh",
+   "group": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/glare",
+   "file": "stubB__glare.jpg",
+   "doc": "stubB",
+   "variant": "glare",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "ss",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/cut_off",
+   "file": "stubB__cut_off.jpg",
+   "doc": "stubB",
+   "variant": "cut_off",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/crumpled",
+   "file": "stubB__crumpled.jpg",
+   "doc": "stubB",
+   "variant": "crumpled",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/screenshot",
+   "file": "stubB__screenshot.png",
+   "doc": "stubB",
+   "variant": "screenshot",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/thumb",
+   "file": "stubB__thumb.jpg",
+   "doc": "stubB",
+   "variant": "thumb",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "net",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/handwriting",
+   "file": "stubB__handwriting.jpg",
+   "doc": "stubB",
+   "variant": "handwriting",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "net",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/pen_on_digit",
+   "file": "stubB__pen_on_digit.jpg",
+   "doc": "stubB",
+   "variant": "pen_on_digit",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "federal",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/far",
+   "file": "stubB__far.jpg",
+   "doc": "stubB",
+   "variant": "far",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/far_harsh",
+   "file": "stubB__far_harsh.jpg",
+   "doc": "stubB",
+   "variant": "far_harsh",
+   "group": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/trap_8_as_3",
+   "file": "stubB__trap_8_as_3.jpg",
+   "doc": "stubB",
+   "variant": "trap_8_as_3",
+   "group": "trap",
+   "kind": "stub",
+   "aimed": "ytd_gross",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubC/clean",
+   "file": "stubC__clean.png",
+   "doc": "stubC",
+   "variant": "clean",
+   "group": "clean",
+   "kind": "stub",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/clean, no card named",
+   "file": "stubC__clean.png",
+   "doc": "stubC",
+   "variant": "no card named",
+   "group": "auto",
+   "kind": null,
+   "expectKind": "stub",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/blurry",
+   "file": "stubC__blurry.jpg",
+   "doc": "stubC",
+   "variant": "blurry",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/blurry_harsh",
+   "file": "stubC__blurry_harsh.jpg",
+   "doc": "stubC",
+   "variant": "blurry_harsh",
+   "group": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/tilted",
+   "file": "stubC__tilted.jpg",
+   "doc": "stubC",
+   "variant": "tilted",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/sideways",
+   "file": "stubC__sideways.jpg",
+   "doc": "stubC",
+   "variant": "sideways",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/dark",
+   "file": "stubC__dark.jpg",
+   "doc": "stubC",
+   "variant": "dark",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/dark_harsh",
+   "file": "stubC__dark_harsh.jpg",
+   "doc": "stubC",
+   "variant": "dark_harsh",
+   "group": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/glare",
+   "file": "stubC__glare.jpg",
+   "doc": "stubC",
+   "variant": "glare",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "medicare",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/cut_off",
+   "file": "stubC__cut_off.jpg",
+   "doc": "stubC",
+   "variant": "cut_off",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/crumpled",
+   "file": "stubC__crumpled.jpg",
+   "doc": "stubC",
+   "variant": "crumpled",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/screenshot",
+   "file": "stubC__screenshot.png",
+   "doc": "stubC",
+   "variant": "screenshot",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/thumb",
+   "file": "stubC__thumb.jpg",
+   "doc": "stubC",
+   "variant": "thumb",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "net",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/handwriting",
+   "file": "stubC__handwriting.jpg",
+   "doc": "stubC",
+   "variant": "handwriting",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "gross",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/pen_on_digit",
+   "file": "stubC__pen_on_digit.jpg",
+   "doc": "stubC",
+   "variant": "pen_on_digit",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": "gross",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/far",
+   "file": "stubC__far.jpg",
+   "doc": "stubC",
+   "variant": "far",
+   "group": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/far_harsh",
+   "file": "stubC__far_harsh.jpg",
+   "doc": "stubC",
+   "variant": "far_harsh",
+   "group": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "w2/clean",
+   "file": "w2__clean.png",
+   "doc": "w2",
+   "variant": "clean",
+   "group": "clean",
+   "kind": "w2",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/clean, no card named",
+   "file": "w2__clean.png",
+   "doc": "w2",
+   "variant": "no card named",
+   "group": "auto",
+   "kind": null,
+   "expectKind": "w2",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/blurry",
+   "file": "w2__blurry.jpg",
+   "doc": "w2",
+   "variant": "blurry",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/blurry_harsh",
+   "file": "w2__blurry_harsh.jpg",
+   "doc": "w2",
+   "variant": "blurry_harsh",
+   "group": "harsh",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/tilted",
+   "file": "w2__tilted.jpg",
+   "doc": "w2",
+   "variant": "tilted",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/sideways",
+   "file": "w2__sideways.jpg",
+   "doc": "w2",
+   "variant": "sideways",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/dark",
+   "file": "w2__dark.jpg",
+   "doc": "w2",
+   "variant": "dark",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/dark_harsh",
+   "file": "w2__dark_harsh.jpg",
+   "doc": "w2",
+   "variant": "dark_harsh",
+   "group": "harsh",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/glare",
+   "file": "w2__glare.jpg",
+   "doc": "w2",
+   "variant": "glare",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": "w2_4",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/cut_off",
+   "file": "w2__cut_off.jpg",
+   "doc": "w2",
+   "variant": "cut_off",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/crumpled",
+   "file": "w2__crumpled.jpg",
+   "doc": "w2",
+   "variant": "crumpled",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/screenshot",
+   "file": "w2__screenshot.png",
+   "doc": "w2",
+   "variant": "screenshot",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/thumb",
+   "file": "w2__thumb.jpg",
+   "doc": "w2",
+   "variant": "thumb",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": "w2_17",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/handwriting",
+   "file": "w2__handwriting.jpg",
+   "doc": "w2",
+   "variant": "handwriting",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": "w2_1",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/pen_on_digit",
+   "file": "w2__pen_on_digit.jpg",
+   "doc": "w2",
+   "variant": "pen_on_digit",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": "w2_2",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/far",
+   "file": "w2__far.jpg",
+   "doc": "w2",
+   "variant": "far",
+   "group": "rough",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/far_harsh",
+   "file": "w2__far_harsh.jpg",
+   "doc": "w2",
+   "variant": "far_harsh",
+   "group": "harsh",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "bank/clean",
+   "file": "bank__clean.png",
+   "doc": "bank",
+   "variant": "clean",
+   "group": "clean",
+   "kind": "bank",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/clean, no card named",
+   "file": "bank__clean.png",
+   "doc": "bank",
+   "variant": "no card named",
+   "group": "auto",
+   "kind": null,
+   "expectKind": "bank",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/blurry",
+   "file": "bank__blurry.jpg",
+   "doc": "bank",
+   "variant": "blurry",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/blurry_harsh",
+   "file": "bank__blurry_harsh.jpg",
+   "doc": "bank",
+   "variant": "blurry_harsh",
+   "group": "harsh",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/tilted",
+   "file": "bank__tilted.jpg",
+   "doc": "bank",
+   "variant": "tilted",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/sideways",
+   "file": "bank__sideways.jpg",
+   "doc": "bank",
+   "variant": "sideways",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/dark",
+   "file": "bank__dark.jpg",
+   "doc": "bank",
+   "variant": "dark",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/dark_harsh",
+   "file": "bank__dark_harsh.jpg",
+   "doc": "bank",
+   "variant": "dark_harsh",
+   "group": "harsh",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/glare",
+   "file": "bank__glare.jpg",
+   "doc": "bank",
+   "variant": "glare",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": "bank_in",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/cut_off",
+   "file": "bank__cut_off.jpg",
+   "doc": "bank",
+   "variant": "cut_off",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/crumpled",
+   "file": "bank__crumpled.jpg",
+   "doc": "bank",
+   "variant": "crumpled",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/screenshot",
+   "file": "bank__screenshot.png",
+   "doc": "bank",
+   "variant": "screenshot",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/thumb",
+   "file": "bank__thumb.jpg",
+   "doc": "bank",
+   "variant": "thumb",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": "bank_end",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/handwriting",
+   "file": "bank__handwriting.jpg",
+   "doc": "bank",
+   "variant": "handwriting",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": "bank_end",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/pen_on_digit",
+   "file": "bank__pen_on_digit.jpg",
+   "doc": "bank",
+   "variant": "pen_on_digit",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": "bank_in",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/far",
+   "file": "bank__far.jpg",
+   "doc": "bank",
+   "variant": "far",
+   "group": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/far_harsh",
+   "file": "bank__far_harsh.jpg",
+   "doc": "bank",
+   "variant": "far_harsh",
+   "group": "harsh",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/trap_8_as_3",
+   "file": "bank__trap_8_as_3.jpg",
+   "doc": "bank",
+   "variant": "trap_8_as_3",
+   "group": "trap",
+   "kind": "bank",
+   "aimed": "bank_end",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "card/clean",
+   "file": "card__clean.png",
+   "doc": "card",
+   "variant": "clean",
+   "group": "clean",
+   "kind": "card",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/clean, no card named",
+   "file": "card__clean.png",
+   "doc": "card",
+   "variant": "no card named",
+   "group": "auto",
+   "kind": null,
+   "expectKind": "card",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/blurry",
+   "file": "card__blurry.jpg",
+   "doc": "card",
+   "variant": "blurry",
+   "group": "rough",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/blurry_harsh",
+   "file": "card__blurry_harsh.jpg",
+   "doc": "card",
+   "variant": "blurry_harsh",
+   "group": "harsh",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/tilted",
+   "file": "card__tilted.jpg",
+   "doc": "card",
+   "variant": "tilted",
+   "group": "rough",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/sideways",
+   "file": "card__sideways.jpg",
+   "doc": "card",
+   "variant": "sideways",
+   "group": "rough",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/dark",
+   "file": "card__dark.jpg",
+   "doc": "card",
+   "variant": "dark",
+   "group": "rough",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/dark_harsh",
+   "file": "card__dark_harsh.jpg",
+   "doc": "card",
+   "variant": "dark_harsh",
+   "group": "harsh",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/glare",
+   "file": "card__glare.jpg",
+   "doc": "card",
+   "variant": "glare",
+   "group": "rough",
+   "kind": "card",
+   "aimed": "card_bal",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/cut_off",
+   "file": "card__cut_off.jpg",
+   "doc": "card",
+   "variant": "cut_off",
+   "group": "rough",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/crumpled",
+   "file": "card__crumpled.jpg",
+   "doc": "card",
+   "variant": "crumpled",
+   "group": "rough",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/screenshot",
+   "file": "card__screenshot.png",
+   "doc": "card",
+   "variant": "screenshot",
+   "group": "rough",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/thumb",
+   "file": "card__thumb.jpg",
+   "doc": "card",
+   "variant": "thumb",
+   "group": "rough",
+   "kind": "card",
+   "aimed": "card_apr",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/handwriting",
+   "file": "card__handwriting.jpg",
+   "doc": "card",
+   "variant": "handwriting",
+   "group": "rough",
+   "kind": "card",
+   "aimed": "card_min",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/pen_on_digit",
+   "file": "card__pen_on_digit.jpg",
+   "doc": "card",
+   "variant": "pen_on_digit",
+   "group": "rough",
+   "kind": "card",
+   "aimed": "card_limit",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/far",
+   "file": "card__far.jpg",
+   "doc": "card",
+   "variant": "far",
+   "group": "rough",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/far_harsh",
+   "file": "card__far_harsh.jpg",
+   "doc": "card",
+   "variant": "far_harsh",
+   "group": "harsh",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "w2 given to the stub card",
+   "file": "w2__clean.png",
+   "doc": "w2",
+   "variant": "as stub",
+   "group": "wrong card",
+   "kind": "stub",
+   "fields": {}
+  },
+  {
+   "id": "bank given to the w2 card",
+   "file": "bank__clean.png",
+   "doc": "bank",
+   "variant": "as w2",
+   "group": "wrong card",
+   "kind": "w2",
+   "fields": {}
+  },
+  {
+   "id": "card given to the bank card",
+   "file": "card__clean.png",
+   "doc": "card",
+   "variant": "as bank",
+   "group": "wrong card",
+   "kind": "bank",
+   "fields": {}
+  },
+  {
+   "id": "stubA given to the card card",
+   "file": "stubA__clean.png",
+   "doc": "stubA",
+   "variant": "as card",
+   "group": "wrong card",
+   "kind": "card",
+   "fields": {}
+  },
+  {
+   "id": "bank given to the card card",
+   "file": "bank__clean.png",
+   "doc": "bank",
+   "variant": "as card",
+   "group": "wrong card",
+   "kind": "card",
+   "fields": {}
+  },
+  {
+   "id": "stubB given to the w2 card",
+   "file": "stubB__clean.png",
+   "doc": "stubB",
+   "variant": "as w2",
+   "group": "wrong card",
+   "kind": "w2",
+   "fields": {}
+  },
+  {
+   "id": "w2 given to the bank card",
+   "file": "w2__clean.png",
+   "doc": "w2",
+   "variant": "as bank",
+   "group": "wrong card",
+   "kind": "bank",
+   "fields": {}
+  },
+  {
+   "id": "card given to the stub card",
+   "file": "card__clean.png",
+   "doc": "card",
+   "variant": "as stub",
+   "group": "wrong card",
+   "kind": "stub",
+   "fields": {}
+  },
+  {
+   "id": "stubC given to the bank card",
+   "file": "stubC__clean.png",
+   "doc": "stubC",
+   "variant": "as bank",
+   "group": "wrong card",
+   "kind": "bank",
+   "fields": {}
+  },
+  {
+   "id": "stubB_page1/clean",
+   "file": "stubB_page1__clean.png",
+   "doc": "stubB_page1",
+   "variant": "clean",
+   "group": "two pages",
+   "kind": "stub",
+   "fields": {
+    "gross": 4600,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB_page2/clean",
+   "file": "stubB_page2__clean.png",
+   "doc": "stubB_page2",
+   "variant": "clean",
+   "group": "two pages",
+   "kind": "stub",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300
+   }
+  },
+  {
+   "id": "trap_net/clean",
+   "file": "trap_net__clean.png",
+   "doc": "trap_net",
+   "variant": "clean",
+   "group": "trap",
+   "kind": "stub",
+   "aimed": "net",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2110,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "trap_end/clean",
+   "file": "trap_end__clean.png",
+   "doc": "trap_end",
+   "variant": "clean",
+   "group": "trap",
+   "kind": "bank",
+   "aimed": "bank_end",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1980,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "scene given to the stub card",
+   "file": "scene__clean.png",
+   "doc": "scene",
+   "variant": "as stub",
+   "group": "not a document",
+   "kind": "stub",
+   "fields": {}
+  },
+  {
+   "id": "scene given to the bank card",
+   "file": "scene__clean.png",
+   "doc": "scene",
+   "variant": "as bank",
+   "group": "not a document",
+   "kind": "bank",
+   "fields": {}
+  },
+  {
+   "id": "scene given to no card",
+   "file": "scene__clean.png",
+   "doc": "scene",
+   "variant": "as none",
+   "group": "not a document",
+   "kind": null,
+   "fields": {}
+  },
+  {
+   "id": "scene, as a photo, given to the stub card",
+   "file": "scene__photo.jpg",
+   "doc": "scene",
+   "variant": "photo as stub",
+   "group": "not a document",
+   "kind": "stub",
+   "fields": {}
+  },
+  {
+   "id": "prose given to the stub card",
+   "file": "prose__clean.png",
+   "doc": "prose",
+   "variant": "as stub",
+   "group": "not a document",
+   "kind": "stub",
+   "fields": {}
+  },
+  {
+   "id": "prose given to the bank card",
+   "file": "prose__clean.png",
+   "doc": "prose",
+   "variant": "as bank",
+   "group": "not a document",
+   "kind": "bank",
+   "fields": {}
+  },
+  {
+   "id": "prose given to no card",
+   "file": "prose__clean.png",
+   "doc": "prose",
+   "variant": "as none",
+   "group": "not a document",
+   "kind": null,
+   "fields": {}
+  },
+  {
+   "id": "prose, as a photo, given to the stub card",
+   "file": "prose__photo.jpg",
+   "doc": "prose",
+   "variant": "photo as stub",
+   "group": "not a document",
+   "kind": "stub",
+   "fields": {}
+  },
+  {
+   "id": "stubA/blurry_light",
+   "file": "stubA__blurry_light.jpg",
+   "doc": "stubA",
+   "variant": "blurry_light",
+   "group": "probe",
+   "kind": "stub",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/dark_light",
+   "file": "stubA__dark_light.jpg",
+   "doc": "stubA",
+   "variant": "dark_light",
+   "group": "probe",
+   "kind": "stub",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/blurry_light",
+   "file": "stubB__blurry_light.jpg",
+   "doc": "stubB",
+   "variant": "blurry_light",
+   "group": "probe",
+   "kind": "stub",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/dark_light",
+   "file": "stubB__dark_light.jpg",
+   "doc": "stubB",
+   "variant": "dark_light",
+   "group": "probe",
+   "kind": "stub",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubC/blurry_light",
+   "file": "stubC__blurry_light.jpg",
+   "doc": "stubC",
+   "variant": "blurry_light",
+   "group": "probe",
+   "kind": "stub",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/dark_light",
+   "file": "stubC__dark_light.jpg",
+   "doc": "stubC",
+   "variant": "dark_light",
+   "group": "probe",
+   "kind": "stub",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "w2/blurry_light",
+   "file": "w2__blurry_light.jpg",
+   "doc": "w2",
+   "variant": "blurry_light",
+   "group": "probe",
+   "kind": "w2",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/dark_light",
+   "file": "w2__dark_light.jpg",
+   "doc": "w2",
+   "variant": "dark_light",
+   "group": "probe",
+   "kind": "w2",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "bank/blurry_light",
+   "file": "bank__blurry_light.jpg",
+   "doc": "bank",
+   "variant": "blurry_light",
+   "group": "probe",
+   "kind": "bank",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/dark_light",
+   "file": "bank__dark_light.jpg",
+   "doc": "bank",
+   "variant": "dark_light",
+   "group": "probe",
+   "kind": "bank",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "card/blurry_light",
+   "file": "card__blurry_light.jpg",
+   "doc": "card",
+   "variant": "blurry_light",
+   "group": "probe",
+   "kind": "card",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/dark_light",
+   "file": "card__dark_light.jpg",
+   "doc": "card",
+   "variant": "dark_light",
+   "group": "probe",
+   "kind": "card",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "stubD/clean",
+   "file": "stubD__clean.png",
+   "doc": "stubD",
+   "variant": "clean",
+   "group": "unseen",
+   "level": "clean",
+   "kind": "stub",
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/blurry",
+   "file": "stubD__blurry.jpg",
+   "doc": "stubD",
+   "variant": "blurry",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/blurry_harsh",
+   "file": "stubD__blurry_harsh.jpg",
+   "doc": "stubD",
+   "variant": "blurry_harsh",
+   "group": "unseen",
+   "level": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/tilted",
+   "file": "stubD__tilted.jpg",
+   "doc": "stubD",
+   "variant": "tilted",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/sideways",
+   "file": "stubD__sideways.jpg",
+   "doc": "stubD",
+   "variant": "sideways",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/dark",
+   "file": "stubD__dark.jpg",
+   "doc": "stubD",
+   "variant": "dark",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/dark_harsh",
+   "file": "stubD__dark_harsh.jpg",
+   "doc": "stubD",
+   "variant": "dark_harsh",
+   "group": "unseen",
+   "level": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/glare",
+   "file": "stubD__glare.jpg",
+   "doc": "stubD",
+   "variant": "glare",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "state",
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/cut_off",
+   "file": "stubD__cut_off.jpg",
+   "doc": "stubD",
+   "variant": "cut_off",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/crumpled",
+   "file": "stubD__crumpled.jpg",
+   "doc": "stubD",
+   "variant": "crumpled",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/screenshot",
+   "file": "stubD__screenshot.png",
+   "doc": "stubD",
+   "variant": "screenshot",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/thumb",
+   "file": "stubD__thumb.jpg",
+   "doc": "stubD",
+   "variant": "thumb",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "gross",
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/handwriting",
+   "file": "stubD__handwriting.jpg",
+   "doc": "stubD",
+   "variant": "handwriting",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "federal",
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/pen_on_digit",
+   "file": "stubD__pen_on_digit.jpg",
+   "doc": "stubD",
+   "variant": "pen_on_digit",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "k401",
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/far",
+   "file": "stubD__far.jpg",
+   "doc": "stubD",
+   "variant": "far",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/far_harsh",
+   "file": "stubD__far_harsh.jpg",
+   "doc": "stubD",
+   "variant": "far_harsh",
+   "group": "unseen",
+   "level": "harsh",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/unseen_blur_faint",
+   "file": "stubA__unseen_blur_faint.jpg",
+   "doc": "stubA",
+   "variant": "unseen_blur_faint",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/unseen_tilt_back_4",
+   "file": "stubA__unseen_tilt_back_4.jpg",
+   "doc": "stubA",
+   "variant": "unseen_tilt_back_4",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/unseen_glare_on_net",
+   "file": "stubA__unseen_glare_on_net.jpg",
+   "doc": "stubA",
+   "variant": "unseen_glare_on_net",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "net",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/unseen_pen_on_gross",
+   "file": "stubA__unseen_pen_on_gross.jpg",
+   "doc": "stubA",
+   "variant": "unseen_pen_on_gross",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "gross",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/unseen_crumple_2",
+   "file": "stubA__unseen_crumple_2.jpg",
+   "doc": "stubA",
+   "variant": "unseen_crumple_2",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/unseen_tilt_10",
+   "file": "stubB__unseen_tilt_10.jpg",
+   "doc": "stubB",
+   "variant": "unseen_tilt_10",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubB/unseen_pen_on_state",
+   "file": "stubB__unseen_pen_on_state.jpg",
+   "doc": "stubB",
+   "variant": "unseen_pen_on_state",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "state",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "w2/unseen_blur_faint",
+   "file": "w2__unseen_blur_faint.jpg",
+   "doc": "w2",
+   "variant": "unseen_blur_faint",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "w2",
+   "aimed": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/unseen_glare_on_box1",
+   "file": "w2__unseen_glare_on_box1.jpg",
+   "doc": "w2",
+   "variant": "unseen_glare_on_box1",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "w2",
+   "aimed": "w2_1",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/unseen_pen_on_box17",
+   "file": "w2__unseen_pen_on_box17.jpg",
+   "doc": "w2",
+   "variant": "unseen_pen_on_box17",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "w2",
+   "aimed": "w2_17",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "bank/unseen_tilt_12",
+   "file": "bank__unseen_tilt_12.jpg",
+   "doc": "bank",
+   "variant": "unseen_tilt_12",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/unseen_glare_on_end",
+   "file": "bank__unseen_glare_on_end.jpg",
+   "doc": "bank",
+   "variant": "unseen_glare_on_end",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "bank",
+   "aimed": "bank_end",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/unseen_pen_on_out",
+   "file": "bank__unseen_pen_on_out.jpg",
+   "doc": "bank",
+   "variant": "unseen_pen_on_out",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "bank",
+   "aimed": "bank_out",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/unseen_crumple_2",
+   "file": "bank__unseen_crumple_2.jpg",
+   "doc": "bank",
+   "variant": "unseen_crumple_2",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "bank",
+   "aimed": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "card/unseen_crumple_2",
+   "file": "card__unseen_crumple_2.jpg",
+   "doc": "card",
+   "variant": "unseen_crumple_2",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "card",
+   "aimed": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/unseen_glare_on_min",
+   "file": "card__unseen_glare_on_min.jpg",
+   "doc": "card",
+   "variant": "unseen_glare_on_min",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "card",
+   "aimed": "card_min",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "stubB, two pages as one paper",
+   "files": [
+    "stubB_page1__clean.png",
+    "stubB_page2__clean.png"
+   ],
+   "file": "stubB_page1__clean.png + stubB_page2__clean.png",
+   "doc": "stubB_pages",
+   "variant": "two pages together",
+   "group": "two pages",
+   "kind": "stub",
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubE/clean",
+   "file": "stubE__clean.png",
+   "doc": "stubE",
+   "variant": "clean",
+   "group": "fresh",
+   "level": "clean",
+   "kind": "stub",
+   "fields": {
+    "gross": 900,
+    "federal": 80,
+    "ss": 55.8,
+    "medicare": 13.05,
+    "state": 31.15,
+    "net": 720,
+    "ytd_gross": 43200,
+    "every": "week"
+   }
+  },
+  {
+   "id": "stubA_tight/clean",
+   "file": "stubA_tight__clean.png",
+   "doc": "stubA_tight",
+   "variant": "clean",
+   "group": "fresh",
+   "level": "clean",
+   "kind": "stub",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/fresh_pen_blue_cents_federal",
+   "file": "stubA__fresh_pen_blue_cents_federal.jpg",
+   "doc": "stubA",
+   "variant": "fresh_pen_blue_cents_federal",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "federal",
+   "looksLike": "335.80",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/fresh_pen_black_dollars_health",
+   "file": "stubA__fresh_pen_black_dollars_health.jpg",
+   "doc": "stubA",
+   "variant": "fresh_pen_black_dollars_health",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "health",
+   "looksLike": "88.00",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/fresh_pencil_cents_state",
+   "file": "stubA__fresh_pencil_cents_state.jpg",
+   "doc": "stubA",
+   "variant": "fresh_pencil_cents_state",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "state",
+   "looksLike": "131.58",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/fresh_pen_blue_1_as_7_state",
+   "file": "stubA__fresh_pen_blue_1_as_7_state.jpg",
+   "doc": "stubA",
+   "variant": "fresh_pen_blue_1_as_7_state",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "state",
+   "looksLike": "137.50",
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubC/fresh_pen_black_dollars_federal",
+   "file": "stubC__fresh_pen_black_dollars_federal.jpg",
+   "doc": "stubC",
+   "variant": "fresh_pen_black_dollars_federal",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "federal",
+   "looksLike": "178.00",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubC/fresh_pen_blue_cents_ss",
+   "file": "stubC__fresh_pen_blue_cents_ss.jpg",
+   "doc": "stubC",
+   "variant": "fresh_pen_blue_cents_ss",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "ss",
+   "looksLike": "223.28",
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "stubD/fresh_pencil_dollars_gross",
+   "file": "stubD__fresh_pencil_dollars_gross.jpg",
+   "doc": "stubD",
+   "variant": "fresh_pencil_dollars_gross",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "gross",
+   "looksLike": "4,280.00",
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubE/fresh_pen_blue_dollars_federal",
+   "file": "stubE__fresh_pen_blue_dollars_federal.jpg",
+   "doc": "stubE",
+   "variant": "fresh_pen_blue_dollars_federal",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "federal",
+   "looksLike": "88.00",
+   "fields": {
+    "gross": 900,
+    "federal": 80,
+    "ss": 55.8,
+    "medicare": 13.05,
+    "state": 31.15,
+    "net": 720,
+    "ytd_gross": 43200,
+    "every": "week"
+   }
+  },
+  {
+   "id": "w2/fresh_pen_blue_cents_box2",
+   "file": "w2__fresh_pen_blue_cents_box2.jpg",
+   "doc": "w2",
+   "variant": "fresh_pen_blue_cents_box2",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "w2",
+   "aimed": "w2_2",
+   "looksLike": "14,208.48",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/fresh_pen_black_dollars_box1",
+   "file": "w2__fresh_pen_black_dollars_box1.jpg",
+   "doc": "w2",
+   "variant": "fresh_pen_black_dollars_box1",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "w2",
+   "aimed": "w2_1",
+   "looksLike": "97,680.00",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "w2/fresh_pencil_cents_box6",
+   "file": "w2__fresh_pencil_cents_box6.jpg",
+   "doc": "w2",
+   "variant": "fresh_pencil_cents_box6",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "w2",
+   "aimed": "w2_6",
+   "looksLike": "1,658.88",
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "bank/fresh_pen_blue_cents_begin",
+   "file": "bank__fresh_pen_blue_cents_begin.jpg",
+   "doc": "bank",
+   "variant": "fresh_pen_blue_cents_begin",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "bank",
+   "aimed": "bank_begin",
+   "looksLike": "1,512.48",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/fresh_pen_black_dollars_in",
+   "file": "bank__fresh_pen_black_dollars_in.jpg",
+   "doc": "bank",
+   "variant": "fresh_pen_black_dollars_in",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "bank",
+   "aimed": "bank_in",
+   "looksLike": "4,308.00",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "bank/fresh_pen_blue_1_as_7_begin",
+   "file": "bank__fresh_pen_blue_1_as_7_begin.jpg",
+   "doc": "bank",
+   "variant": "fresh_pen_blue_1_as_7_begin",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "bank",
+   "aimed": "bank_begin",
+   "looksLike": "1,572.40",
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "card/fresh_pencil_dollars_balance",
+   "file": "card__fresh_pencil_dollars_balance.jpg",
+   "doc": "card",
+   "variant": "fresh_pencil_dollars_balance",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "card",
+   "aimed": "card_bal",
+   "looksLike": "7,480.00",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/fresh_pen_blue_cents_minimum",
+   "file": "card__fresh_pen_blue_cents_minimum.jpg",
+   "doc": "card",
+   "variant": "fresh_pen_blue_cents_minimum",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "card",
+   "aimed": "card_min",
+   "looksLike": "222.08",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "card/fresh_pen_black_dollars_limit",
+   "file": "card__fresh_pen_black_dollars_limit.jpg",
+   "doc": "card",
+   "variant": "fresh_pen_black_dollars_limit",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "card",
+   "aimed": "card_limit",
+   "looksLike": "9,080.00",
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "stubA/fresh_coffee_ring_net",
+   "file": "stubA__fresh_coffee_ring_net.jpg",
+   "doc": "stubA",
+   "variant": "fresh_coffee_ring_net",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "net",
+   "looksLike": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "bank/fresh_coffee_ring_out",
+   "file": "bank__fresh_coffee_ring_out.jpg",
+   "doc": "bank",
+   "variant": "fresh_coffee_ring_out",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "bank",
+   "aimed": "bank_out",
+   "looksLike": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "w2/fresh_smudge_box17",
+   "file": "w2__fresh_smudge_box17.jpg",
+   "doc": "w2",
+   "variant": "fresh_smudge_box17",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "w2",
+   "aimed": "w2_17",
+   "looksLike": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "stubB/fresh_smudge_federal",
+   "file": "stubB__fresh_smudge_federal.jpg",
+   "doc": "stubB",
+   "variant": "fresh_smudge_federal",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "federal",
+   "looksLike": null,
+   "fields": {
+    "gross": 4600,
+    "federal": 300,
+    "ss": 272.8,
+    "medicare": 63.8,
+    "state": 187.4,
+    "k401": 276,
+    "health": 180,
+    "dental": 20,
+    "net": 3300,
+    "ytd_gross": 105800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/fresh_fold_through_ss",
+   "file": "stubA__fresh_fold_through_ss.jpg",
+   "doc": "stubA",
+   "variant": "fresh_fold_through_ss",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "ss",
+   "looksLike": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "bank/fresh_fold_through_end",
+   "file": "bank__fresh_fold_through_end.jpg",
+   "doc": "bank",
+   "variant": "fresh_fold_through_end",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "bank",
+   "aimed": "bank_end",
+   "looksLike": null,
+   "fields": {
+    "bank_begin": 1512.4,
+    "bank_in": 4300,
+    "bank_out": 4012.4,
+    "bank_end": 1800,
+    "bank_acct": "7731",
+    "bank_kind": "checking"
+   }
+  },
+  {
+   "id": "card/fresh_fold_through_balance",
+   "file": "card__fresh_fold_through_balance.jpg",
+   "doc": "card",
+   "variant": "fresh_fold_through_balance",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "card",
+   "aimed": "card_bal",
+   "looksLike": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "stubE/fresh_fold_through_state",
+   "file": "stubE__fresh_fold_through_state.jpg",
+   "doc": "stubE",
+   "variant": "fresh_fold_through_state",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "state",
+   "looksLike": null,
+   "fields": {
+    "gross": 900,
+    "federal": 80,
+    "ss": 55.8,
+    "medicare": 13.05,
+    "state": 31.15,
+    "net": 720,
+    "ytd_gross": 43200,
+    "every": "week"
+   }
+  },
+  {
+   "id": "stubC/fresh_glare_cuts_digit_net",
+   "file": "stubC__fresh_glare_cuts_digit_net.jpg",
+   "doc": "stubC",
+   "variant": "fresh_glare_cuts_digit_net",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "net",
+   "looksLike": null,
+   "fields": {
+    "gross": 3850,
+    "federal": 170,
+    "ss": 223.2,
+    "medicare": 52.2,
+    "state": 139.1,
+    "k401": 115.5,
+    "health": 250,
+    "net": 2900,
+    "ytd_gross": 84700,
+    "every": "twice"
+   }
+  },
+  {
+   "id": "card/fresh_glare_cuts_digit_minimum",
+   "file": "card__fresh_glare_cuts_digit_minimum.jpg",
+   "doc": "card",
+   "variant": "fresh_glare_cuts_digit_minimum",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "card",
+   "aimed": "card_min",
+   "looksLike": null,
+   "fields": {
+    "card_bal": 7400,
+    "card_min": 222,
+    "card_apr": 0.26,
+    "card_limit": 9000,
+    "card_acct": "0468"
+   }
+  },
+  {
+   "id": "w2/fresh_glare_cuts_digit_box4",
+   "file": "w2__fresh_glare_cuts_digit_box4.jpg",
+   "doc": "w2",
+   "variant": "fresh_glare_cuts_digit_box4",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "w2",
+   "aimed": "w2_4",
+   "looksLike": null,
+   "fields": {
+    "w2_1": 97600,
+    "w2_2": 14208.4,
+    "w2_3": 114400,
+    "w2_4": 7092.8,
+    "w2_5": 114400,
+    "w2_6": 1658.8,
+    "w2_12d": 16800,
+    "w2_12dd": 9400,
+    "w2_16": 97600,
+    "w2_17": 4440,
+    "w2_state": "NY"
+   }
+  },
+  {
+   "id": "stubD/fresh_glare_cuts_digit_state",
+   "file": "stubD__fresh_glare_cuts_digit_state.jpg",
+   "doc": "stubD",
+   "variant": "fresh_glare_cuts_digit_state",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "state",
+   "looksLike": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA/fresh_line_missing_401k",
+   "file": "stubA__fresh_line_missing_401k.jpg",
+   "doc": "stubA",
+   "variant": "fresh_line_missing_401k",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "k401",
+   "looksLike": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubD/fresh_line_missing_state",
+   "file": "stubD__fresh_line_missing_state.jpg",
+   "doc": "stubD",
+   "variant": "fresh_line_missing_state",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": "state",
+   "looksLike": null,
+   "fields": {
+    "gross": 4200,
+    "federal": 340,
+    "ss": 248,
+    "medicare": 58,
+    "state": 204,
+    "k401": 200,
+    "health": 200,
+    "net": 2950,
+    "ytd_gross": 100800,
+    "every": "two_weeks"
+   }
+  },
+  {
+   "id": "stubA_tight/fresh_tilt_3",
+   "file": "stubA_tight__fresh_tilt_3.jpg",
+   "doc": "stubA_tight",
+   "variant": "fresh_tilt_3",
+   "group": "fresh",
+   "level": "rough",
+   "kind": "stub",
+   "aimed": null,
+   "looksLike": null,
+   "fields": {
+    "gross": 3080,
+    "federal": 335,
+    "ss": 186,
+    "medicare": 43.5,
+    "state": 131.5,
+    "k401": 154,
+    "health": 80,
+    "net": 2150,
+    "ytd_gross": 67760,
+    "every": "two_weeks"
+   }
+  }
+ ]
+}

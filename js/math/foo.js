@@ -123,6 +123,13 @@ export function foo(doc, ref, { now = new Date(), flags = [], person = ownPlanPe
   add({ id: '9', name: stepHeadline('9'), done: !low.length && fiN != null && invested >= fiN, started: !low.length, left: sum(low, d => d.balance) + (fiN == null ? 0 : Math.max(0, fiN - invested)),
     parts: [...sortDebt(low).map(d => ({ name: d.name, value: d.balance })), { name: 'FI', value: fiN, done: fiN != null && invested >= fiN }, { name: 'True FI (after tax)', value: fiN == null ? null : fiN / (1 - TRUE_FI_TAX), text: `The FI number grossed up for about ${TRUE_FI_TAX * 100}% tax on what you take out (a rough rate until retirement taxes are in).` }] });
 
+  // Someone who has stopped work: a match, a job-loss fund, a Roth IRA (it needs pay from work, IRC 219(b)) and saving
+  // toward the day work is optional are not theirs to do, so none of them is "where you are". Debt still is.
+  if (x.stoppedWork) for (const s of steps) {
+    if (['2', '4', '5', '6', '7'].includes(s.id) && !s.done) { s.optional = true; s.note = 'For people with pay from work.'; }
+    if (s.id === '9') { s.done = !low.length; s.left = sum(low, d => d.balance); }
+  }
+
   // Prerequisites (js/registry/foo.js): a step is reached when every step before it that counts is done; a locked step
   // shows its reason and is never where you are. A coach's override (doc.program.overrides, with a note) opens it.
   const overrides = doc.program?.overrides || {};
@@ -252,7 +259,8 @@ function pathOf({ steps, debts, m, doc, now, coast, qq }) {
   for (const s of steps) if (s.date) out.push({ ym: s.date, name: `${s.name}${s.status === 'Done' ? ' (done)' : ''}`, step: s.id });
   for (const d of m.inputs.debts) { const months = d.planMonths; if (months != null && months > 0) out.push({ ym: at(months), name: `${d.name} paid off`, step: d.heavy ? '3' : '9' }); } // batch 11: one payoff date per debt, from the one plan
   for (const r of doc.records.filter(r => r.kind === 'debt' && r.values.promoEnd)) out.push({ ym: String(r.values.promoEnd).slice(0, 7), name: `${r.name || r.type}: promo APR ends`, step: '3' });
-  for (const r of doc.records.filter(r => r.kind === 'account' && r.values.vestYears && r.values.vestingSchedule && r.values.vestingSchedule !== 'Immediate')) out.push({ ym: addMonths(base, Math.round(r.values.vestYears * 12)), name: `${r.name || r.type}: fully vested`, step: '2' });
+  for (const r of doc.records.filter(r => r.kind === 'account' && (r.values.vestYears || r.values.vestDate) && r.values.vestingSchedule && r.values.vestingSchedule !== 'Immediate')) out.push({ ym: r.values.vestDate ? String(r.values.vestDate).slice(0, 7) : addMonths(base, Math.round(r.values.vestYears * 12)), // BL.6: the typed month wins over years from today
+    name: `${r.name || r.type}: fully vested`, step: '2' });
   const y = now.getUTCFullYear();
   out.push({ ym: `${now.getUTCMonth() >= 3 ? y + 1 : y}-04`, name: 'Roth IRA and HSA deadline (April 15)', step: '5' });
   const coastM = coast != null ? monthsTo(m, coast, { now }).value : null, fiM = m.monthsToFi.value;

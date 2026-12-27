@@ -14,6 +14,7 @@ The Supabase project is `twuxggigsfsdczsyvupk`. Every address below opens it dir
 | 2. The mail function and sign-in emails | `EMAIL_READY` in `game/account/supa.js`; the function `mail` switches itself on when it has its key | A Resend account, your domain's DNS, one key pasted in two Supabase screens | 30 minutes plus a wait |
 | 3. Passkeys | `PASSKEY_READY` in `game/account/lock.js` | Turn passkeys on in Supabase, if your project offers them | 10 minutes |
 | 4. Guilds between accounts | none (the game checks for the tables) | Done: applied Dec 26 2026 | none |
+| 6. The Google Sheets link (web app) | `GOOGLE_SHEETS` in `js/sheet/google-config.js` (`on: false`, `clientId: ''`) | A Google Cloud project, the Drive API switched on, one OAuth client id | 20 minutes, then a test with one sheet |
 
 ---
 
@@ -193,3 +194,169 @@ back from the live database after: the three tables have row security on, a visi
 a signed-in person can change only `guilds.name`, `guilds.date_day`, `guild_members.shown` and
 `guild_members.mentor`, and neither function runs for a visitor. Nothing is left for you to do here.
 `supabase/schema.sql` does not hold these tables yet: the next refresh of that file adds them.
+
+---
+
+## 5. One plan, two phones: one database file to run
+
+Built on Dec 27 2026 (run SLAM-GAME-ALL-1, order item 1). In the game: Menu, **One plan, two phones**. Each person
+signs in to their own account, and both change the same plan. A game with no account works as before.
+
+Until the file below is run, the screen says "This part is not switched on yet. Your game works as before", and
+nothing else changes for anyone.
+
+The file: `supabase/migrations/20261227100000_together_plans.sql`. It is **not applied**. All of it is new. It
+changes no table, column, rule or row that exists.
+
+- **Four tables**, each with row rules on, each closed to visitors who are not signed in:
+  - `together_plans`: a name (40 letters at most), who made it, when.
+  - `together_members`: one row for each person on a plan, with the name the others see.
+  - `together_invites`: a one-time code, good for 7 days, its plan, who made it, who used it.
+  - `together_fields`: the plan, one row for each part (pay, spending, each list): the value, who changed it last
+    and when, and the value before with who wrote that.
+- **What a signed-in person may do with the tables:** read, and only the plans they are on. Nothing else. Nobody
+  writes to a table directly.
+- **Seven functions.** Every write is one of them, and each checks who is asking: `make_together` (make a plan and
+  be its first person; 5 plans at most for one person), `together_invite` (a member makes a code), `join_together`
+  (a code works one time; 6 people at most on a plan), `together_put` (write parts; the value before is kept; 400
+  parts and 120,000 bytes for one part at most), `leave_together` (the last one out removes the plan),
+  `is_together_member` (the row rules use it), `together_last_member` (the trigger behind "the last one out").
+- **Delete my account** takes the person off each plan. A plan stays for the other person. It is removed when its
+  last person is gone.
+- The doors are tried in `test/doors-together.test.js` (12 tests): a visitor, a signed-in outsider, a member, and
+  the undo (`supabase/undo/20261227100000_together_plans.sql`).
+
+To run it yourself:
+
+1. Open https://supabase.com/dashboard and pick the SLAM project.
+2. In the left bar, click **SQL Editor**, then the button **New query** (the plus sign).
+3. Open `supabase/migrations/20261227100000_together_plans.sql` on GitHub, click **Raw**, select all, copy.
+4. Paste into the editor and click **Run** (bottom right). It should say "Success. No rows returned".
+5. Tell Claude: "The shared plan file is run." Claude then reads the tables back and adds the patch note.
+
+To try it after: sign in on your phone, Menu, One plan, two phones, **Share ... with one more person**, **Copy the
+link**. Open the link on a second phone (or a private window), make a second account there, tap **Join the plan**.
+Change the pay on one phone. Within about 20 seconds the other phone's Home says who changed it.
+
+## 6. The Google Sheets link (web app)
+
+Written Dec 27 2026 (SLAM-APP-ALL-1, sitting 2). Built and switched off. While it is off, no Google script is loaded,
+no page's content security policy names a Google sign-in or Drive host, and the buttons are not drawn.
+
+What it does when on: in the planner, **More**, **Export** (and Coach tools, Data) get **Send to Google Sheets**,
+**Update the Google Sheet**, **Bring changes back from Google Sheets** and a tick box **Update the sheet when the plan
+changes**. The sheet is made in the signed-in person's own Drive. The app asks Google for one permission only,
+`drive.file`: it can reach the sheets it made and nothing else in the Drive. There is no server and no secret. The
+client id below is not a secret (every browser that opens the page sees it), but it is yours to make.
+
+The names of Google's screens are as I know them and Google moves them. If a name differs, the search box at the top of
+the console finds each one.
+
+### 6a. Google Cloud console (about 15 minutes)
+
+1. Open `https://console.cloud.google.com/` signed in as the Google account that should own this. Top bar, the project
+   picker, **New project**. Name: `SLAM`. Click **Create**, then pick it in the project picker.
+2. Left menu, **APIs & Services**, **Library**. Search `Google Drive API`. Open it. Click **Enable**.
+   (Only this one. The Sheets API is not used: the app sends and reads the workbook through Drive.)
+3. Left menu, **APIs & Services**, **OAuth consent screen** (Google may call it **Google Auth Platform**, **Branding**).
+   Click **Get started**.
+   - App name: `SLAM`. User support email: yours.
+   - Audience: **External**.
+   - Contact email: yours. Agree, **Create**.
+4. Same area, **Data access** (or **Scopes**). **Add or remove scopes**. Tick the row whose scope ends in
+   `/auth/drive.file` ("See, edit, create, and delete only the specific Google Drive files you use with this app").
+   **Update**, **Save**. Add no other scope. This one is in Google's non-sensitive group, so it needs no review by
+   Google.
+5. Same area, **Audience**. While "Publishing status" says **Testing**, only the people you list can sign in: under
+   **Test users**, **Add users**, add your own Google address (and each beta tester who should try it). When you want
+   everyone to be able to use it, click **Publish app** on this screen.
+6. Left menu, **APIs & Services**, **Credentials**. **Create credentials**, **OAuth client ID**.
+   - Application type: **Web application**. Name: `SLAM web`.
+   - **Authorized JavaScript origins**, **Add URI**, one for each address the planner is opened at. An origin is the
+     start of the address only, with no path and no slash at the end:
+     - `https://play.stresslessaboutmoney.com`
+     - the address of the beta site, if it is a different host (for example `https://<your-name>.github.io`)
+     - `http://localhost:8080` (only if you test on your own computer; use the port you serve on)
+   - **Authorized redirect URIs**: leave empty. The app uses a pop-up, not a redirect.
+   - **Create**. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`). There is also a "client secret"
+     on that screen: the app does not use it. Do not copy it anywhere.
+
+### 6b. The id goes in one file, then the switch
+
+1. Open `js/sheet/google-config.js`. Paste the client id between the quotes of `clientId`, and change `on: false` to
+   `on: true`. The line then reads:
+   `export const GOOGLE_SHEETS = { on: true, clientId: '1234-abc.apps.googleusercontent.com' };`
+2. Run `node tools/csp.mjs`. It reads that file and writes Google's sign-in script, the Drive address and the sign-in
+   pop-up's address into `planner.html`'s policy line, and into no other page. It should print `1 of 148 pages written`
+   (the count of pages may differ; one page changes).
+3. Run `node tools/e2e/csp.cjs web`. Its last line must say that nothing was refused.
+   **The SLAM app too** (added Dec 27 2026): the same switch draws Send to Google Sheets, Update and Bring its changes
+   back on Me, Export in `app/`. Its page needs the same three hosts: in `tools/csp.mjs`, function `lineFor`, the line
+   `const sheets = kind === 'web' && ...` must also hold for the app's page (`js/main.js`). Ask Claude to add it when
+   the switch goes on; until then the app's policy names no Google host, and its buttons are not drawn. If the app opens at
+   another host than the planner, add that host under 6a, step 6, too.
+4. Run `node --test test/google.test.js`. Two of its tests state that the repository's switch is off ("the switch is
+   off in the repository", "switch off loads nothing") and will now fail: that is those tests doing their job. Ask
+   Claude to turn them into "the switch is on" tests in the same commit, or tell Claude "turn the Google Sheets link
+   on" and it does steps 1 to 4.
+5. Commit and push as usual.
+
+To turn it off again: `on: false`, `node tools/csp.mjs`, commit. Sheets already made stay in people's Drives.
+
+### 6c. Test with one sheet (5 minutes)
+
+1. Open the planner at one of the origins you entered. Open a client with a few numbers in (or **Try with example
+   numbers**). **More**, **Export**.
+2. Click **Send to Google Sheets**. A Google pop-up opens. Pick your account. It should ask for one thing: to see and
+   edit only the files you use with this app. **Continue**. (If the pop-up says "Access blocked", the address you are
+   on is missing from the origins in 6a step 6, or your account is not in the test users of step 5.)
+3. The buttons change to **Update the Google Sheet** with a link **Open the sheet**. Click the link. Check: the sheet
+   opens in Google Sheets, the first tab is the FIRE sheet, and the tabs match the downloaded file's.
+4. In the sheet, on the **Assumptions** tab, change "Return a year, after inflation". Back in the planner, click
+   **Bring changes back from Google Sheets**. The screen "What's changed" should list that one change. Click
+   **Cancel** (or keep it and then Undo).
+5. Change any number in the planner, click **Update the Google Sheet**, reload the sheet's tab. Check: the number is
+   there and it is still a Google Sheet with the same address. **This is the one step I could not prove from here**
+   (no Google host is reachable from where the code was written): that Drive converts the new workbook into the sheet
+   that is already there. If the sheet does not change or turns into an .xlsx file, tell Claude; the fix is small
+   (make a new sheet on each update and point the plan at it).
+6. Tick **Update the sheet when the plan changes**, change a number, wait half a minute, reload the sheet.
+
+### 6d. What is not built
+
+- Picking any sheet in the Drive. That needs Google's file picker, which needs a second key. A sheet this app made
+  before can be connected again by pasting its link.
+- Staying signed in. Google's token lasts about an hour and is kept in memory only; after that, or after a reload,
+  the next click on a Google button asks Google again (usually with no typing).
+- The SLAM app in `app/` has the same buttons on Me, Export, built and switched off with the same switch (see 6b, step 3).
+
+
+## 7. One plan, two phones: a second small file, to cancel an invite link
+
+Written Dec 27 2026 (SLAM-GAME-ALL-1, sitting 2, after the tester's sitting). Run it after the file of section 5.
+Until it is run, the button **Cancel this link** says "Cancelling a link is not switched on yet. The link stops
+working by itself 7 days after it was made", and nothing else changes for anyone.
+
+The file: `supabase/migrations/20261228100000_together_uninvite.sql`. It is **not applied**. All of it is new: one
+function, no table, no column, no rule and no row that exists.
+
+- **One function**, `together_uninvite(code)`. A visitor cannot call it. A signed-in person removes only an invite
+  code that they made themselves, that nobody has used, on a plan they are still on. A used code stays (it is the
+  record of who joined with it). The answer is true or false, and it says nothing about another person's code.
+- The door is tried in `test/doors-together-uninvite.test.js` (7 tests): a visitor, the person who made the code,
+  another member, an outsider, a person who left, a used code, and the undo
+  (`supabase/undo/20261228100000_together_uninvite.sql`).
+
+To run it yourself:
+
+1. Open https://supabase.com/dashboard and pick the SLAM project.
+2. In the left bar, click **SQL Editor**, then the button **New query** (the plus sign).
+3. Open `supabase/migrations/20261228100000_together_uninvite.sql` on GitHub, click **Raw**, select all, copy.
+4. Paste into the editor and click **Run** (bottom right). It should say "Success. No rows returned".
+5. Tell Claude: "The cancel-a-link file is run."
+
+To try it after: on the shared plan, tap **Get the invite link**, then **Cancel this link**. The sheet says "That
+link no longer works." Open the old link on a second phone: it says the link was used already or is too old.
+
+One rule question waits for you, and nothing was built for it: may a person on a plan **take another person off**
+it? Today each person can only leave by themselves.

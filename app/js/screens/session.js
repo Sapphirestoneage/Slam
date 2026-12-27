@@ -2,14 +2,16 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=93cb3678';
-import * as auth from '../auth.js?v=93cb3678';
-import { agenda, recap, sheet } from '../math/coach.js?v=93cb3678';
-import { thingsToDo } from '../math/todo.js?v=93cb3678';
-import { calLink } from './outlook.js?v=93cb3678';
-import { appHome } from '../math/invite.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { sessionCard } from './setup.js?v=93cb3678';
+import { localDay } from '../math/fmt.js?v=0da269b2';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=0da269b2';
+import * as auth from '../auth.js?v=0da269b2';
+import { agenda, recap, sheet } from '../math/coach.js?v=0da269b2';
+import { thingsToDo } from '../math/todo.js?v=0da269b2';
+import { calLink } from './outlook.js?v=0da269b2';
+import { appHome } from '../math/invite.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { sessionCard } from './setup.js?v=0da269b2';
+import { gatherCard } from './gather.js?v=0da269b2';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -86,7 +88,7 @@ export async function session(root, go, data, client, now = new Date()) {
           btn(
             'Start the session 1 checklist',
             () => {
-              const s1 = { n: 1, at: now.toISOString().slice(0, 10), done: {} };
+              const s1 = { n: 1, at: localDay(now), done: {} };
               store.change(pp => (pp.session = s1), 'Session 1 checklist started');
               draw();
             },
@@ -111,6 +113,7 @@ export async function session(root, go, data, client, now = new Date()) {
             )
           )
         ),
+        h('div', { class: 'noprint' }, gatherCard(go)),
         h(
           'section',
           { class: 'card' },

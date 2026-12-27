@@ -226,7 +226,7 @@ function llMarks(c, w) {
   const L = typeof dbLive === "function" ? dbLive(c2) : [];
   if (L.length) {
     const P = (c2.x && c2.x.dplan) || {},
-      plan = dbPlan(c2, P.order || "avalanche", P.extra || 0),
+      plan = dbMine(c2),
       m = {
         id: "debt",
         kind: "debt",

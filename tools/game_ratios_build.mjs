@@ -2,15 +2,17 @@
 // Makes game/core/ratios.js from js/math/ratios.js, so the web app and the game work out each ratio of Key numbers with
 // one function (run Not built, groups 1 to 5, Part 9). The game has classic scripts and no modules: this tool takes the
 // word `export` off each declaration and adds the game's file header.
-// Run it after each change of js/math/ratios.js, then the game steps (prettier, tools/game_stamp.cjs,
+// Run it after each change of js/math/ratios.js, then the game steps (tools/game_stamp.cjs,
 // tools/game_codemap.py). test/ratios.test.js and game/tests/ratios-on-key-numbers.js fail when the copy is old.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { outWrite } from './game_out.mjs';
 
-const from = new URL('../js/math/ratios.js', import.meta.url), to = new URL('../game/core/ratios.js', import.meta.url);
+const from = new URL('../js/math/ratios.js', import.meta.url), to = 'game/core/ratios.js';
 const src = readFileSync(from, 'utf8');
 const hash = createHash('sha256').update(src).digest('hex').slice(0, 16);
-const body = src.replace(/^\/\/ SPDX-License-Identifier:.*\n/, '').replace(/^export /gm, '');
+const body = src.replace(/^\/\/ SPDX-License-Identifier:.*\n/, '').replace(/^export /gm, '')
+  .replace('(Report \u203a Overview,', '(Report, Overview,'); // the game's files hold no typed arrow character
 const names = [...src.matchAll(/^export (?:function|const) (\w+)/gm)].map(m => m[1]);
 const head = `/* ============================================================================
    SLAM the Game: core/ratios.js
@@ -25,5 +27,4 @@ const head = `/* ===============================================================
    SOURCE-HASH  ${hash}
    ========================================================================= */
 `;
-writeFileSync(to, head + body);
-console.log(`game/core/ratios.js written from js/math/ratios.js (${names.length} names, hash ${hash}).`);
+await outWrite(to, head + body, 'game_ratios_build.mjs', `game/core/ratios.js written from js/math/ratios.js (${names.length} names, hash ${hash}).`);

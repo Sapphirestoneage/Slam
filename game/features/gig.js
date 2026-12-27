@@ -12,7 +12,7 @@
                for yourself".
    DEPENDS ON  core/engine.js, core/gigcore.js (the floor, invoices, Profit First), screens/dash.js, screens/ui.js, screens/planner.js, screens/ux.js, features/compare.js.
    USES LATER  Names from files that the browser loads later. Behind a typeof test, thus safe while the
-               page loads: features/sim.js (gxSheetSim).
+               page loads: features/sim.js (gxSheetSim), features/gigapps.js (gaBody).
    RULES       The three parts feed each other: the tax rate prices the unit, the unit prices the floor,
                and the same unit shows in the fire drills, the ladder and Quick math. These tools do not
                change the totals of the engine. The tax money is a label on cash that the player already
@@ -727,9 +727,9 @@ function gxPfBody(c) {
 }
 function gxMoreBody(c) {
   const m = W.more || "inv";
-  return `<div class="chips"><button class="chip ${m === "inv" ? "on" : ""}" data-a="gxmore" data-v="inv">Invoices</button><button class="chip ${m === "pf" ? "on" : ""}" data-a="gxmore" data-v="pf">Profit First</button></div>
- ${m === "pf" ? gxPfBody(c) : gxInvBody(c)}
- <div class="tiny muted">Retirement for the self-employed (Solo 401(k), SEP or IRA), the tax share worked out by the tax engine, and adding up your apps and tips are on the web app's small pages.</div>`;
+  return `<div class="chips"><button class="chip ${m === "inv" ? "on" : ""}" data-a="gxmore" data-v="inv">Invoices</button><button class="chip ${m === "pf" ? "on" : ""}" data-a="gxmore" data-v="pf">Profit First</button>${typeof gaBody === "function" ? `<button class="chip ${m === "apps" ? "on" : ""}" data-a="gxmore" data-v="apps">Your apps</button>` : ""}</div>
+ ${m === "apps" && typeof gaBody === "function" ? gaBody(c) : m === "pf" ? gxPfBody(c) : gxInvBody(c)}
+ <div class="tiny muted">Not here yet: retirement accounts for people who work for themselves, and your tax share worked out from your own return. Until then, the tax share on this sheet is your own tap.</div>`;
 }
 function gxInvPut(c, list) {
   c.x = c.x || {};

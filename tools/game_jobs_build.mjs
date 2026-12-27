@@ -2,11 +2,12 @@
 // Makes game/core/jobs.js from js/math/jobs.js, so the web app and the game work out the numbers of the six unpaid jobs
 // with one function. The game has classic scripts and no modules: this tool takes the word `export` off each
 // declaration and adds the game's file header. Run it after each change of js/math/jobs.js, then the game steps
-// (prettier, tools/game_stamp.cjs, tools/game_codemap.py). test/jobs.test.js fails when the copy is old.
-import { readFileSync, writeFileSync } from 'node:fs';
+// (tools/game_stamp.cjs, tools/game_codemap.py). test/jobs.test.js fails when the copy is old.
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { outWrite } from './game_out.mjs';
 
-const from = new URL('../js/math/jobs.js', import.meta.url), to = new URL('../game/core/jobs.js', import.meta.url);
+const from = new URL('../js/math/jobs.js', import.meta.url), to = 'game/core/jobs.js';
 const src = readFileSync(from, 'utf8');
 const hash = createHash('sha256').update(src).digest('hex').slice(0, 16);
 const body = src.replace(/^\/\/ SPDX-License-Identifier:.*\n/, '').replace(/^export /gm, '');
@@ -24,5 +25,4 @@ const head = `/* ===============================================================
    SOURCE-HASH  ${hash}
    ========================================================================= */
 `;
-writeFileSync(to, head + body);
-console.log(`game/core/jobs.js written from js/math/jobs.js (${names.length} names, hash ${hash}).`);
+await outWrite(to, head + body, 'game_jobs_build.mjs', `game/core/jobs.js written from js/math/jobs.js (${names.length} names, hash ${hash}).`);

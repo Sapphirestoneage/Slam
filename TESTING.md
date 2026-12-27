@@ -10,6 +10,13 @@ first-time visitor would (Steve Krug's "don't make me think" questions: what is 
 start). No real person has used the site yet. A script finds what is broken. It does not find what is confusing to a
 tired person on a train. The friend script at the end is the real think-aloud, and it is still to do.
 
+## Think-aloud mode for a real tester (ML.5, Dec 27 2026)
+
+Send the tester a link with `?think=1` at its end (for example `planner.html?think=1`, or any calculator page). A bar
+named "Think aloud" stays open at the foot of every page of the web app in that browser: Bug, Idea or Confusing, a
+line of words, "Send note". The bar does not close after a note, and each note carries the screen and the last three
+taps, like any report. "Stop" on the bar (or a link with `?think=0`) turns it off. The game is not changed.
+
 ## How to run it
 
 | Check | Command | Result on Dec 19 |
@@ -55,6 +62,7 @@ takes a width; a walk with one width built in ran at that width.
 | Seven people and every page | `node tools/e2e/persona_walk.cjs` | all seven finished at 360; 50 pages passed |
 | The SLAM app | `node tools/e2e/app_walk.cjs` | passed (390, then 1280) |
 | Sixteen made-up clients | `node tools/e2e/clients_walk.cjs` | every tab opens, one sheet each |
+| A plan with lines left blank | `node tools/e2e/blanks_walk.cjs` | every address of the app at 390 and 1280: no blank line read as zero |
 | Every page opened once | a script of this run, 149 pages at 390, 1280 and 1440 | no console error, no dead link, see below |
 
 What did not pass at first, and what was done:

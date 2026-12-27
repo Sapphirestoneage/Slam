@@ -3,10 +3,11 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=93cb3678';
-import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=93cb3678';
-import { ladder } from './flow.js?v=93cb3678';
-import { money, num, monthYear } from './fmt.js?v=93cb3678';
+import { candidates, setAside, payday } from './moves.js?v=0da269b2';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=0da269b2';
+import { ladder } from './flow.js?v=0da269b2';
+import { timeOff } from './forecast.js?v=0da269b2';
+import { money, num, monthYear, localDay } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -21,9 +22,11 @@ const SIZE = {
   behind: 'h1',
   health: 'h1',
   benefits: 'h1',
+  timeoff: 'h1',
   buffer: 'h1',
   match: 'h1',
   hysa: 'h1',
+  hsa: 'h1',
   invest: 'h1',
   fee: 'h1',
   life: 'pm',
@@ -41,22 +44,27 @@ const DAY = 864e5;
 // math says they are done at today's pace.
 export function sized(m, now = new Date()) {
   const days = m.date ? (m.date.getTime() - now.getTime()) / DAY : null,
-    size = (m.waits ? 'big' : SIZE[m.id.split('-')[0]]) ?? (days != null && days <= 92 ? 'wk' : 'big'),
+    // A task whose date waits for an amount has no honest size yet.
+    size = m.needs
+      ? null
+      : ((m.waits ? 'big' : SIZE[m.id.split('-')[0]]) ?? (days != null && days <= 92 ? 'wk' : 'big')),
     quick = QUICK.includes(size);
   const lead = m.pays ? 'Paid off by' : ['littlee', 'bige'].includes(m.id) ? 'Saved by' : 'By';
-  const when = m.waits
-    ? m.date
-      ? `${m.id === 'bige' ? 'Saved by' : 'Starts'} ${monthYear(m.date)}`
-      : 'Starts after the first one'
-    : days == null
-      ? 'Starts after the first one'
-      : quick
-        ? days <= 8
-          ? 'This week'
-          : days <= 31
-            ? 'This month'
-            : `By ${monthYear(m.date)}`
-        : `${lead} ${monthYear(m.date)}`;
+  const when = m.needs
+    ? m.needs
+    : m.waits
+      ? m.date
+        ? `${lead === 'By' ? 'Starts' : lead} ${monthYear(m.date)}`
+        : 'Starts after the first one'
+      : days == null
+        ? 'Starts after the first one'
+        : quick
+          ? days <= 8
+            ? 'This week'
+            : days <= 31
+              ? 'This month'
+              : `By ${monthYear(m.date)}`
+          : `${lead} ${monthYear(m.date)}`;
   return { ...m, size, sizeName: SIZES[size], quick, when };
 }
 
@@ -85,12 +93,15 @@ const openMoves = (p, now) => {
     .map(m => sized(m, now));
   return { open, big: open.find(m => !m.quick && !m.waits) };
 };
+// Every open thing that takes about two minutes: what a short timed session starts with (daily.js).
+/** @param {Plan} p */
+export const quickOnes = (p, now = new Date()) => openMoves(p, now).open.filter(m => m.size === 'm2');
 /** @param {Plan} p */
 export function laterList(p, now = new Date()) {
   const shown = thingsToDo(p, now).map(m => m.id);
   return openMoves(p, now)
     .open.filter(m => !shown.includes(m.id))
-    .map(m => m.title);
+    .map(m => ({ title: m.title, why: m.why }));
 }
 
 // Everything open, by when (piece 19): today is what takes two minutes or is asking for an answer; this week and
@@ -108,12 +119,16 @@ export function tasksBy(p, setup, now = new Date()) {
     ...openMoves(p, now).open.map(m => {
       const at = m.size === 'm2' ? 0 : within(m, 8) || m.size === 'h1' ? 1 : within(m, 31) || m.size === 'pm' ? 2 : 3;
       // Under Later a thing still says when, in the words Today uses for it ("paid off by Apr 2027").
-      return { title: at === 3 && m.date ? `${m.title}: ${m.when[0].toLowerCase()}${m.when.slice(1)}` : m.title, at };
+      return {
+        title: at === 3 && m.date ? `${m.title}: ${m.when[0].toLowerCase()}${m.when.slice(1)}` : m.title,
+        why: at === 3 ? m.why : null,
+        at,
+      };
     }),
   ];
   return ['Today', 'This week', 'This month', 'Later'].map((name, i) => ({
     name,
-    items: all.filter(t => t.at === i).map(t => t.title),
+    items: all.filter(t => t.at === i),
   }));
 }
 
@@ -135,7 +150,7 @@ export const exampleOf = e => {
 // of them, with a day to check back: on that day it asks "Did this come through?". A waiting item is never late.
 /** @param {Plan} p @param {{items: any[], stages: string[], wait: string[][]}} setup */
 export function ownTodos(p, setup, now = new Date()) {
-  const today = now.toISOString().slice(0, 10);
+  const today = localDay(now);
   return (p.todos ?? []).map(t => {
     const item = setup.items.find(i => i.id === t.item),
       stages = item?.stages ? setup.stages : ['Done'],
@@ -165,21 +180,23 @@ export const setAsideList = (p, now = new Date()) =>
 
 // Keep doing this: up to three things going right.
 /** @param {Plan} p */
-export function keepDoing(p) {
+export function keepDoing(p, now = new Date()) {
   const debts = realDebts(p),
     cu = cushion(p).v,
-    left = leftOver(p).v,
-    put = both(p, 'retire_monthly'),
+    off = timeOff(p, now), // no pay this month: nothing is kept and nothing goes in
+    left = off ? 0 : leftOver(p).v,
+    put = off ? 0 : both(p, 'retire_monthly'),
     ld = ladder(p);
   return [
     (p.debts ?? []).some(d => d.kind === 'card' && d.pif) && 'You pay your card in full every month',
     p.a?.match === 'getting' && 'You get your full employer match',
-    cu >= 3 && !ld.hold && `Your cushion covers ${num(cu)} months`,
+    cu >= 3 && !ld.hold && `Your emergency fund covers ${num(cu)} months`,
     debts.length && p.a?.autopay === 'yes' && 'Your minimums are on autopay',
-    debts.length && !debts.some(isHeavy) && 'You carry no heavy debt',
+    debts.length && !debts.some(isHeavy) && 'You carry no high-interest debt',
+    debts.some(isHeavy) && left > 0 && p.done?.heavy === 'done' && 'Every spare dollar goes to your high-interest debt',
     put > 0 && `${money(put)} a month goes to retirement`,
     left > 0 && `You spend less than comes in: ${money(left)} is left each month`,
-    ld.littlee.done === true && !ld.hold && 'Small surprises are covered',
+    ld.littlee.done === true && !ld.hold && 'Your starter emergency fund is full',
     val(p, 'age') != null && !debts.length && !blankDebts(p).length && 'You owe nothing',
   ]
     .filter(Boolean)

@@ -1,17 +1,53 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=93cb3678';
-import { ledger } from './ledger.js?v=93cb3678';
-import { sharpened } from './outlook.js?v=93cb3678';
-import { amount } from './amount.js?v=93cb3678';
-import { totalLink } from './total.js?v=93cb3678';
-import { sourceList } from './sources.js?v=93cb3678';
-import { roughPlan, typicalOf } from '../math/rough.js?v=93cb3678';
-import { terms } from '../terms.js?v=93cb3678';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import {
+  steps,
+  nextOpen,
+  progress,
+  leftShown,
+  roundMap,
+  subMap,
+  because,
+  levelOf,
+  answered,
+  holds,
+} from '../flow.js?v=0da269b2';
+import { ledger } from './ledger.js?v=0da269b2';
+import { sharpened } from './outlook.js?v=0da269b2';
+import { amount } from './amount.js?v=0da269b2';
+import { totalLink } from './total.js?v=0da269b2';
+import { sourceList } from './sources.js?v=0da269b2';
+import { group, split, pad } from './roads.js?v=0da269b2';
+import { fiveBeside } from './five.js?v=0da269b2';
+import { PARTS, partGraph } from '../math/five.js?v=0da269b2';
+import { typicalOf } from '../math/rough.js?v=0da269b2';
+import { terms } from '../terms.js?v=0da269b2';
 
-export function ask(root, data, key, go, from, catchLine, at = null) {
+// What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown). Kept in
+// this browser too (two counts and the question's key, nothing of the plan), so a reload keeps the count.
+const LEFT = 'slam_left';
+let shown = null;
+const lastShown = () => {
+  try {
+    return JSON.parse(localStorage.getItem(LEFT)) ?? shown;
+  } catch {
+    return shown; // storage blocked (private mode): memory holds it for this visit
+  }
+};
+const keepShown = v => {
+  shown = v;
+  try {
+    localStorage.setItem(LEFT, JSON.stringify(v));
+  } catch {
+    /* storage blocked: see lastShown */
+  }
+};
+
+export function ask(root, data, key, go, from, catchLine, at = null, homeName = null) {
+  // A question that lives on a shared screen opens that screen.
+  key = steps(store.get(), data).some(s => s.key === key) ? key : (data.questions.find(x => x.id === key)?.in ?? key);
   const level = levelOf(data, key),
     p = store.get(),
     list = steps(p, data, level),
@@ -20,12 +56,16 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
     step = list.find(s => s.key === key) ?? (q ? { key, q, round: q.round, ask: q.ask } : null);
   if (!step) return go('plan');
   const i = list.indexOf(step),
-    pr = progress(p, data, key);
-  // From Profile it works as from the plan (one question, then back), and goes back to Profile.
-  // The same from a page of My money (Money in, Money out, What you owe, What you have, My paycheck).
-  const HOMES = ['profile', 'tasks', 'onepage', 'call', 'gather', 'in', 'out', 'owe', 'have', 'paycheck'],
-    home = HOMES.includes(from) ? from : 'plan';
-  from = from === 'done' || HOMES.includes(from) ? 'plan' : from;
+    pr = progress(p, data, key),
+    was = level === 1 ? lastShown() : null,
+    mine = was?.plan === p.started ? was : null,
+    seen = level !== 1 ? { left: pr.left, added: 0 } : leftShown(mine, pr, key);
+  if (level === 1) keepShown({ ...seen, plan: p.started });
+  // Opened from a page of the plan (Profile, the road, Statements, the tax view, any page with the blank-lines bar):
+  // it works as from the plan (one question, then back) and goes back to that page. `from` names the page; the four
+  // words below are ways through the questions, not pages.
+  const home = from && !['plan', 'open', 'done', 'l2'].includes(from) ? from : 'plan';
+  from = from === 'done' || home !== 'plan' ? 'plan' : from;
   // "open": the next open question, opened from Today. Back is Today; Next goes on to the one after it.
   const back = () =>
     from === 'plan' || from === 'open' || (level > 1 && i === 0)
@@ -48,7 +88,16 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       go(to ?? 'plan');
       return to ? null : toast(sharpened(store.get()), null);
     }
-    const n = nextOpen(store.get(), data, key);
+    const n = nextOpen(store.get(), data, key),
+      now = store.get();
+    // The end of a part: its graph, once (screens/part.js). Not for one open question picked once the plan is showing.
+    if (
+      !(from === 'open' && now.revealed) &&
+      n?.round !== step.round &&
+      PARTS.includes(step.round) &&
+      !now.saw?.[step.round]
+    )
+      if (partGraph(now, step.round)) return go(`see/${step.round}`);
     go(n ? `q/${n.key}${from === 'open' ? '?from=open' : ''}` : store.get().revealed ? 'plan' : 'reveal');
   };
   const done = (v, st) => {
@@ -59,8 +108,16 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`
     );
     // A rough total stands in for its parts: they wait in the sharpen list, not in the way.
-    if (step.q.skips)
+    if (step.q.skips && holds(step.q.skipsIf, store.get()))
       store.change(pp => step.q.skips.forEach(k => pp.a[k] == null && (pp.st[k] = 'skip')), null, true, false);
+    next();
+  };
+  // A list page has no one answer to leave empty: the page itself is marked as set aside.
+  const setAside = () => {
+    if (!step.of && !['ledger', 'sources'].includes(step.q.type)) return done(null, 'skip');
+    // A shared screen: each of its questions with no answer yet is set aside.
+    const keys = step.of?.map(m => m.id).filter(k => store.get().a[k] == null) ?? [step.key];
+    store.change(pp => keys.forEach(k => (pp.st[k] = 'skip')), null, true);
     next();
   };
   // The question that holds the rough total this one is a part of, if it has one (math/guess.js).
@@ -73,12 +130,17 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       ? ledger(step, p, next, at, tq)
       : step.q.type === 'sources'
         ? sourceList(step, p, next, at)
-        : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
-  // From age and work on, the rough plan rides along under the question: grey where a typical number stands in.
-  const rp = level === 1 && !from ? roughPlan(p) : null;
+        : { pick, multi, amount, rate: amount, group, split, pad }[step.q.type](
+            step,
+            p,
+            done,
+            next,
+            from === 'plan',
+            data
+          );
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
   const tray = subtabs(subMap(p, data, key), go),
-    left = level === 1 && from !== 'plan' && pr.left > 1 ? ` \u00b7 about ${pr.left} left` : '',
+    left = level === 1 && from !== 'plan' && seen.left > 1 ? ` \u00b7 about ${seen.left} left` : '',
     spot = q ? 'A setting' : `${pr.round.title} \u00b7 ${pr.at} of ${pr.of}${left}`;
   if (tray) tray.hidden = true;
   const where = tray
@@ -101,68 +163,50 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
     root,
     bar('Am I okay?', back),
     rounds(roundMap(p, data, key), go),
-    h(
-      'main',
-      { class: 'ask' },
-      catchLine ? h('p', { class: 'tip' }, catchLine) : null,
-      where,
-      tray,
-      (why =>
-        why
-          ? h(
-              'p',
-              { class: 'because' },
-              why,
-              ' \u00b7 ',
-              btn('Change', () => go(`q/${step.q.if[0]}`), 'link')
-            )
-          : null)(because(step, p, data)),
-      h('h1', {}, terms(step.ask)),
-      help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
-      step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
-      body,
-      // A tap question can be set aside too, like an amount: Today lists it as skipped until it is answered.
-      ['pick', 'multi'].includes(step.q.type) ? btn('Skip for now', () => done(null, 'skip'), 'link') : null,
-      tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
-      rp
-        ? h(
-            'details',
-            { class: 'card roughplan' },
-            h(
-              'summary',
-              {},
-              h('span', { class: 'label' }, rp.rough ? 'Your rough plan \u25b8' : 'Your plan so far \u25b8'),
-              h('small', { class: 'muted' }, rp.summary)
-            ),
-            h(
-              'ul',
-              { class: 'list' },
-              rp.lines.map(l =>
-                h(
-                  'li',
-                  { class: l.solid ? '' : 'typical' },
-                  h('span', {}, l.label),
-                  h('strong', {}, l.value),
-                  h('small', {}, l.solid ? 'From your answers' : 'Typical for now')
-                )
-              )
-            ),
-            h('p', { class: 'muted small' }, rp.note)
-          )
-        : null,
+    fiveBeside(
+      level === 1 && (!from || from === 'open') ? p : null,
+      go,
       h(
-        'p',
-        { class: 'foot' },
-        btn(
-          home === 'profile'
-            ? 'Back to Profile'
-            : home !== 'plan'
-              ? 'Back'
-              : from === 'plan' || level > 1
-                ? 'Back to my plan'
-                : "Stop here, I'll come back",
-          () => go(store.get().started ? home : 'start'),
-          'link'
+        'main',
+        { class: 'ask' },
+        catchLine ? h('p', { class: 'tip' }, catchLine) : null,
+        where,
+        seen.added
+          ? h('p', { class: 'muted small' }, `That added ${seen.added} question${seen.added === 1 ? '' : 's'}.`)
+          : null,
+        tray,
+        (why =>
+          why
+            ? h(
+                'p',
+                { class: 'because' },
+                why,
+                ' \u00b7 ',
+                btn('Change', () => go(`q/${step.q.if[0]}`), 'link')
+              )
+            : null)(because(step, p, data)),
+        h('h1', {}, terms(step.ask)),
+        help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
+        step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
+        body,
+        tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
+        // Every question can wait: a skipped one is a gap in the plan, never an error (SLAM-LIVECALL-1). One link, the
+        // same words, under the answers of every kind of question. Today lists it as skipped until it is answered.
+        btn('Skip for now', setAside, 'link'),
+        h(
+          'p',
+          { class: 'foot' },
+          btn(
+            home === 'profile'
+              ? 'Back to Profile'
+              : home !== 'plan'
+                ? `Back${homeName ? ` to ${homeName}` : ''}`
+                : from === 'plan' || level > 1
+                  ? 'Back to my plan'
+                  : "Stop here, I'll come back",
+            () => go(store.get().started ? home : 'start'),
+            'link'
+          )
         )
       )
     )
@@ -231,10 +275,12 @@ function rounds(list, go) {
         'button',
         {
           type: 'button',
-          class: `round${r.here ? ' here' : ''}${r.got === r.of ? ' full' : ''}`,
+          class: `round${r.here ? ' here' : ''}${r.fill === 1 ? ' full' : ''}`,
           'aria-current': r.here ? 'step' : null,
-          'aria-label': `${r.title}: ${r.got} of ${r.of} answered. Go to its first question.`,
-          title: `${r.title}: ${r.got} of ${r.of}`,
+          'aria-label': r.of
+            ? `${r.title}: ${r.got} of ${r.of} answered. Go to its first question.`
+            : `${r.title}: nothing to answer here`,
+          title: r.of ? `${r.title}: ${r.got} of ${r.of}` : `${r.title}: nothing to answer here`,
           onclick: () => r.first && go(`q/${r.first}`),
         },
         h('span', { class: 'track' }, h('i', { style: `width:${Math.round(r.fill * 100)}%` })),

@@ -5,12 +5,12 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/actual.js keeps each
 // month's totals) and spending logged in the money log (math/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from './rules.js?v=93cb3678';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=93cb3678';
-import { goalPlans } from './goalplans.js?v=93cb3678';
-import { keyDates } from './outlook.js?v=93cb3678';
-import { GROUPS } from './actual.js?v=93cb3678';
-import { money, monthYear, addMonths } from './fmt.js?v=93cb3678';
+import { RULES } from './rules.js?v=0da269b2';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=0da269b2';
+import { goalPlans } from './goalplans.js?v=0da269b2';
+import { keyDates } from './outlook.js?v=0da269b2';
+import { GROUPS } from './actual.js?v=0da269b2';
+import { money, monthYear, addMonths, localDay } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.
@@ -41,7 +41,7 @@ export function freeToSpend(p) {
   return {
     v,
     how:
-      `${money(t)} came in - ${money(needs)} needs (home, food, getting around) - ${money(bills)} bills (bills and ` +
+      `${money(t)} came in - ${money(needs)} for home, food and getting around - ${money(bills)} bills (bills and ` +
       `subscriptions, and any yearly costs, giving or money to a relative) - ${money(mins)} debt payments - ` +
       `${money(plan)} your plan sets aside for savings and extra debt payments = ${money(raw)}` +
       (raw < 0 ? ', so nothing is free this month' : '') +
@@ -57,7 +57,7 @@ export function nextGoal(p, now = new Date()) {
   return (
     [
       ...keyDates(p, now).filter(d => ['littlee', 'bige', 'heavyfree', 'debtfree', 'fi'].includes(d.id)),
-      ...goalPlans(p, now).map(g => ({ label: `Money for ${g.name}`, m: g.months })),
+      ...goalPlans(p, now).map(g => ({ label: `Money for ${g.name}`, m: g.at })),
     ]
       .filter(d => d.m > 0)
       .sort((a, b) => a.m - b.m)[0] ?? null
@@ -69,7 +69,7 @@ export function nextGoal(p, now = new Date()) {
 // counts as fun and everything else.
 /** @param {Plan} p */
 export function spentThisMonth(p, now = new Date()) {
-  const today = now.toISOString().slice(0, 10),
+  const today = localDay(now),
     ym = today.slice(0, 7),
     file = p.months?.[ym],
     // Files kept before the last day was stored: the days they cover are taken as the first days of the month.
@@ -197,7 +197,7 @@ export function safeToSpend(p, now = new Date()) {
 // Cover a category that went over from one with room: this month only. The plan's own amounts stay as they are.
 /** @param {Plan} p */
 export function coverFrom(p, { from, to, amt }, now = new Date()) {
-  const ym = now.toISOString().slice(0, 7);
+  const ym = localDay(now).slice(0, 7);
   if (!(amt > 0) || from === to) return;
   // Only this month's covers are kept.
   p.covers = { [ym]: [...coversOf(p, ym), { from, to, amt: cents(amt) }] };

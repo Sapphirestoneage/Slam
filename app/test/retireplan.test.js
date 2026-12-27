@@ -10,7 +10,7 @@ import {
   scenarioOf,
   summaryOf,
   runPlan,
-  tryWays,
+  tryWay,
   tryConversions,
   requiredOut,
   oneChange,
@@ -24,6 +24,8 @@ import { RULES } from '../js/math/rules.js';
 const text = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 // The bundle sets one global. A function scope keeps it out of the test's own globals.
 const E = new Function(`${text('../../game/vendor/retire-engine.js')};return RetireEngine`)();
+// Every way on one plan and the same markets, as the page works them out one by one.
+const tryWays = (E, f, o) => WAYS.map(w => tryWay(E, f, w[0], runPlan(E, f, o), o));
 const NOW = new Date();
 const plan = (id, more = {}) => {
   const p = structuredClone(CLIENTS.find(c => c.id === id).plan);

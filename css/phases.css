@@ -835,3 +835,21 @@ table.rows.mini.dest-stress td.dest-cur { font-weight: 700; outline: 2px solid v
 .joy-table .seg button { min-width: 32px; }
 .rich-item { padding: 12px; }
 @media (max-width: 520px) { .curve-row { grid-template-columns: 1fr auto; } .curve-row .seg { grid-column: 1 / -1; } }
+/* Lenses (SLAM-APP-ALL-1, sitting 3): the Life Pyramid's bars sit in the middle, so the levels stack like a pyramid. */
+.pyr-row { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 92px 60px; gap: 4px 12px; align-items: center; }
+.pyr-row .num, .pyr-cat .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pyr-name { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.pyr-bar { display: flex; justify-content: center; height: 14px; border-radius: 4px; background: var(--chip); overflow: hidden; }
+.pyr-bar i { display: block; height: 100%; border-radius: 4px; background: var(--primary); }
+.pyr-cat { display: grid; grid-template-columns: minmax(140px, 1fr) auto auto; gap: 6px 12px; align-items: center; }
+@media (max-width: 720px) { .pyr-row { grid-template-columns: 1fr 92px 60px; } .pyr-bar { grid-column: 1 / -1; grid-row: 2; } .pyr-cat { grid-template-columns: 1fr auto; } .pyr-cat .picks { grid-column: 1 / -1; } }
+/* BL.4 (Dec 27 2026): Plan, Goals, the goals your accounts are funding. One row a goal: its name, a bar, the dollars, the words. */
+.gf-row { display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(80px, 1fr) minmax(130px, auto) minmax(180px, 1.6fr); gap: 4px 14px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-row); }
+.gf-row:last-child { border-bottom: 0; }
+.gf-name { display: flex; flex-direction: column; min-width: 0; }
+.gf-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.gf-bar { display: block; height: 12px; border-radius: 6px; background: var(--chip); overflow: hidden; }
+.gf-bar i { display: block; height: 100%; border-radius: 6px; background: var(--primary); }
+@media (max-width: 720px) { .gf-row { grid-template-columns: 1fr auto; } .gf-bar { grid-column: 1 / -1; grid-row: 2; } .gf-row > :nth-child(4) { grid-column: 1 / -1; } .gf-row.loose > :nth-child(2) { display: none; } }
+/* BL.6 (Dec 27 2026): an account's vesting steps: when, what becomes yours, what is still unvested after. */
+.vest-steps { margin: 8px 0; padding-left: 18px; display: grid; gap: 4px; }

@@ -237,9 +237,11 @@ def goal_sim(p, x, opt):
 
     def chain(m):
         left = max(0, to_ret - m / 12)
+        # still working past the age picked to stop: the need is the one of the age reached by then
+        stop_need = need_ret if left > 0 else p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0)
         gates = [cash >= first, True, hi <= 0.5, cash >= target - 0.5, True,
-                 fv(inv, p.law.ira, jsround(left)) >= need_ret,
-                 inv >= need_ret / (1 + GROW) ** left,
+                 fv(inv, p.law.ira, jsround(left)) >= stop_need,
+                 inv >= stop_need / (1 + GROW) ** left,
                  inv >= p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0)]
         e = 0
         for k, ok in enumerate(gates, start=1):
@@ -431,11 +433,16 @@ def game_check(fn, x, o, ck, law):
         if M < 0:
             ck('it grows', o['grow'], True); ck('more a month to clear it in 5 years', o['five'], max(0, five), 0)
         else:
-            b, m = bal, 0
-            while b > 50 and m < 720:
-                b -= max(25, b * 0.01) + M  # the minimum and the money left, after the month's interest is paid
-                m += 1
-            ck('months to clear it', o['mo'], m, 0); ck('more a month to clear it in 5 years', o['five'], max(0, five - M), 0)
+            # one debt-free date: the player's own debt plan (the order and the extra kept in x.dplan), every debt paid
+            # as it is today, and the month the last heavy one is gone
+            kept = p.X.get('dplan') or {}
+            P = debt_plan(x['debts'], kept.get('order') or 'avalanche', kept.get('extra') or 0)
+            heavy = [w for w in P['rows'] if x['debts'][w['i']]['high']]
+            ends = [w['off'] for w in heavy]
+            ck('months to clear it', o['mo'], None if None in ends else max(ends), 0)
+            # the level payment that ends it in 60 months, less what goes to it today
+            today = sum(w['pay'] for w in heavy) + (kept.get('extra') or 0)
+            ck('more a month to clear it in 5 years', o['five'], max(0, jsround(level_payment(bal, r, 60) - today)), 0)
     elif fn == 'gCashCal':
         K = cash_calendar(p, x)
         for k in ('start', 'end', 'mins', 'inc'):

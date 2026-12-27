@@ -62,8 +62,8 @@ test('What you have: accounts by kind, and net worth under them', () => {
   assert.deepEqual(
     m.groups.map(g => [g.name, g.sum]),
     [
-      ['Cash', 1500],
-      ['Retirement', 9000],
+      ['Cash', '$1,500'],
+      ['Retirement', '$9,000'],
     ]
   );
   assert.equal(m.total.v, netWorth(plan()).v);
@@ -88,7 +88,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
   assert.equal(four[0].value, '$300');
   assert.match(
     four[0].how,
-    /\$3,650 came in - \$1,750 needs \(home, food, getting around\) - \$100 bills .* - \$60 debt payments - \$1,440 your plan/
+    /\$3,650 came in - \$1,750 for home, food and getting around - \$100 bills .* - \$60 debt payments - \$1,440 your plan/
   );
   assert.match(four[0].how, /This is for wants: fun and everything else\. Nothing is logged yet this month, so /);
   // Nothing is logged yet this month, so it shows the full amount, with the days to go (the 12th of 31).
@@ -116,7 +116,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
   assert.ok(dd.two && dd.heavy < dd.all);
   assert.equal(outlook(two, now).heavyFree, dd.heavy);
   // The tile is named for the date it shows (think-aloud test, Dec 26 2026): not "Debt-free date" over the first one.
-  assert.equal(fourNumbers(two, now)[2].label, 'Heavy debt gone');
+  assert.equal(fourNumbers(two, now)[2].label, 'High-interest debt gone');
   assert.match(fourNumbers(two, now)[2].sub, /^Debt at 8% and up\. All debt gone by [A-Z][a-z]{2} 20\d\d\.$/);
   assert.match(fourNumbers(two, now)[2].how, /pushes for the first date/);
   assert.deepEqual(
@@ -124,7 +124,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
       .filter(d => /free$/.test(d.id))
       .map(d => [d.id, d.label, d.m]),
     [
-      ['heavyfree', 'Heavy debt (8% and up) gone', dd.heavy],
+      ['heavyfree', 'High-interest debt (8% and up) gone', dd.heavy],
       ['debtfree', 'All debt gone', dd.all],
     ]
   );
@@ -212,7 +212,7 @@ test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and gi
   let b = beside(p, NOW);
   assert.equal(b.giving.can, false);
   assert.equal(b.sparks.open, false);
-  assert.match(b.sparks.line, /^Opens at Coast FI/);
+  assert.match(b.sparks.line, /^Opens once saving can stop/);
   // No heavy debt: giving can be turned on. It is off until the person turns it on.
   p.debts = [];
   b = beside(p, NOW);
@@ -248,13 +248,13 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
   const p = plan();
   p.sources = [];
   p.goals = [
-    { id: 'g1', kind: 'travel', cost: 3000, when: 'y1' },
-    { id: 'g2', kind: 'car', cost: 6000, when: 'y1' },
+    { id: 'g1', kind: 'travel', cost: 4000, when: 'y1' },
+    { id: 'g2', kind: 'car', cost: 9000, when: 'y1' },
   ];
   // One guess in the plan: every Can date is a rough window, never a month.
   let list = milestones(p, NOW);
   const by = id => list.find(m => m.id === id);
-  assert.equal(by('g1').canText, 'Around early 2027');
+  assert.equal(by('g1').canText, 'Around late 2027');
   // Soonest first. Net worth is above zero, so "reaches zero" is not a milestone; $100,000 is.
   assert.deepEqual(
     list.map(m => m.can),
@@ -263,11 +263,11 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
   assert.equal(by('nw0'), undefined);
   assert.equal(by('nw100').label, 'Net worth reaches $100,000');
   assert.ok(by('half').can <= by('debtfree').can);
-  // A goal's Want starts as its own "when". Goals are funded one after the other, in rank order.
+  // A goal's Want starts as its own "when". Both do not fit by then, so the one ranked first keeps its date.
   assert.equal(by('g1').wantText, 'Dec 2027');
   assert.equal(by('g1').gap, null);
   assert.ok(by('g1').can < by('g2').can);
-  assert.equal(rankCost(p, ['g2', 'g1'], NOW), 'A car: 3 months sooner. The trip: 6 months later.');
+  assert.equal(rankCost(p, ['g2', 'g1'], NOW), 'A car: 2 months sooner. The trip: 2 months later.');
   // No guesses left: months. A new rank and two Wants sooner than the pace: the gap in words, with one fix each.
   p.st = {};
   p.life = { rank: ['g2', 'g1'], wants: { fi: 'age:40', g1: '2027-03' } };
@@ -276,10 +276,10 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
     ['g2', 'g1']
   );
   list = milestones(p, NOW);
-  assert.equal(by('g2').canText, 'Jun 2027');
+  assert.equal(by('g2').canText, 'Dec 2027');
   assert.equal(by('g1').wantText, 'Mar 2027');
-  assert.equal(by('g1').gapLine, 'You want this 6 months sooner than your current pace.');
-  assert.match(by('g1').fix, /^Putting \$\d+ more a month toward it gets you (all|\d+) of those 6 months back\.$/);
+  assert.equal(by('g1').gapLine, 'You want this 11 months sooner than your current pace.');
+  assert.match(by('g1').fix, /^Putting \$\d+ more a month toward it gets you (all|\d+) of those 11 months back\.$/);
   assert.equal(by('fi').wantText, 'Dec 2036');
   assert.ok(by('fi').gap > 0);
   // The FI number counts health and insurance too, so work is optional at 55 (it was 52 on everyday spending alone).
@@ -322,4 +322,50 @@ test('home amounts to tap run from $100,000 to $2,000,000, starting from the typ
     ).x.price,
     475000
   );
+});
+
+// One name, one answer: every source that states the work-optional age states the age the plan followed gets there.
+test('work optional is the same age from every source, for every client', async () => {
+  const { CLIENTS } = await import('./clients.js'),
+    { outlook, keyDates } = await import('../js/math/outlook.js'),
+    { onePage } = await import('../js/math/onepage.js'),
+    { partGraph } = await import('../js/math/five.js'),
+    { pathView } = await import('../js/math/today.js'),
+    { focus } = await import('../js/math/focus.js'),
+    now = new Date(2026, 11, 26),
+    num = (s, re) => (s?.match(re) ? Number(s.match(re)[1]) : null);
+  const stated = {};
+  for (const { id, plan: p } of CLIENTS) {
+    const planAge = outlook(p, now).planAge,
+      want = planAge == null ? null : Math.round(planAge),
+      rows = allMath(p),
+      fi = keyDates(p, now).find(d => d.id === 'fi'),
+      said = {
+        'Show the math': num(rows.find(r => r.label === 'Work optional')?.value, /^Age (\d+)/),
+        'one-page plan': num(
+          onePage(p, now).retire?.find(r => r[0] === 'Work optional, on this plan')?.[1],
+          /age (\d+)/
+        ),
+        'one-page bottom line': num(
+          JSON.stringify(onePage(p, now).line ?? onePage(p, now)),
+          /optional around age (\d+)/
+        ),
+        'five numbers': num(partGraph(p, 'future', now)?.line, /optional around age (\d+)/),
+        road: num(pathView(p, now)?.find(s => s.id === 'fi')?.whenText, /about age (\d+)/),
+        Today: num(JSON.stringify(focus(p, now)), /optional around age (\d+)/),
+        'key dates': fi?.m == null ? null : Math.round(p.a.age + fi.m / 12),
+      };
+    for (const [where, age] of Object.entries(said)) {
+      if (age == null) continue;
+      stated[where] = (stated[where] ?? 0) + 1;
+      assert.equal(age, want, `${id}: ${where} says ${age}, the plan says ${want}`);
+    }
+    // No row may carry the old name for today's pace.
+    const pace = rows.find(r => r.label === "At today's pace");
+    if (pace) assert.notEqual(pace.value, rows.find(r => r.label === 'Work optional').value, id);
+  }
+  // Each source was really read: it stated an age for most of the clients.
+  for (const where of ['Show the math', 'one-page plan', 'five numbers', 'road', 'key dates'])
+    assert.ok(stated[where] >= 15, `${where} stated an age for only ${stated[where] ?? 0} clients`);
+  assert.ok(stated.Today >= 1 && stated['one-page bottom line'] >= 1, JSON.stringify(stated));
 });

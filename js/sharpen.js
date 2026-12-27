@@ -171,7 +171,7 @@ export const LEVELS = [
     write(store, v) { if (has(v.filingStatus)) store.setDoc('taxes', { filingStatus: v.filingStatus }); },
     done: doc => has(doc.taxes?.filingStatus), skip: () => null },
 
-  { n: 9, id: 'safety', title: 'Your safety net', why: 'How steady your pay is, and your health cover.', unlocks: ['big e sized to how steady your pay is'],
+  { n: 9, id: 'safety', title: 'Your safety net', why: 'How steady your pay is, and your health cover.', unlocks: ['a full emergency fund sized to how steady your pay is'],
     fields: () => [
       { id: 'incomeStability', label: 'Your pay, month to month', type: 'pick', options: [['Steady', 'About the same'], ['Varies', 'It moves around'], ['Unpredictable', 'Hard to predict']] },
       { id: 'healthCoverage', label: 'Your health cover', type: 'pick', options: [['Employer', 'Through work'], ['ACA', 'Marketplace'], ["Parent's plan", "A parent's plan"], ['Medicaid', 'Medicaid'], ['None', 'None right now']] }],

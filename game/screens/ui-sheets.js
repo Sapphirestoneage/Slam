@@ -140,6 +140,8 @@ function coachSheet() {
   coachSheetBase();
   if (typeof coachSheetForks === "function") coachSheetForks(); /* fork.js: the fork load of each person */
   if (typeof coachSheetAudit === "function") coachSheetAudit(); /* csp.js: the money audit score of each person */
+  if (typeof coachSheetAgenda === "function")
+    coachSheetAgenda(); /* agenda.js: the session agenda and checklist of each person */
 }
 function coachSheetBase() {
   const t = todayISO();
@@ -178,7 +180,7 @@ function coachSheetBase() {
           path.forEach((p, i) => ag.push("Path step " + (i + 1) + ": " + p.title));
           return `<div class="card stack"><div class="row between"><h3>${esc(c.name)}</h3><span class="pill ${d.realm === "Underground" ? "under" : "surface"}">${d.realm}</span></div>
  <div class="small">${eraN(d.era)} (era ${d.era}) · ${esc(chapterOf(c))} · ${esc(c.work)}${d.varies ? " · income varies" : ""}${c.home === "With family" ? " · lives with family" : ""}</div>
- <div class="grid2"><div class="tile"><div class="tiny muted">Own minus owe</div><b>${money(d.nw)}</b></div><div class="tile"><div class="tiny muted">Freedom date</div><b>${d.etaAge === null ? "Not yet" : "Age " + d.etaAge}</b></div><div class="tile"><div class="tiny muted">Runway</div><b>${mo(c.months)} of ${mo(d.target)} mo</b></div><div class="tile"><div class="tiny muted">This month's moves</div><b>${signed(mm.delta)} (${mm.n})</b></div></div>
+ <div class="grid2"><div class="tile"><div class="tiny muted">Own minus owe</div><b>${money(d.nw)}</b></div><div class="tile"><div class="tiny muted">Freedom date</div><b>${(o => (o.at === null ? "Not yet" : "Age " + o.at))(workOptional(c))}</b></div><div class="tile"><div class="tiny muted">Runway</div><b>${mo(c.months)} of ${mo(d.target)} mo</b></div><div class="tile"><div class="tiny muted">This month's moves</div><b>${signed(mm.delta)} (${mm.n})</b></div></div>
  <div class="tile"><div class="small"><b>Agenda</b></div>${ag.map((a, k) => `<div class="small">${k + 1}. ${esc(a)}</div>`).join("")}</div>
  <div class="tiny muted">Last update: ${last ? nice(last.d) + (last.verified ? " (real numbers)" : " (not verified)") : "none"} · Streak ${c.streak} · Payday rounds ${c.paydays.length} · Skills ${d.skillsDone} · Muscles ${d.mus}/${MUSCLES.length}</div>
  ${

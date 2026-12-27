@@ -1,42 +1,46 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=93cb3678';
-import { edgeLines } from '../math/edges.js?v=93cb3678';
-import { terms } from '../terms.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { steps, debtName, itemName } from '../flow.js?v=93cb3678';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=93cb3678';
+import { h, btn, math } from '../ui.js?v=0da269b2';
+import { edgeLines } from '../math/edges.js?v=0da269b2';
+import { terms } from '../terms.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { answers, debtName, itemName } from '../flow.js?v=0da269b2';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=0da269b2';
 import {
   business,
   annualFees,
   utilization,
   cashInterest,
   realDebts,
+  bareDebts,
   rateOf,
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=93cb3678';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=93cb3678';
-import { rankGuesses } from '../math/sharpen.js?v=93cb3678';
-import { debtPlan } from '../math/moves.js?v=93cb3678';
-import { taxes } from '../math/tax.js?v=93cb3678';
-import { rothLean, nextDollar } from '../math/accounts.js?v=93cb3678';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=93cb3678';
+} from '../math/picture.js?v=0da269b2';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=0da269b2';
+import { rankGuesses } from '../math/sharpen.js?v=0da269b2';
+import { notCounted, gapFirst } from '../math/waits.js?v=0da269b2';
+import { debtPlan } from '../math/moves.js?v=0da269b2';
+import { taxes } from '../math/tax.js?v=0da269b2';
+import { rothLean, nextDollar } from '../math/accounts.js?v=0da269b2';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=0da269b2';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function debtCard(p, left) {
-  const ds = realDebts(p);
+  // A debt with no amount yet is on the list too: it is not counted, and the order and the dates wait for it.
+  const ds = [...realDebts(p), ...bareDebts(p)];
   if (!ds.length) return null;
-  const plan = debtPlan(p);
+  const plan = debtPlan(p),
+    nc = notCounted(p);
   const when = id => plan.debts.find(d => d.id === id)?.doneAt;
-  const order = [...ds].sort((a, b) => rateOf(b) - rateOf(a));
+  const order = plan.waits ? ds : [...ds].sort((a, b) => rateOf(b) - rateOf(a));
   return h(
     'section',
     { class: 'card' },
-    h('h2', {}, 'Your debts, in payoff order'),
+    h('h2', {}, plan.waits ? 'Your debts' : 'Your debts, in payoff order'),
     h(
       'ul',
       { class: 'list' },
@@ -55,8 +59,8 @@ export function debtCard(p, left) {
                 [
                   d.inst,
                   pct(rateOf(d), 1) + (rateAssumed(d) ? ' assumed' : ''),
-                  d.kind === 'mortgage' ? 'in Home spending' : `${money(minimumOf(d))} a month`,
-                  isHeavy(d) ? 'heavy debt' : null,
+                  d.bal == null ? null : d.kind === 'mortgage' ? 'in Home spending' : `${money(minimumOf(d))} a month`,
+                  isHeavy(d) ? 'high-interest debt' : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')
@@ -66,11 +70,16 @@ export function debtCard(p, left) {
           h(
             'div',
             { class: 'r' },
-            h('strong', {}, money(d.bal)),
+            h('strong', {}, d.bal == null ? 'No amount yet' : money(d.bal)),
             h(
               'small',
               {},
-              when(d.id) ? `gone ${monthYear(addMonths(new Date(), when(d.id)))}` : 'needs a bigger payment'
+              plan.waits
+                ? d.bal == null
+                  ? 'not counted'
+                  : `its date ${nc.needs('paid')}`
+                : (gapFirst(p) ??
+                    (when(d.id) ? `gone ${monthYear(addMonths(new Date(), when(d.id)))}` : 'needs a bigger payment'))
             )
           )
         )
@@ -93,9 +102,12 @@ export function debtCard(p, left) {
       : null,
     math(
       terms(
-        `Highest rate first. Each debt gets its minimum; once little e (your first $1,000 or so of savings) is ` +
-          `full, ${money(Math.max(0, left ?? 0))} a month extra goes to each heavy debt in order, and ` +
-          `each payment that frees up rolls to the next. Total interest: ${money(plan.interest)}.`
+        `Highest rate first. Each debt gets its minimum; once your starter emergency fund (your first $1,000 or so of savings) is ` +
+          (plan.waits
+            ? `full, everything left over each month goes to the high-interest debt in order. ${nc.say}, so the order, the ` +
+              'dates and the interest are not worked out yet.'
+            : `full, ${money(Math.max(0, left ?? 0))} a month extra goes to each high-interest debt in order, and ` +
+              `each payment that frees up rolls to the next. Total interest: ${money(plan.interest)}.`)
       )
     )
   );
@@ -181,7 +193,7 @@ export function flowCard(p) {
           {},
           h('div', { class: 'frow' }, h('span', {}, o.label), h('strong', {}, money(o.amt))),
           h('div', { class: 'fbar' }, h('i', { style: `width:${Math.min(100, (100 * o.amt) / f.inflow)}%` })),
-          h('small', { class: 'muted' }, `via ${o.via}`)
+          h('small', { class: 'muted' }, o.via.startsWith('from ') ? o.via : `via ${o.via}`)
         )
       )
     ),
@@ -198,6 +210,7 @@ export function flowCard(p) {
     cashInterest(p).v > 0
       ? h('p', { class: 'muted small' }, `Your cash earns about ${money(cashInterest(p).v)} a year in interest.`)
       : null,
+    h('a', { class: 'btn ghost small', href: '#/deck/movedays' }, 'The days your money moves'),
     buf.v
       ? math(buf.how)
       : h(
@@ -220,7 +233,7 @@ export function bizCard(p) {
     h(
       'p',
       { class: 'muted small' },
-      'The business pays these, so they stay out of your cushion, minimums and moves. What it ' +
+      'The business pays these, so they stay out of your emergency fund, minimums and moves. What it ' +
         'is worth is in your net worth.'
     ),
     h(
@@ -238,7 +251,7 @@ export function sharpen(p, data, go) {
   const label = g =>
     g.item
       ? `${g.field === 'rate' ? 'Rate on' : 'Balance of'} ${itemName(g.item, g.path[0] === 'debts' ? DEBT_KINDS : ACCOUNT_KINDS)}`
-      : (steps(p, data).find(s => s.key === g.key)?.ask ?? g.key);
+      : (answers(p, data).find(s => s.key === g.key)?.ask ?? g.key);
   const to = g => (g.item ? `q/${g.path[0]}?from=plan` : `q/${g.key}?from=plan`);
   const row = g =>
     h(

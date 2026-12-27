@@ -3,9 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { snapshot, checkin, outlook, agesSay, fiMoved } from '../js/math/outlook.js';
+import { snapshot, checkin, likelyNow, keyDates, outlook, agesSay, fiMoved } from '../js/math/outlook.js';
 import { CLIENTS } from './clients.js';
-import { runSim, RUN } from '../js/math/sims.js';
+import { runSim, RUN, EFFECTS } from '../js/math/sims.js';
+import { taxes } from '../js/math/tax.js';
 import { retirement } from '../js/math/retire.js';
 import { forecast } from '../js/math/forecast.js';
 import { leftOver, usableCash, hasPay } from '../js/math/picture.js';
@@ -99,6 +100,26 @@ test('a car on a loan adds a payment; a cheaper city lowers the FI number', () =
   assert.ok(outlook(city.q, NOW).fi < outlook(p, NOW).fi);
 });
 
+test('another state: the same pay taxed there less taxed here, and health cover, both every month', () => {
+  // $100,000 before tax in a state at 5% of what is over the standard deduction. A state with none gives it all back.
+  const p = base();
+  Object.assign(p.a, { filing: 'single', couple: 'no', state: 'other', state_rate: 0.05, gross: 100000 });
+  const back = Math.round(taxes(p).state / 12),
+    x = { rent: 0, other: 0, pay: 0, move: 0, tax: 'none', health: 200 },
+    r = runSim(p, sim('city'), x, NOW),
+    row = k => r.rows.find(z => z[0] === k)[1];
+  assert.ok(back > 250);
+  assert.equal(row('Income tax change'), `-$${back} a month`);
+  assert.equal(row('Spending change'), '$200 a month');
+  assert.equal(row('All of it, each month'), `$${back - 200} more left over`);
+  assert.deepEqual(EFFECTS.city(p, x)[1], { months: null, income: back, spend: 200 });
+  // A move saved before these two questions were asked counts as it did.
+  const old = { rent: -400, other: 0, pay: 0, move: 5000 };
+  assert.deepEqual(EFFECTS.city(p, old)[1], { months: null, income: 0, spend: -400 });
+  const unknown = { ...p, a: { ...p.a, state: undefined } };
+  assert.match(runSim(unknown, sim('city'), x, NOW).rows[2][1], /^Not known yet$/);
+});
+
 test('pre-tax and Roth tie when the rate later equals the rate now; the payoff choice names a winner', () => {
   assert.match(runSim(base(), sim('roth'), { amount: 7500, now: 0.22, later: 0.22 }, NOW).line, /^They tie/);
   assert.match(runSim(base(), sim('roth'), { amount: 7500, now: 0.22, later: 0.12 }, NOW).line, /^Pre-tax comes out/);
@@ -187,4 +208,27 @@ test('two ages that round the same still show the months between them; the FI nu
 test('what a fee costs with nothing invested says so, with no row of zeros read as a result', () => {
   const r = runSim(who('student'), sim('fees'), { fee: 0.01 }, NOW);
   assert.match(r.line, /^Nothing is invested yet/);
+});
+
+test('check-in: what a debt is likely at now, after its interest and minimums', () => {
+  const now = new Date('2026-12-25T12:00:00'),
+    d = { id: 'c1', kind: 'card', bal: 1000, rate: 0.24, min: 50, at: '2026-11-25' },
+    p = { a: {}, st: {}, debts: [d], accounts: [] };
+  assert.equal(likelyNow(p, d, now), 970); // 1000 + 20 of interest - 50
+  assert.equal(likelyNow(p, { ...d }, now), null, 'only a debt of this plan');
+  d.pif = true;
+  assert.equal(likelyNow(p, d, now), null, 'paid in full each month: nothing to guess');
+  delete d.pif;
+  d.at = '2026-12-24';
+  assert.equal(likelyNow(p, d, now), null, 'looked at yesterday: nothing has moved');
+});
+
+test('a mortgage with no payment typed says its date is assumed; a typed payment drops the note', () => {
+  const p = structuredClone(CLIENTS.find(c => c.plan.debts.some(d => d.kind === 'mortgage')).plan),
+    m = p.debts.find(d => d.kind === 'mortgage'),
+    note = () => keyDates(p, new Date('2026-12-25T12:00:00')).find(d => d.id === m.id).note;
+  delete m.min;
+  assert.match(note(), /Assumes 30 years/);
+  m.min = 2400;
+  assert.equal(note(), null);
 });

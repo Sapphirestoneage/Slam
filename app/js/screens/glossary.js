@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The glossary page: every money term of the app in one list, A to Z, each closed until tapped. Reached from the Menu
 // and from "All terms" on any term's sheet (which opens the page at that term).
-import { h, mount, bar, back, rail } from '../ui.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { glossary } from '../terms.js?v=93cb3678';
+import { h, mount, bar, back, rail } from '../ui.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { glossary } from '../terms.js?v=0da269b2';
+import { coachView } from './road.js?v=0da269b2';
 
 export function glossaryScreen(root, go, at = null) {
   const list = [...glossary()].sort((a, b) => a.term.localeCompare(b.term)),
@@ -33,7 +34,11 @@ export function glossaryScreen(root, go, at = null) {
             id: t.see ? null : `term-${t.id}`,
             open: t.id === at && !t.see ? true : null,
           },
-          h('summary', {}, t.see ? `${title(t.name)}: see ${t.term}` : t.term),
+          h(
+            'summary',
+            {},
+            t.see ? `${title(t.name)}: see ${t.term}` : t.coach && coachView() ? `${t.term} · ${t.coach}` : t.term
+          ),
           h('p', {}, t.say),
           t.also?.length && !t.see ? h('p', { class: 'muted small' }, `Also called: ${t.also.join(', ')}`) : null
         )

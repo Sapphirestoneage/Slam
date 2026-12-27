@@ -21,30 +21,98 @@
 .qsub {
   margin: 4px 0 12px;
 }
-/* The rough plan under a question: one slim line, opened by a tap. A line on typical numbers is greyed. */
-.card.roughplan {
+/* The five numbers (screens/five.js): beside the question on a wide screen, one slim line under it on a phone. A
+   typical number is greyed until the person's own takes its place. */
+.askrow {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 280px;
+  justify-content: center;
+  align-items: start;
+  gap: 24px;
+}
+.askrow main {
+  width: 100%;
+}
+.askrow .five {
+  position: sticky;
+  top: 16px;
+  margin-top: 16px;
+}
+details.five {
   margin-top: 18px;
   padding: 10px 14px;
 }
-.roughplan summary {
+.five summary {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   gap: 2px 10px;
-  align-items: baseline;
+  min-height: 28px;
+  align-items: center;
   cursor: pointer;
+}
+.fives {
   list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.roughplan li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 12px;
+.fives li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
 }
-.roughplan li small {
-  grid-column: 1 / -1;
+.fives li:last-child,
+.fives li.how {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.fives .label,
+.fives strong,
+.fives small {
+  display: block;
+}
+.fives strong {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+/* One still to come is one quiet line. */
+.fives li.wait {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.fives li.typical strong {
   color: var(--muted);
+  font-weight: 500;
 }
-.roughplan li.typical {
-  opacity: 0.55;
+@media (min-width: 1100px) {
+  .five.across .fives {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+  /* Five in a row stay level: a label takes two lines whether it needs them or not. */
+  .five.across li.wait {
+    display: block;
+  }
+  .five.across .label {
+    min-height: 2.9em;
+  }
+  .five.across strong {
+    font-size: 1.1rem;
+  }
+  .five.across li.how {
+    grid-column: 1 / -1;
+  }
+  .five.across li {
+    padding: 0;
+    border: 0;
+  }
+}
+.part .chart {
+  margin: 12px 0;
 }
 .because {
   margin: 4px 0 0;
@@ -348,6 +416,12 @@
 .pickbar {
   margin: 0 0 8px;
 }
+.pickbar > summary {
+  display: inline-flex;
+}
+.pickbar[open] > summary {
+  margin-bottom: 6px;
+}
 .item.pick {
   display: flex;
   gap: 12px;
@@ -617,8 +691,8 @@ input.count {
   display: none;
   padding: 0 2px;
   font-size: var(--t-xs);
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  /* Breaks between words. A single word wider than its step still wraps, so nothing is cut off. */
+  overflow-wrap: break-word;
 }
 .road .rwhen {
   color: var(--muted);
@@ -838,38 +912,25 @@ input.count {
 .whatif .pre {
   margin: 10px 0;
 }
-details.whatif > summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-}
-details.whatif > summary span {
-  display: block;
-  font-weight: 400;
-}
-details.whatif > summary::-webkit-details-marker {
-  display: none;
-}
-details.whatif[open] > summary h2 {
-  margin-bottom: 4px;
-}
 .ck li {
-  display: flex;
+  display: grid; /* the name, then the box: every box starts and ends at the same place */
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
 }
 .ck input.num {
-  width: 120px;
+  width: 104px;
 }
 .simlist {
   display: grid;
   gap: 8px;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
+.ck li > .btn {
+  grid-column: 1 / -1; /* what the plan expects, under the box it fills */
+  justify-self: end;
+}
 .ck label {
-  flex: 1 1 auto;
   min-width: 0;
 }
 .ck .row {
@@ -910,6 +971,12 @@ details.whatif[open] > summary h2 {
   gap: 10px;
   align-items: flex-start;
   justify-content: space-between;
+}
+.call .skill {
+  flex-wrap: wrap;
+}
+.call .skill .amt {
+  white-space: normal;
 }
 .skill p {
   margin: 2px 0;
@@ -985,9 +1052,6 @@ details.whatif[open] > summary h2 {
   align-items: center;
   padding: 8px 0;
   min-height: 44px;
-}
-.chips.five .chip.on {
-  box-shadow: inset 0 -4px 0 var(--sap);
 }
 .chips.steps4 {
   display: grid;
@@ -1097,6 +1161,14 @@ details.whatif[open] > summary h2 {
 }
 .tfield input {
   width: 100%;
+}
+.milecard {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  margin: 10px 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
 }
 .linkout {
   overflow-wrap: anywhere;
@@ -1242,6 +1314,24 @@ details.whatif[open] > summary h2 {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.smath li {
+  flex-wrap: wrap;
+}
+.smath li > span {
+  flex: 1 1 40%;
+}
+.smath details {
+  margin-top: 0;
+}
+.smath details[open] {
+  flex: 0 0 100%;
+}
+.smath details.math summary {
+  color: var(--paper-sap);
+}
+.smath details.math p {
+  color: var(--paper-muted);
+}
 .smark {
   flex: none;
   color: var(--paper-muted);
@@ -1316,8 +1406,32 @@ details.whatif[open] > summary h2 {
   .srows li {
     padding: 1.5px 0;
   }
-  .srows li {
-    padding: 1.5px 0;
+  /* Once work stops, on paper: one run of text, so the page stays one sheet. */
+  .srows.smath li {
+    display: inline;
+    border: 0;
+    padding: 0;
+    font-size: 7.5pt;
+  }
+  .sblock:has(.smath) h2,
+  .srows.smath {
+    display: inline;
+    margin-right: 6px;
+  }
+  .sblock:has(.smath) {
+    margin-bottom: 2px;
+  }
+  .ssteps li {
+    margin-bottom: 2px;
+  }
+  .sblock:has(.smath) ~ .sfine {
+    margin-top: 2px;
+  }
+  .smath li:not(.noprint) ~ li:not(.noprint)::before {
+    content: ' · ';
+  }
+  .smath li span::after {
+    content: ': ';
   }
 }
 
@@ -1419,6 +1533,32 @@ details.where > p {
 main.gather > .btn {
   margin-bottom: 4px;
 }
+/* The line the list is cut by: what is under it barely moves the plan. */
+.gather .barely {
+  margin: 18px 0 4px;
+  padding-top: 10px;
+  border-top: 2px solid var(--line);
+}
+.card.need .pill {
+  margin-left: 4px;
+}
+
+/* Several short questions on one screen (screens/roads.js): a slim row of taps each. */
+.qrows {
+  display: grid;
+  gap: 10px;
+}
+.qrow h2 {
+  font-size: 1rem;
+  margin: 6px 0;
+}
+.qrows .taprow strong {
+  margin-left: auto;
+  flex: none;
+  min-width: 7.5em;
+  text-align: right;
+  white-space: nowrap;
+}
 
 /* Bring your documents (screens/docs.js): the checklist in two folds, then one card for each document. */
 .docsum {
@@ -1446,7 +1586,8 @@ main.gather > .btn {
 .docask {
   margin: 10px 0 0;
   padding: 8px 12px;
-  border-left: 3px solid var(--warn);
+  background: var(--panel2);
+  border-radius: var(--r-s);
 }
 .docask p {
   margin: 2px 0;
@@ -1542,6 +1683,40 @@ input.num.last4 {
   .docrow > strong {
     text-align: left;
   }
+}
+
+/* A picture of a paper (screens/docs-photo.js): a crop of the line a row was read from, and why to check it.
+   "Read it to me" (screens/docs-call.js): one field and a large number pad. */
+.docrow .crop {
+  display: block;
+  max-width: 100%;
+  max-height: 44px;
+  margin-top: 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.docask .checkit {
+  display: block;
+  color: var(--warn);
+}
+.callpad {
+  scroll-margin: 5rem 0 8rem;
+}
+.callpad .big {
+  min-height: 2.6rem;
+  font-size: 2rem;
+  font-weight: 700;
+}
+.callpad .keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 340px;
+  margin: 8px 0;
+}
+.callpad .keys .btn {
+  min-height: 56px;
+  font-size: 1.4rem;
 }
 
 /* How far you have come (screens/progress.js). */

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The ratios a planner looks at, each with a benchmark range and its source: the traditional rules of thumb, and
-// FIRE (financial independence, retire early). Words stay neutral: "In range" or "Room to grow".
+// The ratios a planner looks at, each with a benchmark and its source: traditional, and FIRE. Words stay neutral.
 import {
   val,
   bucket,
@@ -16,14 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=93cb3678';
-import { DEBT_KINDS } from './rules.js?v=93cb3678';
-import { isRetired } from './income.js?v=93cb3678';
-import { retiredRows } from './retired.js?v=93cb3678';
-import { unnamed } from './gaps.js?v=93cb3678';
-import { retirement } from './retire.js?v=93cb3678';
-import { taxes } from './tax.js?v=93cb3678';
-import { money, pct, num } from './fmt.js?v=93cb3678';
+} from './picture.js?v=0da269b2';
+import { untilKnown } from './waits.js?v=0da269b2';
+import { DEBT_KINDS, wantKeys } from './rules.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
+import { retiredRows } from './retired.js?v=0da269b2';
+import { unnamed } from './gaps.js?v=0da269b2';
+import { retirement } from './retire.js?v=0da269b2';
+import { taxes } from './tax.js?v=0da269b2';
+import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -50,7 +50,7 @@ export const row = (id, label, v, show, ok, target, source, how, goal = null) =>
   id,
   label,
   v,
-  show: v == null && String(show).includes('?') ? 'Needs numbers' : show,
+  show: v == null && String(show).includes(UNKNOWN) ? 'Needs numbers' : show,
   ok: v == null ? null : ok,
   target,
   source,
@@ -70,8 +70,8 @@ const onHold = r => ({
 
 /** @param {Plan} p */
 export function ratios(p, mode = 'traditional') {
-  if (isRetired(p)) return retiredRows(p, allRatios(p, 'traditional'));
-  const rows = allRatios(p, mode),
+  if (isRetired(p)) return untilKnown(p, retiredRows(p, allRatios(p, 'traditional')));
+  const rows = untilKnown(p, allRatios(p, mode)),
     between = p.a?.work === 'between';
   return between && val(p, 'next_pay') == null ? rows.map(r => (ON_PAY.includes(r.id) ? onHold(r) : r)) : rows;
 }
@@ -128,8 +128,8 @@ function allRatios(p, mode) {
         'save',
         'Savings rate',
         sr.v,
-        pct(sr.v),
-        sr.v >= 0.5,
+        sr.say,
+        sr.sure ? sr.v >= 0.5 : null,
         '50% or more (about 17 years to FI)',
         'Mr. Money Mustache, The Shockingly Simple Math',
         sr.how,
@@ -174,23 +174,23 @@ function allRatios(p, mode) {
       ),
       row(
         'coast',
-        'Coast FI progress',
+        'Coast FI, so far',
         of(ret.invested, ret.coast),
         pct(of(ret.invested, ret.coast)),
         ret.coastDone,
         `100% = ${money(ret.coast)} invested`,
-        'Coast FI',
+        'SLAM road, step 8',
         ret.how,
         1
       ),
       row(
         'quiet',
-        'Quiet Quitting FI progress',
+        'Quiet Quitting FI, so far',
         qq,
         pct(qq),
         ret.quietDone,
         ret.quiet ? `100% = ${money(ret.quiet)} invested` : 'A full Roth IRA each year already gets you there',
-        'SLAM Quiet Quitting FI',
+        'SLAM road, step 7',
         ret.how,
         1
       ),
@@ -207,9 +207,9 @@ function allRatios(p, mode) {
       ),
       row(
         'cushion',
-        'Cushion',
+        'Emergency fund',
         cu.v,
-        `${num(cu.v)} months`,
+        mo(cu.v),
         months != null && cu.v >= months,
         `Rule of 5: ${num(months)} months at your age`,
         'SLAM Rule of 5',
@@ -225,7 +225,9 @@ function allRatios(p, mode) {
     nwr = expected && nw.v != null ? nw.v / expected : null;
   // The fuller set: where the money goes (50/30/20), what lenders look at, and how the balance sheet is built.
   const s = spending(p).v,
-    fun = val(p, 'spend_fun'),
+    wants = wantKeys(p).map(k => val(p, k)),
+    fun = wants.includes(null) ? null : wants.reduce((x, v) => x + v, 0),
+    own = !!p.needs, // some groups were moved by tap (rules.js)
     // Part of a rough total has no name yet: it cannot be called a need or a want.
     needs = s == null || fun == null || unnamed(p) > s * 0.05 ? null : s - fun + (debtPay ?? 0),
     cash = usableCash(p),
@@ -241,8 +243,8 @@ function allRatios(p, mode) {
       'save',
       'Savings rate',
       sr.v,
-      pct(sr.v),
-      sr.v >= 0.2,
+      sr.say,
+      sr.sure ? sr.v >= 0.2 : null, // in range only once all of it goes in: until then it is what is possible
       '20% or more (15% for retirement)',
       'The 50/30/20 rule; Fidelity',
       sr.how,
@@ -269,7 +271,8 @@ function allRatios(p, mode) {
       'The 50/30/20 rule (Warren and Tyagi, All Your Worth)',
       needs == null
         ? 'Needs your spending split into its groups.'
-        : `Everything you spend except fun, plus debt minimums: ${money(needs)} / ${money(t)} take-home.`,
+        : `Everything you spend except ${own ? 'what you tapped as a want' : 'fun'}, plus debt minimums: ` +
+            `${money(needs)} / ${money(t)} take-home.`,
       0.5
     ),
     row(
@@ -280,7 +283,7 @@ function allRatios(p, mode) {
       of(fun, t) <= 0.3,
       '30% of take-home or less',
       'The 50/30/20 rule (Warren and Tyagi, All Your Worth)',
-      `Fun and everything else: ${money(fun)} / ${money(t)} take-home.`,
+      `${own ? 'What you tapped as a want' : 'Fun and everything else'}: ${money(fun)} / ${money(t)} take-home.`,
       0.3
     ),
     row(
@@ -316,24 +319,14 @@ function allRatios(p, mode) {
       `(${money(home)} + ${money(debtPay)}) / ${money(pay)} ${payName}.`,
       0.36
     ),
-    row(
-      'cushion',
-      'Emergency fund',
-      cu.v,
-      `${num(cu.v)} months`,
-      cu.v >= 3,
-      '3 to 6 months of spending',
-      RULE,
-      cu.how,
-      3
-    ),
+    row('cushion', 'Emergency fund', cu.v, mo(cu.v), cu.v >= 3, '3 to 6 months of spending', RULE, cu.how, 3),
     ...(cards
       ? [
           row(
             'cashcards',
             'Cash against card balances',
             of(cash, cards),
-            cash == null ? '?' : `${num(of(cash, cards))}x`,
+            cash == null ? UNKNOWN : `${num(of(cash, cards))}x`,
             of(cash, cards) >= 1,
             '1x or more: cash could clear the cards',
             RULE,
@@ -361,7 +354,7 @@ function allRatios(p, mode) {
       'retire',
       'Retirement saved for your age',
       saved,
-      saved == null ? '?' : `${num(saved)}x yearly pay`,
+      saved == null ? UNKNOWN : `${num(saved)}x yearly pay`,
       saved != null && byAge != null && saved >= byAge,
       age == null ? 'Needs your age' : `${num(byAge)}x yearly pay by age ${age}`,
       `Fidelity${tx ? '' : ' (uses take-home as pay)'}`,

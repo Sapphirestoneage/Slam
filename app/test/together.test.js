@@ -11,6 +11,7 @@ import {
   filledLine,
   progressLine,
   shareView,
+  shareCards,
   applyEdits,
   notUsedYet,
   editLine,
@@ -276,4 +277,17 @@ test('a coach can undo their own edits in a client’s plan; their own history w
   assert.equal(store.undoLabel(), 'Age', 'my own history is back');
   store.undo();
   assert.notEqual(store.get().a.age, 40);
+});
+
+test('a milestone card: the steps reached and the one you are on, with no amount, name or date on any', async () => {
+  const { CLIENTS } = await import('./clients.js');
+  for (const c of CLIENTS) {
+    const names = [...(c.plan.debts ?? []), ...(c.plan.accounts ?? [])].flatMap(x => [x.name, x.inst]).filter(Boolean);
+    for (const k of shareCards(c.plan, NOW)) {
+      assert.ok(k.words && !/[$\d]/.test(k.top + k.words), `${c.id}: ${k.words}`);
+      assert.ok(!names.some(n => k.words.includes(n)), c.id);
+    }
+  }
+  // Money in covers money out for this plan, so that card is there.
+  assert.ok(shareCards(plan(), NOW).some(k => k.id === 'cover' && k.top === 'Reached'));
 });

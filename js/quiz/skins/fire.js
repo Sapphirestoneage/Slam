@@ -51,7 +51,7 @@ export const FIRE = {
       light: 'Your number is the smallest of the four, so it can come soonest.', next: { label: 'Work out your real number', skill: 'withdrawal-decumulation-compute-your-real-number' },
       skills: ['money-psychology-write-down-enough', 'deals-smart-buying-renegotiate-the-bills-yearly'], readings: ['frugal-is-freedom'] },
     fat: { title: 'Fat FIRE', lines: ['You want room to spare after work, not a tight squeeze.', 'A few more years of work for a fuller life sounds fair to you.'],
-      light: 'Your plan has a cushion built in, so a rough year hurts less.', next: { label: 'Capture every raise', skill: 'main-path-capture-every-raise' },
+      light: 'Your plan has an emergency fund built in, so a rough year hurts less.', next: { label: 'Capture every raise', skill: 'main-path-capture-every-raise' },
       skills: ['main-path-fill-all-sheltered-space'], readings: ['every-dollar-to-retirement'] },
     coast: { title: 'Coast FIRE', lines: ['You like saving hard early, then letting time do the work.', 'After that, your pay only has to cover today.'],
       light: 'Once you reach your coast number, every day after it is lighter.', next: { label: 'Map your FI stages', skill: 'withdrawal-decumulation-map-your-fi-stages' },

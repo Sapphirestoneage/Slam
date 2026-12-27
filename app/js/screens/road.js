@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The road (ticket 23): the nine steps in a line, done ones filled in, a "you are here" marker and the expected
 // date under each. Tapping a step opens it. Beside the road: SPARKS, which opens at Coast FI, and the giving switch.
-import { h, btn } from '../ui.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { beside } from '../math/path.js?v=93cb3678';
-import { terms } from '../terms.js?v=93cb3678';
+import { h, btn } from '../ui.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { beside } from '../math/path.js?v=0da269b2';
+import { terms } from '../terms.js?v=0da269b2';
+import { clientMode } from '../live.js?v=0da269b2';
+
+// Coach view: a coach inside a client's plan with client mode off. Only there the coach's word for a step (Little e,
+// Big e) shows beside its plain name. Everyone else sees one name for each step. Steps 7 and 8 carry their FI name for
+// everyone, with the plain phrase under it (s.sub).
+export const coachView = () => store.peeking() && !clientMode();
+export const stepName = s => (s.coach && coachView() ? `${s.name} · ${s.coach}` : s.name);
 
 /** steps: what math/today.js pathView returns. open(step, i): what a tap on a step does. */
 export function road(steps, open) {
@@ -27,7 +34,8 @@ export function road(steps, open) {
           },
           s.state === 'done' ? '✓' : String(i + 1)
         ),
-        h('small', { class: 'rname' }, terms(s.name)), // a coach word (Little e, Coast FI) opens its plain meaning
+        h('small', { class: 'rname' }, terms(stepName(s))),
+        s.sub ? h('small', { class: 'rwhen' }, s.sub) : null,
         s.whenText ? h('small', { class: 'rwhen' }, s.whenText) : null
       )
     )

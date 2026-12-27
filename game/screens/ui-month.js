@@ -53,6 +53,7 @@ function finishMonth() {
     c = C(),
     o = w.o,
     before = derive(c),
+    before8 = freeAt(c),
     prevRealm = before.realm;
   if (!o.verified) {
     w.err = true;
@@ -74,14 +75,13 @@ function finishMonth() {
   render();
   const d = D;
   let eta = null;
-  if (before.yrs !== null && d.yrs !== null) {
-    const df = before.yrs - d.yrs;
+  const now8 = freeAt(c);
+  if (before8 !== null && now8 !== null) {
+    const df = before8 - now8;
     eta =
-      df > 0
-        ? df + " year" + (df > 1 ? "s" : "") + " sooner than last time"
-        : df < 0
-          ? -df + " year" + (df < -1 ? "s" : "") + " later than last time"
-          : "Same freedom date as last time";
+      Math.abs(df) < 0.5
+        ? "Same freedom date as last time"
+        : "Freedom date " + durS(Math.abs(df)) + (df > 0 ? " sooner" : " later") + " than last time";
   }
   const moved =
     d.era > before.era ? "New era: " + eraN(d.era) : d.era < before.era ? "Back to " + eraN(d.era) + " for now" : null;

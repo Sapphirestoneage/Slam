@@ -197,3 +197,23 @@ test('autosave within a second; Unsaved when it fails (R084)', (t) => {
   assert.ok(saver.pending);
   assert.deepEqual(states, ['saving', 'saved', 'saving', 'unsaved']);
 });
+
+test('a blank row that goes on its own is no undo step: Undo takes back the last real change (sitting 4, major 18)', () => {
+  const s = fresh(), a = s.add('account', { type: 'Savings', values: { balance: 22000 } }); let blank;
+  // Enter in a row: the amount and the new row under it are one step (js/ui/staples.js)
+  s.transaction('Edit', () => { s.update(a.id, { balance: 25000 }); blank = s.add('account', {}, { type: 'Savings', after: a.id }); });
+  s.update(a.id, { balance: 25000 }); // the box says the same amount again when the list is redrawn: no step
+  assert.equal(s.undoStack.length, 2);
+  s.discard(blank.id); // left empty, it goes
+  assert.equal(s.records.length, 1); assert.equal(s.get(a.id).values.balance, 25000);
+  assert.equal(s.undo(), 'Edit'); assert.equal(s.get(a.id).values.balance, 22000); assert.equal(s.records.length, 1);
+  s.redo(); assert.equal(s.get(a.id).values.balance, 25000); assert.equal(s.records.length, 1, 'redo does not bring the empty row back');
+  // the row still open: one Undo takes back both
+  s.transaction('Edit', () => { s.update(a.id, { balance: 26000 }); s.add('account', {}, { type: 'Savings', after: a.id }); });
+  s.undo(); assert.equal(s.get(a.id).values.balance, 25000); assert.equal(s.records.length, 1);
+  // an Add left empty is nothing to undo
+  const steps = s.undoStack.length, b = s.add('account', {}, { type: 'Savings' }); s.discard(b.id); assert.equal(s.undoStack.length, steps);
+  // a row that held a value and was emptied keeps its step
+  const c = s.add('debt', { type: 'Credit card', values: { balance: 500 } }); s.update(c.id, { balance: null }); s.discard(c.id);
+  s.undo(); assert.equal(s.get(c.id).values.balance, 500);
+});

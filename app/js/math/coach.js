@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName, answered, skipped } from '../flow.js?v=93cb3678';
-import { labelOf } from './flow.js?v=93cb3678';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=93cb3678';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=93cb3678';
-import { thingsToDo } from './todo.js?v=93cb3678';
-import { audit, profile, said } from './audit.js?v=93cb3678';
-import { sourceName, monthly } from './income.js?v=93cb3678';
-import { learned } from './actual.js?v=93cb3678';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=93cb3678';
-import { brief } from './levels.js?v=93cb3678';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=93cb3678';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=0da269b2';
+import { labelOf } from './flow.js?v=0da269b2';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=0da269b2';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=0da269b2';
+import { thingsToDo } from './todo.js?v=0da269b2';
+import { audit, profile, said } from './audit.js?v=0da269b2';
+import { sourceName, monthly } from './income.js?v=0da269b2';
+import { learned } from './actual.js?v=0da269b2';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=0da269b2';
+import { brief } from './levels.js?v=0da269b2';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -143,7 +143,7 @@ const cell = v => {
 export function sheet(p, data, now = new Date()) {
   const rows = [['SLAM plan', monthYear(now)], [], ['Key numbers', 'Value']],
     look = outlook(p, now),
-    asked = [1, ...laterLevels(data)].flatMap(l => steps(p, data, l));
+    asked = [1, ...laterLevels(data)].flatMap(l => answers(p, data, l));
   rows.push(
     ['Take-home a month', takeHome(p).v],
     ['Spending a month', spending(p).v],
@@ -152,7 +152,7 @@ export function sheet(p, data, now = new Date()) {
     ['Savings rate', savingsRate(p).v == null ? null : pct(savingsRate(p).v)],
     ['FI number', look?.fi],
     ['Work optional at age', look?.fiAge == null ? null : Math.round(look.planAge ?? look.fiAge)],
-    ['Heavy debt (8% and up) gone', look?.heavyFree == null ? null : monthYear(addMonths(now, look.heavyFree))],
+    ['High-interest debt (8% and up) gone', look?.heavyFree == null ? null : monthYear(addMonths(now, look.heavyFree))],
     ['All debt gone', look?.debtFree == null ? null : monthYear(addMonths(now, look.debtFree))],
     [],
     ['Question', 'Answer', 'How sure']
@@ -185,11 +185,16 @@ export function askNext(p, data, now = new Date(), n = 5) {
     .filter(s => !answered(s, p))
     .map(s => ask(s, 'Not answered yet'));
   const checks = audit(p, data, now)
-    .todo.filter(t => t.to.startsWith('q/'))
+    .todo.filter(t => t.to?.startsWith('q/'))
     .map(t => ({ label: t.label, why: t.note, to: t.to.replace(/from=\w+/, 'from=call') }));
   const aside = skipped(p, data).map(s => ask(s, 'Skipped for now'));
   const level = laterLevels(data).find(l => steps(p, data, l).some(s => !answered(s, p))),
     sharpen = level ? steps(p, data, level).filter(s => !answered(s, p)) : [],
     more = sharpen.map(s => ask(s, `Level ${level}: makes the plan more exact`));
-  return [...open, ...checks, ...aside, ...more].slice(0, n);
+  // Never a question the plan no longer asks this person (its own condition, flow.js holds).
+  const asks = x => holds(data.questions.find(q => `q/${q.id}` === key(x))?.if, p);
+  const key = x => x.to.split('?')[0]; // a question waits once, under its first reason
+  return [...open, ...checks, ...aside, ...more]
+    .filter((x, i, all) => asks(x) && all.findIndex(y => key(y) === key(x)) === i)
+    .slice(0, n);
 }

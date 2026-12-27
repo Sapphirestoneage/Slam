@@ -9,55 +9,33 @@ const local = require('./local.cjs');
 let BASE;
 const OUT = process.env.WALK_OUT || null;
 
+// A list on the way in: tap the kinds, add them, then the bank of each. Gives back the number of taps.
+async function tapList(page, kinds, add) {
+  for (const k of kinds) { await page.getByRole('button', { name: k }).click(); await page.waitForTimeout(350); }
+  await page.getByRole('button', { name: add }).click();
+  for (let i = 0; i < kinds.length; i++) {
+    if (await page.locator('.item.on input.num').count()) throw new Error('the way in asks for a balance on a line');
+    await page.locator('.item.on .chip').first().click();
+    await page.getByRole('button', { name: 'Done with this one' }).click();
+  }
+  await page.getByRole('button', { name: 'Done, next' }).click();
+  return kinds.length * 3 + 2;
+}
 // What the person taps, by the question's words: a chip label, or a typed number.
 const PICKS = [
-  [/brought you here/, { chips: ['Getting out of debt', 'Having a cushion'], next: true }], [/feel about money/, { chip: 'Getting by' }],
+  [/brought you here/, { chips: ['Getting out of debt', 'Having an emergency fund'], next: true }], [/feel about money/, { chip: 'Getting by' }],
   [/How old/, { chips: ['25 to 29', '27'] }], [/Who is this plan for/, { chip: 'Just me' }], [/What do you do/, { chip: 'A job', next: true }], [/anything else come in/, { chip: 'Nothing else comes in' }], [/count on your money/, { chip: 'Just me', next: true }],
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { range: '$800 to $1,200' }],
   [/^Food/, { range: '$200 to $400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { range: '$100 to $200' }], [/Fun/, { range: '$150 to $300' }],
-  // The lists come first, with no amounts: tap the kinds, add them, go on.
-  [/What do you owe/, { list: async page => {
-    await page.getByRole('button', { name: '+ Credit card' }).click(); await page.waitForTimeout(350);
-    await page.getByRole('button', { name: '+ Student loan' }).click();
-    await page.getByRole('button', { name: 'Add 2 debts' }).click();
-    if (await page.locator('.item.on').count()) throw new Error('the list page opened a line for its amount');
-    await page.getByRole('button', { name: 'Done, next' }).click();
-    return 4;
-  } }],
-  [/Where is your money/, { list: async page => {
-    await page.getByRole('button', { name: '+ Checking' }).click(); await page.waitForTimeout(350);
-    await page.getByRole('button', { name: '+ Savings' }).click();
-    await page.getByRole('button', { name: 'Add 2 accounts' }).click();
-    await page.getByRole('button', { name: 'Done, next' }).click();
-    return 4;
-  } }],
-  // The amounts, later: the first line that needs a balance is open, and going on with a blank is allowed.
-  [/amounts: what do you owe/, { list: async page => {
-    if (!(await page.getByRole('button', { name: 'Go on, I will fill the rest in later' }).isEnabled())) throw new Error('a blank balance holds the person back');
-    if (!(await page.locator('.item.on').count())) await page.locator('.ihead', { hasText: 'Credit card' }).click();
-    await page.locator('.item.on input.num').first().fill('6000'); await page.locator('.item.on input.num').first().press('Tab');
-    await page.locator('.item.on input.num').nth(1).fill('27'); await page.locator('.item.on input.num').nth(1).press('Tab');
-    await page.locator('.item.on details.later summary').click();
-    await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
-    await page.getByRole('button', { name: 'Done with this one' }).click();
-    await page.locator('.ihead', { hasText: 'Student loan' }).click();
-    await page.locator('.item.on .chip', { hasText: '$10,000' }).click();
-    await page.getByRole('button', { name: 'Done with this one' }).click();
-    await page.getByRole('button', { name: 'Done, next' }).click();
-    return 9;
-  } }],
+  // The lists on the way in are taps alone: the kinds, how many, and the bank of each. No balance is asked per line.
+  [/What do you owe/, { list: page => tapList(page, ['+ Credit card', '+ Student loan'], 'Add 2 debts') }],
+  [/Where is your money/, { list: page => tapList(page, ['+ Checking', '+ Savings'], 'Add 2 accounts') }],
+  // Then one rough total each, on its own screen.
+  [/how much cash do you have/, { range: '$1,000 to $3,000' }], [/how much do you owe/, { range: '$15,000 to $30,000' }],
+  [/quick checks/, { chips: ['Through my job', "No, I'm up to date", '1 to 3 months'], next: true }],
   [/autopay/, { chip: 'No' }],
-  [/amounts: about how much is in each/, { list: async page => {
-    await page.locator('.item.on .ihead').click().catch(() => {});
-    for (const [name, amt] of [['Checking', '$500'], ['Savings', '$2,000']]) {
-      await page.locator('.ihead', { hasText: name }).click();
-      await page.locator('.item.on .chip', { hasText: amt }).first().click();
-      await page.getByRole('button', { name: 'Done with this one' }).click();
-    }
-    await page.getByRole('button', { name: 'Done, next' }).click();
-    return 6;
-  } }],
+  [/how much goes out in a month/, { range: '$2,500 to $3,500' }],
   [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }], [/highest deductible/, { chip: '$500' }],
   [/past due or in collections/, { chip: "No, I'm up to date" }], [/how long could you cover/, { chip: '1 to 3 months' }],
 ];
@@ -72,7 +50,7 @@ const PICKS = [
   await page.goto(`${BASE}/app/`);
   if (await page.locator('.menubtn').count()) errors.push('the Menu shows on Start, before the plan has been shown');
   await page.getByRole('button', { name: 'Find out' }).click();
-  await page.waitForTimeout(200);
+  await page.locator('.menubtn').waitFor({ timeout: 5000 }).catch(() => {}); // the screen's file loads on first use
   // From the first question on, the Menu is there: a person can jump ahead to any stage and come back.
   if (!(await page.locator('.menubtn').count())) errors.push('no Menu on the first question: there is no way to jump ahead');
   for (const to of ['actual', 'onepage', 'path', 'charts', 'sims', 'whatif', 'export', 'paycheck', 'taxview', 'docs']) {
@@ -86,6 +64,7 @@ const PICKS = [
   await page.getByRole('button', { name: 'Pick up where I left off' }).click(); await page.waitForSelector('main.ask h1');
   if (!/brought you here/.test(await page.locator('main.ask h1').textContent())) errors.push('jump ahead: "Pick up where I left off" did not go back to the first open question');
   let taps = 1, screens = 0;
+  const graphs = [];
   for (; screens < 40; screens++) {
     await page.waitForTimeout(120);
     if (/#\/reveal/.test(page.url())) {
@@ -94,6 +73,13 @@ const PICKS = [
       await page.getByRole('button', { name: 'See what to do first' }).click(); taps++;
     }
     if (/#\/plan/.test(page.url())) break;
+    // The end of a part: its graph, once, then on.
+    if (/#\/see\//.test(page.url())) {
+      graphs.push(page.url().split('see/')[1]);
+      if (!(await page.locator('main.part svg.chart').count())) errors.push(`${page.url().split('#')[1]}: no graph`);
+      await page.getByRole('button', { name: /^(Next|Keep going and make it sharper)$/ }).click(); taps++;
+      continue;
+    }
     const q = (await page.locator('main.ask h1').textContent()).trim();
     const hit = PICKS.find(([re]) => re.test(q));
     if (!hit) throw new Error(`No answer for: ${q}`);
@@ -107,6 +93,7 @@ const PICKS = [
     if (a.type) { await page.fill('input.num', a.type); await page.locator('.typed button.primary').click(); taps += 2; }
     if (a.next) { await page.getByRole('button', { name: 'Next', exact: true }).click(); taps++; }
   }
+  if (graphs.join() !== 'spend,have,debt,future') errors.push(`the graphs at the end of the parts: ${graphs}`);
   await page.waitForSelector('.moves');
   const moves = await page.locator('.move strong').allTextContents();
   // On a phone Today shows the one next thing to do; the whole list (three for this person) is on Tasks.
@@ -174,7 +161,7 @@ const PICKS = [
   // The whole list lives on Tasks: every thing to do, and what you came for.
   await page.goto(`${BASE}/app/#/tasks`); await page.waitForSelector('.card.came');
   const came = await page.locator('.card.came').textContent();
-  if (!/You came for: getting out of debt, having a cushion/.test(came)) errors.push(`tasks: no "you came for" line (${came})`);
+  if (!/You came for: getting out of debt, having an emergency fund/.test(came)) errors.push(`tasks: no "you came for" line (${came})`);
   if ((await page.locator('.move').count()) < 2) errors.push('tasks: the whole list is not there');
   // On a call: what to ask next, and a question asked from it comes back to it.
   await page.goto(`${BASE}/app/#/call`); await page.waitForSelector('main.call');
@@ -187,7 +174,7 @@ const PICKS = [
   const at = async route => { await page.evaluate(r => { location.hash = `#/${r}`; }, route); await page.waitForTimeout(500); };
   await at('sims'); await page.waitForSelector('details.card.fold');
   const lib = await page.evaluate(() => ({ groups: document.querySelectorAll('main > details.card.fold').length, open: document.querySelectorAll('main > details.card.fold[open]').length }));
-  if (lib.groups !== 9 || lib.open) errors.push(`library: ${JSON.stringify(lib)}`);
+  if (lib.groups !== 8 || lib.open) errors.push(`library: ${JSON.stringify(lib)}`);
   await at('deck/gates-debtfree'); await page.waitForSelector('details.card.fold');
   const gates = await page.evaluate(() => ({ cards: document.querySelectorAll('details.card.fold').length, open: document.querySelectorAll('details.card.fold[open]').length, h1: document.querySelector('h1')?.textContent }));
   if (gates.cards < 5 || gates.open || gates.h1 !== 'Gates to debt-free') errors.push(`gates: ${JSON.stringify(gates)}`);

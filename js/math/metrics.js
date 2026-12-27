@@ -20,6 +20,7 @@ import { LISTS, RULES } from '../registry/assumptions.js';
 import { FI_RANGE } from '../registry/program.js';
 import { cashLayers, layerOptions } from './layers.js';
 import { freedFlow, taxFreeRoom } from './flow.js';
+import { stoppedWork } from './retired.js';
 
 const PAYS = { week: 52, '2 weeks': 26, 'twice a month': 24, month: 12 };
 const HOUSING = new Set(LISTS.housing);
@@ -153,7 +154,7 @@ export function inputsOf(doc, ref, now = new Date(), { person = null } = {}) {
   // A row given as gross takes home its gross less its share; a row given as take-home keeps what was typed, and the
   // difference between its share and what its paychecks hold back is what is still due (two jobs, a side hustle).
   const hhIncome = liveAll.filter(r => r.kind === 'income').map(r => ({ r, ...incomeRow(withLink(r), { filingStatus, ref, place, now }) }));
-  const hh = householdTax(hhIncome.map(i => ({ id: i.r.id, person: ownerOf(i.r, mode) === 'Partner' ? 'Partner' : EXTRA_IDS.includes(ownerOf(i.r, mode)) ? ownerOf(i.r, mode) : 'Me', gross: i.benefit ? i.benefit.thisYear : i.gross, pretax: i.pretax, taxType: i.benefit ? 'Unemployment' : i.taxType, tips: i.tipsYear ?? 0 })), { filingStatus, place, year: now.getFullYear(), children: ctcKidsOf(doc.profile, ref) }, ref); // batch 35: reported tips, for the tips deduction; batch 53: the children, for the Child Tax Credit
+  const hh = householdTax(hhIncome.map(i => ({ id: i.r.id, person: ownerOf(i.r, mode) === 'Partner' ? 'Partner' : EXTRA_IDS.includes(ownerOf(i.r, mode)) ? ownerOf(i.r, mode) : 'Me', gross: i.benefit ? i.benefit.thisYear : i.gross, pretax: i.pretax, taxType: i.benefit ? 'Unemployment' : i.taxType, tips: i.tipsYear ?? 0 })), { filingStatus, place, year: now.getFullYear(), children: ctcKidsOf(doc.profile, ref), itemized: doc.profile?.itemized ?? null }, ref); // batch 35: reported tips, for the tips deduction; batch 53: the children, for the Child Tax Credit
   for (const i of income) {
     const sh = hh.rows[i.r.id];
     if (!sh) continue;
@@ -311,6 +312,7 @@ export function inputsOf(doc, ref, now = new Date(), { person = null } = {}) {
     hours: doc.profile.hours ?? {},
     roommates: doc.profile.roommates ?? 0,
   };
+  out.stoppedWork = stoppedWork(out.income, doc.profile, out.age, ref); // no pay from work, and retired: living on savings is the plan
   // Batch 15, items 6 and 13: known changes ahead (a covered bill that becomes yours, a line that starts on a date,
   // benefits that end). Today's spending leaves them out; the projections and retirement spending put them in.
   out.changes = datedChanges(out, { now });

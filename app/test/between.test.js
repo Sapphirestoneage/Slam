@@ -18,7 +18,7 @@ import { rankGuesses } from '../js/math/sharpen.js';
 import { audit, profile } from '../js/math/audit.js';
 import { MENU } from '../js/ui.js';
 import { PLACES, placeOf } from '../js/places.js';
-import { steps, laterLevels, weekChipsOf } from '../js/flow.js';
+import { steps, answers, laterLevels, weekChipsOf } from '../js/flow.js';
 
 const NOW = new Date(2026, 11, 12);
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));
@@ -119,7 +119,7 @@ test('3. one cash ladder, by account: the hub fills its buffer, the rest fills l
   assert.ok(!l2.hold && l2.littlee.done === true && l2.buffer.done === false);
   assert.equal(l2.buffer.gap, 1066);
   assert.equal(path(q).find(s => s.id === 'littlee').state, 'done');
-  assert.ok(safety(q).items.some(i => i.label === 'Little e saved' && i.ok === true));
+  assert.ok(safety(q).items.some(i => i.label === 'Starter emergency fund' && i.ok === true));
   const moves = candidates(q, NOW);
   assert.match(moves.find(m => m.id === 'buffer').title, /^Keep \$2,066 in Checking$/);
   assert.ok(!moves.some(m => m.id === 'littlee'));
@@ -305,9 +305,11 @@ test('11. Profile: every answer in its group, the business apart, assumed number
   assert.match(g('owe').sum, /^5 debts, \$29,000/);
   assert.equal(g('have').sum, '3 accounts, $67,000');
   assert.equal(g('biz').sum, '$0 in its accounts, $7,500 it owes');
-  assert.equal(g('later').sum, 'Work optional at 45 \u00b7 2 not answered yet');
+  assert.equal(g('later').sum, 'Work optional at 45 \u00b7 3 not answered yet');
   // Every question the plan asks, at every level, is a line somewhere on the page.
-  const asked = [1, ...laterLevels(data)].flatMap(l => steps(p, data, l)).filter(x => x.q.type !== 'ledger'),
+  const asked = [1, ...laterLevels(data)]
+      .flatMap(l => answers(p, data, l))
+      .filter(x => x.q.type !== 'ledger' && !x.q.covers),
     shown = pr.groups.flatMap(x => x.rows.map(r => r.to));
   for (const q of asked) assert.ok(shown.includes(`q/${q.key}?from=profile`), `${q.key} is not on Profile`);
   // The business cards are in their own group and nowhere else.

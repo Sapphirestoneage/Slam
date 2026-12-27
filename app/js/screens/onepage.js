@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one-page plan on screen and on paper: a sheet a planner would hand over. Above it, what is still missing, each
 // one tap away and straight back. The numbers and words come from math/onepage.js.
-import { h, btn, bar, mount } from '../ui.js?v=93cb3678';
-import * as store from '../store.js?v=93cb3678';
-import { onePage } from '../math/onepage.js?v=93cb3678';
-import { money } from '../math/fmt.js?v=93cb3678';
+import { h, btn, bar, mount, math } from '../ui.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { blanksBar } from './openbars.js?v=0da269b2';
+import { onePage } from '../math/onepage.js?v=0da269b2';
+import { money } from '../math/fmt.js?v=0da269b2';
 
 const block = (title, ...kids) => h('section', { class: 'sblock' }, h('h2', {}, title), ...kids);
 // A mark and its word, so the state never rests on color or shape alone.
@@ -22,7 +23,7 @@ const rows = list =>
     list.map(r => h('li', {}, h('span', {}, r[0]), h('strong', {}, r[1])))
   );
 
-export function sheet(o, name) {
+export function sheet(o, name, go = null) {
   const last = o.month.length - 1;
   return h(
     'article',
@@ -54,7 +55,7 @@ export function sheet(o, name) {
             o.then
               .map(
                 t =>
-                  `${t.title} (${t.when.toLowerCase().replace(/ [a-z]{3} /, m => m.replace(/[a-z]/, c => c.toUpperCase()))})`
+                  `${t.title} (${t.when.toLowerCase().replace(/ [a-z]{3} (?=\d)/, m => m.replace(/[a-z]/, c => c.toUpperCase()))})`
               )
               .join('. '),
             '.'
@@ -68,9 +69,9 @@ export function sheet(o, name) {
         'div',
         {},
         o.month.length
-          ? block('Each month', rows(o.month.map(([l, v], i) => [l, money(i === last ? Math.abs(v) : v)])))
+          ? block('Each month', rows(o.month.map(([l, v, say], i) => [l, say ?? money(i === last ? Math.abs(v) : v)])))
           : null,
-        block('What you have and owe', rows(o.worth.map(([l, v]) => [l, money(v)]))),
+        block('What you have and owe', rows(o.worth.map(([l, v, say]) => [l, say ?? money(v)]))),
         o.goals.length
           ? block(
               'Goals',
@@ -97,7 +98,15 @@ export function sheet(o, name) {
                     'li',
                     {},
                     h('span', {}, r.label, h('small', {}, `Target: ${r.target}`)),
-                    h('strong', {}, r.show, mark(r.ok, ['on target', 'room to grow', 'not known']))
+                    h(
+                      'strong',
+                      {},
+                      r.show,
+                      // A rate that is only possible so far says so in its own words (math/picture.js savingsRate).
+                      r.ok == null && /possible/.test(r.show)
+                        ? null
+                        : mark(r.ok, ['on target', 'room to grow', 'not known'])
+                    )
                   )
                 )
               )
@@ -108,7 +117,14 @@ export function sheet(o, name) {
           h(
             'ul',
             { class: 'srows' },
-            o.protect.map(i => h('li', {}, h('span', {}, i.label), mark(i.ok, ['in place', 'to do', 'to find out'])))
+            o.protect.map(i =>
+              h(
+                'li',
+                {},
+                h('span', {}, i.label),
+                i.needs ? h('span', { class: 'smark' }, i.needs) : mark(i.ok, ['in place', 'to do', 'to find out'])
+              )
+            )
           )
         )
       ),
@@ -120,6 +136,24 @@ export function sheet(o, name) {
         o.tax ? block('Taxes', h('p', {}, o.tax)) : null
       )
     ),
+    o.after?.length
+      ? block(
+          'Once work stops',
+          h(
+            'ul',
+            { class: 'srows smath' },
+            o.after.map(r =>
+              h(
+                'li',
+                { class: r.waits ? 'noprint' : '' },
+                h('span', {}, r.label),
+                r.to && go ? btn(`Add: ${r.value}`, () => go(r.to), 'ghost small') : h('strong', {}, r.value),
+                math(r.how)
+              )
+            )
+          )
+        )
+      : null,
     o.have < o.of
       ? h(
           'p',
@@ -140,14 +174,14 @@ export function onePageScreen(root, go, who = null, now = new Date()) {
     o = onePage(p, now),
     open = o.pieces.filter(x => !x.ok),
     name = p.pageName ?? who ?? '',
-    page = h('div', {}, sheet(o, name));
+    page = h('div', {}, sheet(o, name, go));
   const box = h('input', {
     type: 'text',
     value: name,
     maxlength: 40,
     placeholder: 'First name is plenty',
     'aria-label': 'Name on the page',
-    oninput: e => page.replaceChildren(sheet(o, e.target.value.trim())),
+    oninput: e => page.replaceChildren(sheet(o, e.target.value.trim(), go)),
     onchange: e =>
       store.change(pp => {
         pp.pageName = e.target.value.trim();
@@ -159,6 +193,7 @@ export function onePageScreen(root, go, who = null, now = new Date()) {
     h(
       'main',
       { class: 'plan onepage' },
+      blanksBar(p, go, 'onepage', 'your one-page plan'),
       h(
         'section',
         { class: 'card noprint' },

@@ -46,9 +46,10 @@ function lifeConditions(c, d, add, today) {
     add(
       "warn",
       "Debt on the slow road",
-      "At today's pace your high-interest debt takes about " +
-        fmtDur(o.mo) +
-        ". About " +
+      (o.mo == null
+        ? "At today's payments your high-interest debt does not end. "
+        : "At today's payments your high-interest debt takes about " + fmtDur(o.mo) + ". ") +
+        "About " +
         m$(o.five) +
         " more a month clears it in five years. A nonprofit credit counselor can help if that's out of reach.",
       { l: "Try a move", a: "moves" }

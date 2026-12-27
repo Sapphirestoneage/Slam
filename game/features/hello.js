@@ -99,14 +99,17 @@ const HL_MATH_URL = "https://github.com/Sapphirestoneage/Slam/blob/main/game/MAT
 function hlMath(c) {
   try {
     const d = derive(c),
+      O = workOptional(c),
       $ = v => money(Math.round(v)),
       L = [
         `Spending a year: ${$(c.spend * 12)}. Divided by the 4% withdrawal rate (25 times) = ${$(d.fiBase)}.`,
         d.fi !== d.fiBase
           ? `What Social Security or a pension pays for you is taken off, plus the years before it starts: FI number to stop today ${$(d.fi)}.`
           : "",
-        d.yrs != null
-          ? `Invested ${$(c.inv)}, plus ${$(d.save)} a year, growing 7% a year after inflation, reaches the FI number of that age in ${d.yrs} ${d.yrs === 1 ? "year" : "years"}: age ${d.etaAge}${d.fiAt != null && Math.round(d.fiAt) !== Math.round(d.fi) ? ", when the number is " + $(d.fiAt) : ""}.`
+        O.mo != null
+          ? O.mo <= 0
+            ? `Invested ${$(c.inv)}: that already covers it.`
+            : `Your plan, month by month: ${$(d.save)} a year is kept. It fills the emergency fund, then clears high-interest debt and pays for your goals, then it is invested. With the ${$(c.inv)} invested today, growing 7% a year after inflation, it reaches the FI number of that age in ${durS(O.mo)}: about age ${O.at}${Math.round(O.need) !== Math.round(d.fi) ? ", when the number is " + $(O.need) : ""}.`
           : `At ${$(d.save)} a year saved, the invested money does not reach the FI number yet. Each move on your list changes that.`,
         "Numbers you tapped as a range use the middle of the range, and stay a Guess until you change them.",
       ].filter(Boolean);
@@ -123,9 +126,9 @@ const hlUrl = () => (typeof fdLink === "function" ? fdLink("") : "");
 function hlFriendText(c) {
   let age = null;
   try {
-    const d = derive(c);
+    const at = workOptional(c).at;
     /* the age is the hook only when it is something to share: before 67, the usual retirement age (Nov 29 2026) */
-    age = d && d.etaAge != null && d.etaAge < 67 ? d.etaAge : null;
+    age = at != null && at < 67 ? at : null;
   } catch (e) {
     report(e, "hello.js: hlFriendText");
   }

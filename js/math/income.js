@@ -130,7 +130,11 @@ const OWN_RETURN = new Set(['P3', 'P4', 'P5', 'P6', 'P7']);
 // children (batch 53): { kids, others } on the return that claims them (the household's when joint, else Me's), for the
 // Child Tax Credit. It is said apart (ctc) and is not taken off federal: take-home is what the paychecks hold back,
 // and the credit lands when the return is filed (unless the W-4's step 3 claims it), as the EITC does.
-export function householdTax(rows, { filingStatus = 'Single', place = null, year = null, children = null } = {}, ref) {
+// itemized (spec F039): a year of itemized deductions, the total of Schedule A, as the person typed it (blank: none).
+// The larger of it and the standard deduction is the one a return uses (IRS Topic 501). Like the Child Tax Credit it is
+// said apart and take-home does not move: paychecks hold back as if the standard deduction were taken, so what
+// itemizing saves comes back when the return is filed, or sooner through the W-4's step 4(b).
+export function householdTax(rows, { filingStatus = 'Single', place = null, year = null, children = null, itemized = null } = {}, ref) {
   const t = ref.tax, joint = filingKey(filingStatus) === 'joint';
   const personOf = r => (r.person === 'Partner' ? 'Partner' : OWN_RETURN.has(r.person) ? r.person : 'Me');
   const list = rows.filter(r => r.gross != null && r.taxType).map((r, i) => ({ ...r, tips: Math.min(r.tips ?? 0, Math.max(0, r.gross)), i, unit: OWN_RETURN.has(r.person) ? r.person : joint ? 'Household' : personOf(r), rank: rankOf(r.taxType) }))
@@ -203,12 +207,19 @@ export function householdTax(rows, { filingStatus = 'Single', place = null, year
     const earned = list.filter(r => r.unit === kidsUnit && !noFica(r.taxType)).reduce((s2, r) => s2 + Math.max(0, r.gross - (r.pretax ?? 0) - (out[r.id]?.seHalf ?? 0)), 0);
     return { ...childTaxCredit({ kids: children.kids, others: children.others, magi: uFed[kidsUnit], incomeTax: mine.reduce((s2, x) => s2 + x.federal, 0), earned, joint }, ref), unit: kidsUnit, earned };
   })() : null;
+  const itemize = itemized != null && itemized > 0 && units[kidsUnit] ? (() => {
+    const standard = stdOf(kidsUnit), extra = Math.max(0, itemized - standard), taxable = units[kidsUnit].taxable;
+    const saved = extra > 0 ? fedTax(taxable, kidsUnit).tax - fedTax(Math.max(0, taxable - extra), kidsUnit).tax : 0;
+    // marginal: the federal bracket the next dollar lands in once the larger deduction is taken (tester's N13)
+    const marginal = extra > 0 ? fedTax(Math.max(0, taxable - extra), kidsUnit).marginal : units[kidsUnit].federalMarginal;
+    return { itemized, standard, extra, saved, marginal, taxable, uses: extra > 0 ? 'itemized' : 'standard', unit: kidsUnit, separate: !joint && /separate/i.test(filingStatus) };
+  })() : null;
   const total = { federal: add('federal'), state: add('state'), local: add('local'), fica: add('fica'), all: add('total'), gross: add('gross'), tipsSaved: add('tipsSaved') };
   const tipsList = Object.values(tipsDed);
   const tips = tipsList.length ? { tips: tipsList.reduce((s2, d) => s2 + d.tips, 0), deduction: tipsList.reduce((s2, d) => s2 + d.deduction, 0), saved: total.tipsSaved,
     inWindow: tipsOn, separate: sep, capped: tipsList.some(d => d.capped), phasedOut: tipsList.some(d => d.phasedOut), year } : null;
   total.ctc = ctc?.total ?? 0;
-  return { rows: out, units, total, joint, tips, ctc, text: `${all.length} income ${all.length === 1 ? 'row' : 'rows'} on ${Object.keys(units).length === 1 ? 'one return' : `${Object.keys(units).length} returns`}: federal ${fmt.money(total.federal)} + FICA ${fmt.money(total.fica)}${st ? ` + ${place.state} ${fmt.money(total.state)}${place.nyc ? ` + NYC ${fmt.money(total.local)}` : ''}` : ''} = ${fmt.money(total.all)} a year.` };
+  return { rows: out, units, total, joint, tips, ctc, itemize, text: `${all.length} income ${all.length === 1 ? 'row' : 'rows'} on ${Object.keys(units).length === 1 ? 'one return' : `${Object.keys(units).length} returns`}: federal ${fmt.money(total.federal)} + FICA ${fmt.money(total.fica)}${st ? ` + ${place.state} ${fmt.money(total.state)}${place.nyc ? ` + NYC ${fmt.money(total.local)}` : ''}` : ''} = ${fmt.money(total.all)} a year.` };
 }
 
 // Batch 35: the tips deduction as Taxes says it, in one line. hh: householdTax; income: the metrics' income rows (each
@@ -244,6 +255,22 @@ export function ctcLineOf(hh, ref, { guessed = false } = {}) {
   return { total: c.total, tip, text: `Child Tax Credit: ${fmt.money(c.total)} a year for ${who} (${parts}), when you file. Take-home here is before it${c.phasedOut ? `; it is smaller because income is over ${fmt.money(c.phaseStart)}` : ''}.` };
 }
 
+// Spec F039: what Taxes says about itemizing, with its math. hh: householdTax called with the typed total.
+// Federal only: a state's own itemized list is not worked out.
+export function itemizedLineOf(hh) {
+  const d = hh?.itemize;
+  if (!d) return null;
+  const M = fmt.money, tip = 'IRS Topic No. 501: a return takes the standard deduction or the itemized deductions on Schedule A, whichever is larger. A married couple filing separately must both take the same kind.';
+  const math = [`Your itemized deductions: ${M(d.itemized)} a year. The standard deduction for this return: ${M(d.standard)}.`,
+    d.extra > 0 ? `${M(d.itemized)} is the larger, by ${M(d.extra)}. That much more comes off the ${M(d.taxable)} of income the federal brackets tax.`
+      : `${M(d.standard)} is the larger, so the standard deduction is used and the tax here does not change.`,
+    ...(d.extra > 0 ? [`Federal income tax on ${M(d.taxable)} less federal income tax on ${M(Math.max(0, d.taxable - d.extra))} = ${M(d.saved)} a year.`,
+      'Paychecks hold back as if the standard deduction were taken, so this comes back when you file, or sooner with the W-4\'s deductions line (step 4b).'] : []),
+    'Federal only. Your state has its own list and it is not counted here.', ...(d.separate ? ['Married filing separately: both of you take the same kind, so check the other return too.'] : [])];
+  return { ...d, tip, math, text: d.extra > 0 ? `Itemizing: ${M(d.itemized)} is more than the ${M(d.standard)} standard deduction, so itemizing is used. About ${M(d.saved)} less federal income tax a year, when you file. Take-home here is before it; the effective rate and the next-dollar rate count it.`
+    : `Itemizing: the ${M(d.standard)} standard deduction is more than your ${M(d.itemized)}, so the standard deduction is used.` };
+}
+
 // Batch 35 (QUESTIONS 306): what Taxes says about state tax, in one line. NY (and NYC) is worked out; a state with no
 // tax on wages has none to count; any other state is not counted yet (Phase 5). state: the profile's two letters.
 export function stateTaxLine(state, ref) {
@@ -266,13 +293,18 @@ export function householdRates(hh, ref, { person = 'Me' } = {}) {
   const ssBase = Object.values(hh.rows).filter(r => r.person === who && r.taxType !== 'Unemployment').reduce((s2, r) => s2 + (r.taxType === '1099' ? r.gross * ref.tax.selfEmployedBase : r.gross), 0);
   const fica = (ssBase < ref.tax.socialSecurityWageBase ? ref.tax.socialSecurityRate : 0) + ref.tax.medicareRate + ((u?.base ?? 0) > ref.tax.additionalMedicareOver[hh.joint && !OWN_RETURN.has(who) ? 'joint' : 'single'] ? ref.tax.additionalMedicareRate : 0);
   const ficaMarginal = mine.length || !Object.values(hh.rows).length ? fica : 0;
-  const marginal = (u?.federalMarginal ?? 0) + (u?.stateMarginal ?? 0) + ficaMarginal;
+  // Tester's N13 (Dec 27 2026): when itemizing is used on this return, the two rates use the taxable income it leaves:
+  // the federal bracket of the next dollar, and the tax less what itemizing takes off. Take-home stays before it
+  // (paychecks hold back as if the standard deduction were taken); the Taxes screen says so.
+  const item = hh.itemize?.extra > 0 && hh.itemize.unit === unit ? hh.itemize : null;
+  const fedMarginal = item ? item.marginal : u?.federalMarginal ?? 0;
+  const marginal = fedMarginal + (u?.stateMarginal ?? 0) + ficaMarginal;
   // Batch 58: an adult with a return of their own reads their own return (their tax over their gross), as their view does.
   const ownRows = OWN_RETURN.has(who) ? Object.values(hh.rows).filter(r => r.person === who) : null;
-  const all = ownRows ? ownRows.reduce((s2, r) => s2 + r.total, 0) : t.all, taxedGross = ownRows ? ownRows.reduce((s2, r) => s2 + (r.gross ?? 0), 0) : t.gross;
+  const all = (ownRows ? ownRows.reduce((s2, r) => s2 + r.total, 0) : t.all) - (item ? item.saved : 0), taxedGross = ownRows ? ownRows.reduce((s2, r) => s2 + (r.gross ?? 0), 0) : t.gross;
   const effective = taxedGross ? all / taxedGross : 0;
-  return { ...ok('M14', effective, `All tax on ${ownRows ? 'their own return' : `the return${Object.keys(hh.units).length > 1 ? 's' : ''}`} (${fmt.money(all)}) over everything taxed (${fmt.money(taxedGross)}) = ${fmt.pct(effective)}. The next dollar of pay is taxed at ${fmt.pct(marginal)}: federal ${fmt.pct(u?.federalMarginal ?? 0)}${u?.stateMarginal ? ` + state and city ${fmt.pct(u.stateMarginal)}` : ''} + FICA ${fmt.pct(ficaMarginal)}.`, { unit: 'pct' }),
-    effective, marginal, federalMarginal: u?.federalMarginal ?? 0, stateMarginal: u?.stateMarginal ?? 0, localMarginal: u?.localMarginal ?? 0, ficaMarginal }; // stateMarginal holds state and city; localMarginal is the city part (run Finish everything partly built, Part 13)
+  return { ...ok('M14', effective, `All tax on ${ownRows ? 'their own return' : `the return${Object.keys(hh.units).length > 1 ? 's' : ''}`} (${fmt.money(all)}${item ? `, after the ${fmt.money(item.saved)} itemizing takes off` : ''}) over everything taxed (${fmt.money(taxedGross)}) = ${fmt.pct(effective)}. The next dollar of pay is taxed at ${fmt.pct(marginal)}: federal ${fmt.pct(fedMarginal)}${u?.stateMarginal ? ` + state and city ${fmt.pct(u.stateMarginal)}` : ''} + FICA ${fmt.pct(ficaMarginal)}.`, { unit: 'pct' }),
+    effective, marginal, federalMarginal: fedMarginal, itemized: !!item, stateMarginal: u?.stateMarginal ?? 0, localMarginal: u?.localMarginal ?? 0, ficaMarginal }; // stateMarginal holds state and city; localMarginal is the city part (run Finish everything partly built, Part 13)
 }
 
 // Quarterly estimates (batch 15, item 3): the tax self-employment income adds on top of everything else (its stacked

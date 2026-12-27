@@ -78,7 +78,12 @@ function routerPanel(o) {
   let rows = gs.map(b => row(b.replace(/^Goal: /, ""), base.goalAt[GB[b]], now.goalAt[GB[b]], "rt:" + GB[b])).join("");
   for (let e = d.era + 1; e <= 8; e++)
     if (base.eraAt[e] != null && base.eraAt[e] > 0) {
-      rows += row(EP(e) + " era", base.eraAt[e], now.eraAt[e], "rt:e");
+      rows += row(
+        EP(e) + " era" + (e === 3 ? " (all the money left to the debt)" : ""),
+        base.eraAt[e],
+        now.eraAt[e],
+        "rt:e"
+      );
       break;
     }
   return `<div class="tile stack" style="gap:6px"><div class="tiny muted">Your dates, live. They move as you split this paycheck.</div>${rows}</div>`;

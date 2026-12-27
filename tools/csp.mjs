@@ -64,6 +64,17 @@ const INLINE = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
 // The address of the spreadsheet library, as js/sheet/excel.js has it (one exact version).
 export const sheetLibrary = () => readFileSync(join(ROOT, 'js/sheet/excel.js'), 'utf8').match(/EXCELJS_URL = '(https:\/\/[^']+)'/)[1];
 const OUTSIDE = /<script[^>]*\bsrc="(https:\/\/[^"]+)"/g;
+// The live Google Sheets link (js/sheet/google.js). Its one switch is js/sheet/google-config.js: while it is off (or
+// has no client id) nothing is added. When it is on, the page that draws its buttons (the one that loads js/app.js)
+// may load Google's sign-in script, show its pop-up, and talk to the Drive API. The hosts are js/sheet/google.js's
+// GOOGLE_POLICY, read here as text so this tool needs no browser code.
+export function googleSheetsPolicy(configText = readFileSync(join(ROOT, 'js/sheet/google-config.js'), 'utf8'), linkText = readFileSync(join(ROOT, 'js/sheet/google.js'), 'utf8')) {
+  const cfg = configText.match(/GOOGLE_SHEETS = \{\s*on:\s*(true|false),\s*clientId:\s*'([^']*)'/);
+  if (!cfg || cfg[1] !== 'true' || !cfg[2].trim()) return null;
+  const at = name => linkText.match(new RegExp(`${name}: '(https://[^']+)'`))[1];
+  const gsi = at('gsi'), api = at('api'), frame = linkText.match(/'frame-src': \['(https:\/\/[^']+)'\]/)[1];
+  return { 'script-src': [gsi], 'connect-src': [api, frame], 'frame-src': [frame] };
+}
 export function lineFor(html, kind) {
   const hashes = [...html.matchAll(INLINE)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
   const p = { ...ALWAYS, ...POLICY[kind] };
@@ -78,6 +89,15 @@ export function lineFor(html, kind) {
   if (kind === 'game' && /<script[^>]*\bsrc="features\/book\.js/.test(html)) named.push(sheetLibrary());
   // aliyah.html (US vs Israel) reads the day's shekel rate; that one page may ask that one host, and sends nothing personal
   if (kind === 'web' && /<script[^>]*\bsrc="js\/solo\/aliyah\.js/.test(html)) p['connect-src'] = [...p['connect-src'], 'https://api.frankfurter.dev'];
+  // The app's one page reads a picture of a paper on the device (app/js/screens/docs-photo.js): the reading code is
+  // a compiled file (WebAssembly) that runs in a worker, both from this site (vendor/read). 'wasm-unsafe-eval' lets
+  // a compiled file run and nothing else: code made from text (eval) stays refused.
+  if (kind === 'app' && /<script[^>]*\bsrc="js\/main\.js/.test(html)) {
+    named.push("'wasm-unsafe-eval'");
+    p['worker-src'] = ["'self'"];
+  }
+  const sheets = kind === 'web' && /<script[^>]*\bsrc="js\/app\.js/.test(html) ? googleSheetsPolicy() : null;
+  if (sheets) { named.push(...sheets['script-src']); p['connect-src'] = [...p['connect-src'], ...sheets['connect-src']]; p['frame-src'] = sheets['frame-src']; }
   p['script-src'] = [...p['script-src'], ...new Set(named), ...new Set(hashes)];
   const text = Object.entries(p).map(([k, v]) => `${k} ${v.join(' ')}`).join('; ');
   return `<meta http-equiv="Content-Security-Policy" content="${text}">`;

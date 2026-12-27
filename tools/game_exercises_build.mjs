@@ -2,12 +2,13 @@
 // Makes game/core/exercises.js from js/exercises/catalog.js, so the web app and the game show the same Exercises
 // list, the same prompts and the same privacy rule (run "Finish everything partly built", Part 7). The game has
 // classic scripts and no modules: this tool takes the word `export` off each declaration and adds the game's file
-// header. Run it after each change of js/exercises/catalog.js, then the game steps (prettier, tools/game_stamp.cjs,
+// header. Run it after each change of js/exercises/catalog.js, then the game steps (tools/game_stamp.cjs,
 // tools/game_codemap.py). test/exercises.test.js and game/tests/money-exercises.js fail when the copy is old.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { outWrite } from './game_out.mjs';
 
-const from = new URL('../js/exercises/catalog.js', import.meta.url), to = new URL('../game/core/exercises.js', import.meta.url);
+const from = new URL('../js/exercises/catalog.js', import.meta.url), to = 'game/core/exercises.js';
 const src = readFileSync(from, 'utf8');
 const hash = createHash('sha256').update(src).digest('hex').slice(0, 16);
 const body = src.replace(/^\/\/ SPDX-License-Identifier:.*\n/, '').replace(/^export /gm, '');
@@ -25,5 +26,4 @@ const head = `/* ===============================================================
    SOURCE-HASH  ${hash}
    ========================================================================= */
 `;
-writeFileSync(to, head + body);
-console.log(`game/core/exercises.js written from js/exercises/catalog.js (${names.length} names, hash ${hash}).`);
+await outWrite(to, head + body, 'game_exercises_build.mjs', `game/core/exercises.js written from js/exercises/catalog.js (${names.length} names, hash ${hash}).`);

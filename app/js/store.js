@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
-import { settle as settleGuess } from './math/guess.js?v=93cb3678';
-import { settleIncome } from './math/income.js?v=93cb3678';
+import { localDay } from './math/fmt.js?v=0da269b2';
+import { settle as settleGuess } from './math/guess.js?v=0da269b2';
+import { settleIncome } from './math/income.js?v=0da269b2';
 
 // After every change: the main work state from the picks, and the part of a rough total no line accounts for.
 const settle = p => settleGuess(settleIncome(p));
@@ -84,7 +85,7 @@ export function change(fn, label = null, quiet = false, history = true) {
   settle(plan); // the part of a rough total that no line accounts for yet
   plan.at = new Date().toISOString();
   if (me) plan.last = { by: me, what: label, at: plan.at }; // for the other person on the same file
-  stamp(JSON.parse(before), plan.at.slice(0, 10));
+  stamp(JSON.parse(before), localDay());
   persist(true);
   if (label && !quiet) said(label);
 }
@@ -98,6 +99,10 @@ function stamp(was, day) {
       const o = (was[list] ?? []).find(y => y.id === x.id);
       if (!o || o.bal !== x.bal) x.at = day;
     }
+  // Every day an answer or a balance was given or changed is kept (plan.when keeps only the last day of each).
+  const same = k => JSON.stringify(plan[k]) === JSON.stringify(was[k]);
+  if (!['a', 'debts', 'accounts'].every(same) && !plan.days?.includes(day))
+    plan.days = [...(plan.days ?? []), day].slice(-800);
 }
 
 function persist(cloud) {
@@ -236,3 +241,14 @@ export function statusOf(key) {
   if (m) return (plan[m[1]] || []).find(x => x.id === m[2])?.st?.[m[3]] ?? null;
   return plan.st[key] ?? null;
 }
+
+// Ctrl or Cmd with Z undoes, with Y (or Shift and Z) redoes, anywhere but inside a field being typed in.
+export const keys = () =>
+  addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || /** @type {any} */ (e.target).matches?.('input, textarea')) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'y' && k !== 'z') return;
+    e.preventDefault();
+    if (k === 'z' && !e.shiftKey) undo();
+    else redo();
+  });

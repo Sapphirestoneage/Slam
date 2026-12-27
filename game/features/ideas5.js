@@ -647,17 +647,21 @@ igAdd({
           : "You have passed every level.") +
         " " +
         igI("ig_robbins"),
-      html: igRows(
-        T.map((t, i) => [
-          (i === at ? "<b>" : "") +
-            (i + 1) +
-            ". " +
-            t[0] +
-            (i === at ? "</b>" : "") +
-            `<div class="tiny muted">${t[1]}</div>`,
-          igM(t[2]) + (i < at ? " ✓" : ""),
-        ])
-      ),
+      html:
+        (fxPlainNote(x.c, x.d)
+          ? `<div class="tiny muted" data-fid="fx:note">Independence: ${esc(fxPlainNote(x.c, x.d))}</div>`
+          : "") +
+        igRows(
+          T.map((t, i) => [
+            (i === at ? "<b>" : "") +
+              (i + 1) +
+              ". " +
+              t[0] +
+              (i === at ? "</b>" : "") +
+              `<div class="tiny muted">${t[1]}</div>`,
+            igM(t[2]) + (i < at ? " ✓" : ""),
+          ])
+        ),
       ins: [
         [
           "lux",

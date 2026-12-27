@@ -550,6 +550,8 @@ if (typeof window !== "undefined" && document && document.getElementById && docu
 function clFirstGame() {
   try {
     const k = "slam_first_" + CLOUD.uid;
+    /* duo.js: an invite to a shared plan waits. The plan opens first; with no plan, twophones.js calls this again. */
+    if (typeof duoJoinCode === "function" && duoJoinCode()) return;
     if (localStorage.getItem(k)) return;
     localStorage.setItem(k, "1");
     clPaint();

@@ -184,9 +184,25 @@ function knRate(x) {
   }
   return x.rate != null && isFinite(+x.rate) ? +x.rate : null;
 }
+/* The metrics that stand on one balance (they wait for it), and the ones that add several (they say what is missing). */
+const KN_WAIT = {
+    cushion: ["cash"],
+    bige: ["cash"],
+    highdebt: ["debt"],
+    debtload: ["debt"],
+    debtassets: ["debt", "cash"],
+  },
+  KN_PART = {
+    nw: ["cash", "inv", "debt"],
+    paw: ["cash", "inv", "debt"],
+    invshare: ["cash", "inv"],
+    years: ["cash", "inv"],
+    bridge: ["cash", "inv"],
+  };
 function knMetrics(c, d) {
   d = d || derive(c);
   const RW = knRows(c),
+    free = workOptional(c) /* engine-life.js: the one date work is optional */,
     sum = a => a.reduce((t, r) => t + (+r.amt || 0), 0),
     take = c.take || 0,
     spend = c.spend || 0,
@@ -216,6 +232,17 @@ function knMetrics(c, d) {
     if (m.need.length) {
       m.num = null;
       m.val = "?";
+    }
+    /* a balance with no answer is not zero: the metric waits, or it is a Guess that says what is left out */
+    const gap = (KN_WAIT[m.id] || KN_PART[m.id] || []).filter(k => !balKnown(c, k));
+    if (gap.length && KN_WAIT[m.id]) {
+      Object.assign(m, { num: null, val: "?", st: "Guess", zone: null, bar: null, moves: [], lockgo: true });
+      m.locknote = "Your " + gap.map(k => BAL_NAME[k]).join(" and ") + ": not known yet. Not known is not zero.";
+      m.go = ["Put in your " + BAL_NAME[gap[0]], "sharp", gap[0]];
+      m.math = [];
+    } else if (gap.length) {
+      m.st = "Guess";
+      m.math.push("Not in it: your " + gap.map(k => BAL_NAME[k]).join(" and ") + ", not known yet.");
     }
     m.focus = K[m.id] === "work";
     m.fine = K[m.id] === "fine";
@@ -1361,8 +1388,8 @@ function knMetrics(c, d) {
           ? null
           : p >= 1
             ? ["There", "good"]
-            : d.yrs != null
-              ? ["About " + Math.round(d.yrs) + " years at today's pace", "none"]
+            : free.mo != null
+              ? ["About " + durS(free.mo) + " at today's pace", "none"]
               : ["Not moving yet", "none"],
       bar: p == null ? null : { p: p * 100, marks: [] },
       rule: [
@@ -1378,22 +1405,27 @@ function knMetrics(c, d) {
     });
   }
   {
-    const y = d.yrs;
+    const y = free.yrs;
     add({
       id: "yearsfi",
       g: "free",
       n: "Years to freedom",
       what: "How long until work is optional, at today's pace.",
       num: y,
-      val: y == null ? "?" : Math.round(y) + " yrs",
+      val: y == null ? "?" : y > 0 && y < 1 ? "Under 1 yr" : Math.round(y) + " yrs",
       st: knSt(incs, RW.sp, invs),
-      zone: y == null ? null : y <= 0 ? ["There", "good"] : ["Around age " + Math.round(d.etaAge), "none"],
+      zone: y == null ? null : y <= 0 ? ["There", "good"] : ["Around age " + free.at, "none"],
       bar: null,
       rule: ["It depends almost entirely on your savings rate. See Savings rate."],
       math:
         y == null
           ? []
-          : ["Invested: " + money(c.inv), "Added each year: " + money(d.save), "Freedom number: " + money(d.fi)],
+          : [
+              "Invested: " + money(c.inv),
+              "Kept each year: " + money(d.save),
+              "Freedom number: " + money(d.fi),
+              "Your plan is run month by month: the emergency fund, high-interest debt and goals are paid first, then the money is invested.",
+            ],
       go: ["Take the chance test", "chance", ""],
     });
     if (y == null) {
@@ -1508,7 +1540,8 @@ function knMetrics(c, d) {
   }
   {
     const need = sum(RW.needs),
-      ln = (need * 12) / SWR,
+      /* the same Lean number as the FIRE statuses (coast.js): the plan's number with only the needs to pay */
+      ln = fiNeed(c, c.age, { passive: Math.max(0, spend - need) }),
       r = ln > 0 ? Math.max(0, d.nw) / ln : null;
     if (RW.needs.length)
       add({
@@ -1523,7 +1556,12 @@ function knMetrics(c, d) {
         bar: r == null ? null : { p: Math.min(1, r) * 100, marks: [] },
         rule: ["Lean FI is the freedom number on a bare-bones budget: needs only, no fun money."],
         math: [
-          "Needs: " + money(need) + " a month × 12 ÷ " + Math.round(SWR * 100) + "% = " + money(ln),
+          "Needs: " + money(need) + " a month",
+          "Your freedom number with only the needs to pay: " +
+            money(ln) +
+            ". It is a year of needs ÷ " +
+            Math.round(SWR * 100) +
+            "%, less what Social Security, a pension or a payment that ends takes off.",
           "Net worth: " + money(d.nw),
         ],
         go: ["See the big picture", "tab", "map"],
