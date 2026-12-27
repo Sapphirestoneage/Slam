@@ -2,19 +2,19 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=0da269b2';
-import { goalPlans } from './goalplans.js?v=0da269b2';
-import { forecast } from './forecast.js?v=0da269b2';
-import { retirement } from './retire.js?v=0da269b2';
-import { debtPlan } from './moves.js?v=0da269b2';
-import { path, currentStep } from './path.js?v=0da269b2';
-import { thingsToDo } from './todo.js?v=0da269b2';
-import { fourNumbers } from './today.js?v=0da269b2';
-import { keyDates, pickedSay } from './outlook.js?v=0da269b2';
-import { labelOf } from './flow.js?v=0da269b2';
-import { isRetired } from './income.js?v=0da269b2';
-import { drawTile } from './retired.js?v=0da269b2';
-import { money, monthYear, addMonths } from './fmt.js?v=0da269b2';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=01d74c9b';
+import { goalPlans } from './goalplans.js?v=01d74c9b';
+import { forecast } from './forecast.js?v=01d74c9b';
+import { retirement } from './retire.js?v=01d74c9b';
+import { debtPlan } from './moves.js?v=01d74c9b';
+import { path, currentStep } from './path.js?v=01d74c9b';
+import { thingsToDo } from './todo.js?v=01d74c9b';
+import { fourNumbers } from './today.js?v=01d74c9b';
+import { keyDates, pickedSay } from './outlook.js?v=01d74c9b';
+import { labelOf } from './flow.js?v=01d74c9b';
+import { isRetired } from './income.js?v=01d74c9b';
+import { drawTile } from './retired.js?v=01d74c9b';
+import { money, monthYear, addMonths } from './fmt.js?v=01d74c9b';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).

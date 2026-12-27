@@ -173,7 +173,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `p_pay_amt` | 1 | Money coming in | About how much of theirs lands each payday? | amount | `math/gather.js` |
 | `p_between_in` | 1 | Money coming in | Since your partner is between jobs: what comes in for them each month? | amount | `math/picture.js` |
 | `spend_total` | 1 | Money going out | All together, about how much goes out in a month? | amount | `flow.js`, `math/gather.js`, `math/guess.js`, `math/keep.js`, `math/picture.js`, `math/rough.js` |
-| `home` | 1 | Split up your spending | Where do you live? | pick | `math/book.js`, `math/edges.js`, `math/goalplans.js`, `math/levels.js`, `math/onepage.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `math/scen.js`, `math/stuff.js`, `math/waits.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/roads.js`, `screens/statements.js` |
+| `home` | 1 | Split up your spending | Where do you live? | pick | `math/book.js`, `math/edges.js`, `math/goalplans.js`, `math/levels.js`, `math/onepage.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `math/scen.js`, `math/stuff.js`, `math/waits.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/statements.js` |
 | `move_out` | 1 | Split up your spending | Do you plan to move out? | pick | `math/edges.js`, `math/gaps.js` |
 | `spend_home` | 1 | Split up your spending | Home: rent plus utilities | amount | `math/actual.js`, `math/cardfit.js`, `math/decks.js`, `math/edges.js`, `math/fi.js`, `math/flow.js`, `math/guess.js`, `math/habits.js`, `math/keep.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `math/sims-money.js`, `math/sims.js`, `screens/statements.js` |
 | `own_place` | 1 | Split up your spending | What would a place of your own cost a month? | amount | `math/edges.js`, `math/gaps.js`, `math/sims-money.js` |
@@ -186,7 +186,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `home_loan_in` | 1 | What you owe | Is your mortgage payment in the spending you gave? | pick | `math/guess.js` |
 | `debts_amt` | 1 | Each account and debt | Still blank: what do you owe on each? | ledger | none |
 | `loans_paused` | 1 | What you owe | Are your student loans paused while you are in school? | pick | `math/edges.js`, `math/moves.js`, `math/picture.js` |
-| `retire_monthly` | 1 | From your pay stub | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/budget.js`, `math/depth.js`, `math/docfields.js`, `math/five.js`, `math/forecast.js`, `math/habits.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/retireways.js`, `math/sims-money.js`, `math/tax.js`, `math/taxview.js`, `math/todo.js` |
+| `retire_monthly` | 1 | From your pay stub | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/budget.js`, `math/depth.js`, `math/docfields.js`, `math/five.js`, `math/forecast.js`, `math/habits.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/retireways.js`, `math/sims-money.js`, `math/tax.js`, `math/taxview.js`, `math/todo.js`, `math/waits.js` |
 | `match` | 1 | Your future | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/docfields.js`, `math/focus.js`, `math/gather.js`, `math/income.js`, `math/levels.js`, `math/live.js`, `math/moves.js`, `math/path.js`, `math/pieces.js`, `math/taxview.js`, `math/todo.js`, `screens/path.js` |
 | `match_amt` | 1 | From your pay stub | About how much does your job add a month? | amount | `math/book.js`, `math/docfields.js`, `math/forecast.js`, `math/gather.js`, `math/later.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/retireways.js`, `math/sims-money.js`, `math/sims.js` |
 | `p_retire_monthly` | 1 | From your pay stub | Does any of their pay go to retirement first? | amount | none |
@@ -197,19 +197,19 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `spend_move` | 1 | Split up your spending | Getting around | amount | `math/actual.js`, `math/decks.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `math/safe.js`, `screens/statements.js` |
 | `spend_bills` | 1 | Split up your spending | Bills and subscriptions | amount | `math/actual.js`, `math/flow.js`, `math/gaps.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
 | `spend_fun` | 1 | Split up your spending | Fun and everything else | amount | `math/actual.js`, `math/depth.js`, `math/flow.js`, `math/gaps.js`, `math/moves.js`, `math/picture.js`, `math/rules.js`, `math/safe.js`, `screens/statements.js` |
-| `sources` | 1 | Your life and protection | Does anything else come in? | sources | `flow.js`, `math/audit.js`, `math/pieces.js`, `math/together.js`, `screens/ask.js`, `store.js` |
+| `sources` | 1 | Your life and protection | Does anything else come in? | sources | `flow.js`, `math/audit.js`, `math/pieces.js`, `math/together.js`, `math/waits.js`, `screens/ask.js`, `store.js` |
 | `dependents` | 1 | Your life and protection | Does anyone count on your money? | multi | `math/accounts.js`, `math/cardfit.js`, `math/edges.js`, `math/gaps.js`, `math/onepage.js`, `math/outlook.js`, `math/picture.js`, `math/pieces.js`, `math/stuff.js`, `math/tax.js`, `math/taxrules.js` |
 | `support_amt` | 1 | Your life and protection | How much goes to your parent or relative each month? | amount | `math/cardfit.js`, `math/edges.js`, `math/picture.js`, `math/stuff.js` |
 | `support_how` | 1 | Your life and protection | Is that steady, or as needed? | pick | `math/edges.js` |
 | `support_grow` | 1 | Your life and protection | Do you expect it to grow? | pick | `math/edges.js` |
 | `behind` | 1 | Three quick checks | Is any debt past due or in collections? | pick | `math/checks.js`, `math/gather.js` |
 | `safety` | 1 | Your life and protection | What do you have in place? | group | none |
-| `autopay` | 1 | Your life and protection | Are your minimums on autopay? | pick | `math/levels.js`, `math/moves.js`, `math/outlook.js`, `math/todo.js` |
+| `autopay` | 1 | Your life and protection | Are your minimums on autopay? | pick | `math/gaps.js`, `math/levels.js`, `math/moves.js`, `math/outlook.js`, `math/todo.js` |
 | `checks` | 1 | Three quick checks | Three quick checks | group | none |
 | `health` | 1 | Three quick checks | Do you have health insurance? | pick | `math/after.js`, `math/checks.js`, `math/doclist.js`, `math/docpaper.js`, `math/gather.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/pieces.js`, `math/taxview.js`, `screens/docs-taps.js`, `screens/later.js`, `screens/taxview.js` |
 | `cover` | 1 | Three quick checks | If your income stopped today, how long could you cover your bills? | pick | `math/focus.js`, `math/live.js`, `math/path.js`, `math/retireplan.js`, `math/together.js` |
 | `deductible` | 1 | Your life and protection | What's your highest deductible? | amount | `math/gaps.js`, `math/gather.js`, `math/picture.js` |
-| `life` | 1 | Your life and protection | Do you have life insurance? | pick | `main.js`, `math/gaps.js`, `math/life.js`, `math/onepage.js`, `math/outlook.js`, `math/pieces.js`, `places.js`, `screens/life.js`, `screens/recur.js`, `screens/sections.js` |
+| `life` | 1 | Your life and protection | Do you have life insurance? | pick | `main.js`, `math/gaps.js`, `math/life.js`, `math/onepage.js`, `math/outlook.js`, `math/path.js`, `math/pieces.js`, `places.js`, `screens/life.js`, `screens/recur.js` |
 | `benef` | 1 | Your life and protection | Did you name who gets your accounts? | pick | `math/moves.js`, `math/outlook.js`, `math/pieces.js` |
 | `feel` | 1 | Your life and protection | How do you feel about money right now? | pick | `math/coach.js`, `screens/recur.js`, `store.js` |
 | `ret_spend` | 2 | Sharpen your plan | Once work is optional, what will you spend compared to now? | pick | `math/after.js`, `math/book.js`, `math/fi.js`, `math/forecast.js`, `math/retire.js`, `math/tax.js` |

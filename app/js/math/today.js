@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=0da269b2';
-import { forecast } from './forecast.js?v=0da269b2';
-import { outlook, debtDates } from './outlook.js?v=0da269b2';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=0da269b2';
-import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=0da269b2';
-import { notCounted, gapFirst } from './waits.js?v=0da269b2';
-import { ladder, retiredDraw, incomeCovers } from './flow.js?v=0da269b2';
-import { safeToSpend, nextGoal } from './safe.js?v=0da269b2';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=0da269b2';
-import { candidates, debtPlan } from './moves.js?v=0da269b2';
-import { DEBT_KINDS, RULES } from './rules.js?v=0da269b2';
-import { drawTile } from './retired.js?v=0da269b2';
-import { netWorthPath } from './live.js?v=0da269b2';
+import { path, currentStep } from './path.js?v=01d74c9b';
+import { forecast } from './forecast.js?v=01d74c9b';
+import { outlook, debtDates } from './outlook.js?v=01d74c9b';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=01d74c9b';
+import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=01d74c9b';
+import { notCounted, gapFirst } from './waits.js?v=01d74c9b';
+import { ladder, retiredDraw, incomeCovers } from './flow.js?v=01d74c9b';
+import { safeToSpend, nextGoal } from './safe.js?v=01d74c9b';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=01d74c9b';
+import { candidates, debtPlan } from './moves.js?v=01d74c9b';
+import { DEBT_KINDS, RULES } from './rules.js?v=01d74c9b';
+import { drawTile } from './retired.js?v=01d74c9b';
+import { netWorthPath } from './live.js?v=01d74c9b';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHORT = 'The month is short right now';

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Today's two (math/daily.js): one or two small things a day, and how many days in a row. Each opens its question
 // and comes back here. No pressure: a day missed is never named. Under it, closed: a short timed session.
-import { h, btn, chip, rail, mount, math, toast } from '../ui.js?v=0da269b2';
-import * as store from '../store.js?v=0da269b2';
-import { run, two, timed, SESSION } from '../math/daily.js?v=0da269b2';
+import { h, btn, chip, rail, mount, math, toast } from '../ui.js?v=01d74c9b';
+import * as store from '../store.js?v=01d74c9b';
+import { run, two, timed, SESSION } from '../math/daily.js?v=01d74c9b';
 
 // The session that is running: its minutes, when it ends, and how many things were done when it began. It lives in this
 // tab only, so opening a question and coming back keeps it. Nothing about it is saved.
