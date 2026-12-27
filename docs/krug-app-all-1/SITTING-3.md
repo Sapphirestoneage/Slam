@@ -302,3 +302,55 @@ The 12 categories of QA.md. "pass" means I found nothing at 390, 1280 and 1440. 
 - Whether the ring in front of the rows on the single pages can be tapped.
 - Screen readers and keyboard-only use.
 - For the Part B single pages I read every answer and ran the checks at all three widths, and looked at the pictures mostly at 390.
+
+## Fixes (app)
+
+Dec 27 2026, by the builder, in `app/` only. Tests named are in `app/test`. Seen again in the browser at 390 and 1280 on the retired client, the retired couple and the near-retired client.
+
+- **Minor 1, fixed.** Today's two and the coach's list drop any question whose own condition no longer holds for that person (`askNext` in `js/math/coach.js`), and "Spending after work" is asked only of someone who has not stopped work, however the plan stores it (`working` in `js/flow.js`). Test: both retired clients, stored both ways, with the question skipped or left as a guess (`fix2.test.js`).
+- **Minor 2, fixed.** One rule, one function (`onTop` in `js/math/after.js`): a retired person already on Medicare has those costs in the spending they gave. The FI number, Kinds of FI, the plan line, the replay, the savings each year (`retireways.js`) and the workbook's formula now all use it. The retired client's FI: $750,000 for everyday life, nothing on top, less $630,000 that comes in for life, so $120,000 needed (it was $273,867). A partner who is not on Medicare yet is still added, from 65. Tests: `fix2.test.js`, `export.test.js`; the hand sum for the retired person in `people.test.js` is redone and says why.
+- **Minor 3, fixed.** When the price of cover goes up with age, the line says so: "$3,300 + $1,580 health = $4,880 a month at first (health cover costs more with age)".
+- **Minor 5, the wrong part, fixed.** One question with several lines ("What is in place") counted as several things, so one answer said "Today is done". It is one thing now: "One done today. One more if you like." Test: `daily.test.js`.
+- **Not changed.** "✓ on target" on the one-page plan (wording, the owner's call). "1 day in a row so far." twice on the page: not seen again. Seen in passing: After work stops still offers "My part-time work would cover my health insurance" to a retired person past 65, where it changes nothing.
+
+QA, the 12 categories: Today's two, the one-page plan and After work stops pass all, but for Words on the one-page plan (minor: "on target").
+
+## Fixes (web app)
+
+Dec 27 2026. Each one was looked at in the browser at 390 and 1280, with nothing reaching the live database.
+
+Major
+
+- Major 1, the lit chip: fixed in the one number box every calculator page draws (`js/solo/shell.js`, `js/solo/box.js`). A chip is lit only when the box holds exactly its value, the chips follow each key, and "05" reads "5". Checked on every number box of wage, commute, car, pocket, worthit, couplestage and popup. `test/box.test.js`
+- Major 2, the Life Pyramid: fixed. It reads the same category amounts as the Budget total (`js/lenses.js`), so an amount typed straight on a category is a row to place. The demo with the tester's five amounts: $3,140 in the pyramid and $780 of debt payments make the Budget's $3,920. `test/lenses.test.js`
+- Major 3, pocket.html: fixed. "What is still owed on it" is always on the page. With a loan payment and nothing typed there, the page says to add it and shows no owned amount; $0 is an answer. `test/lenses.test.js`
+- Major 4, the think-aloud bar: fixed. One slim row (58 px, was about 200): Add a note, Stop. The kinds and the line open on a tap. It sits under the menus and the toast, and the toast stands on top of it, also when it opens. `test/think.test.js`
+
+Minor
+
+- Minor 6, the pyramid's header: fixed, it follows every change without a reload.
+- Minor 7, Milestones: fixed, the count says "1 of 1 named", which is what it counts. `test/box.test.js`
+- Minor 9, stage.html and dreamline.html: fixed, the line says it is SLAM's own guess, not a quote from the book.
+- Minor 10, stage.html: fixed, the row is "The gap between the two, in dollars", not "To match it".
+- Minor 12, worthit.html: fixed, 90 minutes a use and up reads in hours.
+- Minor 14, commute.html: fixed, "the hourly pay you gave".
+- Minor 15, account.html, My numbers: fixed, "Inside the usual range. 20% or more is the saving part of the 50/30/20 budget." The tone check now catches this kind of label in the web app (`verdictIn` in `tools/tone/scan.mjs`, `test/tone.test.js`); it also found "Nice work" on aliyah.html, now gone.
+- The "33 days later" on worthit.html: the number is right. The plan first fills the emergency fund (nothing is invested for those months), and a hand sum that invests $1,500 from the first month gives 31. Show the math now says the return, the amount a month and the months before it starts. `test/lenses.test.js` works both by hand.
+
+Left as they are
+
+- Minor 4 (itemized: the line for $16,100 and for $0), 8 (the purpose tag's six boxes with no labels at 390), 11 (offer.html names one change when two tie), 13 (the plan "on file" is the account page's only), 16 (two vesting boxes), 17 (car.html: the 7% loan rate has no source), 18 (wage.html has no Show the math), 19 (the client's name cut short at 1280).
+
+## Fixes (game)
+
+Dec 27 2026, the game's sitting 4. The numbers are those of "Findings, ranked".
+
+- **Major 5, two ages for one plan. Fixed.** The game had two ways to count: the month-by-month plan (the emergency fund, high-interest debt and goals first, then invest) and a simple yearly count that leaves those out and so lands sooner. Now one function, `workOptional()` in `game/core/engine-life.js`, gives the months, the age and the rounding (the nearest year), and every screen that names the date reads it: Best case, likely, worst case, the FIRE dashboard, the session summary, the plan report, Home, Key numbers, Your two ages, the life map, Recalculating, the coach view, roots and branches, the money ideas, the words for a friend. The month-by-month plan is the one kept, because a planner pays the starter fund and high-interest debt before investing. For this player it is the later of the two. `game/tests/one-work-optional-age.js` reads it from each screen for each sample player and fails when a screen reads the simple count again. One place still has its own number, and names it: What it is / What it could be, which asks a different question (what the rest of your life costs, with the money spent down).
+- **Major 6, the guess that reached its day. Fixed.** The row sits right under the four top numbers on the short Home, above Your next win, until you answer (`homeGuessNote` in `game/features/guesses.js`).
+- **Minor 21, several rules stop fitting at one step. Fixed.** The top names each one (three at Pay off high-interest debt), a rule you follow comes first, and its card and the count say that it stops fitting at the step you are on.
+- **Minor 22, numbers that are not yours. Fixed.** "A card at 25%" is your own highest rate when you gave one (24%), and words with no number when you did not. "With the number banked" no longer says it is so before it is.
+- **Minor 23, "Assumes 7% growth". Fixed** on Risk guesses and on Advice that fits you now. It stays on the trade-off board: its money side does use both rates.
+- **Minor 24, the words of the title. Fixed.** The cards read "Lower growth: the worst case", "Your plan: the likely case", "Higher growth: the best case".
+- **Minor 25, printing from the browser's menu. Fixed.** 2 pages, with no Home, from 390, 1280 and 1440 (`node tools/game_shot.cjs <folder> firedash "" fxtab:report menupdf`). The same holds for My plan on one page. A print of Home after a printed report was empty before; it is whole now.
+- **Minor 26, "tradeoff" as one word. Fixed.**
+- **Minor 27, the board is wider than its sheet for a moment after a tap at 1280. Not fixed:** it is the way a sheet opens, it settles in under a second, and no number is hidden.

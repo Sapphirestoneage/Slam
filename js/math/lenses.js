@@ -86,9 +86,12 @@ export function lnCommute({ miles = null, minutes = null, days = null, weeks = L
 export function lnPocket({ brings = null, payment = null, costs = null, value = null, owed = null } = {}) {
   const b = lnNum(brings), p = lnNum(payment), c = lnNum(costs), v = lnNum(value), o = lnNum(owed);
   if (b === null && p === null && c === null) return { ready: false };
-  const comesIn = b ?? 0, out = (p ?? 0) + (c ?? 0), net = lnRound(comesIn - out), equity = v === null ? null : lnRound(v - (o ?? 0));
+  // needOwed: it has a loan payment and a worth but nothing typed for what is owed, so what you own of it is not
+  // known: empty is not zero (the tester's major 3, sitting 3: the page said "less $0 owed" on a thing with a loan).
+  const needOwed = v !== null && o === null && (p ?? 0) > 0;
+  const comesIn = b ?? 0, out = (p ?? 0) + (c ?? 0), net = lnRound(comesIn - out), equity = v === null || needOwed ? null : lnRound(v - (o ?? 0));
   return { ready: true, in: comesIn, payment: p ?? 0, costs: c ?? 0, out, net, year: lnRound(net * 12), side: net > 0 ? 'in' : net < 0 ? 'out' : 'even',
-    value: v, owed: v === null ? null : o ?? 0, equity,
+    value: v, owed: v === null || needOwed ? null : o ?? 0, equity, needOwed,
     cashOn: equity !== null && equity > 0 ? (net * 12) / equity : null }; // a year of its cash over what you own of it
 }
 
@@ -203,5 +206,8 @@ export function lnPriceFi(m, price, { from = new Date(), back = false } = {}) {
   if (p === null || !(p > 0)) return null;
   const r = fiMoveOf(m, { once: back ? -p : p }, { from });
   if (r == null || r.never || r.fineDays == null) return null;
-  return { days: Math.abs(r.fineDays), later: r.fineDays > 0, before: r.before, after: r.after };
+  // rate, monthly, wait: what that date is worked out with, for Show the math. wait: the months before the plan starts
+  // investing (heavy debt, then the emergency fund, M79); a hand sum that leaves them out lands a day or two apart.
+  const w = m.investing.before, wait = w?.months > 0 ? { months: w.months, debt: (w.heavyMonths ?? 0) > 0, fund: (w.heavyMonths ?? 0) < w.months } : null;
+  return { days: Math.abs(r.fineDays), later: r.fineDays > 0, before: r.before, after: r.after, rate: m.inputs.realReturn, monthly: m.investing.monthly, wait };
 }

@@ -246,10 +246,11 @@ let toastEl = null, toastTimer = null;
 // Batch 18 (item 6): the bars docked at the bottom of the window (the phone tab bar, the agenda bar, the walk bar),
 // stacked: how far up from the window's bottom edge the highest of them reaches, so the next one sits above it and
 // nothing covers another. without: a bar to leave out (the walk bar measures what is under it).
-export function dockedHeight({ without = null } = {}) {
+// also: one more bar to count (the toast stands on the think-aloud bar too; the walk bar does not, that bar moves for it).
+export function dockedHeight({ without = null, also = null } = {}) {
   const vh = window.innerHeight;
   let top = vh;
-  for (const el of document.querySelectorAll('#tracker, .tabs, .walk-bar')) {
+  for (const el of document.querySelectorAll(`#tracker, .tabs, .walk-bar${also ? `, ${also}` : ''}`)) {
     if (el === without || el.hidden || !el.isConnected) continue;
     const cs = getComputedStyle(el);
     if (cs.position !== 'fixed' || cs.display === 'none') continue;
@@ -266,7 +267,7 @@ export function toast(text, { undo = null, action = null, phoneMs = null } = {})
   toastEl = h('div.toast', { role: 'status' }, h('span', {}, text),
     undo ? h('button.btn', { type: 'button', onclick: () => { undo(); toastEl?.remove(); } }, icon('undo'), 'Undo') : null,
     action ? h('button.btn', { type: 'button', onclick: () => { action.run(); toastEl?.remove(); } }, action.label) : null);
-  const dock = dockedHeight();
+  const dock = dockedHeight({ also: '#think-bar' });
   if (dock) toastEl.style.setProperty('bottom', `${dock + 10}px`, 'important'); // above the docked bars (batch 18, item 6)
   document.body.append(toastEl);
   dodge(toastEl); settleDodge(toastEl);
@@ -805,13 +806,13 @@ export function payoffCell(ctx, d, longest) {
 }
 
 // ---------- Section footer: total, count, completion bar (R108) ----------
-export function sectionFooter(ctx, { add, total, count, done, of, left = [], onlyLeft = null, bulk = null }) {
+export function sectionFooter(ctx, { add, total, count, done, of, left = [], onlyLeft = null, bulk = null, doneWord = 'done' }) {
   const pctDone = of ? done / of : 0;
   return h('div.footer', {}, add, onlyLeft, bulk, h('span.spacer'),
     total !== undefined ? h('span', {}, h('span.label', {}, 'Total '), total) : null,
     of ? h('span.label', {}, `${count} ${count === 1 ? 'item' : 'items'}`) : null, // batch 58: nothing to fill in this view (one adult's read-only categories): no "0 of 0"
     of ? h('span.row-line', { style: { gap: '8px' } }, h('div.progress', { role: 'progressbar', 'aria-valuenow': Math.round(pctDone * 100), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': 'Complete' }, h('span', { style: { width: `${pctDone * 100}%` } })),
-      left.length ? h('button.btn.small.count-btn', { type: 'button', 'aria-label': `${done} of ${of} done; see what is left`, onclick: e => leftPopoverRef?.(e.currentTarget, left) }, `${done} of ${of} done`) : h('span.label', {}, `${done} of ${of} done`)) : null); // item 3
+      left.length ? h('button.btn.small.count-btn', { type: 'button', 'aria-label': `${done} of ${of} ${doneWord}; see what is left`, onclick: e => leftPopoverRef?.(e.currentTarget, left) }, `${done} of ${of} ${doneWord}`) : h('span.label', {}, `${done} of ${of} ${doneWord}`)) : null); // item 3
 }
 // The counter popover lives in arrive.js, which imports this file; the app hands it over once at start.
 let leftPopoverRef = null;
@@ -1167,12 +1168,12 @@ export function recordList(ctx, cfg) {
       lead,
       h('div.list', {}, h('div.list-scroll', { 'data-scroll-key': listKey }, h(`table.rows${cfg.tableClass ? `.${cfg.tableClass}` : ''}`, {}, thead, body, tfoot)), view.bulkHost,
         privateLine,
-        sectionFooter(ctx, { add: addBtn, total: cfg.footerTotal?.(ctx, all, m), count: counted.length, done, of: counted.length, left: leftItems, onlyLeft, bulk }),
+        sectionFooter(ctx, { add: addBtn, total: cfg.footerTotal?.(ctx, all, m), count: counted.length, done, of: counted.length, left: leftItems, onlyLeft, bulk, doneWord: cfg.doneWord }),
         keyboardHint()));
     refreshSelection();
     const totalEl = cfg.footerTotal?.(ctx, all, m);
     const totalText = totalEl ? (() => { const c = totalEl.cloneNode(true); c.querySelectorAll('.time-chip').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); })() : '';
-    return secOf(out, [`${counted.length} ${counted.length === 1 ? cfg.thing.one : cfg.thing.plural}`, totalText && totalText !== EMPTY ? totalText : null, counted.length ? `${done} of ${counted.length} done` : null].filter(Boolean).join(' · '));
+    return secOf(out, [`${counted.length} ${counted.length === 1 ? cfg.thing.one : cfg.thing.plural}`, totalText && totalText !== EMPTY ? totalText : null, counted.length ? `${done} of ${counted.length} ${cfg.doneWord ?? 'done'}` : null].filter(Boolean).join(' · '));
   }
   ctx.onRefresh(draw);
   draw();

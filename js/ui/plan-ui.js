@@ -290,6 +290,7 @@ function ladderCard(ctx, m, gate = { unlocked: true }) {
 function milestoneList() {
   return {
     kind: 'milestone', area: 'goals', title: 'Milestones', thing: { one: 'milestone', plural: 'milestones' },
+    doneWord: 'named', // what the count counts here (the row's name): "1 of 1 done" read as a goal reached while it was 40% funded (sitting 3, minor 7)
     filter: r => r.kind === 'milestone',
     picker: ctx => ({ top: ['Coast FI', 'Regular FI', 'Debt free', 'Lean FI'], other: ctx.store.doc.session?.community ? [...MILESTONES, TUITION_GOAL, YESHIVA_GOAL] : MILESTONES }),
     newValues: type => ({ name: type === 'Custom' ? null : type, values: { mode: type === 'Custom' || type === TUITION_GOAL || type === YESHIVA_GOAL ? 'date' : 'when' } }),

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { thinkOn, thinkAsk, thinkSay, thinkLift, thinkBar, THINK_KEY } from '../js/report/think.js';
+import { thinkOn, thinkAsk, thinkSay, thinkLift, thinkBar, THINK_KEY, THINK_Z, thinkOpenLabel } from '../js/report/think.js';
 import { rpMake } from '../js/report/core.js';
 
 test('the address turns it on and off; with neither, what the browser kept', () => {
@@ -58,4 +58,21 @@ test('a send that fails keeps the bar working, and the page wires the mode in', 
   assert.match(find(bar, n => n.attrs?.role === 'status')[0].textContent, /^Kept on this device/);
   const page = readFileSync(new URL('../js/report/page.js', import.meta.url), 'utf8');
   assert.match(page, /thinkOn\(location\.search/); assert.match(page, /closest\('#rp-dialog, #think-bar'\)/, 'taps on the bar itself are not counted as taps of the page');
+});
+
+test('slim by default: one row, the kinds and the line open on a tap; it sits under the toast and the menus and is not moved by them', () => {
+  const doc = fakeDoc(), bar = thinkBar(doc, { facts: () => ({ screen: 'Home' }), send: async () => 'sent' });
+  const more = find(bar, n => n.attrs?.id === 'think-more')[0], toggle = find(bar, n => n.attrs?.['data-rp'] === 'think-open')[0];
+  assert.equal(more.attrs.hidden, '', 'closed at first'); assert.equal(toggle.textContent, 'Add a note'); assert.equal(toggle.attrs['aria-expanded'], 'false');
+  assert.equal(bar.kids[0].kids.length, 3, 'the slim row: the name, Add a note, Stop');
+  toggle.on.click(); assert.equal(more.attrs.hidden, undefined); assert.equal(toggle.textContent, 'Hide'); assert.equal(toggle.attrs['aria-expanded'], 'true');
+  toggle.on.click(); assert.equal(more.attrs.hidden, ''); assert.equal(thinkOpenLabel(false, 2), 'Add a note (2 so far)');
+  // the planner's layers (css/app.css, css/shell.css): tab row 45, menus 60, toast 100
+  const css = f => readFileSync(new URL(`../css/${f}`, import.meta.url), 'utf8'), z = (text, sel) => Number(new RegExp(`${sel}\\s*\\{[^}]*z-index:\\s*(\\d+)`).exec(text)[1]);
+  assert.ok(z(css('shell.css'), '\\.tabs') < THINK_Z && THINK_Z < z(css('app.css'), '\\.pop') && THINK_Z < z(css('app.css'), '\\.toast'));
+  // the toast stands on the bar (js/ui/staples.js), so neither covers the other
+  assert.match(readFileSync(new URL('../js/ui/staples.js', import.meta.url), 'utf8'), /dock = dockedHeight\(\{ also: '#think-bar' \}\)/);
+  // a toast near the foot (narrow) does not lift the bar; the tab row (full width) does
+  assert.equal(thinkLift([{ top: 830, bottom: 876, height: 46, width: 300 }], 900, 390), 0);
+  assert.equal(thinkLift([{ top: 844, bottom: 900, height: 56, width: 390 }, { top: 780, bottom: 899, height: 119, width: 300 }], 900, 390), 56);
 });

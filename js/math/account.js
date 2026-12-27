@@ -38,7 +38,7 @@ export const numbersOf = doc => Object.entries(tagsOf(doc)).map(([key, t]) => ({
 
 // ---- My numbers: the ratio registry ----
 // Each ratio: { id, name, unit ('pct' | 'months' | 'money'), value (null while locked), math (the line that shows the
-// work), range (the healthy range in plain words), where ('in' | 'out' | null: no red, no verdict), needs: [ask ids],
+// work), range (the usual yardstick in plain words), where ('in' | 'out' | null: no red, no verdict), needs: [ask ids],
 // conf }. `boxes` are the answers the tools keep with the plan (settings.start), read for the two ratios the plan
 // itself cannot work out from five numbers.
 export const RATIOS = ['savingsRate', 'savingsRateMatch', 'housing', 'dti', 'cushion', 'ruleOf5', 'netWorth', 'fiShare', 'freeSpend'];
@@ -51,7 +51,7 @@ export function ratiosOf(doc, ref, { now = new Date() } = {}) {
   // The match: the job row's own, else the answer of the match tool (401k-match.html keeps its three taps with the plan).
   const [mp, mc] = String(boxes.match_plan ?? '').split('x').map(Number), tool = askMatch({ grossYear: boxes.match_grossYear, mine: boxes.match_mine, matchPct: mp || null, capPct: mc || null }, ref);
   const sr = m.savingsRate.value, match = m.matchMonthly?.value ?? (tool.ready ? tool.got / 12 : 0), take = x.takeHome;
-  add('savingsRate', 'Savings rate', 'pct', sr, m.savingsRate.text, `${pc(RULES.scoreSaveFull)} or more is a strong pace. Any number above zero is moving forward.`, sr >= RULES.scoreSaveFull ? 'in' : 'out', asksOf(m.savingsRate.needs), c('takeHome', 'gut'));
+  add('savingsRate', 'Savings rate', 'pct', sr, m.savingsRate.text, `${pc(RULES.scoreSaveFull)} or more is the saving part of the 50/30/20 budget. Any number above zero is moving forward.`, sr >= RULES.scoreSaveFull ? 'in' : 'out', asksOf(m.savingsRate.needs), c('takeHome', 'gut'));
   const srm = sr != null && take > 0 && match > 0 ? (sr * take + match) / (take + match) : null;
   add('savingsRateMatch', 'Savings rate, with your employer\'s match', 'pct', srm, srm == null ? null : `(${usd(sr * take)} you keep + ${usd(match)} match) divided by (${usd(take)} take-home + ${usd(match)} match) = ${pc(srm)}.`, 'The match is part of your pay. Counting it shows the full pace.', null, sr == null ? asksOf(m.savingsRate.needs) : ['match'], c('takeHome', 'gut'));
   const rent = m.housingPct.value != null ? null : boxes.rent_rent ?? boxes.score_housing ?? null, hs = m.housingPct.value ?? (rent != null && take > 0 ? rent / take : null);

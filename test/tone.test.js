@@ -6,7 +6,7 @@
 // allow-list there, each with its reason. To see what it finds: node tools/tone/scan.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scan, blameIn, literalsOf, textsOfHtml, filesToScan, ALLOWED, AUDIT_FILES } from '../tools/tone/scan.mjs';
+import { scan, blameIn, verdictIn, literalsOf, textsOfHtml, filesToScan, ALLOWED, AUDIT_FILES } from '../tools/tone/scan.mjs';
 import { WHY_CHIPS } from '../js/whynow.js';
 import { rcWords, rcRoute, RC_SCRIPTS } from '../js/math/recalc.js';
 
@@ -48,4 +48,12 @@ test('the chips a client taps, the Recalculating card and the phone scripts hold
   const said = [rcWords(later, { what: 'Debt free', hold: 50 }), rcWords(later, { what: 'Debt free' }), rcWords(none, { what: 'Work optional' })].flatMap(w => [w.title, w.line, w.next]);
   said.push(...Object.values(RC_SCRIPTS).flatMap(s => [s.who, s.note, ...s.say]));
   for (const s of said) assert.deepEqual(blameIn(s), [], s);
+});
+
+test('no verdict label on a person\'s own number in the web app: say the yardstick and where the number sits, not how good it is', () => {
+  // the SLAM app (app/) and the game (game/) are read by their own runs; this one holds the web app's files
+  const web = filesToScan().filter(f => !/^(app|game)\//.test(f));
+  assert.deepEqual(scan(web, verdictIn).map(h => `${h.file}:${h.line}: "${h.words.join(', ')}" in: ${h.text.slice(0, 160)}`), []);
+  for (const s of ['In the healthy range. 20% or more is a strong pace.', 'You checked everything. Nice work.', 'Good job this month']) assert.ok(verdictIn(s).length, s);
+  for (const s of ['Inside the usual range. 20% or more is the saving part of the 50/30/20 budget.', 'a poor connection', 'Healthy Families', 'the pace of the plan']) assert.deepEqual(verdictIn(s), [], s);
 });

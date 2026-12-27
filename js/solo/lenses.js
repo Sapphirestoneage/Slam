@@ -17,7 +17,7 @@ const YEAR = [40000, 60000, 90000, 120000, 180000], MONTH = [0, 100, 300, 800, 1
 // What an hour of your work pays: the box on the page, else the real hourly wage the plan has on file.
 const wageBox = { key: 'wage', label: 'What an hour of your work pays you', picks: [15, 20, 30, 45, 60, 90], optional: true, help: 'Take-home over the hours the job really takes. "What do I really make an hour?" works it out. Leave it empty to use the one on file, when there is one.' };
 const wageOf = (v, api, ref) => { if (v.wage > 0) return { hourly: v.wage, from: 'box' }; let w = null; try { w = whoOf(api.store.doc, ref); } catch { w = null; } return w?.hourly > 0 ? { hourly: w.hourly, from: w.hourlyFrom } : { hourly: null, from: null }; };
-const wageWords = from => (from === 'wage' ? 'your real hourly wage, from the wage tool' : from === 'usual' ? 'your take-home over a usual month of work' : 'the hourly pay you typed');
+const wageWords = from => (from === 'wage' ? 'your real hourly wage, from the wage tool' : from === 'usual' ? 'your take-home over a usual month of work' : 'the hourly pay you gave');
 
 const pts = v => { const n = Math.round(Math.abs(v) * 100); return `${n} ${n === 1 ? 'point' : 'points'}`; };
 const whole = v => `${Math.round(v * 100)}%`, two = v => (+v.toFixed(2)).toLocaleString('en-US');
@@ -60,13 +60,13 @@ export const LENS_SPECS = {
       { key: 'payment', label: 'Its loan payment in a month', picks: MONTH, optional: true, help: 'A mortgage, a car loan. $0 when it is paid off.' },
       { key: 'costs', label: 'What else it costs in a month', picks: MONTH, optional: true, help: 'Tax, insurance, upkeep, fuel, fees. A yearly bill divided by 12.' },
       { key: 'value', label: 'What it is worth today', picks: [5000, 20000, 100000, 300000, 600000], optional: true, help: 'Leave it empty to leave net worth out.' },
-      { key: 'owed', label: 'What is still owed on it', picks: [0, 10000, 50000, 200000, 400000], optional: true, when: v => v.value != null }],
+      { key: 'owed', label: 'What is still owed on it', picks: [0, 10000, 50000, 200000, 400000], optional: true, help: 'The loan balance, from its statement. $0 when it is paid off.' }],
     waiting: 'Tap what it brings in or what it costs in a month. A home you live in, a car, a rental, a fund: any one thing.',
     run: v => lnPocket(v),
     chart: R => ({ kind: 'bars', caption: 'A month of this one thing', items: [{ label: 'Comes in', value: R.in, text: big(R.in), tone: 'second' }, { label: 'Goes out', value: R.out, text: big(R.out) }] }),
     answer: R => ({ lead: R.side === 'in' ? 'Each month, this puts in your pocket' : R.side === 'out' ? 'Each month, this takes out of your pocket' : 'Each month, this comes out even:', big: `${big(Math.abs(R.net))} a month`,
       line: [`${big(R.in)} comes in and ${big(R.out)} goes out.`, R.side === 'even' ? null : `Over a year that is ${big(Math.abs(R.year))} ${R.side === 'in' ? 'in' : 'out'}.`,
-        R.equity != null ? `On a net worth statement it counts as ${big(R.equity)} you own. Both are true at once: one is what it is worth, the other is what it does each month.` : null].filter(Boolean).join(' '),
+        R.equity != null ? `On a net worth statement it counts as ${big(R.equity)} you own. Both are true at once: one is what it is worth, the other is what it does each month.` : R.needOwed ? 'It has a loan payment, so part of its worth is owed. Add what is still owed to see what you own of it.' : null].filter(Boolean).join(' '),
       rows: [['Comes in', 'a month', big(R.in)], ['Loan payment', 'a month', big(R.payment)], ['Other costs', 'a month', big(R.costs)],
         ...(R.equity != null ? [['What you own of it', R.owed > 0 ? `${big(R.value)} less ${big(R.owed)} owed` : null, big(R.equity)]] : []),
         ...(R.cashOn != null ? [['A year of its cash, over what you own of it', null, pct(R.cashOn)]] : [])],
@@ -108,11 +108,11 @@ export const LENS_SPECS = {
         R.gap != null ? (Math.abs(R.gap) < 0.05 ? `You hold ${whole(R.stockNow)} in stocks, which is close to it.` : `You hold ${whole(R.stockNow)} in stocks, ${pts(R.gap)} ${R.gap > 0 ? 'more' : 'less'} than that.`) : null,
         R.rate != null ? `What you take out in a year is ${pct(R.rate)} of the pile.` : null].filter(Boolean).join(' '),
       rows: [['Goes in', 'a month', big(R.adding)], ['Comes out', 'a month', big(R.taking)], ['The mix for this stage', 'stocks', whole(R.stock)], ...(R.stockNow != null ? [['Your mix today', 'stocks', whole(R.stockNow)]] : []),
-        ...(R.move != null && Math.abs(R.gap) >= 0.05 ? [[R.move > 0 ? 'To match it, into stocks' : 'To match it, out of stocks', null, big(Math.abs(R.move))]] : [])],
+        ...(R.move != null && Math.abs(R.gap) >= 0.05 ? [['The gap between the two, in dollars', R.move > 0 ? 'less in stocks today' : 'more in stocks today', big(Math.abs(R.move))]] : [])],
       math: [`${big(R.adding)} in less ${big(R.taking)} out = ${big(R.net)} a month. ${R.net > 0 ? 'Above zero: building.' : R.net < 0 ? 'Under zero: living on it.' : 'Zero: between the two.'}`,
         ...(R.gap != null ? [`${whole(R.stockNow)} today less ${whole(R.stock)} for the stage = ${pts(R.gap)} ${R.gap >= 0 ? 'more' : 'less'}.`] : []),
         ...(R.move != null ? [`${pts(R.gap)} of every 100, on ${big(R.invested)} = ${big(Math.abs(R.move))}.`] : []), ...(R.rate != null ? [`${big(R.taking - R.adding)} a month x 12, over ${big(R.invested)} = ${pct(R.rate)} a year.`] : [])],
-      small: `${whole(LN_STAGE.building)} in stocks while building and about ${whole(LN_STAGE.living)} once living on it is SLAM's own reading of the book, to be checked against it. It is one author's view, not a rule: how you sleep when stocks fall counts too, and so does money you will need within a few years.`,
+      small: `${whole(LN_STAGE.building)} in stocks while building and about ${whole(LN_STAGE.living)} once living on it is SLAM's own guess at what the book has in mind, not a quote from it. The book is one author's view, not a rule: how you sleep when stocks fall counts too, and so does money you will need within a few years.`,
       fold: [['Whose idea this is', 'JL Collins\'s "The Simple Path to Wealth" splits an investing life in two: the wealth accumulation stage, while you work and add, and the wealth preservation stage, once you live on what you built. He holds nearly all stocks in the first and adds bonds in the second.', 'Most target-date funds do the same thing more slowly, by age. "What is in my investments?" shows that guide next to your own mix.']] }),
   },
   dreamline: {
@@ -134,7 +134,7 @@ export const LENS_SPECS = {
       rows: [...R.rows.map(d => [d.name, `${big(d.cost)} over ${R.months} months`, `${big(d.month)} a month`]), ...(R.monthly > 0 ? [['Added to each month', null, `${big(R.monthly)} a month`]] : []), ['Life as it is', `${big(R.spending)} x ${R.buffer}`, `${big(R.life)} a month`]],
       math: [...R.rows.map(d => `${d.name}: ${big(d.cost)} divided by ${R.months} months = ${big(d.month)} a month.`), `The dreams: ${[...R.rows.map(d => big(d.month)), ...(R.monthly > 0 ? [big(R.monthly)] : [])].join(' + ')} = ${big(R.dreamMonth)} a month.`,
         `Life as it is: ${big(R.spending)} x ${R.buffer} = ${big(R.life)}.`, `${big(R.dreamMonth)} + ${big(R.life)} = ${big(R.tmi)} a month. Divided by ${LN_DREAM.days} days = ${cents(R.tdi)} a day.`, ...(R.gap != null ? [`${big(R.tmi)} less ${big(R.takeHome)} of take-home = ${big(R.gap)}.`] : [])],
-      small: `The ${R.buffer} is the worksheet's cushion on monthly costs, and a month is counted as ${LN_DREAM.days} days. Both are as SLAM recalls the worksheet, to be checked against the book. Paying for a dream over ${R.months} months means saving for it or financing it; this page prices it, it does not say which.`,
+      small: `The ${R.buffer} is the worksheet's cushion on monthly costs, and a month is counted as ${LN_DREAM.days} days. Both are SLAM's own guess at the worksheet, not a copy of it, so the book may differ a little. Paying for a dream over ${R.months} months means saving for it or financing it; this page prices it, it does not say which.`,
       fold: [['Whose idea this is', 'Tim Ferriss\'s "The 4-Hour Workweek" calls this dreamlining: list what you want to have, be and do in the next 6 or 12 months, price each one, and work out the target monthly income. His point is that the number is often far smaller than "being rich".', 'The book goes on to the first steps to take this week. Here, a dream worth keeping can go into your plan as a goal with a date.']] }),
   },
   offer: {

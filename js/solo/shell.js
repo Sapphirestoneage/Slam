@@ -2,6 +2,7 @@
 // The shell of a standalone page: it opens the answers carried in the address (or starts empty), keeps the address up to
 // date as answers change (so the address IS the save: refresh it, bookmark it, send it), and hands them to the next page.
 import { h } from '../ui/dom.js';
+import { boxClean, boxNumber, chipOn } from './box.js';
 import { trustFoot } from '../trust.js';
 import { fmt } from '../math/result.js';
 import { Store, newHousehold } from '../records.js';
@@ -80,9 +81,15 @@ export function numBox(label, value, picks, onSet, { id = null, help = null, uni
   const out = v => +(Number(v) * scale).toFixed(4), back = n => Math.round(n / scale * 1e8) / 1e8; // no 7.000000000000001
   const show = v => (unit === '%' ? `${out(v)}%` : plain ? out(v).toLocaleString('en-US') : unit ? `${out(v).toLocaleString('en-US')} ${out(v) === 1 ? unit.replace(/s$/, '') : unit}` : money(v));
   const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0', id, 'aria-label': label, value: value == null ? '' : out(value).toLocaleString('en-US'),
-    onInput: e => { const n = e.target.value.replace(/[^\d.]/g, ''); onSet(n === '' || Number.isNaN(Number(n)) ? null : back(Number(n)), true); }, onKeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+    // typing: no zero is kept in front ("05" reads "5"), and the chips follow the box at once: one is lit only when the
+    // box holds exactly its value (js/solo/box.js). The page is drawn again when the box is left; until then this keeps them true.
+    onInput: e => { const clean = boxClean(e.target.value); if (clean !== e.target.value) e.target.value = clean;
+      const n = boxNumber(clean), v = n == null ? null : back(n);
+      chips.forEach((c, i) => c.setAttribute('aria-pressed', chipOn(picks[i], v) ? 'true' : 'false'));
+      onSet(v, true); }, onKeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+  const chips = picks.map(v => chip(show(v), chipOn(v, value), () => onSet(v, false)));
   return h('div.st-field', {}, h('div.st-flabel', {}, label), h('div.st-box.narrow', {}, h('div.in', {}, unit ? null : h('span', {}, '$'), input, unit ? h('span', { style: { whiteSpace: 'nowrap', flexShrink: 0, fontSize: '15px' } }, unit) : null)),
-    h('div.st-chips', { style: { marginTop: '8px' } }, picks.map(v => chip(show(v), value === v, () => onSet(v, false)))), help ? h('div.st-small.st-soft', { style: { marginTop: '4px' } }, help) : null);
+    h('div.st-chips', { style: { marginTop: '8px' } }, chips), help ? h('div.st-small.st-soft', { style: { marginTop: '4px' } }, help) : null);
 }
 export function stepLine(api) { const at = SOLO.findIndex(s => s.id === api.me.id), el = document.getElementById('step'); if (el) el.textContent = `Step ${at + 1} of ${SOLO.length}`; }
 // The last card on every page: one button to the next page with the answers in it, and the page's own link.

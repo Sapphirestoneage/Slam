@@ -36,4 +36,6 @@ function pyramidBody(ctx) {
       h('span', {}, 'Payments to a debt and money saved are not spending, so they are not in it.'),
       h('span', {}, 'The five levels are the Money Pyramid\'s, after Abraham Maslow\'s pyramid of needs (1943), used as a loose picture. Where a category starts is SLAM\'s own starting guess; your tap replaces it.')), { label: 'Show the math' }));
 }
-export const pyramidSection = ctx => S.sec('budget:pyramid', { title: 'Life Pyramid', summary: safe(() => { const P = pyramidOf(ctx.store.doc, ctx.metrics()); return P.ready ? `${pct(P.base)} on the basics, ${money(P.above)} a month above safety` : null; }), tip: 'Your spending by level: basics, safety, belonging, growth, purpose' }, () => S.live(ctx, () => pyramidBody(ctx)));
+// The one line beside the title follows every change (the tester's minor 6: it kept "100.0%" until a reload).
+const pyramidSum = ctx => { const el = h('span'), fill = () => { el.textContent = safe(() => { const P = pyramidOf(ctx.store.doc, ctx.metrics()); return P.ready ? `${pct(P.base)} on the basics, ${money(P.above)} a month above safety` : ''; }) ?? ''; }; ctx.onRefresh(fill); fill(); return el; };
+export const pyramidSection = ctx => S.sec('budget:pyramid', { title: 'Life Pyramid', summary: pyramidSum(ctx), tip: 'Your spending by level: basics, safety, belonging, growth, purpose' }, () => S.live(ctx, () => pyramidBody(ctx)));

@@ -117,6 +117,18 @@ LINKS = {
 # Rows parked for now (Nov 3 2026): their Scope is set to Parked.
 PARK = ["F099"]
 
+# Rows whose screen part is off (Dec 27 2026): the answer is still asked and kept, so the row keeps the fields it
+# names, and it also says "notyet: why", so SPEC-DRIFT.md lists it as not built yet. Written on every run: the
+# status, the SLAM id, and one sentence put in front of the row's note. The switch is js/ui/plan-projection.js.
+WAITS = "waits for one engine (question 803)"
+OFF = {
+    "F222": ("app:assumptions.socialSecurity; math:M9J; math:M9P", "The answer is asked and kept on Plan, Goals; what it changes is not shown."),
+    "F209": ("app:assumptions.pensionMonthly; app:assumptions.pensionStartAge; app:assumptions.pensionRises; math:M9P", "The pension is asked, kept and said back on Plan, Goals; what it changes is not shown. The SLAM app's part is built."),
+    "F210": ("app:settings.lifeSim; math:M8A", "The Life simulator is not shown, so this event cannot be added. The math and its tests are kept."),
+    "F233": ("app:settings.lifeSim; math:M8A", "The Life simulator is not shown on Plan, Goals. The math and its tests are kept."),
+}
+OFF_MARK = "Screen part off since Dec 27 2026"
+
 AREA = {"profile": "Profile", "income": "Income", "debt": "Debt", "assets": "Assets", "protection": "Protection", "taxes": "Taxes",
         "spending": "Needs", "calendar": "Needs", "goals": "Goals", "gaps": "Assets", "backups": "Assets", "institutions": "Assets", "months": "Needs", "people": "Profile"}
 LIVES = {"profile": "Home › About you", "income": "Cash flow › Income", "debt": "Net worth › Debt", "assets": "Net worth › Assets",
@@ -144,7 +156,14 @@ def main():
         cell = ws.cell(row=r, column=col[COL])
         if fid in PARK and RELINK:
             ws.cell(row=r, column=col["Scope"], value="Parked")
-        if fid in LINKS and (not cell.value or RELINK):
+        if fid in OFF:
+            ids, what = OFF[fid]
+            cell.value = f"{ids}; notyet: {WAITS}"
+            ws.cell(row=r, column=col["Build status"], value="Built in the SLAM app" if fid == "F209" else "Not started")  # F209: the app's pension is built; the web app's is the part that waits
+            note = ws.cell(row=r, column=col["Notes / references"])
+            if OFF_MARK not in str(note.value or ""):
+                note.value = f"{OFF_MARK}: {WAITS}. {what} Before that: {note.value or ''}".strip()
+        elif fid in LINKS and (not cell.value or RELINK):
             cell.value = LINKS[fid]
             filled += 1
         for t in str(cell.value or "").split(";"):

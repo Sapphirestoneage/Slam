@@ -7,6 +7,9 @@ import * as L from '../js/math/lenses.js';
 import { pyramidOf } from '../js/lenses.js';
 import { Store, newHousehold } from '../js/records.js';
 import { metrics } from '../js/math/metrics.js';
+import { lnPriceFi } from '../js/math/lenses.js';
+import { offer } from '../js/profile.js';
+import { applyFastTrack } from '../js/fasttrack.js';
 
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url), 'utf8'));
 const NOW = new Date('2026-12-27T12:00:00Z');
@@ -224,4 +227,55 @@ test('the price tag in FI days, by hand: $10,000 off $100,000 growing 7% with no
   const B = lnPriceFi(m, 10000, { from, back: true }); assert.equal(B.later, false); assert.ok(Math.abs(B.days - Math.log(110 / 100) / Math.log(1.07) * 365.25) <= 1, String(B.days));
   assert.equal(lnPriceFi(m, 0, { from }), null); assert.equal(lnPriceFi(null, 500, { from }), null); assert.equal(lnPriceFi({ inputs: {} }, 500, { from }), null);
   const more = { ...m, investing: { monthly: 1500 } }; assert.ok(lnPriceFi(more, 10000, { from }).days < F.days, 'a plan that adds each month is moved less by the same price');
+});
+
+test('one sum with the Budget: an amount typed straight onto a Budget group reaches the pyramid, and the two totals agree', () => {
+  const s = new Store(newHousehold({ name: 'T' }));
+  s.add('bill', { name: 'Rent', amount: 1200, per: 'month', values: { draftt: 'Accommodation', category: 'Rent or mortgage' } });
+  const before = metrics(s.doc, ref, { now: NOW }), cats = before.inputs.categories.filter(c => !['Debt', 'Retirement'].includes(c.key));
+  assert.equal(pyramidOf(s.doc, before).total, 1200);
+  // type $600 a month on a group that has no lines, and $1,500 on the group whose one line is $1,200
+  const empty = cats.find(c => c.amount == null), housing = cats.find(c => c.amount === 1200);
+  s.add('spending', { amount: 600, per: 'month' }, { type: empty.key }); s.add('spending', { amount: 1500, per: 'month' }, { type: housing.key });
+  const m = metrics(s.doc, ref, { now: NOW }), P = pyramidOf(s.doc, m);
+  const budget = m.inputs.categories.filter(c => !['Debt', 'Retirement'].includes(c.key)).reduce((t, c) => t + (c.amount ?? 0), 0);
+  assert.equal(budget, 2100, 'the Budget: 1,500 + 600'); assert.equal(P.total, 2100, 'the pyramid: the same sum (1,200 of lines + 300 more on its group + 600 typed)');
+  assert.ok(P.cats.some(r => r.cat === empty.name && r.amt === 600)); assert.ok(P.cats.some(r => r.cat === housing.name && r.amt === 300));
+});
+
+test('a thing with a loan payment and no owed amount: what you own of it is not known, never "less $0 owed"', async () => {
+  const { lnPocket } = await import('../js/math/lenses.js'); const { LENS_SPECS } = await import('../js/solo/lenses.js');
+  const R = lnPocket({ payment: 1100, costs: 300, value: 240000 });
+  assert.equal(R.needOwed, true); assert.equal(R.equity, null); assert.equal(R.owed, null); assert.equal(R.cashOn, null); assert.equal(R.net, -1400);
+  const text = JSON.stringify(LENS_SPECS.pocket.answer(R));
+  assert.ok(!/owed = |less \$0 owed|you own\./.test(text), text.slice(0, 300)); assert.match(text, /Add what is still owed to see what you own of it/);
+  // paid off, said: $0 owed is an answer
+  const paid = lnPocket({ costs: 300, value: 240000, owed: 0, payment: 0 }); assert.equal(paid.equity, 240000); assert.equal(paid.needOwed, false);
+  assert.equal(lnPocket({ payment: 1100, value: 240000, owed: 150000 }).equity, 90000);
+  assert.equal(lnPocket({ brings: 50, value: 10000 }).equity, 10000, 'no loan payment: nothing owed is the plain reading');
+  const owed = LENS_SPECS.pocket.fields.find(f => f.key === 'owed'); assert.ok(owed && !owed.when, 'the box for what is owed is always on the page');
+});
+
+test('worth it, by hand: the days name what the date is worked out with, so the reader lands on the same number', async () => {
+  const { QUICK_SPECS } = await import('../js/solo/quick.js'), { crDays } = await import('../js/math/career.js');
+  const s = new Store(newHousehold({ name: 'T' }));
+  for (const [k, v] of [['takeHome', 5000], ['gut', 3500], ['invested', 150000]]) offer(s, k, v, { source: 'tool' });
+  applyFastTrack(s, { birthYear: 1991 });
+  const m = metrics(s.doc, ref, { now: NOW }), F = lnPriceFi(m, 2400, { from: NOW });
+  assert.equal(F.rate, 0.07); assert.equal(F.monthly, 1500); assert.ok(F.wait.months > 0); assert.equal(F.wait.fund, true); assert.equal(F.wait.debt, false);
+  // by hand: grow at 7% a year, a month at a time; nothing goes in while the emergency fund fills, then $1,500 a month, to $42,000 / 4%
+  const g = 1.07 ** (1 / 12), when = (b, wait) => { let n = 0, was = b; while (b < 1050000) { was = b; b = b * g + (n < wait ? 0 : 1500); n += 1; } return n - 1 + (1050000 - was) / (b - was); };
+  assert.equal(F.days, crDays(when(150000, F.wait.months), when(147600, F.wait.months)));
+  assert.equal(crDays(when(150000, 0), when(147600, 0)), 31, 'the tester\'s 31 to 32 days: the same sum with the $1,500 going in from the first month');
+  const answer = QUICK_SPECS.worthit.answer({ ready: true, direction: 'before', price: 2500, uses: 20, wage: 30, resale: 100, kept: 2400, perUse: 120, hours: 80, hoursPerUse: 4, fi: F });
+  assert.match(answer.math.join(' '), new RegExp(`grow 7% a year after inflation, a month at a time, with \\$1,500 a month going in, starting after the first ${F.wait.months} months, when what is left over goes to the emergency fund\\.`));
+  assert.match(answer.line, /\b4 hours of work a use/, 'over an hour and a half reads in hours');
+});
+
+test('stage and dreamline say whose guess it is, in the reader\'s words, and name the gap without telling anyone to close it', async () => {
+  const { LENS_SPECS } = await import('../js/solo/lenses.js'), { lnStage } = await import('../js/math/lenses.js');
+  const src = readFileSync(new URL('../js/solo/lenses.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /to be checked against|as SLAM recalls/); assert.equal(src.match(/SLAM's own guess at/g).length, 2);
+  const A = JSON.stringify(LENS_SPECS.stage.answer(lnStage({ adding: 500, taking: 0, invested: 150000, stockNow: 0.8 })));
+  assert.match(A, /The gap between the two, in dollars","less in stocks today","\$30,000/); assert.doesNotMatch(A, /To match it/);
 });

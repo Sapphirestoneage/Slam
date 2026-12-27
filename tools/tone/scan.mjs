@@ -90,12 +90,17 @@ export function blameIn(text) {
   let t = text; for (const [re] of ALLOWED) t = t.replace(re, ' ');
   return [...t.matchAll(BLAME)].map(m => m[0]);
 }
-export function scan(files = filesToScan()) {
+// Verdict labels on a person's own number (the tester's minor 15, SLAM-APP-ALL-1 sitting 3: "In the healthy range.
+// 20% or more is a strong pace."). The house rule is to describe, not judge: say the yardstick and where the number
+// sits against it. A short list of the labels that have slipped in; add to it when another one does.
+export const VERDICT = /\b(healthy range|unhealthy|strong pace|weak pace|good job|great job|well done|nice work|poor (?:score|pace|habit)s?)\b/gi;
+export const verdictIn = text => (isKey(String(text).trim()) ? [] : [...String(text).matchAll(VERDICT)].map(m => m[0]));
+export function scan(files = filesToScan(), find = blameIn) {
   const hits = [];
   for (const f of files) {
     const src = readFileSync(join(ROOT, f), 'utf8');
     const texts = f.endsWith('.html') ? textsOfHtml(src) : f.endsWith('.json') ? textsOfJson(src) : literalsOf(src);
-    for (const t of texts) { const words = blameIn(t.text); if (words.length) hits.push({ file: f, line: t.line, words, text: t.text.replace(/\s+/g, ' ').trim() }); }
+    for (const t of texts) { const words = find(t.text); if (words.length) hits.push({ file: f, line: t.line, words, text: t.text.replace(/\s+/g, ' ').trim() }); }
   }
   return hits;
 }
