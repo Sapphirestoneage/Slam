@@ -46,7 +46,7 @@ function groupsOf(p) {
 
 // Spending with no amount in any group: nothing to list, and the first group to fill in.
 /** @param {Plan} p */
-const noGroups = p => ({
+export const noGroups = p => ({
   say: spending(p).v == null ? 'Your spending is not in yet.' : 'Your spending is one total so far.',
   label: 'Split it by group',
   to: `q/${GROUPS.find(([k]) => val(p, k) == null)?.[0] ?? 'spend_home'}`,

@@ -143,7 +143,7 @@ The parts you will meet most:
 | `js/math/together.js` | A plan with other people in it: what a started file fills in, the progress line with no numbers, the copy a share link shows, and the admin's changes laid over the shipped questions. |
 | `js/math/invite.js` | A file link: the random token and its sha256, the link and the text message Eli sends, and the words on a person's status chip. |
 | `js/math/qr.js` | A QR code for a short link, made here so no link is sent to another service: bytes only, sizes 1 to 6. |
-| `js/math/life.js` | The life view: each milestone's Can and Want dates, the gap and the one change that closes it most, goals in rank order, net worth marks. |
+| `js/math/life.js` | The life view: each milestone's Can and Want dates, the gap and the one change that closes it most, the one order every screen lists the goals in, net worth marks. |
 | `js/math/gaps.js` | Things to do that come from a gap: tax nobody takes out, spending with no name on it, a move out that leaves the month short, life insurance and papers, money with no job. |
 | `js/math/goalplans.js` | Goals with a cost and a date, on both sides of work stopping. Before: a monthly amount, after what others cover and cash above the cushion. After: a spend at an age from the retirement money, and what that adds to the retirement number. A goal's price is the one at its date, in today's dollars (`rises.js`). Also a goal's three prices today: full, with the skills you have, with the skills you could learn (the map is `GOAL_SKILLS` in `rules.js`, every row a guess). |
 | `js/math/suggest.js` | The travel agent: three stops to suggest on Goals from `data/suggest.json` (each row has conditions: age, step of the path, kids, partner, renter or owner, retired), ranked by what matters to the person, each with what it would move. Every cost is a guess. |
@@ -229,7 +229,7 @@ The parts you will meet most:
 | `js/screens/start.js` | The front door. |
 | `js/screens/amount.js` | One amount: ranges to tap beside a box to type the exact number. |
 | `js/screens/ask.js` | One question per screen. `askIn` puts the same question inside a box of another screen (the map). |
-| `js/screens/life.js` | The life view in three views (Timeline, List, Steps), the taps for a Want date, and ranking the goals by dragging. |
+| `js/screens/life.js` | The life view in three views (Timeline, List, Steps) and the taps for a Want date. |
 | `js/screens/road.js` | The top layer of the map: the four sections over the nine steps in a line, with "you are here". Beside it, SPARKS and the giving switch. |
 | `js/screens/map.js` | The map on the Path tab: one layered flow chart that never leaves the page. Sections open to steps, a step to its numbers, then its details, then the question itself, each inside its box. "Recalculating" and what moved after a change, with a short list of it. |
 | `js/screens/stops.js` | The stops on the map: a goal or a saved life change as a box between two steps, a step back with the month you recover, three ways there to tap, and the plus that adds a goal or a life change in place. |
@@ -284,6 +284,7 @@ The parts you will meet most:
 | `js/screens/markets.js` | Random markets (`#/markets`): "X of 100 work" in 1,000 made-up markets, other ways to take money out, Roth conversions, required withdrawals, the one change to 90 of 100. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, before and after work stops: each with what it moves, its three prices, the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |
+| `js/screens/goalrank.js` | Rank your goals: the one place their order is changed by hand, on Goals and life under the line that says what sets it. |
 | `js/screens/rises.js` | What a goal or a spending group costs later, in one line with the pace to tap: on each goal's card and on the values plan. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. Also one row that opens: does this spending match your values. |

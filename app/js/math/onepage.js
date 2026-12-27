@@ -20,6 +20,7 @@ import { sized } from './todo.js?v=5b3d6728';
 import { unnamed, cashCovers } from './gaps.js?v=5b3d6728';
 import { afterLines } from './stopwork.js?v=5b3d6728';
 import { valuesLine } from './valuesplan.js?v=5b3d6728';
+import { rankedGoals } from './life.js?v=5b3d6728';
 import { isRetired } from './income.js?v=5b3d6728';
 import { DEBT_KINDS } from './rules.js?v=5b3d6728';
 import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap } from './fmt.js?v=5b3d6728';
@@ -347,7 +348,7 @@ export function onePage(p, now = new Date()) {
     month: month(away?.plan ?? p, !!off),
     worth: worth(p),
     health: health(p, off),
-    goals: goalPlans(p, now).map(g => ({
+    goals: rankedGoals(p, now).map(g => ({
       name: g.name.replace(/^(a|the|your) /, '').replace(/^./, c => c.toUpperCase()),
       cost: money(g.price),
       by: g.at == null ? null : g.by,

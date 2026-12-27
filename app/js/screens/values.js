@@ -5,9 +5,9 @@
 import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=5b3d6728';
 import * as store from '../store.js?v=5b3d6728';
 import { weights, nextPair, pairKey, realFloor, match, trimRate, valuesSaid } from '../math/values.js?v=5b3d6728';
-import { rankedGoals } from '../math/life.js?v=5b3d6728';
+import { noGroups } from '../math/valuesplan.js?v=5b3d6728';
+import { rankedGoals, goalsInOrder } from '../math/life.js?v=5b3d6728';
 import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=5b3d6728';
-import { everyGoal } from '../math/goalplans.js?v=5b3d6728';
 import { money, pct, cap } from '../math/fmt.js?v=5b3d6728';
 import { stay } from './rises.js?v=5b3d6728';
 
@@ -82,7 +82,7 @@ export function values(root, go) {
     v = p.values ?? {},
     w = weights(p),
     pair = nextPair(p),
-    goals = everyGoal(p),
+    goals = goalsInOrder(p),
     floor = realFloor(p);
   const set = fn => {
     store.change(pp => void fn((pp.values ??= {})), null, true, false);
@@ -148,6 +148,10 @@ export function values(root, go) {
       )
     ),
     home = btn('Back to Today', () => ((said = false), go('plan')), 'primary wide');
+  // A part with nothing to sort yet says why, with one tap to it.
+  const spent = floor.parts.filter(x => x.was > 0),
+    split = noGroups(p),
+    first = (say, label, to) => [h('p', { class: 'muted' }, say), btn(label, () => go(to), 'ghost small')];
   const ideal = v.ideal ?? [],
     flip = id => set(x => (x.ideal = ideal.includes(id) ? ideal.filter(i => i !== id) : [...ideal, id]));
   mount(
@@ -167,20 +171,19 @@ export function values(root, go) {
       part(
         1,
         'What your spending could give',
-        `${floor.parts.filter(x => x.tag).length} of ${floor.parts.filter(x => x.was > 0).length}`,
-        h('ul', { class: 'list' }, floor.parts.filter(x => x.was > 0).map(group)),
+        spent.length ? `${spent.filter(x => x.tag).length} of ${spent.length}` : 'needs your spending by group',
+        spent.length
+          ? h('ul', { class: 'list' }, spent.map(group))
+          : first(split.say, split.label, `${split.to}?from=values`),
         floorCard(p, set)
       ),
       part(
         2,
         'How firm each goal is',
-        `${goals.filter(g => v.goals?.[g.id]).length} of ${goals.length}`,
+        goals.length ? `${goals.filter(g => v.goals?.[g.id]).length} of ${goals.length}` : 'no goal yet',
         goals.length
           ? h('ul', { class: 'list' }, goals.map(goal))
-          : [
-              h('p', { class: 'muted' }, 'No goal with a cost and a date yet.'),
-              btn('Add a goal', () => go('life'), 'ghost small'),
-            ]
+          : first('No goal with a cost and a date yet.', 'Add a goal', 'life')
       ),
       part(
         3,

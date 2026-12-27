@@ -2128,6 +2128,10 @@ main.progress .amt small {
 .values .chips .pill {
   align-self: center;
 }
+/* "Skip this pair" and "Next part" side by side, with room between. */
+.values details.card > .btn {
+  margin: 8px 8px 0 0;
+}
 
 /* ==== charts.js ====
    What each numbered mark on the growth chart is. */

@@ -1,23 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
-// age. List: each with Can, Want and the gap, and where the goals are ranked. Steps: the nine steps with "you are
-// here". It opens on the view last picked. The math is js/math/life.js.
+// age. List: each with Can, Want and the gap. Steps: the nine steps with "you are here". It opens on the view last
+// picked. The math is js/math/life.js. The goals are ranked on their own card below (screens/goalrank.js).
 import { h, chip, btn, math, status, loadBeats } from '../ui.js?v=5b3d6728';
 import * as store from '../store.js?v=5b3d6728';
-import {
-  milestones,
-  lifeMarks,
-  rankedGoals,
-  rankCost,
-  noDates,
-  wantTaps,
-  VIEWS,
-  CAN_NOTE,
-} from '../math/life.js?v=5b3d6728';
+import { milestones, lifeMarks, noDates, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=5b3d6728';
 import { realLife, BUMPS } from '../math/heartbeat.js?v=5b3d6728';
 import { pathView } from '../math/today.js?v=5b3d6728';
 import { road } from './road.js?v=5b3d6728';
-import { reorder } from './jobs.js?v=5b3d6728';
 
 const setLife = (change, label) =>
   store.change(pp => {
@@ -148,34 +138,9 @@ export function lifeView(p, go, again) {
     );
     return [line, btn('Place time off on this line', () => go('sims/break'), 'ghost small')];
   };
-  // Ranking the goals: drag, or the arrows. Each move says at once what it costs the others.
-  const ranking = () => {
-    const goals = rankedGoals(p, now);
-    if (goals.length < 2) return null;
-    const cost = h('p', { class: 'muted small', role: 'status' }, 'The goal at the top gets spare money first.');
-    let order = goals.map(g => g.id);
-    const box = h('details', { class: 'card fold' }, h('summary', {}, 'Rank your goals'));
-    box.append(
-      cost,
-      reorder(
-        goals,
-        g => `${g.name[0].toUpperCase()}${g.name.slice(1)}`,
-        ids => {
-          order = ids;
-          cost.textContent = rankCost(p, ids, now) || 'No date moves with this order.';
-        },
-        () => {
-          setLife(l => (l.rank = order), 'Your goals are ranked');
-          again();
-        },
-        'Number 1 gets spare money first.'
-      )
-    );
-    return box;
-  };
   const body = {
     Timeline: timeline,
-    List: () => [ranking(), h('ul', { class: 'list' }, dated.map(item))],
+    List: () => h('ul', { class: 'list' }, dated.map(item)),
     Steps: () => [
       road(pathView(p, now), () => go('path')),
       h('ul', { class: 'list' }, list.filter(m => m.kind === 'road').map(item)),

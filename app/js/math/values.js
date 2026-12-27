@@ -146,7 +146,7 @@ export function goalLean(p, g) {
 }
 
 // What the taps changed, said when Done is tapped: [words, the screen that shows it]. order: the names of the goals
-// in their order now (math/life.js rankedGoals).
+// in their order now (math/life.js rankedGoals). A rank made by hand on Goals and life stays, and the line says so.
 /** @param {Plan} p @param {string[]} order */
 export function valuesSaid(p, order) {
   const top = topAreas(p).map(r => r.name),
@@ -157,7 +157,11 @@ export function valuesSaid(p, order) {
       'valuesplan',
     ],
     f.said && f.v != null && [`Your real floor is ${money(f.v)} a month. Money out shows it.`, 'out'],
-    order.length > 1 && [`Your goals are now in this order: ${order.join(', ')}. Goals and life shows it.`, 'life'],
+    order.length > 1 && [
+      `Your goals ${p.life?.rank?.length ? 'stay in the order you ranked' : 'are now in this order'}: ` +
+        `${order.join(', ')}. Goals and life shows it.`,
+      'life',
+    ],
   ].filter(Boolean);
 }
 // A goal's Firm or Flexible in words, for its card ("Price firm, date flexible"). '' until one is said.
@@ -169,7 +173,7 @@ export const firmSay = (p, id) => {
 // One line for Goals and life while what the person said, not a rank made by hand, sets the order of the goals.
 export const orderSay = (p, goals) =>
   goals.some(g => !(p.life?.rank ?? []).includes(g.id) && goalLean(p, g) > 0)
-    ? 'What you said matters sets the order of your goals: firm ones first. Rank your goals, below, changes it.'
+    ? 'What you said matters sets the order of your goals: firm ones first. Rank your goals, just below, changes it.'
     : '';
 
 // Where the taps stand, for the row on Today and the top of the screen.

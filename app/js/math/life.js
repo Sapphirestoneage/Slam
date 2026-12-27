@@ -4,7 +4,7 @@
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
 import { money, addMonths, monthYear, months as span } from './fmt.js?v=5b3d6728';
 import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=5b3d6728';
-import { goalPlans, wantMonths } from './goalplans.js?v=5b3d6728';
+import { goalPlans, afterGoals, wantMonths } from './goalplans.js?v=5b3d6728';
 import { forecast, worthAt } from './forecast.js?v=5b3d6728';
 import { isRetired } from './income.js?v=5b3d6728';
 import { debtPlan } from './moves.js?v=5b3d6728';
@@ -36,6 +36,10 @@ export const wantTaps = p => {
 // then what matters most to them, then the order added). The order is goalPlans' own (math/goalplans.js).
 /** @param {Plan} p */
 export const rankedGoals = (p, now = new Date()) => goalPlans(p, now).sort((a, b) => a.rank - b.rank);
+// Every goal in the one order each screen lists them in: the ranked ones, then those after work stops (paid at their
+// age from the retirement money, so they wait for no other goal).
+/** @param {Plan} p */
+export const goalsInOrder = (p, now = new Date()) => [...rankedGoals(p, now), ...afterGoals(p)];
 
 // When each milestone can happen, in months from now (null: not in view). The steps of the road that are still
 // ahead; net worth at zero (only when it is below zero now) and at $100,000; halfway to debt-free and debt-free

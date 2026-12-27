@@ -3,15 +3,7 @@
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
 import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=5b3d6728';
 import * as store from '../store.js?v=5b3d6728';
-import {
-  everyGoal,
-  goalMonths,
-  goalWhen,
-  whenChoices,
-  skillPrices,
-  GOALS,
-  TAGS,
-} from '../math/goalplans.js?v=5b3d6728';
+import { goalMonths, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=5b3d6728';
 import { suggest } from '../math/suggest.js?v=5b3d6728';
 import { goalMoves } from '../math/goalmoves.js?v=5b3d6728';
 import { firmSay, orderSay } from '../math/values.js?v=5b3d6728';
@@ -19,6 +11,8 @@ import { money, pct, cap, localDay } from '../math/fmt.js?v=5b3d6728';
 import { loadTree } from './skills.js?v=5b3d6728';
 import { statesOf } from './states.js?v=5b3d6728';
 import { riseBlock } from './rises.js?v=5b3d6728';
+import { rankGoals } from './goalrank.js?v=5b3d6728';
+import { goalsInOrder } from '../math/life.js?v=5b3d6728';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),
@@ -226,7 +220,7 @@ export function goalForm(p, done, kind = null) {
 }
 
 export function goalsCard(p, go, redraw) {
-  const list = everyGoal(p),
+  const list = goalsInOrder(p),
     dated = list.filter(g => g.side === 'before'),
     st = statesOf(p),
     // A link that names a goal (life?goal=tuition, from a deck card) lands on the open form with that goal picked.
@@ -291,7 +285,8 @@ export function goalsCard(p, go, redraw) {
     'section',
     { class: 'card' },
     h('h2', {}, list.length ? 'Your goals' : 'Something big coming up?'),
-    orderSay(p, list) && h('p', { class: 'muted small' }, orderSay(p, list)),
+    orderSay(p, dated) && h('p', { class: 'muted small' }, orderSay(p, dated)),
+    rankGoals(p, redraw),
     list.length
       ? h(
           'ul',
@@ -306,7 +301,7 @@ export function goalsCard(p, go, redraw) {
           `Together: ${money(dated.reduce((n, g) => n + g.monthly, 0))} a month. `,
           dated.every(g => g.fits)
             ? 'Every date fits.'
-            : 'That is more than what is free each month, so a date comes later. Rank them under List above.'
+            : 'That is more than what is free each month, so a date comes later. Rank your goals, above, says which goes first.'
         )
       : null,
     monthsFold(p),
