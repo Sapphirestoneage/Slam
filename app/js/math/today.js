@@ -68,7 +68,7 @@ const STATE_WORD = {
 };
 
 // Each step of the path with: have and need (when it is an amount you are filling), share (0 to 1), figure (the
-// words for it), when (a date) or age, and whenText (what the row says).
+// words for it), when (a date) or age, whenText (what the row says) and whenWhy (a line on that date, or on having none).
 /** @param {Plan} p */
 export function pathView(p, now = new Date()) {
   const steps = path(p, now),
@@ -118,6 +118,23 @@ export function pathView(p, now = new Date()) {
     coast: onItsDay(ret.coastBy, ret.coast),
     fi: ret.fi ? { have: ret.invested, need: ret.fi, age: fc?.fiAge ?? null } : {},
   };
+  // Step 6 is an amount a month. In the plan's own run what is left over goes to investing from the month the full
+  // emergency fund is in: that month is its date when the run then gets there by the age picked. Else it says why not.
+  if (fc && !gap && ret.need > ret.monthly)
+    Object.assign(
+      more.invest,
+      fc.fiAge != null && fc.fiAge <= ret.stop
+        ? {
+            when: fc.bigAt > 0 ? inMonths(fc.bigAt) : null,
+            why: state =>
+              fc.bigAt > 0
+                ? 'From then on your full emergency fund is in, and what is left over each month goes here.'
+                : state === 'next'
+                  ? 'The steps before it come first.'
+                  : null,
+          }
+        : { why: () => `What is left over each month does not get you there by ${ret.stop}.` }
+    );
   // A month that is short comes first (waits.js): the next two steps say so, and the ones behind them have no date.
   let told = 0;
   return steps.map(s => {
@@ -145,6 +162,8 @@ export function pathView(p, now = new Date()) {
       age: dated ? (x.age ?? null) : null,
       gap: first,
       waits: wait,
+      whenWhy:
+        !dated || wait || first ? null : gap && s.id !== 'cover' ? `It gets one ${gap}.` : (x.why?.(s.state) ?? null),
       whenText:
         wait ??
         first ??
@@ -183,11 +202,11 @@ export function fourNumbers(p, now = new Date()) {
   const left = leftOver(p),
     off = timeOff(p, now), // a pay that stopped this month (forecast.js)
     month = leftOver(off?.plan ?? p), // this month as it stands
-    // Where this month's money comes from, said until something is logged: savings (retired, as the plan counts on), or
-    // the pay that still comes in.
-    from = retiredDraw(p)?.ok && left.v < 0 ? `Your savings cover ${money(-left.v)} a month` : off?.say,
-    gap = gapFirst(p, now),
     safe = safeToSpend(p, now),
+    // Where this month's money comes from, said until something is logged: savings (retired, as the plan counts on), or
+    // the pay that still comes in, with why nothing from savings is free when they end before pay is back.
+    from = retiredDraw(p)?.ok && left.v < 0 ? `Your savings cover ${money(-left.v)} a month` : (safe?.why ?? off?.say),
+    gap = gapFirst(p, now),
     nw = netWorth(p),
     // A card paid in full each month is not a debt to clear. A mortgage has its own date: with no payment typed it is
     // counted as 30 years from today, which is no headline.

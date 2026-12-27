@@ -134,7 +134,8 @@ test('guesses make a range; exact numbers close it', () => {
 // $7,150 a month; $2,200 is $4,767; both are $11,917.
 test('a break for a couple stops the pay that was tapped, and both with no tap; one person has nothing to tap', async () => {
   const { CLIENTS } = await import('./clients.js'),
-    { breakWho, runSim } = await import('../js/math/sims.js'),
+    { runSim } = await import('../js/math/sims.js'),
+    { breakWho } = await import('../js/math/timeoff.js'),
     p = structuredClone(CLIENTS.find(c => c.id === 'couple-kids').plan),
     off = who => Math.round(-EFFECTS.break(p, { months: 6, back: 0, who })[0].income);
   assert.deepEqual([off('me'), off('partner'), off('both'), off(undefined)], [7150, 4767, 11917, 11917]);

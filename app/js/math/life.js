@@ -9,7 +9,7 @@ import { forecast, worthAt } from './forecast.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
 import { debtPlan } from './moves.js?v=2290ca62';
 import { pathView } from './today.js?v=2290ca62';
-import { breakMonth } from './sims.js?v=2290ca62';
+import { breakMonth } from './timeoff.js?v=2290ca62';
 import { eventCost } from './map.js?v=2290ca62';
 import { moveTax } from './homes.js?v=2290ca62';
 import { guesses } from './sharpen.js?v=2290ca62';
@@ -70,7 +70,10 @@ function cans(p, now) {
     out.push({ id: 'debtfree', label: 'All debt gone', kind: 'debt', can: plan.months });
   }
   for (const g of rankedGoals(p, now))
-    out.push({ id: g.id, label: `Money for ${g.name}: ${money(g.price)}`, kind: 'goal', can: g.at, when: g.when });
+    out.push({
+      ...{ id: g.id, label: `Money for ${g.name}: ${money(g.price)}`, note: g.priceSay },
+      ...{ kind: 'goal', can: g.at, when: g.when },
+    });
   // A line it reads has no amount yet, or the month is short: that is what each one says in place of a date.
   return out.map(o => {
     const waits = noDate(p, DATE_READS[o.id] ?? 'full', now);
@@ -186,11 +189,12 @@ export function lifeMarks(p, now = new Date()) {
         const note = `${first ? `About ${money(first)} in its first year. ` : ''}Counted in your dates.`;
         return [mark(s.id, s.title, note, at)];
       }
-      const { stays, out } = breakMonth(p, x),
-        cost = !known
+      const { pay: stops, stays, from, out } = breakMonth(p, x);
+      if (known && !stops) return [mark(s.id, s.title, 'No pay from work is coming in, so it has none to stop.', at)];
+      const cost = !known
           ? 'What it costs needs your spending and every debt.'
           : `It costs about ${money(out * x.months)}, with ` +
-            (stays > 0 ? `the ${money(stays)} a month of the other pay still coming in.` : 'no pay coming in.'),
+            (stays > 0 ? `the ${money(stays)} a month of ${from} still coming in.` : 'no pay coming in.'),
         // What it takes past cash and investments, to the nearest $100: this plan next to the same plan without it.
         without = { ...p, stretches: p.stretches.filter(o => o !== s) },
         gap = Math.round(((forecast(p, now)?.missing ?? 0) - (forecast(without, now)?.missing ?? 0)) / 100) * 100,

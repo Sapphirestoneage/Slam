@@ -373,7 +373,7 @@ export function onePage(p, now = new Date()) {
       cost: money(g.price),
       by: g.at == null ? null : g.by,
       month: g.at == null ? cap(g.undated) : g.monthly ? g.each : 'Covered',
-      fits: g.fits,
+      note: [g.priceSay, !g.fits && `Wanted by ${g.want}.`].filter(Boolean).join(' '),
     })),
     protect: net.items.map(i => ({
       label: plain(i.label),

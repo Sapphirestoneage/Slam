@@ -119,6 +119,17 @@ test('joy is the figure the joy taps already give, the same on each layer, and n
   assert.match(L.layers[0].lifeSay, /An average dollar brings you 2\.9 of 5\.$/);
 });
 
+// $3,120 in, less $3,060 of spending and $1,578 of debt minimums: $1,518 short each month. The age picked (65) is a
+// hope, not a date the plan reaches. A Sim with $1,600 a month more leaves 1,600 - 1,518 = $82, so that layer has one.
+test('short each month: a layer names no age for work to stop, and a Sim that closes the gap does', () => {
+  const p = plan('negative');
+  p.scen = [{ w: { earn: 1600 }, stretches: [] }];
+  const L = layers(p, NOW);
+  assert.equal(by(L, 'Main').say, 'Main: the age work can stop shows once your monthly gap closes. Your saved plan.');
+  assert.match(by(L, 'Sim 1').say, /^Sim 1: \$[\d,]+ at \d+, when work can stop, and /);
+  assert.match(L.how, /Those three stop work at the age Main does, so they differ only by what things cost/);
+});
+
 test('a blank balance: no layers, and the words say how many amounts it needs', () => {
   const L = layers(twoGoals(plan('blanks')), NOW);
   assert.deepEqual(L.layers, []);

@@ -60,6 +60,7 @@ export function goalMoves(p, id, now = new Date()) {
     moved = m
       ? `${one(b.fiAge)}, ${months(Math.abs(m))} ${m > 0 ? 'later' : 'sooner'}`
       : one(b.fiAge) + (!a.fiAge === !b.fiAge ? '' : ` (${one(a.fiAge)} without it)`);
+  const same = gap ? `shows ${gap}` : b.fiAge ? 'the same age' : `${one(b.fiAge)}, with or without it`;
   // The same in a few words, for the closed card: the date it moves, else the number, and always when it does not fit.
   const short = [
     g.fits === false && (gap ? `gets a date ${gap}` : 'does not fit yet'),
@@ -78,10 +79,11 @@ export function goalMoves(p, id, now = new Date()) {
     short: short.filter(Boolean).join(', '),
     say:
       g.fits === false && !dAge
-        ? `This would not fit yet: it needs ${money(g.monthly)} a month until ${g.want}. ${g.say}`
+        ? // With no amount going in yet, what it asks is the only one to name.
+          `This would not fit yet${g.at == null ? `: it needs ${money(g.monthly)} a month until ${g.want}` : ''}. ${g.say}`
         : !dAge && !dFi
           ? 'Moves nothing you can see: the age work is optional and the retirement number stay where they are.'
-          : `Work optional: ${dAge ? `${moved}${m ? ' than without it' : ''}` : 'the same age'}. ` +
+          : `Work optional: ${dAge ? `${moved}${m ? ' than without it' : ''}` : same}. ` +
             `Retirement number: ${dFi ? `${money(Math.abs(dFi))} ${more}` : 'the same'}.`,
     how:
       `The whole plan run twice, month by month. Without this goal: ${money(a.fi)}, ${one(a.fiAge)}. ` +

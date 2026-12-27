@@ -28,6 +28,7 @@ import { debtPlan } from './moves.js?v=2290ca62';
 import { EFFECTS } from './sims.js?v=2290ca62';
 import { moveOut } from './edges.js?v=2290ca62';
 import { sources, monthly, withoutExtra, isExtra, tempLeft } from './income.js?v=2290ca62';
+import { forWork } from './timeoff.js?v=2290ca62';
 import { gapFirst } from './waits.js?v=2290ca62';
 import { money, addMonths, monthYear } from './fmt.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
@@ -74,9 +75,17 @@ export function lifeChanges(p, now = new Date()) {
   // Temporary money (school money, unemployment, a gig that ends) stops the month it ends, whatever was said about
   // where it goes; unemployment stops when the next job starts, if that is sooner. Spent while it lasts, it never
   // reaches the plan.
+  const offs = out.filter(e => e.pause);
   for (const s of sources(p).filter(x => isExtra(x) && monthly(x) > 0)) {
     const end = s.goes === 'spend' ? 0 : Math.min(tempLeft(s, now), s.kind === 'unemp' ? job : Infinity);
     add(end, { months: null, income: -monthly(s) });
+    // Time off stops it too (timeoff.js): in the months where it had ended anyway it is taken off once, not twice.
+    for (const e of offs.filter(
+      x => end < x.to && forWork(s) && stopsPay([x.pause], s.who === 'partner' ? 'p_' : '')
+    )) {
+      const from = Math.max(end, e.from);
+      add(from, { months: e.to - from, income: monthly(s) });
+    }
   }
   // A goal after work stops leaves savings at its age, whether or not work has stopped by then.
   const age = val(p, 'age') ?? 0;
@@ -105,7 +114,7 @@ export const putsIn = (p, pauses = []) =>
 export function timeOff(p, now = new Date(), m = 0) {
   const on = lifeChanges(p, now).filter(e => e.pause && e.from <= m && m < e.to),
     t = takeHome(p).v;
-  if (!on.length || !t) return null;
+  if (!on.length || !t) return null; // nothing that comes in has stopped
   const months = Math.max(...on.map(e => e.to)),
     when = addMonths(now, months),
     back = monthYear(when),

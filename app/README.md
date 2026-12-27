@@ -107,7 +107,7 @@ The parts you will meet most:
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
 | `js/flow.js` | Which question comes next, and the progress bar of rounds. Road 1 (from your head) is the way in and ends at the plan; road 2 (from your papers) waits behind it and still counts as open. |
 | `js/ui.js` | The parts every screen uses: `h`, button, chip, the Menu button, the rail, the bar of the five places on a phone, toast. |
-| `js/places.js` | The five places (Today, My money, Plan, What if, Me) and which screen is in which. The bar, the menu and the rail are drawn from it. |
+| `js/places.js` | The five places (Today, My money, Plan, What if, Me) and which screen is in which. The bar, the menu and the rail are drawn from it. Also Back: to the screen a page was opened from, never into a question that already handed you back. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
 | `js/live.js` | On a live call: client mode and the bigger text, the save light and the queue of saves waiting for the connection, who else has the plan open (Supabase Realtime), the note after a new build. |
 | `js/chart.js` | One small line chart. |
@@ -148,7 +148,7 @@ The parts you will meet most:
 | `js/math/gaps.js` | Things to do that come from a gap: tax nobody takes out, spending with no name on it, a move out that leaves the month short, life insurance and papers, money with no job. |
 | `js/math/goalplans.js` | Goals with a cost and a date, on both sides of work stopping. Before: a monthly amount, after what others cover and cash above the cushion. After: a spend at an age from the retirement money, and what that adds to the retirement number. Also a goal's three prices: full, with the skills you have, with the skills you could learn (the map is `GOAL_SKILLS` in `rules.js`, every row a guess). |
 | `js/math/suggest.js` | The travel agent: three stops to suggest on Goals from `data/suggest.json` (each row has conditions: age, step of the path, kids, partner, renter or owner, retired), ranked by what matters to the person, each with what it would move. Every cost is a guess. |
-| `js/math/advice.js` | The advice translator in the app: each famous money rule of the game's list (`game/core/frameworks.js`, the one copy) read for this plan as fits you now, no longer fits (unlearn now), for later, already passed, or written for a different life, with one line of why. Who each rule was written for is `data/advice.json`. |
+| `js/math/advice.js` | The advice translator in the app: each famous money rule of the game's list (`game/core/frameworks.js`, the one copy) read for this plan as fits you now, no longer fits (unlearn now), for later, already passed, written for a different life, or needs one answer (a blank answer it reads, with the question to open), with one line of why. Who each rule was written for is `data/advice.json`. |
 | `js/math/layers.js` | "Turn it" on the growth chart: the plan as layers (Main, each Sim that holds something, and every goal and life change priced Lean, Usual and Comfortable), each the growth chart's own run on that version, with the goals by age added up for the life face and the joy figure the taps give. A plan with a blank balance has none. |
 | `js/math/spendlearn.js` | Learning to spend, for a plan within five years of work stopping or past it: who it shows for, three practice spends sized from the safe amount and held inside one guardrail step, and the meter (the share of the month's safe amount already spent, from the money log; with nothing logged it says what it needs). The cards are the deck `spend` in `data/decks.json`. |
 | `js/math/goalmoves.js` | What a goal moves: the age work is optional and the retirement number, with the goal and without it (the plan run twice). |
@@ -204,6 +204,7 @@ The parts you will meet most:
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The simulators of the What if place, with the ones of `sims-money.js`. |
 | `js/math/sims-money.js` | More simulators: which debt first, what a fee costs, student loan plans, refinancing. |
+| `js/math/timeoff.js` | Time off from work: it stops pay for work (a job, gigs, a side business) and nothing else, whose pay stops, what a month of it costs, and its simulator. What the plan looks like in such a month is `timeOff` in `forecast.js`. |
 | `js/math/coach.js` | For a coaching session: the agenda the plan suggests, a recap to send, the plan as a sheet. |
 | `js/math/book.js` | The plan as a spreadsheet: each number as a value or a live formula, for the shared .xlsx writer. |
 | `js/math/bookin.js` | The spreadsheet, out and back: the row names in the file, the copy for Google Sheets, each difference in a changed file, and bringing the ticked ones in. |
@@ -231,7 +232,7 @@ The parts you will meet most:
 | `js/screens/life.js` | The life view in three views (Timeline, List, Steps), the taps for a Want date, and ranking the goals by dragging. |
 | `js/screens/road.js` | The top layer of the map: the four sections over the nine steps in a line, with "you are here". Beside it, SPARKS and the giving switch. |
 | `js/screens/map.js` | The map on the Path tab: one layered flow chart that never leaves the page. Sections open to steps, a step to its numbers, then its details, then the question itself, each inside its box. "Recalculating" and what moved after a change, with a short list of it. |
-| `js/screens/stops.js` | The stops on the map: a goal or a saved life change as a box between two steps, a step back with the month you recover, three ways there to tap, and the plus that adds a goal or a life change in place. |
+| `js/screens/stops.js` | The stops on the map: a goal or a saved life change as a box between two steps, a step back with the month you recover, the three ways there (goals.js), and the plus that adds a goal or a life change in place. |
 | `js/screens/together.js` | A plan with other people in it: the people on the plan, the share link and its read-only page, the coach's progress list, the admin's question editor. |
 | `js/screens/invite.js` | File links: the admin's "Add a person" card (copy the link, text it, show its QR code, new link, cancel link) and the join page the link opens. |
 | `js/screens/editor.js` | The admin's question editor: wording, help, typical value, when a question shows, order by dragging, a new question, and history with Undo. |
@@ -282,7 +283,7 @@ The parts you will meet most:
 | `js/screens/later-top.js` | The top of After work stops and Random markets: what is not counted yet with the taps that fix it in place, and the ages work could stop. The age you said opens its own question here and on Goals and life: one answer, `retire_age`. The cards both pages show when the month is short or an answer is missing are here too. |
 | `js/screens/markets.js` | Random markets (`#/markets`): "X of 100 work" in 1,000 made-up markets, from the same start as After work stops. On a tap: the same from today with the years before made up too, other ways to take money out, Roth conversions, required withdrawals, the one change to 90 of 100. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
-| `js/screens/goals.js` | Goals on the plan, before and after work stops: each with what it moves, its three prices, the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |
+| `js/screens/goals.js` | Goals on the plan, before and after work stops: each with one price and the way picked, what it moves, three ways there to tap (the map shows the same row), the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. |
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |

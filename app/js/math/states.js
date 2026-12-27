@@ -9,7 +9,7 @@ import { simPlan, openSim, what } from './scen.js?v=2290ca62';
 import { five } from './five.js?v=2290ca62';
 import { debtDates } from './outlook.js?v=2290ca62';
 import { debtPlan } from './moves.js?v=2290ca62';
-import { goalPlans, afterGoals } from './goalplans.js?v=2290ca62';
+import { goalPlans, afterGoals, paidFrom } from './goalplans.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
 import { money, short, cap, monthYear, addMonths } from './fmt.js?v=2290ca62';
 import { gapFirst, noDate } from './waits.js?v=2290ca62';
@@ -117,10 +117,10 @@ const READ = {
 const goalSay = id => (s, now) => {
   const g = goalPlans(s.whole, now).find(x => x.id === id),
     later = g ? null : afterGoals(s.whole).find(x => x.id === id);
-  if (later) return `${money(later.net)} at ${later.by}, from the retirement money`;
+  if (later) return `${money(later.net)} at ${later.by}, ${paidFrom(s.whole, now)}`;
   if (!g) return null;
   if (g.at == null) return g.waits ? null : cap(g.undated);
-  return `${g.each} by ${g.by}, ${g.fits ? 'fits' : `later than ${g.want}`}`;
+  return `${g.putSay} by ${g.by}, ${g.fits ? 'fits' : `later than ${g.want}`}`;
 };
 const TAIL = {
   cushion: ' Cash is today\u2019s. The months are counted on what goes out in that month.',

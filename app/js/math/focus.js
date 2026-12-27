@@ -11,7 +11,7 @@ import { nextMoves, debtPlan, candidates } from './moves.js?v=2290ca62';
 import { thingsToDo } from './todo.js?v=2290ca62';
 import { debtDates, HEAVY_GONE } from './outlook.js?v=2290ca62';
 import { retiredDraw, incomeCovers } from './flow.js?v=2290ca62';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=2290ca62';
+import { money, num, pct, cap, monthYear, addMonths } from './fmt.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -158,12 +158,18 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
     );
   }
   const gp = goalPlan(p, now);
-  if (why === 'goal' && gp)
-    return say(
-      `${gp.name.charAt(0).toUpperCase()}${gp.name.slice(1)}: ` +
-        (gp.at == null ? money(gp.price) : `${money(gp.monthly)} a month gets you ${money(gp.price)} by ${gp.want}`) +
-        `. ${gp.say}`
-    );
+  // The goal's own monthly amount, the month it starts and its date (math/goalplans.js), as on its card and on the one-page
+  // plan. Today leads with the first sentence alone, so that one says it all.
+  if (why === 'goal' && gp) {
+    const price = money(gp.price),
+      line =
+        gp.at == null
+          ? `${price}. ${gp.say}`
+          : gp.monthly
+            ? `${off && gp.starts ? 'once pay is back, ' : ''}${gp.each} gets you ${price} by ${gp.by}. ${gp.say}`
+            : `what you have covers ${price} by ${gp.by}.`;
+    return say(`${cap(gp.name)}: ${line}`);
+  }
   if (why === 'goal')
     return say(
       nowLeft > 0

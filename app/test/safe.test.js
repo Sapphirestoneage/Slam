@@ -216,3 +216,55 @@ test('the money log: money that went out carries what it was for', () => {
   logMove(p, { amt: 100, from: 'in', to: 'chk', at: '2026-12-10', g: 'spend_food' });
   assert.equal('g' in p.flows[0], false);
 });
+
+// Six months off from Dec 2026, with no pay. $3,060 goes out: $2,170 needs, $250 bills, $640 for wants. 6 x 3,060 =
+// $18,360 is what the time off takes.
+const away = (bal, more = {}) => {
+  const p = plan();
+  Object.assign(p.a, more);
+  p.accounts[0].bal = bal;
+  p.stretches = [{ id: 's', sim: 'break', title: 'Time off', x: { who: 'me', months: 6, back: 0 }, start: '2026-12' }];
+  return p;
+};
+test('no pay, and savings carry the whole time off: the wants money is what the plan has for it', () => {
+  // $20,000 is more than $18,360, so $3,060 a month comes from savings: 0 + 3,060 - 2,170 - 250 = $640.
+  const p = away(20000),
+    f = freeToSpend(p, DEC12);
+  assert.equal(f.v, 640);
+  assert.equal(f.why, null);
+  assert.match(f.how, /^No pay comes in until Jun 2027\. \$0 came in \+ \$3,060 from your savings - \$2,170/);
+  assert.match(f.how, /Cash and investments carry it to Jun 2027\.$/);
+  assert.equal(fourNumbers(p, DEC12)[0].sub, 'No pay comes in until Jun 2027');
+});
+
+test('no pay, and savings end before pay is back: needs come first, nothing is safe to spend, and the line says why', () => {
+  // $16,200 is $2,160 short of $18,360. It is $2,700 a month, which covers the $2,420 of needs and bills with $280 over.
+  // That $280 used to be safe to spend. It stays in savings: 0 + 2,420 - 2,170 - 250 = $0.
+  const p = away(16200),
+    f = freeToSpend(p, DEC12),
+    tile = fourNumbers(p, DEC12)[0],
+    why = 'No pay comes in until Jun 2027, and what you have saved does not last until then: needs come first';
+  assert.equal(f.v, 0);
+  assert.equal(f.why, why);
+  assert.match(f.how, /The months to Jun 2027 take \$18,360 past what comes in, and you have \$16,200 in cash/);
+  assert.deepEqual([tile.value, tile.sub, tile.tone], ['$0', why, 'warn']);
+  // The wants line of the month says the same, and the needs keep their amounts. $30 on fun is $30 past it.
+  let s = safeToSpend(p, DEC12);
+  assert.equal(row(s, 'spend_fun').line, 'Fun and everything else: $0 left of $0');
+  assert.equal(row(s, 'spend_food').line, 'Food: $520 left of $520');
+  spend(p, 'spend_fun', 30);
+  s = safeToSpend(p, DEC12);
+  assert.deepEqual([s.left, s.past, row(s, 'spend_fun').over], [0, 30, 30]);
+  assert.match(row(s, 'spend_fun').route, /Nothing is set aside this month, so the \$30 comes out of your cash/);
+  // Not even the needs are covered by $5,000: still nothing, and never less than nothing.
+  assert.equal(freeToSpend(away(5000), DEC12).v, 0);
+});
+
+test('one of two pays stopped and savings end first: wants get what the other pay leaves after needs, nothing from savings', () => {
+  // The other pay is $2,500: 3,060 - 2,500 = $560 a month is missing, 6 x 560 = $3,360, and there is $1,000.
+  // 2,500 - 2,170 - 250 = $80 is left for wants. With $3,360 or more in savings it is 2,500 + 560 - 2,420 = $640.
+  const two = { couple: 'yes', p_age: 30, p_work: 'job', p_pay_every: 'month', p_pay_amt: 2500 };
+  assert.equal(freeToSpend(away(1000, two), DEC12).v, 80);
+  assert.match(freeToSpend(away(1000, two), DEC12).why, /^Only \$2,500 a month comes in until Jun 2027, and what you/);
+  assert.equal(freeToSpend(away(3360, two), DEC12).v, 640);
+});

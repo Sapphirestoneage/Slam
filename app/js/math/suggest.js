@@ -39,8 +39,8 @@ const holds = (want, have) => {
   return typeof have === 'number' ? have >= want[0] && have <= want[1] : want.includes(have);
 };
 export const fits = (row, facts) => Object.entries(row.if ?? {}).every(([k, want]) => holds(want, facts[k]));
-// The kinds of goal a plan holds once: a second home or wedding is not suggested.
-const ONCE = ['home', 'wedding', 'baby', 'car', 'school', 'tuition'];
+// The kinds of goal a plan holds once: a second home, wedding or trip is not suggested.
+const ONCE = ['home', 'wedding', 'baby', 'car', 'travel', 'school', 'tuition'];
 
 // { list, say, how }. list: at most 3 rows, each with its title, the goal it becomes and what that goal moves.
 // Rank: the mean weight of the areas a row serves, then a row that fits an ideal-life pick, then the row with the

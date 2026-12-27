@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { five, gap, partGraph, cushionCurve } from '../js/math/five.js';
+import { five, gap, partGraph, cushionCurve, soFar } from '../js/math/five.js';
 import { ratios } from '../js/math/ratios.js';
 import { waiting } from '../js/math/waits.js';
 import { settle } from '../js/math/guess.js';
@@ -44,6 +44,29 @@ test('the five fill in one answer at a time, and each says how sure it is', () =
   assert.doesNotMatch(x.future.sub, /age/, 'no age until what goes to retirement is in');
   p.a.retire_monthly = 0;
   assert.match(by(p).future.sub, /^0% there, all of it around age \d\d$/);
+});
+
+// 2,150 x 26 / 12 = $4,658 in, $3,540 out: $1,118 before debt payments. A card tapped with no amount takes that number
+// back (its payment is not known), so the line on a phone says what the numbers wait for, not only that fewer are in.
+test('the line under a question: how many numbers are in, and what the others wait for', () => {
+  const p = fresh({
+    age: 28,
+    work: 'job',
+    pay_every: 'two_weeks',
+    pay_amt: 2150,
+    spend_total: 3540,
+    accounts_done: true,
+  });
+  p.accounts = [{ id: 'k', kind: 'checking', bal: 2700 }];
+  assert.equal(soFar(p, NOW), 'Your numbers so far: 3 of 5');
+  p.debts = [{ id: 'c', kind: 'card' }];
+  p.a.debts_done = true;
+  for (const st of [{}, { owe_total: 'skip', debts_amt: 'skip' }]) {
+    p.st = st;
+    assert.equal(soFar(p, NOW), 'Your numbers so far: 1 of 5. 3 more need 1 amount');
+  }
+  p.debts = [card];
+  assert.equal(soFar(p, NOW), 'Your numbers so far: 5 of 5');
 });
 
 test('a balance not given yet is never a zero: the numbers and the ratios wait for it', () => {

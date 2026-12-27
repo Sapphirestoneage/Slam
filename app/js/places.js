@@ -89,3 +89,21 @@ export const PLACES = [
 
 // The place a screen belongs to (its id), or null for a screen outside the five (a question, the front door).
 export const placeOf = route => PLACES.find(x => x.id === route || x.lines.some(([to]) => to === route))?.id ?? null;
+
+// Back goes to the screen this one was opened from. trail: the screens on the way here, each once (arrived is called as
+// each one is drawn). A question opened from a screen hands you back to it; from then on the browser's own last page is
+// that question, so Back names the screen (asked). Today, when there is nowhere to go back to.
+const trail = [];
+export function arrived(route) {
+  const here = trail.at(-1),
+    at = trail.findIndex(x => x.route === route);
+  if (/^(q|see)\//.test(route)) return void (here && (here.asked = true));
+  if (at < 0) trail.push({ route, asked: false });
+  else trail.length = at + 1;
+}
+export function back() {
+  const from = trail.at(-2);
+  if (!trail.at(-1)?.asked && history.length > 1) return history.back();
+  if (from) from.asked = true; // the browser's own last page is now the one just left
+  location.hash = `#/${from?.route ?? 'plan'}`;
+}

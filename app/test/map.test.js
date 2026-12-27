@@ -8,8 +8,10 @@ import { CLIENTS } from './clients.js';
 import { WAYS } from '../js/math/rules.js';
 import { map, topLayer, lifeEvents, stopWays, eventCost, moved, SECTIONS } from '../js/math/map.js';
 import { goalPlans, wayOf } from '../js/math/goalplans.js';
+import { goalMoves } from '../js/math/goalmoves.js';
 import { forecast, timeline } from '../js/math/forecast.js';
 import { pathView } from '../js/math/today.js';
+import { milestones } from '../js/math/life.js';
 
 const NOW = new Date(2026, 11, 15);
 const DATA = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));
@@ -118,6 +120,50 @@ test('a step that waits for a blank balance lists each blank line as its own que
   assert.deepEqual(s.asks[0], { key: 'accounts', ask: 'The amount for Savings', answered: false, at: 'sv' });
 });
 
+// $5,000 comes in and $3,000 goes out: $2,000 is left. The full emergency fund is 30 / 5 = 6 months x $3,000 = $18,000,
+// and $5,000 of it is there: 13,000 / 2,000 = 6.5, so it is in after seven months, Jul 2027. From then on the $2,000 goes
+// to investing, far more than step 6 asks for, so that month is step 6's date too.
+test('step 6 has the date the plan starts to put enough in, here and in the Goals list, or says why it has none', () => {
+  const step = p =>
+      map(p, NOW)
+        .sections.flatMap(s => s.steps)
+        .find(s => s.id === 'invest'),
+    says = p => [step(p).numbers.find(n => n.label === 'When').value, step(p).whenWhy],
+    p = base();
+  p.a.retire_monthly = 0;
+  assert.equal(pathView(p, NOW).find(s => s.id === 'bige').whenText, 'by Jul 2027');
+  assert.ok(step(p).need > 0 && step(p).need < 2000);
+  assert.deepEqual(says(p), [
+    'by Jul 2027',
+    'From then on your full emergency fund is in, and what is left over each month goes here.',
+  ]);
+  assert.equal(milestones(p, NOW).find(m => m.id === 'invest').canText, 'Jul 2027');
+  // At 55 with $100 left a month ($4,900 goes out) and nothing invested, 65 is out of reach: no date, and why.
+  const late = base();
+  Object.assign(late.a, { age: 55, retire_monthly: 0, spend_fun: 2200 });
+  late.accounts = late.accounts.filter(a => a.kind !== 'k401');
+  assert.deepEqual(says(late), ['No date yet', 'What is left over each month does not get you there by 65.']);
+  // Short each month: every step past the next two waits for the gap, and says so.
+  const short = structuredClone(CLIENTS.find(c => c.id === 'negative').plan);
+  assert.deepEqual(says(short), ['No date yet', 'It gets one once your monthly gap closes.']);
+  // Between jobs the cash is what they live on, so what comes first is said.
+  const between = structuredClone(CLIENTS.find(c => c.id === 'between').plan);
+  assert.deepEqual(says(between), ['No date yet', 'The steps before it come first.']);
+});
+
+test('a list with a line on it is an answered question, also when nobody tapped Done there', () => {
+  const p = structuredClone(CLIENTS.find(c => c.id === 'cards').plan),
+    owe = q =>
+      map(q, NOW, DATA)
+        .sections.flatMap(s => s.steps)
+        .find(s => s.id === 'heavy')
+        .asks.find(a => a.key === 'debts').answered;
+  p.a.debts_done = false;
+  assert.ok(p.debts.length && owe(p));
+  p.debts = [];
+  assert.equal(owe(p), false);
+});
+
 test('three ways to a goal: price and date at the usual monthly amount, and the amount that keeps the date', () => {
   const p = base({ goals: [trip] }),
     w = stopWays(p, 'g1', NOW).rows;
@@ -165,6 +211,29 @@ test('three ways to a goal after work stops keep its age', () => {
     m.after.map(x => [x.id, x.side]),
     [['g2', 'after']]
   );
+});
+
+test('short each month: a stop is wanted by its date, not there by it, and a goal after work waits for the gap', () => {
+  // $3,120 in - $3,060 spending - $1,578 minimums = $1,518 short, so nothing is free for a trip wanted in two years.
+  const p = structuredClone(CLIENTS.find(c => c.id === 'negative').plan);
+  p.goals = [
+    { id: 'g1', kind: 'travel', cost: 3000, when: 'y2' },
+    { id: 'g2', kind: 'travel', cost: 20000, when: 'age:68', name: 'the long trip' },
+  ];
+  const m = map(p, NOW),
+    trip = m.sections.flatMap(s => s.steps.flatMap(x => x.before)).find(x => x.id === 'g1');
+  assert.deepEqual([trip.by, trip.say], ['wanted by Dec 2028', '$3,000: once your monthly gap closes']);
+  assert.deepEqual(
+    m.after.map(x => [x.by, x.say]),
+    [['at age 68', '$20,000 at age 68, from your retirement money, once your monthly gap closes']]
+  );
+  assert.match(goalMoves(p, 'g2', NOW).say, /^Work optional: shows once your monthly gap closes\. Retirement number: /);
+  // With $2,000 a month more the month balances, and both say when.
+  p.a.adj_in = 2000;
+  const ok = map(p, NOW),
+    then = ok.sections.flatMap(s => s.steps.flatMap(x => x.before)).find(x => x.id === 'g1');
+  assert.match(then.by, /^by [A-Z][a-z]{2} 20\d\d$/);
+  assert.equal(ok.after[0].say, '$20,000 at age 68, from your retirement money');
 });
 
 test('a life change that takes money is a step back, with the month you recover', () => {

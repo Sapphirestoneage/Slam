@@ -7,7 +7,7 @@ import { SLOTS, simPlan, what } from './scen.js?v=2290ca62';
 import { everyGoal } from './goalplans.js?v=2290ca62';
 import { WAYS } from './rules.js?v=2290ca62';
 import { joy } from './joy.js?v=2290ca62';
-import { notCounted } from './waits.js?v=2290ca62';
+import { notCounted, gapFirst } from './waits.js?v=2290ca62';
 import { money, num, cap } from './fmt.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -46,7 +46,8 @@ export function layers(p, now = new Date()) {
     const vals = ages.map((_, i) => g.plan[i] ?? null),
       life = ages.map(a => g.marks.filter(m => m.age <= a).reduce((sum, m) => sum + m.cost, 0)),
       j = joy(q),
-      goals = g.marks.map(m => `${m.n}. ${cap(m.name)}, age ${m.age}: ${money(m.cost)}`).join('. ');
+      goals = g.marks.map(m => `${m.n}. ${cap(m.name)}, age ${m.age}: ${money(m.cost)}`).join('. '),
+      gap = gapFirst(q, now); // short each month: the age is only the one they hope for, so the layer names none
     return {
       name,
       vals,
@@ -55,8 +56,10 @@ export function layers(p, now = new Date()) {
       stop: g.stop,
       joy: j.ready ? j.dollarJoy : null,
       say:
-        `${name}: ${g.retired ? '' : `${money(vals[g.stop - ages[0]])} at ${g.stop}, when work can stop, and `}` +
-        `${money(g.plan.at(-1))} at ${g.end}. ${note}.`,
+        (gap
+          ? `${name}: the age work can stop shows ${gap}. `
+          : `${name}: ${g.retired ? '' : `${money(vals[g.stop - ages[0]])} at ${g.stop}, when work can stop, and `}` +
+            `${money(g.plan.at(-1))} at ${g.end}. `) + `${note}.`,
       lifeSay:
         (goals ? `Goals: ${goals}.` : 'No goal with a cost and a date yet.') +
         (j.ready ? ` An average dollar brings you ${num(j.dollarJoy)} of 5.` : ''),
@@ -71,7 +74,8 @@ export function layers(p, now = new Date()) {
       'Each layer is the growth chart\u2019s own count on that version of the plan: Main is your saved plan, a Sim is ' +
       `Main with what you tried on, and ${WAYS.map(w => w.name).join(', ')} price every goal and life change the same ` +
       `way (${WAYS.map(w => w.share * 100).join(', ')} percent of the usual price, SLAM\u2019s own guess), once one has ` +
-      `a price. Those three stop work at the age Main does (${main.stop}), so they differ only by what things cost. ` +
+      `a price. Those three stop work at the age Main does${gapFirst(p, now) ? '' : ` (${main.stop})`}, so they differ ` +
+      'only by what things cost. ' +
       'The life face adds up what the goals cost as each is reached.',
   };
 }

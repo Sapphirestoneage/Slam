@@ -129,8 +129,8 @@
  * @property {{ wants?: Record<string, string>, rank?: string[], view?: string, ways?: Record<string, string>,
  *   real?: boolean, tags?: Record<string, string> }} [life]
  *   The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like
- *   '2028-06'), the goals in rank order, the view last picked, and the way to each stop picked on the map (by the id
- *   of a goal or a life change: 'lean', 'usual' or 'comfortable'; usual when left out);
+ *   '2028-06'), the goals in rank order, the view last picked, and the way to each stop picked on the map or on its goal
+ *   card (by the id of a goal or a life change: 'lean', 'usual' or 'comfortable'; usual when left out);
  *   real: the life line shows Real life; tags: what each goal does for the person, by goal id ('adds' or 'frees').
  * @property {Record<string, string>} [filled] What someone else entered (a coach, or a file started for the person), by
  *   question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'.

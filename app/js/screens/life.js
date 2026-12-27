@@ -125,6 +125,13 @@ export function lifeView(p, go, again) {
     store.change(pp => void (pp.stretches ??= []).push(rl.change), 'Typical bumps count in your plan');
     again();
   };
+  const uncount = () => {
+    store.change(
+      pp => void (pp.stretches = (pp.stretches ?? []).filter(s => s.id !== BUMPS)),
+      'Typical bumps no longer count in your plan'
+    );
+    again();
+  };
   const beat = b =>
     h('li', { class: `ms beat ${b.kind}` }, h('strong', {}, b.label), ' ', b.text, b.guess ? status('guess') : null);
   const readout = () =>
@@ -135,11 +142,10 @@ export function lifeView(p, go, again) {
           h('p', {}, rl.say),
           math(rl.how),
           rl.counted
-            ? h(
-                'p',
-                { class: 'muted small' },
-                'These bumps count in your plan. Take them off on the road, under the life changes.'
-              )
+            ? [
+                h('p', { class: 'muted small' }, 'These bumps count in your plan.'),
+                btn('Take them off', uncount, 'ghost small'),
+              ]
             : rl.month > 0
               ? btn(rl.ask, count, 'ghost small')
               : null

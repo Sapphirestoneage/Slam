@@ -7,7 +7,7 @@
 import { RULES, WAYS } from './rules.js?v=2290ca62';
 import { pathView, allDone } from './today.js?v=2290ca62';
 import { forecast, monthsUntil, thisMonth } from './forecast.js?v=2290ca62';
-import { everyGoal, wayOf } from './goalplans.js?v=2290ca62';
+import { everyGoal, wayOf, paidFrom } from './goalplans.js?v=2290ca62';
 import { leftOver, bigE, littleE, val } from './picture.js?v=2290ca62';
 import { retirement } from './retire.js?v=2290ca62';
 import { EFFECTS } from './sims.js?v=2290ca62';
@@ -79,18 +79,19 @@ function monthsOf(p, s, now) {
   return s.when ? until(s.when, now) : s.age != null && age != null ? Math.round((s.age - age) * 12) : null;
 }
 
-// One goal as a stop on the map.
-const stopOf = g => ({
+// One goal as a stop on the map. by: the month its money is in place, or the date it is wanted while it has none.
+const stopOf = (p, now) => g => ({
   id: g.id,
   kind: 'stop',
   name: cap(g.name),
   m: g.side === 'after' ? null : g.at,
-  by: g.by,
+  by: `${g.side === 'after' ? 'at' : g.at == null ? 'wanted by' : 'by'} ${g.by}`,
   side: g.side,
   tag: g.tag,
+  priceSay: g.priceSay,
   say:
     g.side === 'after'
-      ? `${money(g.price - g.help)} from your retirement money at ${g.by}`
+      ? `${money(g.price - g.help)} at ${g.by}, ${paidFrom(p, now)}`
       : g.at == null
         ? `${money(g.price)}: ${g.undated}`
         : `${money(g.price)} by ${g.by}: ${g.each}`,
@@ -186,7 +187,7 @@ export function map(p, now = new Date(), data = null) {
     cur = view.find(s => s.state === 'now') ?? view.find(s => s.state === 'unknown') ?? null,
     every = data ? [1, ...laterLevels(data)].flatMap(l => asked(p, data, l)) : [],
     goals = everyGoal(p, now),
-    between = [...goals.filter(g => g.side === 'before').map(stopOf), ...lifeEvents(p, now)].sort(
+    between = [...goals.filter(g => g.side === 'before').map(stopOf(p, now)), ...lifeEvents(p, now)].sort(
       (a, b) => (a.m ?? Infinity) - (b.m ?? Infinity)
     );
   // The four last steps share one sum: worked out once, when first asked for.
@@ -198,7 +199,8 @@ export function map(p, now = new Date(), data = null) {
       asks = (data?.feeds?.[s.id] ?? [])
         .map(key => every.find(x => x.key === key))
         .filter(Boolean)
-        .map(x => ({ key: x.key, ask: x.ask, answered: answered(x, p), at: null }));
+        // A list with a line on it has an answer, also when nobody tapped "Done" there.
+        .map(x => ({ key: x.key, ask: x.ask, answered: answered(x, p) || !!p[x.q?.list ?? x.key]?.length, at: null }));
     // A step that waits for a blank balance: each blank line is a question of its own, opened on that line. The step
     // you are on waits too when its number is not known because a line it reads is blank (state "unknown").
     const waiting = s.waits || (lit === 'here' && s.state === 'unknown'),
@@ -240,7 +242,7 @@ export function map(p, now = new Date(), data = null) {
       ? `You are on step ${view.indexOf(cur) + 1} of ${view.length}: ${cur.said ?? cur.act}.`
       : allDone(p, now),
     // Goals after work stops come after the last step: the retirement money pays them.
-    after: goals.filter(g => g.side === 'after').map(stopOf),
+    after: goals.filter(g => g.side === 'after').map(stopOf(p, now)),
   };
 }
 
@@ -268,7 +270,7 @@ export function stopWays(p, id, now = new Date()) {
         const o = at(w.id),
           price = o.price;
         if (g.side === 'after')
-          return row(w, { price, by: g.by, say: `${money(price)} at ${g.by}, from your retirement money.` });
+          return row(w, { price, by: g.by, say: `${money(price)} at ${g.by}, ${paidFrom(p, now)}.` });
         if (o.at == null) return row(w, { price, m: null, by: cap(o.undated), say: `${money(price)}: ${o.undated}.` });
         const need = Math.max(0, price - o.help - o.mine),
           monthly = o.put,
