@@ -32,6 +32,7 @@ import { CHOICES } from './scen.js?v=0da269b2';
 import { HABITS } from './habits.js?v=0da269b2';
 import { wrapped } from './daily.js?v=0da269b2';
 import { twoLines, HEALTH_NUMS } from './after.js?v=0da269b2';
+import { incomeCovers } from './flow.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -84,10 +85,13 @@ export const CALCS = {
   wrapped, // the year in review (daily.js)
   // Lean to Fat: the sizes of life work could become optional at (later.js works them out).
   fats(p, now) {
-    const k = kinds(p, {}, now);
+    const k = kinds(p, {}, now),
+      cover = incomeCovers(p),
+      draw = pct1(drawOf(p));
+    if (cover) return { state: 'covered', say: cover.say, draw };
     if (!k) return { state: 'none' };
-    const rows = k.map(x => [x.name, `${money(x.number)}, ${x.age ? `about age ${x.age}` : 'not in view yet'}`]);
-    return { state: 'ok', rows, low: money(k[0].number), high: money(k.at(-1).number), draw: pct1(drawOf(p)) };
+    const rows = k.map(x => [x.name, `${x.show}, ${x.age ? `about age ${x.age}` : 'not in view yet'}`]);
+    return { state: 'ok', rows, low: k[0].show, high: k.at(-1).show, draw };
   },
   // Two plans from the same numbers: the one that costs the least, and the one that keeps what brings joy.
   twoPlans(p, now) {

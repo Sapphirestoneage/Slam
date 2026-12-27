@@ -17,7 +17,8 @@ import {
   savingsRate,
   business,
 } from './picture.js?v=0da269b2';
-import { sources, sourceName, monthly } from './income.js?v=0da269b2';
+import { sources, sourceName, monthly, isRetired } from './income.js?v=0da269b2';
+import { drawTile } from './retired.js?v=0da269b2';
 import { fill, fillSay, TOTAL } from './guess.js?v=0da269b2';
 import { GROUPS } from './actual.js?v=0da269b2';
 import { nameIn } from './flow.js?v=0da269b2';
@@ -118,7 +119,9 @@ export function have(p) {
 
 // "Work optional" is one answer on every screen: the age the plan followed gets there (reveal, one-page plan, five
 // numbers, road, key dates). Today's pace is a second row with its own name, shown when it is another age.
-const workOptional = (ret, nc) => {
+// Already retired, the row is what comes out of savings instead (retired.js).
+const workOptional = (p, ret, nc) => {
+  if (isRetired(p)) return [drawTile(p)];
   if (!ret?.how) return [];
   if (nc.needs('fi')) return [{ label: 'Work optional', value: nc.needs('fi'), how: `${nc.say}.` }];
   const age = x => (x == null ? 'Not yet' : `Age ${Math.round(x)}`),
@@ -159,6 +162,6 @@ export function allMath(p) {
     tax
       ? { label: 'Taxes a year', value: `${money(tax.total)}, ${pct(tax.effective)} of your pay`, how: tax.how }
       : null,
-    ...workOptional(ret, nc),
+    ...workOptional(p, ret, nc),
   ].filter(Boolean);
 }

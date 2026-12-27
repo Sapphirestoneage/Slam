@@ -12,6 +12,8 @@ import { thingsToDo } from './todo.js?v=0da269b2';
 import { fourNumbers } from './today.js?v=0da269b2';
 import { keyDates, pickedSay } from './outlook.js?v=0da269b2';
 import { labelOf } from './flow.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
+import { drawTile } from './retired.js?v=0da269b2';
 import { money, monthYear, addMonths } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -131,6 +133,7 @@ export function netWorthPath(p, now = new Date(), years = [0, 5, 10, 20]) {
 export function sideBySide(p, q, now = new Date()) {
   const fiWords = x => {
       const fc = forecast(x, now);
+      if (isRetired(x)) return drawTile(x)?.value ?? 'Not yet';
       return fc?.fiAt == null
         ? 'Not in view yet'
         : `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.round(fc.fiAge)})`; // rounded, as on every screen
@@ -140,7 +143,10 @@ export function sideBySide(p, q, now = new Date()) {
     a = netWorthPath(p, now),
     b = netWorthPath(q, now);
   return [
-    { label: 'Work optional, following your plan', real: fiWords(p), what: fiWords(q) },
+    {
+      label: isRetired(p) ? 'Taken from savings each year' : 'Work optional, following your plan',
+      ...{ real: fiWords(p), what: fiWords(q) },
+    },
     { label: 'To stop at the age you picked', real: picked(p), what: picked(q) },
     { label: 'Left each month', real: say(surplus(p)), what: say(surplus(q)) },
     ...(a && b

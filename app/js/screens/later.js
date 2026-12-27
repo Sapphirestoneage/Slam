@@ -20,6 +20,7 @@ import {
 import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=0da269b2';
 import { CLAIMS, SCENES } from '../math/social.js?v=0da269b2';
 import { WITHDRAWALS } from '../math/outlook.js?v=0da269b2';
+import { incomeCovers } from '../math/flow.js?v=0da269b2';
 import { RULES } from '../math/rules.js?v=0da269b2';
 import { short, money, pct } from '../math/fmt.js?v=0da269b2';
 
@@ -275,7 +276,10 @@ function claimCard(rows, on) {
 }
 
 // The kinds of FI, smallest number first, each with the age the plan reaches it. Fat FI is theirs to set.
+// Retired, with a month that comes in covered: there is no number to reach, so the card says what savings are for.
 function kindsCard(p, x, now) {
+  const cover = incomeCovers(p);
+  if (cover) return h('section', { class: 'card' }, h('h2', {}, 'What your savings are for'), h('p', {}, cover.say));
   const box = h('section', { class: 'card' });
   const draw = () => {
     const list = kinds(p, { part: x.part || 1000, fat: x.fat, covered: !!x.partCover }, now);
@@ -289,7 +293,7 @@ function kindsCard(p, x, now) {
           h(
             'li',
             {},
-            h('div', {}, h('strong', {}, terms(k.name), `: ${money(k.number)}`), h('small', {}, k.note)),
+            h('div', {}, h('strong', {}, terms(k.name), `: ${k.show}`), h('small', {}, k.note)),
             h('span', { class: 'r' }, k.age == null ? 'Not in view yet' : `Age ${k.age}`)
           )
         )

@@ -7,7 +7,7 @@ import { outlook, debtDates } from './outlook.js?v=0da269b2';
 import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=0da269b2';
 import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=0da269b2';
 import { notCounted, gapFirst } from './waits.js?v=0da269b2';
-import { ladder, retiredDraw } from './flow.js?v=0da269b2';
+import { ladder, retiredDraw, incomeCovers } from './flow.js?v=0da269b2';
 import { safeToSpend, nextGoal } from './safe.js?v=0da269b2';
 import { addMonths, monthYear, money, pct } from './fmt.js?v=0da269b2';
 import { candidates, debtPlan } from './moves.js?v=0da269b2';
@@ -37,7 +37,8 @@ export function standing(p, now = new Date()) {
     cur = currentStep(steps),
     at = cur ? steps.indexOf(cur) + 1 : steps.length,
     before = (cur ? steps.slice(0, at - 1) : steps).filter(s => s.state === 'done').pop();
-  const line = before ? HAVE[before.id] : cur ? firstLine(p, cur, now) : HAVE.fi;
+  const line =
+    (before?.id === 'fi' && incomeCovers(p)?.line) || (before ? HAVE[before.id] : cur ? firstLine(p, cur, now) : HAVE.fi);
   return { steps, cur, at, of: steps.length, line, next: cur ? cur.act : 'Every step is done' };
 }
 

@@ -8,7 +8,7 @@ import * as store from '../store.js?v=0da269b2';
 import { road, besideRoad, stepName } from './road.js?v=0da269b2';
 import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=0da269b2';
 import { returnOf, drawOf } from '../math/retire.js?v=0da269b2';
-import { pathView } from '../math/today.js?v=0da269b2';
+import { pathView, standing } from '../math/today.js?v=0da269b2';
 import { nextMoves } from '../math/moves.js?v=0da269b2';
 import { safety } from '../math/outlook.js?v=0da269b2';
 import { sharpenCard } from './outlook.js?v=0da269b2';
@@ -124,7 +124,7 @@ export function pathScreen(root, data, go) {
           { class: 'muted' },
           cur
             ? `Nine steps, in order. You are on step ${steps.indexOf(cur) + 1}. Tap any step to open it.`
-            : 'Every step is done. Work is a choice.'
+            : `Every step is done. ${standing(p, now).line}`
         )
       ),
       road(steps, (s, i) => {

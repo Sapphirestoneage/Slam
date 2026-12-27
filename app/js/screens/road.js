@@ -68,8 +68,8 @@ export function besideRoad(p, go, again) {
     { class: 'beside' },
     card(
       `SPARKS: go all in on your thing${b.sparks.open ? '' : ' (not open yet)'}`,
-      b.sparks.open ? `${b.sparks.line} ${b.sparks.check}.` : b.sparks.line,
-      !b.sparks.open
+      b.sparks.open && b.sparks.check ? `${b.sparks.line} ${b.sparks.check}.` : b.sparks.line,
+      !b.sparks.open || !b.sparks.check
         ? null
         : b.sparks.topped
           ? h('span', { class: 'pill exact' }, 'Topped up')

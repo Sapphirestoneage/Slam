@@ -8,7 +8,7 @@ import { notCounted } from './waits.js?v=0da269b2';
 import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=0da269b2';
 import { goalPlans } from './goalplans.js?v=0da269b2';
 import { retirement, returnOf, drawOf } from './retire.js?v=0da269b2';
-import { retiredDraw } from './flow.js?v=0da269b2';
+import { retiredDraw, incomeCovers } from './flow.js?v=0da269b2';
 import { forecast, timeOff } from './forecast.js?v=0da269b2';
 import { keyDates, debtDates, safety } from './outlook.js?v=0da269b2';
 import { ratios } from './ratios.js?v=0da269b2';
@@ -85,11 +85,13 @@ function bottomLine(p, now) {
     return `${money(t)} a month comes in. ${nc.say}, so what is left and the dates wait for them.`;
   if (left == null) return 'Add what comes in and what goes out, and this page fills in.';
   if (isRetired(p)) {
-    const d = retiredDraw(p);
-    return d && d.gap > 0
+    const d = retiredDraw(p),
+      cover = incomeCovers(p);
+    return !cover
       ? `${money(t)} a month comes in and ${money(t - left)} goes out. The other ${money(d.gap)} comes from savings: ` +
           `${pct(d.share, 1)} of what is invested a year, ${d.ok ? 'inside' : 'above'} the ${pct(drawOf(p))} this plan is built on.`
-      : `${money(t)} a month comes in, and it covers the ${money(t - left)} that goes out. Savings can stay where they are.`;
+      : `${money(t)} a month comes in, and it covers the ${money(t - left)} that goes out` +
+          `${Math.round(left) > 0 ? `, with ${money(left)} left over` : ''}. ${cover.use}`.trim();
   }
   if (off)
     out.push(
@@ -301,8 +303,8 @@ export function onePage(p, now = new Date()) {
       draw
         ? {
             label: 'Taken from savings',
-            value: Number.isFinite(draw.share) ? pct(draw.share, 1) : UNKNOWN,
-            sub: 'a year, of what is invested',
+            value: !draw.gap ? 'Nothing' : Number.isFinite(draw.share) ? pct(draw.share, 1) : UNKNOWN,
+            sub: draw.gap ? 'a year, of what is invested' : 'What comes in covers it',
           }
         : {
             label: 'Savings rate',

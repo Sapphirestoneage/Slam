@@ -14,6 +14,7 @@ import {
   littleE,
   bigE,
   bucket,
+  blankAccounts,
   MONTHS_TO_JOB,
 } from './picture.js?v=0da269b2';
 import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=0da269b2';
@@ -105,6 +106,24 @@ export function retiredDraw(p) {
     gap = Math.max(0, -left),
     share = invested > 0 ? (gap * 12) / invested : gap ? Infinity : 0;
   return { gap, invested, share, ok: share <= (p.assume?.withdrawal ?? RULES.withdrawal) };
+}
+
+// Retired, and what comes in covers what goes out: nothing has to come out of savings, so there is no amount to reach
+// and no age to wait for. One answer for every screen that shows the retirement number: what is left over, and what
+// the savings are then for, as a planner puts it (health and care, a surprise, gifts, what is left to others).
+/** @param {Plan} p */
+export function incomeCovers(p) {
+  const d = retiredDraw(p),
+    left = leftOver(p).v;
+  if (!d || left < 0) return null;
+  const line = `What comes in covers what goes out${Math.round(left) > 0 ? `, with ${money(left)} a month left over` : ''}.`,
+    // An account with no amount yet: the savings are named, never as a total that leaves one out.
+    kept = blankAccounts(p).length ? 'Your savings are' : d.invested > 0 ? `The ${money(d.invested)} you have invested is` : '',
+    use = kept
+      ? `${kept} there for what a monthly income does not cover: health and care later on, a surprise, gifts, and ` +
+        'what you leave to others.'
+      : '';
+  return { left, line, use, say: `${line} ${use}`.trim() };
 }
 
 // The one cash ladder: usable cash is split once, by where it sits. Cash in the hub fills the hub buffer. Cash in

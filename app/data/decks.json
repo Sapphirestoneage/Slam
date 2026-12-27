@@ -757,6 +757,7 @@
           "calc": "fats",
           "lines": {
             "none": "This needs your age and your spending.",
+            "covered": "{say}",
             "ok": "Work can become optional at more than one size of life: from {low} to {high}."
           },
           "how": "Each number is a year of that spending / {draw}.",
@@ -1289,6 +1290,7 @@
           "calc": "fats",
           "lines": {
             "none": "This needs your age and your spending.",
+            "covered": "{say}",
             "ok": "Work can become optional at more than one size of life: from {low} to {high}."
           },
           "how": "Each number is a year of that spending / {draw}.",

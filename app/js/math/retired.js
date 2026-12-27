@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Already retired: the numbers that say whether the money lasts, in place of the ones about saving up. Pure.
 import { isRetired } from './income.js?v=0da269b2';
-import { retiredDraw } from './flow.js?v=0da269b2';
+import { retiredDraw, incomeCovers } from './flow.js?v=0da269b2';
 import { row } from './ratios.js?v=0da269b2';
 import { RULES } from './rules.js?v=0da269b2';
 import { money, pct } from './fmt.js?v=0da269b2';
@@ -12,9 +12,12 @@ import { money, pct } from './fmt.js?v=0da269b2';
 export function drawTile(p) {
   const d = isRetired(p) ? retiredDraw(p) : null;
   if (!d || !Number.isFinite(d.share)) return null;
-  const most = p.assume?.withdrawal ?? RULES.withdrawal;
+  const most = p.assume?.withdrawal ?? RULES.withdrawal,
+    label = 'Taken from savings each year',
+    cover = incomeCovers(p);
+  if (cover) return { label, value: 'Nothing', sub: 'What comes in covers it', how: cover.say };
   return {
-    label: 'Taken from savings each year',
+    label,
     value: pct(d.share, 1),
     sub: `${d.ok ? 'Inside' : 'Above'} the ${pct(most, 1)} your plan is built on`,
     how: `${money(d.gap)} a month from savings x 12 / ${money(d.invested)} invested = ${pct(d.share, 1)}.`,
@@ -27,17 +30,18 @@ export function drawTile(p) {
 export function retiredRows(p, rows) {
   const d = retiredDraw(p),
     most = p.assume?.withdrawal ?? RULES.withdrawal,
+    cover = incomeCovers(p),
     v = d && Number.isFinite(d.share) ? d.share : null;
   return [
     row(
       'draw',
       'Taken from savings each year',
       v,
-      pct(v, 1),
+      cover ? 'Nothing' : pct(v, 1),
       v <= most,
       `${pct(most, 1)} or less`,
       'The 4% rule (Trinity Study)',
-      d ? `${money(d.gap)} a month from savings x 12 / ${money(d.invested)} invested.` : '',
+      cover?.say ?? (d ? `${money(d.gap)} a month from savings x 12 / ${money(d.invested)} invested.` : ''),
       most
     ),
     ...rows.filter(r => ['cushion', 'debt', 'd2a', 'util', 'cashcards'].includes(r.id)),

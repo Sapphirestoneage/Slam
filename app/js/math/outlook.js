@@ -19,7 +19,7 @@ import {
 } from './picture.js?v=0da269b2';
 import { retirement, returnOf, drawOf } from './retire.js?v=0da269b2';
 import { debtPlan } from './moves.js?v=0da269b2';
-import { ladder, nameIn } from './flow.js?v=0da269b2';
+import { ladder, nameIn, incomeCovers } from './flow.js?v=0da269b2';
 import { forecast } from './forecast.js?v=0da269b2';
 import { taxes } from './tax.js?v=0da269b2';
 import { isRetired } from './income.js?v=0da269b2';
@@ -113,19 +113,22 @@ export function growth(p, now = new Date()) {
     vals.push(Math.round(b));
     for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly;
   }
-  const fc = forecast(p, now);
+  const fc = forecast(p, now),
+    cover = incomeCovers(p); // nothing to reach: no line to cross, and no age
   const how =
     `Starts with ${money(ret.invested)} invested. Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds ` +
     `what is left over once each step before investing is done. Both grow ${pct(returnOf(p))} a year after inflation. ` +
-    `The FI line is ${money(fc.fi)}: a year of everyday spending after work stops divided by ${pct(drawOf(p))}, plus ` +
-    `${money(ret.fiHealth)} for health and insurance.`;
+    (cover?.say ??
+      `The FI line is ${money(fc.fi)}: a year of everyday spending after work stops divided by ${pct(drawOf(p))}, plus ` +
+        `${money(ret.fiHealth)} for health and insurance.`);
   return {
     ages,
     vals,
     plan: ages.map((_, i) => fc.vals[i] ?? null),
-    fi: fc.fi,
-    fiAge: ret.fiAge,
-    planAge: fc.fiAge,
+    fi: cover ? null : fc.fi,
+    fiAge: cover ? null : ret.fiAge,
+    planAge: cover ? null : fc.fiAge,
+    say: cover?.say ?? null,
     how,
   };
 }
@@ -193,6 +196,7 @@ export function outlook(p, now = new Date()) {
     debtFree: dd.all,
     onTrack: ret.onTrack,
     heavyFree: dd.heavy,
+    retired: isRetired(p), // work has stopped: no age to compare
   };
 }
 

@@ -6,8 +6,18 @@ import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
 import { settle, shareSay } from '../js/math/guess.js';
 import { minimums, leftOver, realDebts, isHeavy, minimumOf, rateOf } from '../js/math/picture.js';
-import { path } from '../js/math/path.js';
+import { path, currentStep, beside } from '../js/math/path.js';
 import { candidates } from '../js/math/moves.js';
+import * as FL from '../js/math/flow.js';
+import { focus } from '../js/math/focus.js';
+import { pathView, standing, fourNumbers } from '../js/math/today.js';
+import { growth } from '../js/math/outlook.js';
+import { allMath } from '../js/math/stuff.js';
+import { ratios } from '../js/math/ratios.js';
+import { onePage } from '../js/math/onepage.js';
+import { five } from '../js/math/five.js';
+import { CALCS } from '../js/math/depth.js';
+import { agenda, recap, sheet } from '../js/math/coach.js';
 
 const NOW = new Date(2026, 11, 27, 12),
   who = id => structuredClone(CLIENTS.find(c => c.id === id).plan),
@@ -126,4 +136,65 @@ test('1: the parts always add up, and the lines with a balance come off first', 
     [['mortgage', 3000]]
   );
   assert.deepEqual(heavy(p), []);
+});
+
+// 2. Retired, and what comes in covers what goes out. By hand: 5,550 comes in, 4,500 goes out, nothing is owed, so
+// 1,050 is left; 810,000 is invested and none of it is needed for a month of spending.
+test('2: income covers a retired couple: every screen says so, and the last step is done', () => {
+  const p = who('retired-couple'),
+    say = 'What comes in covers what goes out, with $1,050 a month left over.',
+    use = /\$810,000 .*health and care.*surprise.*gifts.*leave/,
+    c = FL.incomeCovers(p);
+  assert.deepEqual([c.left, c.line], [1050, say]);
+  assert.match(c.use, use);
+  // Today, for each reason that asks about it, and the line of the last step done.
+  for (const why of ['work', 'okay']) {
+    assert.equal(focus(p, NOW, why).head, say);
+    assert.match(focus(p, NOW, why).more, use);
+  }
+  assert.equal(standing(p, NOW).line, say);
+  // The road: the last step is done, in words with no amount, and no step names $0 or an amount to save up.
+  const fi = path(p).at(-1);
+  assert.deepEqual([fi.state, fi.act], ['done', 'Reach FI: what comes in covers what goes out']);
+  assert.match(fi.get, use);
+  assert.equal(currentStep(path(p)), null);
+  assert.deepEqual([beside(p, NOW).sparks.open, beside(p, NOW).sparks.check], [true, null]);
+  assert.ok(!pathView(p, NOW).some(x => /\$0|\$15,000/.test(`${x.act} ${x.figure}`)));
+  // The tile, the measures, the five numbers, Show the math, the one-page plan, the chart, the sizes of life.
+  const tile = fourNumbers(p, NOW).at(-1);
+  assert.deepEqual([tile.label, tile.value, tile.sub], ['Taken from savings each year', 'Nothing', 'What comes in covers it']);
+  const draw = ratios(p).find(r => r.id === 'draw');
+  assert.deepEqual([draw.show, draw.ok], ['Nothing', true]);
+  assert.match(draw.how, use);
+  assert.equal(five(p, NOW).find(x => x.id === 'future').value, 'Nothing');
+  assert.ok(!allMath(p).some(x => x.label === 'Work optional'));
+  assert.match(allMath(p).at(-1).how, use);
+  const one = onePage(p, NOW);
+  assert.match(one.line, /\$5,550 .* covers the \$4,500 that goes out, with \$1,050 left over\./);
+  assert.match(one.line, use);
+  assert.equal(one.top.find(x => x.label === 'Taken from savings').value, 'Nothing');
+  const g = growth(p, NOW);
+  assert.deepEqual([g.fi, g.fiAge, g.planAge], [null, null, null]);
+  assert.match(g.say, use);
+  assert.match(g.how, use);
+  assert.deepEqual(CALCS.fats(p, NOW).state, 'covered');
+  // A coach reads the same: no age to reach.
+  const data = { questions: [], rounds: [] };
+  assert.ok(!agenda(p, data, NOW).some(x => x.id === 'fi'));
+  assert.ok(!/Work optional/.test(recap(p, {}, NOW)));
+});
+test('2: savings that cover the rest, or do not, are said as a share; a blank or a working plan is not "covered"', () => {
+  // 78, 2,100 in, 2,500 out: 400 a month from 260,000 is 1.8% a year.
+  const p = who('retired');
+  assert.equal(FL.incomeCovers(p), null);
+  assert.match(focus(p, NOW, 'work').line, /^Your savings cover the \$400 a month that income does not\. That is 1\.8%/);
+  // The same with 6,000 going out: 3,900 x 12 / 260,000 = 18% a year.
+  p.a.spend_fun = (p.a.spend_fun ?? 0) + 3500;
+  assert.match(focus(p, NOW, 'work').line, /\$3,900 a month comes out of savings: 18\.0% of them a year, above the 4\.0%/);
+  assert.equal(FL.incomeCovers(who('blanks')), null);
+  assert.equal(FL.incomeCovers(who('high-income')), null);
+  // Exactly even is covered too, with nothing left over to name.
+  const q = who('retired-couple');
+  q.a.spend_fun += 1050;
+  assert.equal(FL.incomeCovers(q).line, 'What comes in covers what goes out.');
 });

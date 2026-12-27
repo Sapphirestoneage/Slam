@@ -4,14 +4,15 @@
 import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=0da269b2';
 import { notCounted } from './waits.js?v=0da269b2';
 import { goalPlan } from './goalplans.js?v=0da269b2';
-import { retirement, paceLine } from './retire.js?v=0da269b2';
+import { retirement, paceLine, drawOf } from './retire.js?v=0da269b2';
 import { forecast, timeOff } from './forecast.js?v=0da269b2';
 import { path, currentStep } from './path.js?v=0da269b2';
 import { nextMoves, debtPlan, candidates } from './moves.js?v=0da269b2';
 import { thingsToDo } from './todo.js?v=0da269b2';
 import { debtDates, HEAVY_GONE } from './outlook.js?v=0da269b2';
-import { retiredDraw } from './flow.js?v=0da269b2';
+import { retiredDraw, incomeCovers } from './flow.js?v=0da269b2';
 import { money, num, pct, monthYear, addMonths } from './fmt.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -132,12 +133,15 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
         (be.v != null ? ` Your full emergency fund is ${num(be.monthsOf)} months, ${money(be.v)}.` : '')
     );
   }
-  if (why === 'work') {
+  // Already retired: the answer is what covers the month (the end of this function), not an age to get to.
+  if (why === 'work' && !isRetired(p)) {
     const ret = retirement(p, now),
       fc = forecast(p, now);
     if (nc.n) return say(`The age work becomes optional ${nc.needs('fi')}: ${nc.say}.${next}`);
     return say(
-      fc?.fiAge
+      fc?.fi === 0
+        ? `Money that comes for life covers what goes out, so work is a choice now.${next}`
+        : fc?.fiAge
         ? `Follow your plan and work becomes optional around age ${Math.round(fc.fiAge)}, at ${money(fc.fi)} invested.` +
             paceLine(ret, fc.fiAge) +
             next
@@ -172,12 +176,17 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
         : `Nothing urgent. Your path below shows what's next.`
     );
   const rd = retiredDraw(p),
+    cover = incomeCovers(p),
     off = timeOff(p, now);
   if (off) return say(`${off.say}.${next}`);
-  if (rd?.ok && left < 0)
+  if (cover) return say(`${cover.say}${next}`);
+  if (rd && Number.isFinite(rd.share))
     return say(
-      `Your savings cover the ${money(-left)} a month that income does not. That is ${pct(rd.share, 1)} of them ` +
-        `a year, inside the share that lasts.${next}`
+      rd.ok
+        ? `Your savings cover the ${money(-left)} a month that income does not. That is ${pct(rd.share, 1)} of them ` +
+            `a year, inside the share that lasts.${next}`
+        : `${money(-left)} a month comes out of savings: ${pct(rd.share, 1)} of them a year, above the ` +
+            `${pct(drawOf(p), 1)} your plan is built on.${next}`
     );
   return say(left != null ? `You keep ${money(left)} a month.${next}` : next.trim());
 }

@@ -10,6 +10,7 @@ import { retirement } from './retire.js?v=0da269b2';
 import { trueWage } from './joy.js?v=0da269b2';
 import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=0da269b2';
 import { totals } from './waits.js?v=0da269b2';
+import { incomeCovers } from './flow.js?v=0da269b2';
 import { CALCS, familyHelp } from './depth.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -36,7 +37,7 @@ export function numbers(p) {
     minimums: money(minimums(p).v),
     wage: money(trueWage(p)?.real),
     fi: money(retirement(p).fi),
-    fisay: retirement(p).fiSay ?? '',
+    fisay: incomeCovers(p) ? 'what comes in covers what goes out' : (retirement(p).fiSay ?? ''),
     age: String(val(p, 'age') ?? UNKNOWN),
     stop: String(val(p, 'retire_age') ?? RULES.retireAge),
   };

@@ -22,7 +22,7 @@ import { RULES } from './rules.js?v=0da269b2';
 import { typicalFill } from './rough.js?v=0da269b2';
 import { retirement } from './retire.js?v=0da269b2';
 import { debtDates, debtCurve, growth } from './outlook.js?v=0da269b2';
-import { moneyFlow, retiredDraw } from './flow.js?v=0da269b2';
+import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=0da269b2';
 import { waiting, notCounted } from './waits.js?v=0da269b2';
 import { isRetired } from './income.js?v=0da269b2';
 import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=0da269b2';
@@ -144,6 +144,7 @@ export function five(p, now = new Date()) {
 // short: the month comes first (Eli, Dec 25 2026).
 function future(p, now, { wait, g, s, retired }) {
   if (retired) {
+    if (incomeCovers(p)) return { id: 'future', state: 'solid', value: 'Nothing', sub: 'What comes in covers it' };
     const d = wait.includes('invested') || wait.includes('debt') ? null : retiredDraw(p),
       most = p.assume?.withdrawal ?? RULES.withdrawal;
     return !d || !Number.isFinite(d.share)

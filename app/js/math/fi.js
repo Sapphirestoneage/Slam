@@ -92,6 +92,7 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
     id,
     name,
     number: Math.max(0, everyday + h.health),
+    show: everyday + h.health > 0 ? money(everyday + h.health) : `nothing, ${h.name ?? 'what comes in'} covers it`,
     everyday,
     health: h.gross,
     note: `${note} ${fiSay(everyday, h.gross, h.income, h.name)}.`,

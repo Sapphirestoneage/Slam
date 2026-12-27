@@ -8,6 +8,7 @@ import { candidates } from '../math/moves.js?v=0da269b2';
 import { path, currentStep } from '../math/path.js?v=0da269b2';
 import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=0da269b2';
 import { notCounted } from '../math/waits.js?v=0da269b2';
+import { drawTile } from '../math/retired.js?v=0da269b2';
 import { blanksBar } from './openbars.js?v=0da269b2';
 import { focusAll } from '../math/focus.js?v=0da269b2';
 import * as auth from '../auth.js?v=0da269b2';
@@ -20,7 +21,8 @@ export function reveal(root, go) {
     sr = savingsRate(p),
     ret = retirement(p),
     nc = notCounted(p);
-  const planAge = outlook(p).planAge;
+  const planAge = outlook(p).planAge,
+    draw = drawTile(p); // already retired: what comes out of savings, not an age to get to
   const f = focusAll(p),
     signedIn = !!auth.A.user,
     rw = candidates(p).find(m => m.id === 'runway');
@@ -89,12 +91,14 @@ export function reveal(root, go) {
         nc.say || (nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe'),
         2
       ),
-      stat(
-        'Work optional, if you follow your plan',
-        nc.needs('fi') ?? (planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet'),
-        nc.n ? nc.say : planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
-        3
-      ),
+      draw
+        ? stat(draw.label, draw.value, draw.sub, 3)
+        : stat(
+            'Work optional, if you follow your plan',
+            nc.needs('fi') ?? (planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet'),
+            nc.n ? nc.say : planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
+            3
+          ),
       (net =>
         net.of
           ? stat(
@@ -112,7 +116,7 @@ export function reveal(root, go) {
       h(
         'div',
         { class: 'rstat', style: 'animation-delay:2.9s' },
-        h('h1', {}, done ? `You've already done ${done} of ${steps.length} steps.` : 'Every plan starts at step 1.'),
+        h('h1', {}, !cur ? 'Every step of the road that applies to you is done.' : done ? `You've already done ${done} of ${steps.length} steps.` : 'Every plan starts at step 1.'),
         cur ? h('p', {}, `Next up: ${cur.act.toLowerCase()}.`) : null,
         btn(
           'See what to do first',

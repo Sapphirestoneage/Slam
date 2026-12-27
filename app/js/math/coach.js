@@ -2,17 +2,21 @@
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
 import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=0da269b2';
-import { labelOf } from './flow.js?v=0da269b2';
+import { labelOf, incomeCovers } from './flow.js?v=0da269b2';
 import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=0da269b2';
 import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=0da269b2';
 import { thingsToDo } from './todo.js?v=0da269b2';
 import { audit, profile, said } from './audit.js?v=0da269b2';
-import { sourceName, monthly } from './income.js?v=0da269b2';
+import { sourceName, monthly, isRetired } from './income.js?v=0da269b2';
 import { learned } from './actual.js?v=0da269b2';
 import { safety, checkin, outlook, feelCheck } from './outlook.js?v=0da269b2';
 import { brief } from './levels.js?v=0da269b2';
 import { money, pct, monthYear, addMonths } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
+
+// The age work becomes optional, for a coach. null for someone retired: work has stopped.
+/** @param {Plan} p */
+const stopAt = (p, look) => (look?.fiAge == null || isRetired(p) ? null : Math.round(look.planAge ?? look.fiAge));
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
 /** @param {Plan} p */
@@ -46,10 +50,10 @@ export function agenda(p, data, now = new Date()) {
   if (left != null && left < 0)
     add('short', `Spending is ${money(-left)} a month over what comes in`, 'Find where it goes before anything else.');
   for (const mv of thingsToDo(p, now)) add(`move:${mv.id}`, `Next move: ${mv.title}`, mv.why);
-  if (look?.fiAge != null)
+  if (stopAt(p, look))
     add(
       'fi',
-      `Work optional at about ${Math.round(look.planAge ?? look.fiAge)}`,
+      `Work optional at about ${stopAt(p, look)}`,
       'Is that the age they want? What would move it?'
     );
   const offers = learned(p)?.offers ?? [];
@@ -123,7 +127,7 @@ export function recap(p, { homework = [], next = null, link = null } = {}, now =
       b.level,
       `Net worth: ${money(netWorth(p).v ?? 0)}`,
       left == null ? null : `Left over each month: ${money(left)}`,
-      look?.fiAge == null ? null : `Work optional at about ${Math.round(look.planAge ?? look.fiAge)}`,
+      stopAt(p, look) ? `Work optional at about ${stopAt(p, look)}` : (incomeCovers(p)?.line ?? null),
       '',
       'What to do before we meet again:',
       ...(homework.length ? homework : thingsToDo(p, now).map(m => m.title)).map((t, i) => `${i + 1}. ${t}`),
@@ -150,8 +154,8 @@ export function sheet(p, data, now = new Date()) {
     ['Left over a month', leftOver(p).v],
     ['Net worth', netWorth(p).v],
     ['Savings rate', savingsRate(p).v == null ? null : pct(savingsRate(p).v)],
-    ['FI number', look?.fi],
-    ['Work optional at age', look?.fiAge == null ? null : Math.round(look.planAge ?? look.fiAge)],
+    ['FI number', incomeCovers(p) ? 'None: what comes in covers what goes out' : look?.fi],
+    ['Work optional at age', stopAt(p, look)],
     ['High-interest debt (8% and up) gone', look?.heavyFree == null ? null : monthYear(addMonths(now, look.heavyFree))],
     ['All debt gone', look?.debtFree == null ? null : monthYear(addMonths(now, look.debtFree))],
     [],

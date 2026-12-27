@@ -26,6 +26,7 @@ import { learned, GROUPS } from './actual.js?v=0da269b2';
 import { joy } from './joy.js?v=0da269b2';
 import { itemName } from '../flow.js?v=0da269b2';
 import { labelOf } from './flow.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -218,13 +219,9 @@ export function book(p, { test = null } = {}, now = new Date()) {
     fi,
     'A year of everyday spending divided by the share you take, plus health and insurance, less money that comes for life'
   );
-  calc(
-    'way',
-    'Share of the way there',
-    `${at.invested}/${at.fi}`,
-    fi ? invested / fi : 0,
-    'Invested now over the FI number'
-  );
+  const WAY = 'Share of the way there';
+  if (fi) calc('way', WAY, `${at.invested}/${at.fi}`, invested / fi, 'Invested now over the FI number');
+  else carried('way', WAY, 1, 'Money that comes for life covers it.');
   // Lean and Fat FI each carry the health part for the age that kind gets there (Eli, answer to 683). The app works
   // that age out year by year, so the two health parts are carried.
   const leanDay = draw ? (needKeys(p).reduce((s, k) => s + (val(p, k) ?? 0), 0) * 12 * factor) / draw : 0,
@@ -256,7 +253,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
     grow ? invested * g + ((ret + match) * (g - 1)) / (grow / 12) : invested + (ret + match) * n,
     'What you have, plus what goes to retirement each month, growing month by month'
   );
-  if (fc?.fiAge != null)
+  if (fc?.fiAge != null && !isRetired(p))
     carried(
       'fiAge',
       'Work optional at about this age, on your plan',
