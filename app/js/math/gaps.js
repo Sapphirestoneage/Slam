@@ -12,14 +12,14 @@ import {
   payOf,
   netWorth,
   blankDebts,
-} from './picture.js?v=96121fa7';
-import { RULES, GONE } from './rules.js?v=96121fa7';
-import { REF } from './ref.js?v=96121fa7';
-import { TOTAL, fill } from './guess.js?v=96121fa7';
-import { afterMove } from './edges.js?v=96121fa7';
-import { isRetired } from './income.js?v=96121fa7';
-import { taxes, setAside } from './tax.js?v=96121fa7';
-import { money, pct, addDays } from './fmt.js?v=96121fa7';
+} from './picture.js?v=cd113284';
+import { RULES, GONE } from './rules.js?v=cd113284';
+import { REF } from './ref.js?v=cd113284';
+import { TOTAL, fill } from './guess.js?v=cd113284';
+import { afterMove } from './edges.js?v=cd113284';
+import { isRetired } from './income.js?v=cd113284';
+import { taxes, setAside } from './tax.js?v=cd113284';
+import { money, pct, addDays } from './fmt.js?v=cd113284';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);

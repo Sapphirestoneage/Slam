@@ -2,14 +2,17 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=96121fa7';
-import { returnOf, drawOf } from './retire.js?v=96121fa7';
-import { RULES } from './rules.js?v=96121fa7';
-import { EFFECTS } from './sims.js?v=96121fa7';
-import { monthOf } from './forecast.js?v=96121fa7';
-import { milestones } from './life.js?v=96121fa7';
-import { realDebts, rateOf } from './picture.js?v=96121fa7';
-import { money, pct, months } from './fmt.js?v=96121fa7';
+import { whatIf, outlook } from './outlook.js?v=cd113284';
+import { returnOf, drawOf } from './retire.js?v=cd113284';
+import { RULES, ACCOUNT_KINDS, GONE } from './rules.js?v=cd113284';
+import { EFFECTS } from './sims.js?v=cd113284';
+import { monthOf, forecast } from './forecast.js?v=cd113284';
+import { milestones } from './life.js?v=cd113284';
+import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=cd113284';
+import { trueWage } from './joy.js?v=cd113284';
+import { GROUPS } from './actual.js?v=cd113284';
+import { ladder } from './flow.js?v=cd113284';
+import { money, pct, num, months } from './fmt.js?v=cd113284';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
@@ -179,3 +182,129 @@ export function levers(p, list, goal, now = new Date()) {
             : 'On your plan today these do not move this date. Spare money goes to the steps before it first.',
   };
 }
+
+// The levers turned round: what one choice costs elsewhere (Afford anything, not everything). The same plan with the money
+// gone, once out of cash or every month, and how much later each milestone and work optional come.
+/** @param {Plan} p @param {{amt: number, how: string}} x */
+export function elsewhere(p, { amt, how }, now = new Date()) {
+  const every = how === 'monthly',
+    cash = usableCash(p),
+    left = leftOver(p).v;
+  // A line with no amount is not zero, so nothing is worked out from it.
+  if (left == null || cash == null || blankDebts(p).length) return null;
+  const q = every ? withMonthly(p, { spend: -amt }) : structuredClone(p);
+  let owed = every ? 0 : amt;
+  for (const x of every ? [] : (q.accounts ?? []))
+    if (
+      ACCOUNT_KINDS[x.kind]?.bucket === 'cash' &&
+      !x.biz &&
+      x.status !== 'locked' &&
+      !GONE.includes(x.status) &&
+      owed > 0
+    ) {
+      const take = Math.min(owed, x.bal ?? 0);
+      x.bal = (x.bal ?? 0) - take;
+      owed -= take;
+    }
+  const was = milestones(p, now),
+    then = milestones(q, now),
+    at = [forecast(p, now)?.fiAge, forecast(q, now)?.fiAge],
+    w = trueWage(p);
+  const moved = was
+    .filter(m => m.can != null && !['half', 'nw0', 'fi'].includes(m.id))
+    .map(m => {
+      const to = then.find(x => x.id === m.id)?.can;
+      return { label: m.label, gap: to == null ? null : to - m.can };
+    })
+    // A milestone that is behind you today and comes back ahead shows too: the emergency fund a big buy empties.
+    .concat(then.filter(m => m.can > 0 && !was.some(x => x.id === m.id)).map(m => ({ label: m.label, gap: m.can })))
+    .filter(m => m.gap == null || m.gap > 0);
+  return {
+    moved,
+    short: owed,
+    wait: owed > 0 && left > 0 ? Math.ceil(owed / left) : null,
+    fi: at[0] != null && at[1] != null ? Math.round((at[1] - at[0]) * 12) : at[0] != null ? null : 0,
+    hours: w?.real > 0 ? amt / w.real : null,
+    cash,
+  };
+}
+
+const AMTS = [50, 200, 1000, 5000, 20000];
+export const CHOICES = {
+  choice(p, now, all, x = {}) {
+    const amt = x.amt ?? 1000,
+      how = x.how ?? 'once',
+      taps = [
+        { k: 'amt', label: 'How much', on: amt, opts: AMTS.map(v => [v, money(v)]) },
+        {
+          ...{ k: 'how', label: 'How often', on: how },
+          opts: [
+            ['once', 'Once'],
+            ['monthly', 'Every month'],
+          ],
+        },
+      ];
+    const e = elsewhere(p, { amt, how }, now);
+    if (!e) return { state: 'none' };
+    const later = m => (m == null ? 'Out of view' : `${months(m)} later`);
+    return {
+      state: e.moved.length || e.fi !== 0 ? 'moves' : 'same',
+      taps,
+      what: `${money(amt)} ${how === 'once' ? 'once' : 'a month'}`,
+      rows: [
+        ...e.moved.slice(0, 5).map(m => [m.label, later(m.gap)]),
+        ...(e.fi
+          ? [['Work optional', e.fi > 0 ? later(e.fi) : `${months(-e.fi)} sooner`]]
+          : e.fi == null
+            ? [['Work optional', later(null)]]
+            : []),
+        ...(e.hours ? [['Hours of work', `${num(Math.round(e.hours))} hours${how === 'once' ? '' : ' a month'}`]] : []),
+        ...(e.short
+          ? [['More than your cash by', `${money(e.short)}${e.wait ? `, ${months(e.wait)} of what is left over` : ''}`]]
+          : []),
+      ],
+      from: how === 'once' ? `out of your ${money(e.cash)} in cash` : 'out of what is left over each month',
+      heavy: realDebts(p).some(isHeavy)
+        ? 'With high-interest debt open, that debt is what waits, so the choice costs its interest too.'
+        : '',
+    };
+  },
+  // Now and later on one slider: how much of what is left over is enjoyed now, and both lives beside it. Enjoying more now
+  // raises what a month costs, so work optional needs more and gets less: the same rule as the spend-more number.
+  selves(p, now, all, x = {}) {
+    const left = leftOver(p).v,
+      age = val(p, 'age'),
+      base = blankDebts(p).length ? null : forecast(p, now)?.fiAge,
+      l = ladder(p);
+    if (left <= 0 && left != null) return { state: 'short', bare: true };
+    if (left == null || age == null || base == null || l.littlee.done == null) return { state: 'none' };
+    if (!l.littlee.done || realDebts(p).some(isHeavy)) return { state: 'wait', bare: true };
+    const share = x.share ?? 0,
+      amt = Math.round((left * share) / 100),
+      big = GROUPS.map(g => g[0]).sort((a, b) => (val(p, b) ?? 0) - (val(p, a) ?? 0))[0],
+      q = structuredClone(p);
+    q.a[big] = (val(p, big) ?? 0) + amt;
+    const then = forecast(q, now)?.fiAge,
+      says = v => (v == null ? 'Not in view' : `about age ${Math.round(v)}`);
+    return {
+      state: share ? 'ok' : 'start',
+      taps: [
+        { k: 'share', label: 'Enjoy now', on: share, range: [0, 100, 10], show: `${share}%: ${money(amt)} a month` },
+      ],
+      rows: [
+        ['You now', `${money(amt)} more a month to enjoy`],
+        ['You later: work optional', says(then)],
+        ...(share && then != null
+          ? [
+              ['Work it adds', then - base < 1 / 12 ? 'Less than a month' : months(Math.round((then - base) * 12))],
+              ['Enjoyed by then', money(amt * 12 * (then - age))],
+            ]
+          : []),
+      ],
+      left: money(left),
+      invest: money(left - amt),
+      base: says(base),
+      amt: money(amt),
+    };
+  },
+};

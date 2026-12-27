@@ -2,15 +2,15 @@
 // Ways to budget, as deck cards (data/decks.json, deck "budget"): every dollar a job, needs / wants / saved beside
 // your own split, the mid-month check, what each repeating bill costs in days of work, and your money dials. Each
 // reads numbers the plan already has; depth.js adds these to its calculators. Pure.
-import { RULES, isNeed, needKeys } from './rules.js?v=96121fa7';
-import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=96121fa7';
-import { GROUPS, repeatsOf } from './actual.js?v=96121fa7';
-import { candidates } from './moves.js?v=96121fa7';
-import { safeToSpend } from './safe.js?v=96121fa7';
-import { forecast } from './forecast.js?v=96121fa7';
-import { goalPlans } from './goalplans.js?v=96121fa7';
-import { joyLines } from './joy.js?v=96121fa7';
-import { money, pct, num } from './fmt.js?v=96121fa7';
+import { RULES, isNeed, needKeys } from './rules.js?v=cd113284';
+import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=cd113284';
+import { GROUPS, repeatsOf } from './actual.js?v=cd113284';
+import { candidates } from './moves.js?v=cd113284';
+import { safeToSpend } from './safe.js?v=cd113284';
+import { forecast } from './forecast.js?v=cd113284';
+import { goalPlans } from './goalplans.js?v=cd113284';
+import { joyLines } from './joy.js?v=cd113284';
+import { money, pct, num } from './fmt.js?v=cd113284';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Your own split, when you set one on the card (kept in p.quotes), else the 50/30/20 guide.

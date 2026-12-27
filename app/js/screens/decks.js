@@ -2,17 +2,17 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=96121fa7';
-import * as store from '../store.js?v=96121fa7';
-import { terms } from '../terms.js?v=96121fa7';
-import { deck, eventOf, tick, quote, choose } from '../math/decks.js?v=96121fa7';
-import { toolsFor } from '../math/levels.js?v=96121fa7';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=96121fa7';
-import { monthOf } from '../math/forecast.js?v=96121fa7';
-import { compare } from './outlook.js?v=96121fa7';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=cd113284';
+import * as store from '../store.js?v=cd113284';
+import { terms } from '../terms.js?v=cd113284';
+import { deck, eventOf, tick, quote, choose } from '../math/decks.js?v=cd113284';
+import { toolsFor } from '../math/levels.js?v=cd113284';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=cd113284';
+import { monthOf } from '../math/forecast.js?v=cd113284';
+import { compare } from './outlook.js?v=cd113284';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=96121fa7')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=cd113284')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
@@ -105,17 +105,36 @@ const numRow = (n, again) => {
   );
 };
 
+// A choice on a slider: the card is worked out again when the thumb is let go.
+const slide = (t, set) => {
+  const [min, max, step] = t.range;
+  return h(
+    'div',
+    { class: 'whatif' },
+    h(
+      'label',
+      { class: 'slide' },
+      h('span', { class: 'srow' }, h('span', {}, t.label), h('strong', {}, t.show)),
+      h('input', { type: 'range', min, max, step, value: t.on, onchange: e => set(Number(e.target.value)) })
+    )
+  );
+};
+
 // One choice of a card: its name, and a chip for each answer.
 const picks = (t, set) =>
   h(
     'div',
     { class: 'pre', role: 'group', 'aria-label': t.label },
-    h('div', { class: 'label' }, t.label),
-    h(
-      'div',
-      { class: 'chips wrap' },
-      t.opts.map(([v, label]) => chip(label, null, t.on === v, () => set(v)))
-    )
+    t.range
+      ? slide(t, set)
+      : [
+          h('div', { class: 'label' }, t.label),
+          h(
+            'div',
+            { class: 'chips wrap' },
+            t.opts.map(([v, label]) => chip(label, null, t.on === v, () => set(v)))
+          ),
+        ]
   );
 
 const OPEN = new Set(),

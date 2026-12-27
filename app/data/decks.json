@@ -1954,6 +1954,50 @@
       ]
     },
     {
+      "id": "choice",
+      "group": "Big purchases",
+      "title": "What one choice costs elsewhere",
+      "sub": "You can afford anything, not everything: see what waits",
+      "cards": [
+        {
+          "id": "cost",
+          "title": "What one choice costs elsewhere",
+          "calc": "choice",
+          "lines": {
+            "none": "This needs your pay, your spending, your cash and an amount on every debt.",
+            "moves": "{what} is a yes to one thing and a wait for these. {heavy}",
+            "same": "{what} does not move a date on your plan. {heavy}"
+          },
+          "how": "The same plan run twice: as it is, and with {what} {from}. Each line is the difference in months; a step known only by its age moves a year at a time. The hours are the amount over your real hourly wage, when you gave the hours and costs of your work. As close as the numbers in your plan.",
+          "to": "sims/afford",
+          "go": "Can I afford it?",
+          "by": "Paula Pant, Afford Anything"
+        }
+      ]
+    },
+    {
+      "id": "selves",
+      "group": "FI",
+      "title": "You now and you later",
+      "sub": "One slider between enjoying it now and stopping sooner",
+      "cards": [
+        {
+          "id": "slide",
+          "title": "You now and you later",
+          "calc": "selves",
+          "lines": {
+            "none": "This needs your age, your pay, your spending, your cash and an amount on every debt.",
+            "short": "Nothing is left over right now, so there is nothing to split yet. Closing that gap comes first.",
+            "wait": "What is left over has a job first: your starter emergency fund, then high-interest debt. The slider opens once both are done.",
+            "start": "{left} is left over each month. All of it goes to later now: work optional at {base}. Move the slider to see both lives.",
+            "ok": "{amt} a month for you now, {invest} for you later. Neither end is the right one: it is yours to pick."
+          },
+          "how": "What you enjoy now is added to your monthly spending for good, so less is invested and the amount work optional needs grows too. The rest goes where your plan sends it. Work optional moves from {base}. In today's dollars, and as close as your numbers and the return the plan assumes.",
+          "by": "Bill Perkins, Die With Zero, and the FIRE community"
+        }
+      ]
+    },
+    {
       "id": "csp",
       "group": "Paycheck",
       "title": "The Conscious Spending Plan",

@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=96121fa7';
-import { forecast } from './forecast.js?v=96121fa7';
-import { outlook, debtDates } from './outlook.js?v=96121fa7';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=96121fa7';
-import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=96121fa7';
-import { notCounted } from './waits.js?v=96121fa7';
-import { ladder, retiredDraw } from './flow.js?v=96121fa7';
-import { safeToSpend, nextGoal } from './safe.js?v=96121fa7';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=96121fa7';
-import { candidates, debtPlan } from './moves.js?v=96121fa7';
-import { DEBT_KINDS, RULES } from './rules.js?v=96121fa7';
-import { drawTile } from './retired.js?v=96121fa7';
-import { netWorthPath } from './live.js?v=96121fa7';
+import { path, currentStep } from './path.js?v=cd113284';
+import { forecast } from './forecast.js?v=cd113284';
+import { outlook, debtDates } from './outlook.js?v=cd113284';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=cd113284';
+import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=cd113284';
+import { notCounted } from './waits.js?v=cd113284';
+import { ladder, retiredDraw } from './flow.js?v=cd113284';
+import { safeToSpend, nextGoal } from './safe.js?v=cd113284';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=cd113284';
+import { candidates, debtPlan } from './moves.js?v=cd113284';
+import { DEBT_KINDS, RULES } from './rules.js?v=cd113284';
+import { drawTile } from './retired.js?v=cd113284';
+import { netWorthPath } from './live.js?v=cd113284';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.

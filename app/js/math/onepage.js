@@ -2,26 +2,26 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=96121fa7';
-import { savingsRate, business, soFar } from './picture.js?v=96121fa7';
-import { notCounted } from './waits.js?v=96121fa7';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=96121fa7';
-import { goalPlans } from './goalplans.js?v=96121fa7';
-import { retirement, returnOf, drawOf } from './retire.js?v=96121fa7';
-import { retiredDraw } from './flow.js?v=96121fa7';
-import { forecast } from './forecast.js?v=96121fa7';
-import { keyDates, debtDates, safety } from './outlook.js?v=96121fa7';
-import { ratios } from './ratios.js?v=96121fa7';
-import { taxes } from './tax.js?v=96121fa7';
-import { rothLean } from './accounts.js?v=96121fa7';
-import { candidates, setAside, payday } from './moves.js?v=96121fa7';
-import { pieces } from './pieces.js?v=96121fa7';
-import { sized } from './todo.js?v=96121fa7';
-import { unnamed } from './gaps.js?v=96121fa7';
-import { afterLines } from './stopwork.js?v=96121fa7';
-import { isRetired } from './income.js?v=96121fa7';
-import { DEBT_KINDS } from './rules.js?v=96121fa7';
-import { money, pct, num, monthYear, addMonths, UNKNOWN, mo } from './fmt.js?v=96121fa7';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=cd113284';
+import { savingsRate, business, soFar } from './picture.js?v=cd113284';
+import { notCounted } from './waits.js?v=cd113284';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=cd113284';
+import { goalPlans } from './goalplans.js?v=cd113284';
+import { retirement, returnOf, drawOf } from './retire.js?v=cd113284';
+import { retiredDraw } from './flow.js?v=cd113284';
+import { forecast } from './forecast.js?v=cd113284';
+import { keyDates, debtDates, safety } from './outlook.js?v=cd113284';
+import { ratios } from './ratios.js?v=cd113284';
+import { taxes } from './tax.js?v=cd113284';
+import { rothLean } from './accounts.js?v=cd113284';
+import { candidates, setAside, payday } from './moves.js?v=cd113284';
+import { pieces } from './pieces.js?v=cd113284';
+import { sized } from './todo.js?v=cd113284';
+import { unnamed } from './gaps.js?v=cd113284';
+import { afterLines } from './stopwork.js?v=cd113284';
+import { isRetired } from './income.js?v=cd113284';
+import { DEBT_KINDS } from './rules.js?v=cd113284';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo } from './fmt.js?v=cd113284';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
