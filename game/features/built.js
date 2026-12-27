@@ -1551,10 +1551,10 @@ const WB = [
   [
     "plan",
     "Tax-path chains: one move that opens the next",
-    "n",
-    null,
-    "A home, then an exchange, then the next step, with the rule to know, follow and document.",
-    null,
+    "b",
+    () => WB_HAS("chains") && WB_FN("txcOf") && WB_FN("txcSource") && typeof TAX27 !== "undefined",
+    "Menu, Tax chains (next to Your tax view). Five short paths of federal tax rules for 2027: pre-tax pay first, a low-income year, birthdays that open room, a child on the return, working for yourself. Each link has the rule to know, how to follow it, the paper to keep, what it opens, and the source of each figure with the day it was checked. Your own income from Your tax view sits next to each line. It explains and moves no money.",
+    "chains",
   ],
   [
     "plan",
