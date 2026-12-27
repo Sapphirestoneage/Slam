@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=5b3d6728';
-import { SPEND_KEYS } from './math/picture.js?v=5b3d6728';
-import { REF } from './math/ref.js?v=5b3d6728';
-import { varies } from './math/edges.js?v=5b3d6728';
-import { nameIn } from './math/flow.js?v=5b3d6728';
-import { isRetired } from './math/income.js?v=5b3d6728';
+import { ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=da54ad8b';
+import { SPEND_KEYS } from './math/picture.js?v=da54ad8b';
+import { REF } from './math/ref.js?v=da54ad8b';
+import { varies } from './math/edges.js?v=da54ad8b';
+import { nameIn } from './math/flow.js?v=da54ad8b';
+import { isRetired } from './math/income.js?v=da54ad8b';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));

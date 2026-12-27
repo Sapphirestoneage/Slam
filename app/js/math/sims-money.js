@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan plans side by
 // side, and refinancing a debt. Each takes the plan (p) and the taps (x) and returns { rows, line, how }, like sims.js. Pure.
-import { RULES, SIM } from './rules.js?v=5b3d6728';
-import { homeHelp } from './goalplans.js?v=5b3d6728';
-import { moveOut } from './edges.js?v=5b3d6728';
-import { REF } from './ref.js?v=5b3d6728';
-import { taxes, taxOn } from './tax.js?v=5b3d6728';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=5b3d6728';
-import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=5b3d6728';
-import { returnOf } from './retire.js?v=5b3d6728';
-import { payoff } from './debt.js?v=5b3d6728';
-import { labelOf } from './flow.js?v=5b3d6728';
-import { money, pct, num, months } from './fmt.js?v=5b3d6728';
-import { whenIn } from './waits.js?v=5b3d6728';
-import { thisMonth } from './forecast.js?v=5b3d6728';
+import { RULES, SIM } from './rules.js?v=da54ad8b';
+import { homeHelp } from './goalplans.js?v=da54ad8b';
+import { moveOut } from './edges.js?v=da54ad8b';
+import { REF } from './ref.js?v=da54ad8b';
+import { taxes, taxOn } from './tax.js?v=da54ad8b';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=da54ad8b';
+import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=da54ad8b';
+import { returnOf } from './retire.js?v=da54ad8b';
+import { payoff } from './debt.js?v=da54ad8b';
+import { labelOf } from './flow.js?v=da54ad8b';
+import { money, pct, num, months } from './fmt.js?v=da54ad8b';
+import { whenIn } from './waits.js?v=da54ad8b';
+import { thisMonth } from './forecast.js?v=da54ad8b';
 
 // A level payment that clears an amount at a yearly rate over so many months.
 export const levelPayment = (amount, rate, n) =>
