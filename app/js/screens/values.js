@@ -9,6 +9,7 @@ import { rankedGoals } from '../math/life.js?v=5b3d6728';
 import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=5b3d6728';
 import { everyGoal } from '../math/goalplans.js?v=5b3d6728';
 import { money, pct, cap } from '../math/fmt.js?v=5b3d6728';
+import { stay } from './rises.js?v=5b3d6728';
 
 const area = id => AREAS.find(a => a[0] === id);
 // Two bars for one area: its share of the month, and its weight. Same colors for every area: nothing is marked.
@@ -74,6 +75,8 @@ export function floorCard(p, set = null) {
 
 let at = null, // the part that is open: 0 pairs, 1 spending, 2 goals, 3 ideal life
   said = false; // Done was tapped: what the taps changed shows in its place
+// Which part is open when the screen is drawn next: a link that needs one answer lands on the part that asks it.
+export const openPart = i => void (at = i);
 export function values(root, go) {
   const p = store.get(),
     v = p.values ?? {},
@@ -83,7 +86,7 @@ export function values(root, go) {
     floor = realFloor(p);
   const set = fn => {
     store.change(pp => void fn((pp.values ??= {})), null, true, false);
-    values(root, go);
+    stay(() => values(root, go));
   };
   at ??= pair ? 0 : 1;
   const part = (i, title, sub, ...kids) =>

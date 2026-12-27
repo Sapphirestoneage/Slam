@@ -400,6 +400,7 @@ test('12. the five places are the whole layout: every screen is in exactly one o
     'path',
     'progress',
     'onepage',
+    'valuesplan',
     'tasks',
     'ratios',
     'statements',

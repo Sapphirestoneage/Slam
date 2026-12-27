@@ -5,18 +5,24 @@ import { h, chip, taps, math, status } from '../ui.js?v=5b3d6728';
 import * as store from '../store.js?v=5b3d6728';
 import { PACES } from '../math/rises.js?v=5b3d6728';
 
+// Draw a page again after a tap and leave the person where they were on it (mount goes to the top). draw: the redraw,
+// done at once or after a file has loaded. What matters to you, Joy per dollar and the values plan use it too.
+export const stay = draw => {
+  const y = window.scrollY;
+  return Promise.resolve(draw()).then(() => window.scrollTo(0, y));
+};
+
 /** x: from goalPrice or groupPrice. name: what goes up, for the Undo row and a screen reader. redraw: draws the page
- * again, at once or after a file has loaded, and either way the person stays where they were on it. */
+ * again. */
 export function riseBlock(id, name, x, redraw) {
   const label = `How fast the price of ${name} goes up`,
     pick = pace => () => {
-      const y = window.scrollY;
       store.change(pp => {
         const all = ((pp.life ??= {}).pace ??= {});
         if (pace.step) all[id] = pace.id;
         else delete all[id];
       }, `${label}: ${pace.name}`);
-      Promise.resolve(redraw()).then(() => window.scrollTo(0, y));
+      stay(redraw);
     };
   return h(
     'div',

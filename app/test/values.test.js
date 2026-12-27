@@ -221,8 +221,8 @@ test('what Done says: the top two areas, the real floor, the goals in their orde
   // All ten pairs (TEN, worked above): Home 0.8 and Fun 0.6 are the two heaviest.
   p.values = { pairs: said(TEN), goals: { trip: { date: 'firm', price: 'flex' }, car: { price: 'firm' } } };
   const [top, order] = valuesSaid(p, ['Trip', 'Car']);
-  assert.equal(top[0], 'What matters most now: Home and Fun. Joy per dollar sets your month beside it.');
-  assert.deepEqual([top[1], order[1]], ['joy', 'life']);
+  assert.equal(top[0], 'What matters most now: Home and Fun. Your values plan puts your spending in that order.');
+  assert.deepEqual([top[1], order[1]], ['valuesplan', 'life']);
   assert.equal(firmSay(p, 'trip'), 'Price flexible, date firm');
   assert.equal(firmSay(p, 'car'), 'Price firm');
   assert.match(orderSay(p, p.goals), /^What you said matters sets the order of your goals/);

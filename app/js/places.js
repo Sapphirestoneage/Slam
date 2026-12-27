@@ -38,6 +38,7 @@ export const PLACES = [
       ['path', 'The road', 'The nine steps in order, and the one you are on.'],
       ['progress', 'How far you\u2019ve come', 'What has changed since your first month.'],
       ['onepage', 'One-page plan', 'Everything on one sheet, to print or send.'],
+      ['valuesplan', 'Values plan', 'Your spending by what matters most, most joy, or easiest to cut.'],
       ['tasks', 'Tasks', 'What to do, and by when.'],
       ['ratios', 'My ratios', 'Your numbers next to common rules of thumb.'],
       ['statements', 'Statements', 'Net worth, cash flow, investments and key dates.'],
