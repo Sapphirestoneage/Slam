@@ -13,6 +13,7 @@ import { lcSsWords, lcPensionWords, lcTopLine } from '../math/lifechange.js';
 import { historyData } from './history-data.js';
 import { pensionOf, pensionWords } from '../math/pension.js'; // spec F209
 import { lifeSimSection } from './lifesim-ui.js'; // spec F233 and F210: the life simulator
+import { dreamSection } from './dream-ui.js'; // spec F235: the best case
 import { enoughSection } from './enough-ui.js';
 import { curveSection, richSection } from './joy-ui.js'; // run Finish everything partly built, Part 8
 import { recalcParts } from './recalc-ui.js';
@@ -235,7 +236,8 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
   const enough = enoughSection(ctx); // run Not built, groups 1 to 5, Part 3: Enough and room for error (Housel)
   const curve = curveSection(ctx), rich = richSection(ctx); // run Finish everything partly built, Part 8: the fulfillment curve, the rich-life list
   const sim = lifeSimSection(ctx, { top: topDate }); // spec F233: life events on the lifetime engine
-  return (reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, sim, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, sim, enough, curve, rich, ...dests, lens]).filter(Boolean);
+  const dream = dreamSection(ctx, { top: topDate }); // spec F235: a life with its own cost a month, on the same engine
+  return (reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, sim, dream, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, sim, dream, enough, curve, rich, ...dests, lens]).filter(Boolean);
 }
 
 // Batch 15, items 6 and 13: the known changes ahead, one line each ("Benefits end Jan 2027: your month changes by

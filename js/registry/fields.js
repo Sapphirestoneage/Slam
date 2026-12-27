@@ -120,6 +120,8 @@ export const AREAS = [
       f('chipStar.whyNow', 'What prompted this call: the main one', 'text'), f('chipStar.worry', 'Biggest worry: the main one', 'text'), f('chipStar.goalWords', 'Goal: the main one', 'text'),
       f('chipOther.whyNow', 'What prompted this call: Other', 'text'), f('chipOther.worry', 'Biggest worry: Other', 'text'), f('chipOther.goalWords', 'Goal: Other', 'text'),
       f('whatMatters', 'What matters most to you, most first', 'list'), // spec F103: the short list a Budget line serves (js/math/tags.js); its order is the order of priority
+      f('dreamLife.text', 'Best case: the life you would live, in your own words', 'text'), // spec F235
+      f('dreamLife.cost', 'Best case: what a month of it costs, roughly, in today\'s dollars', 'money'),
       f('goalSuggest', 'Goal suggestions set aside', 'list', { sheet: { skip: 'which goal chip suggestions the coach set aside on Plan › Goals; set in SLAM' } }),
       // Batch 25 (Phase 4): who they are with money, on Coach tools › Discovery (js/math/identity.js, M95). Tap answers only; the codes are worked out.
       f('identity.address', 'FI Address taps', 'text', { sheet: { skip: 'tap answers (how money feels, can earn more, can spend less, chosen or imposed, modifiers) on Coach tools › Discovery; the four-character address is worked out (M95)' } }),

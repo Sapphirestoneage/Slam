@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What one thing changes on the lifetime plan (Plan, Goals: the Social Security answer, spec F222; a pension, F209;
-// life events, F233 through js/math/lifesim.js). Pure: no DOM, no storage. It runs one engine, js/math/lifetime.js,
+// life events, F233 through js/math/lifesim.js; a best case with its own cost a month, F235). Pure: no DOM, no storage. It runs one engine, js/math/lifetime.js,
 // once with the thing and once without, on the input js/lifetime/inputs.js builds from the person's file, and says the
 // difference in whole years. No second projection.
 // Two questions, by where the person is. Still working: the first age from today at which work can stop and the money
@@ -50,6 +50,29 @@ export function lcPension(without, with_, ref, { retired = false } = {}) {
   const needed = p => (at == null ? null : lcNeeded(p, ref, at, { mixOf: without }));
   return { without: { ...a, needed: needed(without) }, with: { ...b, needed: needed(with_) }, at, retired, today: without.age, eases: lcEases(without), until: lcUntil(without).text };
 }
+
+// SPEC F235, the best case. One thing changes on the plan as it is: what a month costs once work is optional. cost: that
+// whole month, in today's dollars. gap: how much more (or less, under zero) than the month the plan counts now. keep: what
+// more to save each month, from today until the stopping age the plan has now, to live it from that same age (0: nothing
+// more; null: the plan has no such age, no working year is left before it, or saving alone does not do it).
+const LC_KEEP_MOST = 50000;
+function lcKeep(x, ref, age) {
+  if (age == null || age <= x.age) return null;
+  const works = v => { const p = { ...x, retireAge: age, blocks: [...(x.blocks || []), { fromAge: x.age, toAge: age - 1, income: v * 12, when: 'work' }] }; return worked(lifetime(p, ref), p); };
+  if (works(0)) return 0;
+  let lo = 0, hi = 500;
+  while (!works(hi)) { lo = hi; hi *= 2; if (hi > LC_KEEP_MOST) return null; }
+  while (hi - lo > 1) { const mid = (lo + hi) / 2; if (works(mid)) hi = mid; else lo = mid; }
+  return hi;
+}
+export function lcDream(x, ref, { cost, retired = false } = {}) {
+  const dream = { ...x, spendingAfter: cost * 12 }, a = lcOutcome(x, ref, { retired }), b = lcOutcome(dream, ref, { retired }), at = retired ? x.age : a.age ?? b.age;
+  const needed = p => (at == null ? null : lcNeeded(p, ref, at, { mixOf: x })), later = !retired && a.age != null && (b.age == null || b.age > a.age);
+  return { plan: { ...a, monthly: x.spendingAfter / 12, needed: needed(x) }, dream: { ...b, monthly: cost, needed: needed(dream) }, at, gap: cost - x.spendingAfter / 12, later, keep: later ? lcKeep(dream, ref, a.age) : 0,
+    retired, today: x.age, eases: lcEases(x), until: lcUntil(x).text };
+}
+// Amounts to tap for that month: a quarter more than the plan counts now, half more, and double, to the nearest $100.
+export const lcDreamPicks = monthly => (monthly > 0 ? [...new Set([1.25, 1.5, 2].map(k => Math.round(monthly * k / 100) * 100))].filter(v => v > monthly) : []);
 
 // The age spending starts to ease on this plan, null when it stays the same all the way.
 export const lcEases = x => (x.eras && x.eras.slowGoAge != null && (x.eras.slowGo ?? 1) < 1 ? x.eras.slowGoAge : null);
@@ -136,4 +159,20 @@ export function lcPensionWords(E, money, { top = null } = {}) {
     E.at == null ? null : needText([['without it', E.without], ['with it', E.with]], E.at, E.retired, money),
     'It is taxed as income. If it starts while you still work, what is left after tax is saved. Once work stops, any of it past what the year costs is taken as spent, not saved.',
   ].filter(Boolean) };
+}
+// Lead: what it does to the age, and to the amount needed at the same age. keep: what would hold the age. gap: the two months side by side.
+export function lcDreamWords(D, money, { top = null } = {}) {
+  const o = { retired: D.retired, today: D.today }, month = `the ${money(D.plan.monthly)} a month your plan counts now`, up = v => money(Math.ceil(v / 10) * 10);
+  return { lead: `At ${money(D.dream.monthly)} a month, ${next(D.dream, D.plan, { than: `on ${month}`, beside: month }, o)}${amount(D.dream, D.plan, money, D.retired)}.`,
+    gap: Math.abs(D.gap) < 1 ? null : `That is ${money(Math.abs(D.gap))} a month ${D.gap > 0 ? 'more' : 'less'} than your plan counts ${D.retired ? 'now' : 'once work stops'}.`,
+    keep: !D.later ? null : D.keep != null ? `To live it from ${D.plan.age}, the age your plan has now: save about ${up(D.keep)} a month more from today until then.`
+      : D.plan.age <= D.today ? 'Work is optional today on what your plan counts now, so no working year is left before it to save more in. The later age is what this one asks.'
+        : `Saving more is not enough on its own to live it from ${D.plan.age}. A later age, a smaller cost or some income after that does it.`,
+    basis: lcBasis(D.dream.last, { retired: D.retired, eases: D.eases, top, until: D.until }), math: [
+      `The same plan is run twice, one year at a time from today: on ${money(D.plan.monthly)} a month ${D.retired ? '' : 'after work '}and on ${money(D.dream.monthly)}. Nothing else changes. Whole years, ${LC_MARKET}.`,
+      ageLine(D.plan, 'As your plan is', D.retired), ageLine(D.dream, 'Your best case', D.retired),
+      D.at == null ? null : needText([['as your plan is', D.plan], ['your best case', D.dream]], D.at, D.retired, money),
+      D.later && D.keep > 0 ? `Saving ${up(D.keep)} a month more: every month from ${D.today} until ${D.plan.age}, already taxed, on top of what your plan saves. The least that makes the money last.` : null,
+      'The cost is the whole month: home, food, health care, everything, in today\'s dollars. Tax on what you take out is counted on top.',
+    ].filter(Boolean) };
 }

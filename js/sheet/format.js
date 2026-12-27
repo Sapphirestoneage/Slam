@@ -126,6 +126,7 @@ export const FORMATS = [
   { version: 83, shape: 'edd83a60' }, // Dec 27 2026 (SLAM-APP-ALL-1, sitting 3): Assets › Fully vested in (month), BL.6: the vesting schedule gives the unvested amount by date
   { version: 84, shape: '226bafe8' }, // Dec 27 2026 (spec F100, F102, F103): Money out has Need or want, Whose value is this and What it serves on every Budget line, and Your tags (M8B); The future has What matters most to you
   { version: 85, shape: 'f5551a3e' }, // Dec 27 2026 (spec F234): M8C, Fund first and remove first on Plan › Goals, joins the Math tab with its reason (worked out in the app)
+  { version: 86, shape: 'a5a7b82f' }, // Dec 27 2026 (spec F235): The future has Best case, your own words and a rough cost a month; M8D joins the Math tab with its reason
 ];
 export const FORMAT_VERSION = FORMATS.at(-1).version;
 export const formatOf = shape => FORMATS.findLast(f => f.shape === shape)?.version ?? null; // the newest version with that shape (batch 55: a type change keeps the shape)

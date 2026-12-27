@@ -107,6 +107,7 @@ export const SCREEN_TABS = [
       { math: 'Social Security and the year-by-year plan', rows: ['M9J', 'M9J_piaMe', 'M9J_atClaimMe', 'M9J_partner', 'M9P', 'M9P_debtFree', 'M9P_netWorth10', 'M9P_netWorth30', 'M9P_lastsTo'] },
       { math: 'FI number', rows: ['M50=FI number', 'M50_later', 'M51=Lean FI number', 'M52=Barista FI number', 'M52_health', 'M54=FI number in today\'s dollars', 'M55=Of the way to FI', 'M53_safer', 'M72=Years to FI from $0 at your savings rate', 'M70', 'M83'] },
       { form: 'profile', title: 'What matters most', fields: [P('whatMatters')] },
+      { form: 'profile', title: 'Best case', fields: [P('dreamLife.text'), P('dreamLife.cost')] },
       { table: 'goals', title: 'Goals: milestones and dated events' },
       { math: 'These are big deals', rows: ['M56', 'M75', 'M75_next', 'M75_marker'] },
       { report: 'Projections', tables: 'years' },
