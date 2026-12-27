@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 326. Lines: 149,778. Top-level functions: 3825. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 326. Lines: 149,798. Top-level functions: 3826. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -80,7 +80,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 66 | `core/askrank.js` | 83 | 5 | 1 | 0 | Asking fewer questions (run Finish everything partly built, Part 17): the cost of not knowing in dollars (your money a year from now at both ends of a... |
 | 67 | `core/benefitsplan.js` | 214 | 14 | 1 | 0 | The math of Benefits and health (run Finish everything partly built, Part 10): the benefits optimizer (HSA, dependent care FSA, ESPP, commuter), the h... |
 | 68 | `core/cliffcore.js` | 184 | 10 | 1 | 0 | The math of the benefits cliff map: food help (SNAP), the earned income credit (EITC), child care help (New York's CCAP), the children's coverage in N... |
-| 69 | `core/citytax.js` | 42 | 1 | 1 | 0 | City income tax for the tax view: New York City's tax on New York taxable income, from the city's own brackets in the reference data |
+| 69 | `core/citytax.js` | 61 | 2 | 1 | 0 | City income tax for the tax view: New York City's tax on New York taxable income, from the city's own brackets in the reference data |
 | 70 | `core/outtax.js` | 84 | 5 | 1 | 0 | The income tax of one year after work: on traditional money, on the gains in what is sold from a taxable account, and on the part of Social Security t... |
 | 71 | `core/homesale.js` | 63 | 4 | 1 | 0 | Selling a home later: what is still owed on it after some years, what a sale costs, the tax on the gain, and what is left once the next home is paid |
 | 72 | `core/weathercore.js` | 54 | 1 | 0 | 0 | The Money Weather of the web app: six statements about the last two weeks, three answers for each, and the score that gives one of four levels (Clear,... |
@@ -256,7 +256,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 242 | `features/rings.js` | 130 | 8 | 1 | 0 | The Rings theme (run "Money sins", Part 3): dark comedy in a cheeky hell with seven rings, one original ruler for each money sin |
 | 243 | `features/quest.js` | 798 | 29 | 8 | 0 | Quest mode (run Not built, groups 1 to 5, Part 10a) |
 | 244 | `features/peers.js` | 231 | 8 | 1 | 0 | You and people like you (run Finish everything partly built, Part 9) |
-| 245 | `data/patchnotes.js` | 732 | 0 | 0 | 0 | The patch notes: what changed, in plain words, for the person who plays |
+| 245 | `data/patchnotes.js` | 733 | 0 | 0 | 0 | The patch notes: what changed, in plain words, for the person who plays |
 | 246 | `data/toollib.js` | 104 | 0 | 2 | 0 | Data only. The standalone tool pages of the web app (the pages at the top of the repository), for the menu group "Tool library" (Batch B, phase 5): th... |
 | 247 | `features/founding.js` | 450 | 25 | 3 | 0 | Three small things for the soft launch |
 | 248 | `features/mycards.js` | 788 | 30 | 5 | 0 | Credit cards as a list of cards, not one balance |

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // M01, M10 to M17: periods, taxes, take-home, match, variable income, real hourly wage.
 import { ok, needs, missing, fmt } from './result.js';
-import { byBrackets, childTaxCredit } from './taxcore.js';
+import { byBrackets, childTaxCredit, takenBack } from './taxcore.js';
 export { childTaxCredit }; // it lives in taxcore.js; the name stays here for its callers
 import { RULES, LISTS } from '../registry/assumptions.js';
 import { workOf, workCash, workText, platformOf, reportedTipsYear } from './earnings.js';
@@ -94,15 +94,18 @@ export function fica({ gross, filingStatus = 'Single', selfEmployed = false }, r
 }
 
 // State and city income tax (B5.1): NY brackets and NYC on NY taxable income. place = { state: 'NY', nyc: true }.
+// Over $107,650 of income New York takes the gain from its lower rates back (BL.23, takenBack in taxcore.js). gross
+// less pretax is New York adjusted gross income here: it starts from the federal one, so for self-employed pay the
+// caller's pretax holds half of the self-employment tax too. marginal is the bracket's rate, without the take-back.
 const placeKey = s => (s === 'Married jointly' || s === 'joint' ? 'joint' : s === 'Head of household' ? 'head' : 'single');
 export function stateTax({ gross, pretax = 0, filingStatus = 'Single', place = null }, ref) {
   const st = place?.state ? ref.tax.state?.[place.state] : null;
   if (!st || gross == null) return { state: 0, local: 0, marginal: 0, taxable: null, applies: false };
   const key = placeKey(filingStatus);
   const taxable = Math.max(0, gross - pretax - st.standardDeduction[key]);
-  const s = byBrackets(taxable, st.brackets[key]);
+  const s = byBrackets(taxable, st.brackets[key]), back = takenBack(taxable, gross - pretax, st.brackets[key], st.recapture);
   const city = place.nyc && ref.tax.local?.NYC ? byBrackets(taxable, ref.tax.local.NYC.brackets[key]) : { tax: 0, marginal: 0 };
-  return { state: s.tax, local: city.tax, marginal: s.marginal + city.marginal, taxable, applies: true, nyc: !!place.nyc };
+  return { state: s.tax + back, takenBack: back, local: city.tax, marginal: s.marginal + city.marginal, taxable, applies: true, nyc: !!place.nyc };
 }
 
 // Household tax (batch 15, item 1; M10 to M12). Income tax is worked out once per tax return, not once per job:
@@ -144,11 +147,11 @@ export function householdTax(rows, { filingStatus = 'Single', place = null, year
   const statusOf = u => (OWN_RETURN.has(u) ? 'Single' : filingStatus);
   const fedTax = (x, u = null) => byBrackets(x, t.brackets[filingKey(statusOf(u))]);
   const pkOf = u => placeKey(statusOf(u));
-  const stateOn = (x, u = null) => { const pk = pkOf(u); return st ? byBrackets(Math.max(0, x - st.standardDeduction[pk]), st.brackets[pk]).tax : 0; };
+  const stateOn = (x, u = null) => { const pk = pkOf(u), over = Math.max(0, x - (st?.standardDeduction[pk] ?? 0)); return st ? byBrackets(over, st.brackets[pk]).tax + takenBack(over, x, st.brackets[pk], st.recapture) : 0; };
   const cityOn = (x, u = null) => { const pk = pkOf(u); return st && place.nyc && ref.tax.local?.NYC ? byBrackets(Math.max(0, x - st.standardDeduction[pk]), ref.tax.local.NYC.brackets[pk]).tax : 0; };
   const stdOf = u => t.standardDeduction[filingKey(statusOf(u))];
   const overOf = u => t.additionalMedicareOver[filingKey(statusOf(u))];
-  const ssBase = {}, uBase = {}, uFed = {}, uState = {};
+  const ssBase = {}, uBase = {}, uFed = {};
   for (const r of list) {
     const se = r.taxType === '1099', none = noFica(r.taxType);
     const base = none ? 0 : se ? r.gross * t.selfEmployedBase : r.gross;
@@ -163,9 +166,8 @@ export function householdTax(rows, { filingStatus = 'Single', place = null, year
     const own = Math.max(0, r.gross - (r.pretax ?? 0) - seHalf);
     const fb = uFed[r.unit] ?? 0; uFed[r.unit] = fb + own;
     const federal = fedTax(Math.max(0, uFed[r.unit] - std), u).tax - fedTax(Math.max(0, fb - std), u).tax;
-    const sOwn = Math.max(0, r.gross - (r.pretax ?? 0));
-    const sb = uState[r.unit] ?? 0; uState[r.unit] = sb + sOwn;
-    const state = stateOn(uState[r.unit], u) - stateOn(sb, u), local = cityOn(uState[r.unit], u) - cityOn(sb, u);
+    // New York starts from federal adjusted gross income, so half of the self-employment tax is off here too.
+    const state = stateOn(uFed[r.unit], u) - stateOn(fb, u), local = cityOn(uFed[r.unit], u) - cityOn(fb, u);
     const fica = ss + medicare + addl;
     out[r.id] = { federal, state, local, fica, socialSecurity: ss, medicare: medicare + addl, seHalf, total: federal + state + local + fica, unit: r.unit, person: p, taxType: r.taxType, gross: r.gross };
   }
@@ -195,8 +197,8 @@ export function householdTax(rows, { filingStatus = 'Single', place = null, year
   for (const [u, taxable] of Object.entries(uFed)) {
     const std = stdOf(u), pk = pkOf(u);
     const f = fedTax(Math.max(0, taxable - std - (tipsDed[u]?.deduction ?? 0)), u);
-    const sTax = st ? byBrackets(Math.max(0, uState[u] - st.standardDeduction[pk]), st.brackets[pk]) : { marginal: 0 };
-    const cTax = st && place.nyc && ref.tax.local?.NYC ? byBrackets(Math.max(0, uState[u] - st.standardDeduction[pk]), ref.tax.local.NYC.brackets[pk]) : { marginal: 0 };
+    const sTax = st ? byBrackets(Math.max(0, taxable - st.standardDeduction[pk]), st.brackets[pk]) : { marginal: 0 };
+    const cTax = st && place.nyc && ref.tax.local?.NYC ? byBrackets(Math.max(0, taxable - st.standardDeduction[pk]), ref.tax.local.NYC.brackets[pk]) : { marginal: 0 };
     units[u] = { taxable: Math.max(0, taxable - std - (tipsDed[u]?.deduction ?? 0)), federalMarginal: f.marginal, stateMarginal: sTax.marginal + cTax.marginal, localMarginal: cTax.marginal, base: uBase[u] ?? 0, tips: tipsDed[u] ?? null };
   }
   const all = Object.values(out);
@@ -340,7 +342,7 @@ export function takeHomeFromGross({ gross, pretax = 0, roth = 0, filingStatus = 
   if (gross === null || gross === undefined) return needs('M12', ['gross pay']);
   const f = fica({ gross, filingStatus, selfEmployed }, ref);
   const fed = federalTax({ gross, pretax, filingStatus, selfEmployedHalf: f.deductibleHalf }, ref);
-  const st = stateTax({ gross, pretax, filingStatus, place }, ref);
+  const st = stateTax({ gross, pretax: pretax + f.deductibleHalf, filingStatus, place }, ref);
   const v = gross - fed.value - f.value - st.state - st.local - pretax - roth;
   const where = st.applies ? ` minus ${fmt.money(st.state)} ${place.state} state tax${st.nyc ? ` minus ${fmt.money(st.local)} NYC tax` : ''}` : '';
   return { ...ok('M12', v, `${fmt.money(gross)} gross minus ${fmt.money(fed.value)} federal tax minus ${fmt.money(f.value)} FICA${where} minus ${fmt.money(pretax)} before-tax deductions${roth ? ` minus ${fmt.money(roth)} Roth 401(k), after tax` : ''} = ${fmt.money(v)} a year take-home (${fmt.money(v / 12)} a month).${st.applies ? '' : ' State tax is in only for New York so far.'}`), federal: fed, fica: f, stateTax: st };

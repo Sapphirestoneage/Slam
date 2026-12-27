@@ -27,7 +27,7 @@ function build(d) {
       // Earned income credit rows: [children, pay where it tops out, the most, fade starts (single, joint), ends].
       eitc: pick(d.cliff.eitc, ['rows', 'childlessAgeMin', 'childlessAgeMax', 'nyShare']),
       gains: pick(t.capitalGains, ['zeroTo', 'fifteenTo']),
-      NY: pick(t.state.NY, ['standardDeduction', 'brackets']),
+      NY: pick(t.state.NY, ['standardDeduction', 'brackets', 'recapture']),
       NYC: { brackets: t.local.NYC.brackets },
     },
     limits: {
@@ -88,6 +88,8 @@ function next(d) {
       // From 2027 the saver's credit is for ABLE accounts only: the Saver's Match takes its place (named, no amount).
       saver: { retirement: r.saversCredit.retirementContributions },
       saverMatch: r.saversMatch,
+      // New York State's rates for 2027 to 2032. Its deduction, its credits and the city's rates stay this year's.
+      NY: r.state.NY,
     },
     pay: {
       dependentStandard: r.dependentStandard,

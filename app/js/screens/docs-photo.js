@@ -3,15 +3,15 @@
 // and its crops are never uploaded and never stored. Each step is math (js/math): photocheck.js checks the picture, the reading code (a
 // copy in vendor/read, fetched when a picture is first chosen) turns it into words, photoread.js makes them rows. A row goes in the plan
 // when the person says Yes, not before. Any trouble says why, with Retake and the tap fields.
-import { h, btn } from '../ui.js?v=90ae650d';
-import * as store from '../store.js?v=90ae650d';
-import { KIND_NAME } from '../math/docread.js?v=90ae650d';
-import { cardOf } from '../math/doclist.js?v=90ae650d';
-import { whichLine } from '../math/docfields.js?v=90ae650d';
-import { gray, checkPicture, tilt, paperBox, forReading, whyNot, REFUSE } from '../math/photocheck.js?v=90ae650d';
-import { linesFrom, valuesFrom, paperOf, inTurn, confirmRows } from '../math/photoread.js?v=90ae650d';
-import { looksRead, sureness } from '../math/photoread.js?v=90ae650d';
-import { whichAsk } from './docs-ask.js?v=90ae650d';
+import { h, btn } from '../ui.js?v=129fdc0f';
+import * as store from '../store.js?v=129fdc0f';
+import { KIND_NAME } from '../math/docread.js?v=129fdc0f';
+import { cardOf } from '../math/doclist.js?v=129fdc0f';
+import { whichLine } from '../math/docfields.js?v=129fdc0f';
+import { gray, checkPicture, tilt, paperBox, forReading, whyNot, REFUSE } from '../math/photocheck.js?v=129fdc0f';
+import { linesFrom, valuesFrom, paperOf, inTurn, confirmRows } from '../math/photoread.js?v=129fdc0f';
+import { looksRead, sureness } from '../math/photoread.js?v=129fdc0f';
+import { whichAsk } from './docs-ask.js?v=129fdc0f';
 
 const LIB = new URL('../../../vendor/read/', import.meta.url).href,
   LONG = 2000, // the long side of the picture that is read, in dots: more is slow and reads no better
@@ -86,7 +86,7 @@ const clocked = work =>
 // The words on a canvas, each with its place and how sure the reading is. The reading code starts on first use.
 async function wordsOn(canvas) {
   if (!worker) {
-    const T = (await import('../../../vendor/read/tesseract.esm.min.js?v=90ae650d')).default,
+    const T = (await import('../../../vendor/read/tesseract.esm.min.js?v=129fdc0f')).default,
       opts = no => ({ ...READER, errorHandler: no, logger: () => beat() }),
       start = core =>
         new Promise((ok, no) => T.createWorker('eng', 1, { ...opts(no), corePath: LIB + core }, QUIET).then(ok, no));

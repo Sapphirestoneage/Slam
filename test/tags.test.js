@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as T from '../js/math/tags.js';
 import { lineTagsOf, tagLinesOf, mattersOf } from '../js/tags.js';
+import { rankedOf } from '../js/ranked.js';
 import { Store, newHousehold } from '../js/records.js';
 import { metrics, keyNumbers } from '../js/math/metrics.js';
 import { RULES } from '../js/registry/assumptions.js';
@@ -116,7 +117,7 @@ test('the Budget\'s own lines, your share a month: a debt, saving, a line cut an
   assert.equal(bill(s, 'Old gym').status, 'Not for me');
   assert.deepEqual(tagLinesOf(m).map(l => [l.name, l.amt]), [['Rent', 1200], ['Electric', 50], ['Trip home', 100], ['Groceries', 400], ['Vet', null]], 'half the electric bill, a twelfth of the yearly trip, and the vet with no amount yet');
   const R = lineTagsOf(s.doc, m);
-  assert.deepEqual([R.total, R.need.none.n, R.need.tagged, R.pay.ready], [1750, 5, 0, false], 'nothing tagged: 1,200 + 50 + 100 + 400, all of it not tagged');
+  assert.deepEqual([R.total, R.need.none.n, R.need.tagged, R.pay.ready], [2050, 5, 0, false], 'nothing tagged: 1,200 + 50 + 100 + 400 not tagged, and the 300 card payment');
 });
 
 test('a tag sorts the month and changes no number of the plan; taking it off is a tap or an undo', () => {
@@ -126,12 +127,77 @@ test('a tag sorts the month and changes no number of the plan; taking it off is 
   s.update(ids.trip, { need: 'Want', whose: 'Family', serves: 'Family' });
   const m = metrics(s.doc, ref, { now: NOW }), R = lineTagsOf(s.doc, m);
   assert.deepEqual(keyNumbers(m), before, 'the plan reads the same');
-  assert.deepEqual(R.need.rows.map(r => r.amt), [1600, 100]); assert.equal(R.need.none.amt, 50);
+  assert.deepEqual(R.need.rows.map(r => r.amt), [1900, 100]); assert.equal(R.need.none.amt, 50);
   assert.deepEqual(R.serves.rows.map(r => [r.id, r.amt]), [['Family', 100], ['Health', 400]]);
-  assert.deepEqual([R.pay.need, R.pay.want], [0.4, 0.025], '1,600 and 100 of 4,000 a month');
+  assert.deepEqual([R.pay.need, R.pay.want], [0.475, 0.025], '1,600 + the 300 card payment, and 100, of 4,000 a month');
   s.undo();
   assert.equal(lineTagsOf(s.doc, metrics(s.doc, ref, { now: NOW })).serves.rows[0].amt, null, 'undone in one step');
   assert.deepEqual(mattersOf(s.doc), ['Family', 'Health']);
+});
+
+// ---------- the home payment and the other debts are needs ----------
+// By hand, a month: needs tagged 480 + 260 + 75 + 950 + 1,150 + 180 + 165 + 120 + 240 = 3,620; wants 1,128; the mortgage
+// 2,150 and two cards 160 + 45 = 205; take-home 6,950. Needs: (3,620 + 2,150 + 205) / 6,950 = 86%.
+const OWNERS = [['Property tax', 480, 'Accommodation', 'Need'], ['Electric, gas and water', 260, 'Accommodation', 'Need'], ['Internet', 75, 'Accommodation', 'Need'], ['Groceries', 950, 'Food', 'Need'], ['Preschool', 1150, 'Other', 'Need'],
+  ['Gas for the car', 180, 'Transportation', 'Need'], ['Car insurance', 165, 'Transportation', 'Need'], ['Phones', 120, 'Bills', 'Need'], ['Therapist', 240, 'Therapy', 'Need'], ['Dining out', 420, 'Food', 'Want'], ['Everything fun', 708, 'Wants', 'Want']];
+function owners() {
+  const s = new Store(newHousehold({ name: 'T' })); s.now = () => NOW.toISOString();
+  s.setDoc('profile', { filingStatus: 'Single', housing: 'Own' });
+  s.add('income', { name: 'Job', amount: 6950, per: 'month', values: { basis: 'Take-home' } }, { type: 'W-2 job' });
+  for (const [name, amount, draftt, need] of OWNERS) s.add('bill', { name, amount, per: 'month', values: { draftt, need } });
+  const debt = (type, name, values) => s.add('debt', { name, values }, { type }).id;
+  return { s, home: debt('Mortgage', 'Mortgage', { balance: 310000, apr: 0.064, payment: 2150 }), card: debt('Credit card', 'Travel card', { balance: 4800, apr: 0.2499, payment: 160, payChoice: 'Custom' }), store: debt('Credit card', 'Store card', { balance: 1100, apr: 0.2999, payment: 45, payChoice: 'Custom' }) };
+}
+const read = s => { const m = metrics(s.doc, ref, { now: NOW }); return { m, R: lineTagsOf(s.doc, m) }; };
+
+test('needs hold the home payment and the payments on other debts, by hand: 86% of take-home, and the total is the Budget\'s', () => {
+  const { s } = owners(), { m, R } = read(s), [need, want] = R.need.rows;
+  assert.equal(need.amt, 5975, '3,620 + 2,150 + 205');
+  assert.equal(Math.round(R.pay.need * 100), 86);
+  assert.deepEqual([need.lines, R.debts, want.amt, R.need.none.n], [3620, 2355, 1128, 0]);
+  assert.equal(R.total, 7103); assert.equal(m.inputs.lineTotal, 7103); assert.equal(R.apart, 0, 'one total with the Budget');
+  assert.deepEqual(R.owed.unknown, []);
+  const F = rankedOf(s.doc, m, s.records, { now: NOW });
+  assert.deepEqual([F.fund.rows[0].amt, F.fund.rows[0].debts], [5975, 2355], 'Your needs on Fund first is the same number');
+});
+
+test('a debt payment is counted once: said the same, looking the same, and the home payment of someone who owns', () => {
+  const { s, home } = owners(), line = s.add('bill', { name: 'Mortgage payment', amount: 2150, per: 'month', values: { draftt: 'Accommodation', need: 'Need' } }).id;
+  let { m, R } = read(s);
+  assert.equal(m.inputs.askOf[line].sourceId, home, 'the Budget is asking');
+  assert.deepEqual([R.need.rows[0].amt, R.owed.twice, R.total, R.apart], [5975, 2150, 7103, 2150], 'the Budget has it two times until it is answered, and the screen says so');
+  assert.deepEqual(R.owed.same, [{ name: 'Mortgage payment', debt: 'Mortgage', amt: 2150 }]);
+  s.update(line, { sameAs: home }); R = read(s).R;
+  assert.deepEqual([R.need.rows[0].amt, R.owed.twice, R.total, R.apart], [5975, 0, 7103, 0], 'answered Yes: left out here and on the Budget');
+  s.update(line, { sameAs: null, notSame: [home] }); R = read(s).R;
+  assert.deepEqual([R.need.rows[0].amt, R.owed.twice, R.apart], [8125, 0, 0], 'answered No: a second payment, counted');
+  s.update(line, { notSame: null, name: 'Home', category: 'Rent or mortgage' }); R = read(s).R;
+  assert.deepEqual([R.need.rows[0].amt, R.owed.twice], [5975, 2150], 'no question on it, and it is still the home payment of someone who owns');
+  s.setDoc('profile', { housing: 'Rent' }); s.update(line, { amount: 900 });
+  assert.equal(read(s).R.need.rows[0].amt, 6875, 'a renter with a mortgage on another place pays both');
+});
+
+test('a small line that shares a word with the mortgage does not hide it, and a payment typed in the Debt group counts', () => {
+  const { s } = owners();
+  s.add('bill', { name: 'Mortgage insurance', amount: 90, per: 'month', values: { draftt: 'Accommodation', need: 'Need' } });
+  assert.equal(read(s).R.need.rows[0].amt, 5975, 'of 2,150 and 90 that look the same, the larger one counts');
+  const p = plan();
+  assert.equal(read(p.s).R.debts, 300, 'the card payment typed on the Budget, with nothing on Debt');
+  p.s.add('spending', { amount: 500 }, { type: 'Debt' });
+  assert.deepEqual([read(p.s).R.debts, read(p.s).R.apart], [500, 0], '300 on the line and 200 more typed on the group');
+});
+
+test('a debt with no payment on file is named and not counted, never $0; paid in full and paid off are not in it', () => {
+  const { s, home, card, store } = owners();
+  s.update(home, { payment: null });
+  let R = read(s).R;
+  assert.deepEqual([R.debts, R.need.rows[0].amt, R.owed.unknown.map(d => d.name)], [205, 3825, ['Mortgage']]);
+  s.update(store, { balance: 0 }); s.update(card, { payChoice: 'In full' }); R = read(s).R;
+  assert.deepEqual([R.debts, R.need.rows[0].amt, R.owed.unknown.map(d => d.name)], [null, 3620, ['Mortgage']]);
+  s.update(home, { payment: 0 });
+  assert.deepEqual(read(s).R.owed.unknown, [], 'a typed 0 is an answer');
+  s.update(card, { payChoice: 'Minimum', payment: null }); const m = metrics(s.doc, ref, { now: NOW });
+  assert.equal(lineTagsOf(s.doc, m).debts, Math.round(m.inputs.debts.find(d => d.id === card).payment * 100) / 100, 'a card with no payment typed: the minimum the plan uses (M30)');
 });
 
 test('an amount typed on a group with no line under it is in the total and said on its own, as the Budget counts it', () => {
@@ -139,7 +205,7 @@ test('an amount typed on a group with no line under it is in the total and said 
   s.add('spending', { amount: 300 }, { type: 'Transportation' });
   const m = metrics(s.doc, ref, { now: NOW }), R = lineTagsOf(s.doc, m);
   assert.equal(R.loose, 300); assert.deepEqual(R.looseGroups.map(g => g.key), ['Transportation']);
-  assert.equal(R.total, 2050); assert.equal(R.total + 300, m.inputs.lineTotal, 'one total with the Budget, which has the 300 card payment too');
+  assert.equal(R.total, 2350); assert.equal(R.total, m.inputs.lineTotal, 'one total with the Budget, the 300 card payment too');
 });
 
 test('a private line: what it serves and whose it is stay home, need or want stays so the totals match', () => {
@@ -174,10 +240,10 @@ test('the spreadsheet\'s own formulas give the same month by tag, recalculated i
   const { s, ids } = plan();
   s.setDoc('profile', { whatMatters: ['Family', 'My garden and bees'] });
   s.update(ids.rent, { need: 'Need', whose: 'Family' }); s.update(ids.power, { need: 'Need' }); s.update(ids.trip, { need: 'Want', whose: 'Me', serves: 'My garden and bees' }); s.update(ids.blank, { need: 'Want', serves: 'Family' });
-  s.update(ids.card, { need: 'Need' }); // a payment to a debt is not spending: its tag counts nowhere
+  s.update(ids.card, { need: 'Need' }); // a payment to a debt is a need with or without a tag, and counted once
   const res = await check([['tags', () => s.doc]], { now: NOW, keep: true });
   assert.deepEqual(res.tags.filter(o => /M8B/.test(o.where)).map(lineOf), [], 'each formula gives the app\'s number');
   const got = {}; res.tags.wb.getWorksheet('Math').eachRow(r => { const id = String(r.getCell(1).value ?? ''), v = r.getCell(3).value; if (id.startsWith('M8B')) got[id.replace('M8B · ', '')] = v?.formula ? v.result ?? 0 : v; });
-  assert.deepEqual([got.M8B, got.want, got.lines, got.none, got.family, got.me, got.p2], [1250, 100, 1750, 400, 1200, 100, 100], 'needs 1,200 + 50, wants 100, not tagged the 400 of groceries');
+  assert.deepEqual([got.M8B, got.want, got.lines, got.none, got.family, got.me, got.p2], [1550, 100, 1750, 400, 1200, 100, 100], 'needs 1,200 + 50 + the 300 card payment, wants 100, not tagged the 400 of groceries');
   assert.deepEqual([got.partner, got.p1, got.p3].map(v => v || ''), ['', '', ''], 'no line, or no amount yet: blank');
 });

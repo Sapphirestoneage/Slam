@@ -2,8 +2,8 @@
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
 // age. List: each with Can, Want and the gap, and where the goals are ranked. Road: the nine steps with "you are
 // here". It opens on the view last picked. The math is js/math/life.js.
-import { h, btn, chip } from '../ui.js?v=90ae650d';
-import * as store from '../store.js?v=90ae650d';
+import { h, btn, chip } from '../ui.js?v=129fdc0f';
+import * as store from '../store.js?v=129fdc0f';
 import {
   milestones,
   lifeMarks,
@@ -13,10 +13,10 @@ import {
   wantTaps,
   VIEWS,
   CAN_NOTE,
-} from '../math/life.js?v=90ae650d';
-import { pathView } from '../math/today.js?v=90ae650d';
-import { road } from './road.js?v=90ae650d';
-import { reorder } from './jobs.js?v=90ae650d';
+} from '../math/life.js?v=129fdc0f';
+import { pathView } from '../math/today.js?v=129fdc0f';
+import { road } from './road.js?v=129fdc0f';
+import { reorder } from './jobs.js?v=129fdc0f';
 
 const setLife = (change, label) =>
   store.change(pp => {

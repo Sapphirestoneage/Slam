@@ -1,5 +1,5 @@
 -- Pick your coach (Eli, 13 December 2026: "Both", the invite link and a step in the game).
--- NOT APPLIED. Run this file one time in the Supabase SQL Editor. Safe to run twice.
+-- APPLIED to the live database on Dec 27 2026, with Eli's yes. Safe to run twice.
 -- Undo: supabase/undo/20261213160000_pick_your_coach.sql.
 --
 -- Until now only an invite link tied a player to a coach (coach_clients). This file adds a second way:

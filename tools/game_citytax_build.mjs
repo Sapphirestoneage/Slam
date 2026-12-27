@@ -26,7 +26,7 @@ function cut(src, name, file) {
 export function built() {
   const ref = JSON.parse(readFileSync(at('data/reference-2026.json'), 'utf8'));
   const core = readFileSync(at('js/math/taxcore.js'), 'utf8'), income = readFileSync(at('js/math/income.js'), 'utf8');
-  const inner = [cut(core, 'byBrackets', 'js/math/taxcore.js'), cut(income, 'placeKey', 'js/math/income.js'), cut(income, 'stateTax', 'js/math/income.js')].join('\n');
+  const inner = [cut(core, 'byBrackets', 'js/math/taxcore.js'), cut(core, 'takenBack', 'js/math/taxcore.js'), cut(income, 'placeKey', 'js/math/income.js'), cut(income, 'stateTax', 'js/math/income.js')].join('\n');
   if (/^\s*import /m.test(inner) || /^export /m.test(inner)) throw new Error('game_citytax_build: a cut part still has an import or an export.');
   const rows = { tax: { state: { NY: ref.tax.state.NY }, local: ref.tax.local } };
   return `/* ============================================================================
@@ -39,7 +39,7 @@ export function built() {
                web app: { state, local, marginal, taxable, applies, nyc }; the game uses local).
    DEPENDS ON  Nothing.
    RULES       GENERATED FILE. Do not edit it. The parts are cut, word for word, from js/math/taxcore.js
-               (byBrackets) and js/math/income.js (placeKey, stateTax) of the main SLAM app. To change a
+               (byBrackets, takenBack) and js/math/income.js (placeKey, stateTax) of the main SLAM app. To change a
                rule, change the source, then run: node tools/game_citytax_build.mjs. The tests fail when
                this copy is stale. Prettier does not format this file (.prettierignore).
    ========================================================================= */

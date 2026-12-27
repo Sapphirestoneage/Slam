@@ -313,12 +313,13 @@ test('every row of next year’s rules says 2027 or "2026 rule", and what has no
   const OLD = [
       'Limit on state',
       'Care credit and education',
-      'State and city',
+      'Other state and city tax',
       'Premium credit',
       'Medicare Part B',
       'Every other',
     ],
     NEW = [
+      'New York State rates',
       'Extra deduction at 65',
       'Earned income credit',
       'Tax taken from each paycheck',
@@ -347,16 +348,18 @@ test('every row of next year’s rules says 2027 or "2026 rule", and what has no
   assert.equal(vOf('joint', 'Traditional IRA'), '$133,000 to $153,000');
   assert.equal(vOf('single', 'Earnings limit'), '$25,560, not confirmed yet');
   assert.equal(vOf('single', 'Medicare Part B'), '$202.90');
-  // No 2027 figure: the care credit and state tax work out the same under both years' rules.
+  // No 2027 figure: the care credit and New York City's tax work out the same under both years' rules. New York
+  // State's five lower rates are a tenth of a point lower: 0.1% of the 51,000 taxed (60,000 less 8,000 less 1,000).
   const a = { gross: 60000, care: 4000, careKids: 1, kids: 1, place: 'NYC', age: 30 },
     now = taxOn(a),
     then = taxOn({ ...a, rulesYear: 2027 });
   assert.equal(then.credits.care, now.credits.care);
-  assert.equal(then.stateBefore, now.stateBefore);
+  assert.equal(then.parts.cityTax, now.parts.cityTax);
+  assert.ok(Math.abs(now.parts.stateTax - then.parts.stateTax - 51) < 0.005);
   assert.deepEqual(rulesOf(2027).tax.care, REF.tax.care);
   assert.equal(rulesOf(2027).tax.saltCap, REF.tax.saltCap);
   assert.deepEqual(rulesOf(2027).pay.premium, PAY.premium);
-  assert.deepEqual(rulesOf(2027).tax.NY, REF.tax.NY);
+  assert.deepEqual(rulesOf(2027).tax.NY, { ...REF.tax.NY, brackets: reference.rules2027.state.NY.brackets });
 });
 
 test('this year is worked out by the 2026 rules for every household, and only next year moves', () => {

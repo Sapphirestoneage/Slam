@@ -58,7 +58,7 @@ export const SCREEN_TABS = [
       { table: 'spending', title: 'Your gut number, then the Budget' },
       { form: 'profile', title: 'Settings for this budget', fields: [P('spending.source'), P('spending.basis'), P('mostOnCards')] },
       { math: 'More about money out', rows: ['M20', 'M21', 'M22', 'M23', 'M24', 'M27_sinking', 'M61', 'M78'] },
-      { math: 'Your tags', rows: ['M8B=Needs a month', 'M8B_want=Wants a month', 'M8B_none=Not tagged yet a month', 'M8B_needPay', 'M8B_wantPay', 'M8B_p1', 'M8B_p2', 'M8B_p3'] },
+      { math: 'Your tags', rows: ['M8B=Needs a month', 'M8B_debt=Of it, payments to debts', 'M8B_want=Wants a month', 'M8B_none=Not tagged yet a month', 'M8B_needPay', 'M8B_wantPay', 'M8B_p1', 'M8B_p2', 'M8B_p3'] },
       { table: 'calendar', title: 'Calendar: money in and out once, and wins' },
       { table: 'months', title: 'Month end: the plan and the actual, month by month' },
       { math: 'Month end', rows: ['M25', 'M25_byCategory', 'M77', 'M60'] },
