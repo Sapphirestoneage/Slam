@@ -1066,6 +1066,46 @@ def gig_check(fn, x, o, ck, law):
         else:
             ck('gap an hour', o['gap'], x['pay'] - x['floor'], 1e-9); ck('share of the floor', o['share'], x['pay'] / x['floor'], 1e-12)
             ck('paid hours at the gig', o['hoursMonth'], x['month'] / x['pay'], 1e-9); ck('paid hours at the floor', o['floorHoursMonth'], x['month'] / x['floor'], 1e-9)
+    elif fn == 'profitEngine':
+        # A one-person business, from the words: each person who asks says yes with a share; each yes needs one spot; one
+        # brings in its price and costs what it costs; the month has its own costs. The levers one at a time, by running
+        # the month again. The number that covers a month, by a search, not by the formula.
+        def month(**q):
+            v = {k: q.get(k, x[k]) for k in ('asks', 'yes', 'room', 'price', 'cost', 'fixed')}
+            if any(v[k] is None for k in ('asks', 'yes', 'room')):
+                return None, None, None
+            n = min(v['asks'] * v['yes'], v['room'])
+            if v['price'] is None or v['cost'] is None:
+                return n, None, None
+            b = n * v['price'] - n * v['cost']
+            return n, b, None if v['fixed'] is None else b - v['fixed']
+        n, b, p = month()
+        ck('how many are done', o['served'], n, 1e-9); ck('before the monthly costs', o['before'], b, 1e-6); ck('the profit', o['profit'], p, 1e-6)
+        known = all(x[k] is not None for k in ('room', 'price', 'cost', 'fixed'))
+        ck('every spot taken', o['full'], x['room'] * x['price'] - x['room'] * x['cost'] - x['fixed'] if known else None, 1e-6)
+        if n is not None:
+            wants = x['asks'] * x['yes']
+            ck('turned away', o['away'], max(0.0, wants - x['room']), 1e-9)
+            ck('what holds it', o['holds'] == ('both' if abs(wants - x['room']) < 1e-9 else 'asks' if wants < x['room'] else 'room'), True)
+        up = 1 + x['by']
+        if p is None:
+            ck('no levers without the profit', o['more'] is None, True)
+        else:
+            ck('more people', o['more']['asks'], month(asks=x['asks'] * up)[2] - p, 1e-6); ck('more room', o['more']['room'], month(room=x['room'] * up)[2] - p, 1e-6)
+            ck('a higher price', o['more']['price'], n * x['price'] * x['by'], 1e-6); ck('lower costs', o['more']['costs'], (n * x['cost'] + x['fixed']) * x['by'], 1e-6)
+            ck('for each hour', o['perHour'], p / n / x['hours'] if x['hours'] and n > 0 else None, 1e-6)
+            ck('after the tax share', o['keep'], None if x['share'] is None else p - max(0.0, p) * x['share'], 1e-6)
+            ck('a year with weeks off', o['year'], None if x['off'] is None else 12 * b - 12 * b * x['off'] / 52 - 12 * x['fixed'], 1e-6)
+        margin = None if x['price'] is None or x['cost'] is None else x['price'] - x['cost']
+        if n and margin is not None and margin > 0:
+            ck('the same profit at the higher price', o['need'] * (x['price'] * up - x['cost']), b, 1e-6); ck('how many could say no', o['leave'], x['asks'] * x['yes'] - o['need'], 1e-9)
+        else:
+            ck('no answer on a higher price', o['need'], None)
+        if margin is not None and margin > 0:
+            ck('covers the month', o['units'] * margin - (x['fixed'] or 0), x['month'], 1e-6); ck('people asking for that', o['unitAsks'], o['units'] / x['yes'] if x['yes'] else None, 1e-9)
+            ck('more than now', o['short'], None if n is None else max(0.0, o['units'] - n), 1e-9)
+        else:
+            ck('no number covers it', o['units'], None)
 
 
 def quest_check(fn, x, o, ck):
@@ -2416,7 +2456,7 @@ def run(cases, ref, il=None):
             hard_check(fn, x, o, ck)
         elif fn in ('esHeirs', 'esTenYear', 'esCompare'):
             estate_check(fn, x, o, ck, law)
-        elif fn in ('gigRate', 'gigSetAside', 'gigRetire', 'gigInvoices', 'gigApps', 'gigSafeHarbor', 'gigPayouts', 'gigVsFloor'):
+        elif fn in ('gigRate', 'gigSetAside', 'gigRetire', 'gigInvoices', 'gigApps', 'gigSafeHarbor', 'gigPayouts', 'gigVsFloor', 'profitEngine'):
             gig_check(fn, x, o, ck, law)
         elif fn in ('fmSandwich', 'fmBoomerang', 'fmTuition'):
             family_check(fn, x, o, ck)

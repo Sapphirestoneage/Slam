@@ -17,6 +17,7 @@ import { qcHysa, qcDca, qcWarranty, qcPerUse, qcHassle, qcInflation, qcStart, qc
 import { qcConsolidate, qcLeave, qcRoommates, qcW4, qcGlance } from '../../js/math/quickplan.js';
 import { gigInvoicesOf, gigAppsOf, gigProfitFirstOf, gigRetireOf, gigLimitsOf, gigSafeHarborOf, gigPayoutsOf, gigVsFloorOf } from '../../js/math/gig.js';
 import { gigRate, gigSetAside, gigRetire } from '../../js/math/gigplan.js';
+import { profitOf, profitMore, profitSlack, profitUnitsFor } from '../../js/math/profit.js';
 import { opTransitionOf, opPapersOf, opTwoSidesOf, opPackageOf, opSearchFundOf, opFamilyOf, opAgeCareOf } from '../../js/math/ownpath.js';
 import { hmUntangle, hmParkMonths } from '../../js/math/hard.js';
 import { roommateExit } from '../../js/math/hardplan.js';
@@ -263,6 +264,12 @@ for (let i = 0; i < N; i++) {
     add('gigPayouts', x, { rows: r.rows.map(q => ({ name: q.name, earned: q.earned, window: q.window, onWayMax: q.onWayMax, state: q.state })), onWayMax: r.onWayMax });
     const f = { floor: between(5, 200), pay: pick([null, between(5, 200)]), month: money(500, 20000) }, V = gigVsFloorOf(f);
     add('gigVsFloor', f, V.ready ? { gap: V.gap, share: V.share, hoursMonth: V.hoursMonth, floorHoursMonth: V.floorHoursMonth } : { gap: null }); }
+  // The profit engine of a one-person business (js/math/profit.js). A third of the cases have one number nobody gave.
+  { const x = { asks: whole(0, 60), yes: pick([0, 0.1, 0.25, 0.4, 0.5, 0.75, 1]), room: whole(0, 40), price: money(10, 900), cost: pick([0, 5, 20, 60, 150]), fixed: pick([0, 0, 50, 300, 1200]), hours: pick([null, 1, 2.5, 6]), off: pick([null, 0, 4, 10]), share: pick([null, 0.2, 0.3]), by: pick([0.05, 0.1, 0.25]), month: money(200, 9000) };
+    if (rnd() < 0.33) x[pick(['asks', 'yes', 'room', 'price', 'cost', 'fixed'])] = null;
+    const P = profitOf(x), M = profitMore(x, x.by), S = profitSlack(x, x.by), U = profitUnitsFor(x);
+    add('profitEngine', x, { served: P.served, before: P.before, profit: P.profit, full: P.full, holds: P.holds, away: P.away, evenAsks: P.evenAsks, perHour: P.perHour, keep: P.keep, year: P.year,
+      more: M.ready ? Object.fromEntries(M.rows.map(r => [r.k, r.add])) : null, need: S && S.need, leave: S && S.leave, units: U && U.units, unitAsks: U && U.asks, short: U && U.short }); }
   // Hard moments (js/math/hard.js and hardplan.js, M8H): a roommate leaving, untangling, money that waits
   { const n = whole(2, 4), people = Array.from({ length: n }, (_, i) => ({ id: i ? `P${i + 1}` : 'Me', size: money(60, 300), income: money(500, 15000) })), x = { rent: money(800, 8000), bills: pick([0, 150, 400]), how: pick(['size', 'income', 'equal']), billsHow: pick(['equal', 'same']), people, leaver: people[whole(0, n - 1)].id, monthsLeft: whole(0, 12), cover: pick([0, 1, 2, 3, 20]), deposit: pick([0, money(500, 6000)]), damage: pick([0, 0, money(50, 900)]) };
     const r = roommateExit(x); add('hmRoommateExit', x, { toEnd: r.rows.map(p => p.toEnd), now: r.rows.map(p => p.now), later: r.rows.map(p => p.later), deposit: r.rows.map(p => p.deposit), uncovered: r.uncovered, total: r.total }); }

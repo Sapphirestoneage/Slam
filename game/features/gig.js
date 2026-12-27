@@ -105,6 +105,8 @@ function unitTxt(c, amt) {
   const k = Math.max(1, Math.ceil(amt / u.v));
   return "about " + k + " " + gxPlural(u.n, k);
 }
+/* The answers about one unit of the work. A number nobody gave has a starting guess here, so the tabs "What one pays"
+   and "My floor" can show an example. asks, yes and fixed (the tab "Profit") have none: null is "Not known yet". */
 function gxGig(c) {
   const g = (c.x && c.x.gig) || {};
   return {
@@ -116,7 +118,32 @@ function gxGig(c) {
     per: g.per == null ? 12 : g.per,
     off: g.off == null ? 0 : g.off,
     gpay: g.gpay == null ? null : g.gpay,
+    asks: g.asks == null ? null : g.asks,
+    yes: g.yes == null ? null : g.yes,
+    fixed: g.fixed == null ? null : g.fixed,
   };
+}
+/* One answer as the player gave it: { v, cf }, or null when nobody answered. An answer from before Dec 27 2026 has no
+   cf, and the game then kept its starting guesses beside it, so it reads as a Guess until the player taps it again. */
+function gxAns(c, k) {
+  const g = (c.x && c.x.gig) || {};
+  return g[k] == null ? null : { v: g[k], cf: (g.cf && g.cf[k]) || 1 };
+}
+/* Keeps one answer, and only that one: a starting guess is never kept as an answer. v null takes it out. */
+function gxKeep(c, k, v, cf) {
+  c.x = c.x || {};
+  const g = Object.assign({}, c.x.gig),
+    sure = Object.assign({}, g.cf);
+  if (v == null) {
+    delete g[k];
+    delete sure[k];
+  } else {
+    g[k] = v;
+    sure[k] = cf;
+  }
+  g.cf = sure;
+  c.x.gig = g;
+  save();
 }
 function gxPays(g, pct) {
   const afterCost = Math.max(0, g.charge - g.cost),
@@ -139,13 +166,15 @@ function gxFloor(c, g, pct) {
       g.per > 0
         ? gigFloorFrom({
             profit: gigProfitFlat(need * 12, pct / 100),
-            costs: g.cost * g.per * weeks,
+            costs: g.cost * g.per * weeks + (g.fixed || 0) /* the monthly costs, when the player gave them (Profit) */,
             hours,
             unitHours: unitHrs,
           })
         : null,
     floor = F && F.ready ? F.unit : 0,
-    units = P.keep > 0 ? Math.ceil(need / P.keep) : null;
+    /* how many cover the month: one formula with the tab "Profit" (core/profitcore.js) */
+    U = profitUnitsFor({ month: gigProfitFlat(need, pct / 100), price: g.charge, cost: g.cost, fixed: g.fixed }),
+    units = U ? Math.ceil(U.units - 1e-9) : null;
   return {
     taxed,
     need,
@@ -396,7 +425,7 @@ function gxFloorBody(c) {
  <div class="cpgrid" style="grid-template-columns:1fr 1fr">${cpCell(money(F.floor), "your floor for one " + esc(g.n))}${cpCell(money(g.charge), "what you charge now")}</div>
  ${gxVsBody(c, F)}
  <div class="tile small" style="text-align:center">${F.need <= 0 ? "Your other income already covers your spending, so every " + esc(g.n) + " is extra." : F.units == null ? "At this price nothing is left after costs and tax." : "At " + money(g.charge) + ", it takes <b>" + F.units + " " + esc(gxPlural(g.n, F.units)) + " a month</b> to cover what your other income does not."}</div>
- ${mathBox(["You spend " + money(c.spend || 0) + " a month." + (F.taxed > 0 ? " Income that is already taxed covers " + money(F.taxed) + " of it." : ""), "That leaves " + money(Math.round(F.need)) + " for this work to cover, across " + g.per + " a month" + (g.off ? ", done in " + F.weeks + " weeks of the year" : "") + ".", "Each one has to clear that share after " + pct + "% tax and " + money(g.cost) + " in costs. Rounded up to the next $5.", "A floor is not a price. It is the line you price above."])}
+ ${mathBox(["You spend " + money(c.spend || 0) + " a month." + (F.taxed > 0 ? " Income that is already taxed covers " + money(F.taxed) + " of it." : ""), "That leaves " + money(Math.round(F.need)) + " for this work to cover, across " + g.per + " a month" + (g.off ? ", done in " + F.weeks + " weeks of the year" : "") + ".", "Each one has to clear that share after " + pct + "% tax and " + money(g.cost) + " in costs. Rounded up to the next $5.", g.fixed > 0 ? "The " + money(g.fixed) + " a month the business costs with no work at all is spread over them too." : "", "A floor is not a price. It is the line you price above."])}
  <button class="ghost wide slim" data-a="gxtab" data-v="pay">Change what one ${esc(g.n)} costs or takes</button>`;
 }
 /* Pricing your power (Part 14): what an app or a gig pays an hour, next to the floor an hour. The math is
@@ -450,11 +479,20 @@ function gxSheetBase() {
       ["tax", "Taxes first"],
       ["pay", "What one pays"],
       ["floor", "My floor"],
+      ["profit", "Profit"],
       ["more", "More"],
     ]
       .map(x => `<button class="${t === x[0] ? "on" : ""}" data-a="gxtab" data-v="${x[0]}">${x[1]}</button>`)
       .join("")}</div>` +
-    (t === "pay" ? gxPayBody(c) : t === "floor" ? gxFloorBody(c) : t === "more" ? gxMoreBody(c) : gxTaxBody(c))
+    (t === "pay"
+      ? gxPayBody(c)
+      : t === "floor"
+        ? gxFloorBody(c)
+        : t === "profit"
+          ? bzBody(c) /* profit.js */
+          : t === "more"
+            ? gxMoreBody(c)
+            : gxTaxBody(c))
   );
 }
 function gxCatchSheet() {
@@ -474,7 +512,7 @@ Object.assign(ACT, {
     W = {
       kind: "gig",
       o: {},
-      tab: t && t.dataset && ["pay", "floor", "more"].includes(t.dataset.v) ? t.dataset.v : "tax",
+      tab: t && t.dataset && ["pay", "floor", "profit", "more"].includes(t.dataset.v) ? t.dataset.v : "tax",
     };
     sheet(gxSheet);
   },
@@ -504,9 +542,7 @@ Object.assign(ACT, {
         save();
       }
     } else {
-      c.x = c.x || {};
-      c.x.gig = Object.assign(gxGig(c), { [k]: k === "n" ? v : +v });
-      save();
+      gxKeep(c, k, k === "n" ? v : +v, k === "n" ? 3 : 2);
     }
     render();
     drawSheet();
@@ -527,7 +563,6 @@ Object.assign(ACT, {
       P = gxPays(g, gxPct(c));
     if (!(P.keep > 0)) return drawSheet();
     c.x = c.x || {};
-    c.x.gig = g;
     c.x.unit = { n: g.n, v: Math.round(P.keep), cf: 2, auto: true, d: todayISO() };
     save();
     render();
