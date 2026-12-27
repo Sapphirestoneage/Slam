@@ -1748,7 +1748,14 @@ const WB = [
     "dash",
   ],
   ["see", "One number shown as a thermometer, a bucket or a bar", "n", null, "Not built.", null],
-  ["see", "Money weather: how it feels, Clear to Storm", "n", null, "Not built.", null],
+  [
+    "see",
+    "Money weather: how it feels, Clear to Storm",
+    "b",
+    () => WB_HAS("weather") && WB_FN("wxOf") && WB_FN("weatherScore") && typeof WEATHER_QUESTIONS !== "undefined",
+    "Menu, Money weather (in My money), or the card on Home. Six lines about the last two weeks, three answers each, by taps (the web app's own lines). After four answers: one of four words, Clear skies to Rough weather today, with what the clouds are made of in your own answers. Three numbers of your game sit next to the feeling. Each day's reading is kept. It describes and does not judge.",
+    "weather",
+  ],
   ["see", "What you own next to what you owe, as a picture", "n", null, "Not built.", null],
   [
     "feel",
