@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The UI kit: every screen is built from these few parts, so there is one button, one chip, one "i", one card.
-import { PLACES, placeOf } from './places.js?v=0da269b2';
+import { PLACES, placeOf } from './places.js?v=90ae650d';
+import { keepSpot } from './still.js?v=90ae650d';
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -111,7 +112,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=0da269b2')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=90ae650d')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {
@@ -298,6 +299,7 @@ export function toast(msg, undo, label = 'Undo') {
         )
       : null
   );
+  t.at = Date.now(); // it leaves with the page it was said on (still.js)
   document.body.append(t);
   toastTimer = setTimeout(() => t.remove(), undo ? 10000 : 6000);
 }
@@ -361,7 +363,8 @@ export function mount(root, ...kids) {
   const places = placeBar();
   if (places) list.push(places);
   // A screen that draws itself again keeps the Undo row it had.
-  const hist = document.querySelector('.histbar');
+  const hist = document.querySelector('.histbar'),
+    settle = keepSpot(root);
   root.replaceChildren(...list);
   if (hist) (root.querySelector('header.bar') ?? document.body).append(hist);
   document.body.classList.toggle('barred', !!places);
@@ -370,7 +373,7 @@ export function mount(root, ...kids) {
     'railed',
     list.some(k => k?.classList?.contains('rail'))
   );
-  window.scrollTo?.(0, 0);
+  settle(); // the same page keeps its place; another one opens at its top (still.js)
 }
 
 // Hand the person a file made on this device (a sheet of their plan).

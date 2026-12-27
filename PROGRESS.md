@@ -1,5 +1,14 @@
 # Progress
 
+## Launches
+
+- **Dec 27 2026, 06:48 UTC: beta 5672849f is live** (main and `release` hold it). It carries PHOTO-1, NIGHT-1, ROADS-1, the
+  15 app rows, the web app rows and the four game sittings of the two lists below. Checked on that exact version: the full
+  suite (2,811 pass, 0 fail), the game tests (8,463 checks, 0 failed), nine walks, the policy walk (158 pages, nothing
+  refused) and the layout walk (0 findings at 390, 1280 and 1440, light and dark). The release script ran both suites again.
+- **Next:** `everything-1` (the joined `vision-1`), with the fixes of its use test, the values layer, and the branches
+  `app-fix-5`, `web-rows-1` and `game-rows-1`.
+
 ## SLAM-APP-ALL-1 checklist (started Dec 27 2026)
 
 How to resume: read this list top to bottom and continue from the first unticked item of the first group that still
@@ -41,17 +50,17 @@ Later or Parked (13):
 
 - [x] F018 Money Mirror or quiz result on the profile (web app): was already built (`profile.signals`, SLAM-LADDER-1). Spec row relinked
 - [x] F042 Paystub or 1040 reader: built by SLAM-PROOF-1 in the app (`app/js/math/docpaper.js`, `docread.js`; `app/test/docread.test.js`, "a Form 1040: filing status and the lines"). Checked, not rebuilt. Left: the spec row still says Parked with no SLAM id; it gets `notyet:` or an id when the spec is next written
-- [ ] F100 Need or want tag (web app): a tag on each budget line
+- [x] F100 Need or want tag (web app): built Dec 27. Cash flow, Budget: a line's Details, "What it is for", or every line at once in "Tag your lines" (one question at a time; the rest of a group in one tap, never over a tag you chose). The month of needs, wants and not tagged, and needs and wants next to take-home with the 50/30/20 lines. Optional; an untagged line reads Not tagged, never a want; no amount yet is counted apart. The row on the Budget did not grow. `js/math/tags.js`, `js/tags.js`, `js/ui/tags-ui.js`, M8B with live formulas in the workbook, `test/tags.test.js`. Seen at 390, 1280, 1440
 - [x] F101 Unavoidable or mistake tag (web app): was already built as the opt-in Mistake audit (`js/ui/audit-ui.js`, `js/math/recalc.js` rcAudit). Spec row relinked to `app:settings.recalc`. It tags past events, not each budget line: by design (the only place SLAM looks back at mistakes)
-- [ ] F102 Whose value is this (web app): a tag on each budget line (me, partner, family, other)
-- [ ] F103 Priority it serves (web app): a pick from the What Matters list on each line
+- [x] F102 Whose value is this (web app): built Dec 27 beside F100: Me, Partner, Family, Other (in a couple the first two by name). Whose value it is, not who pays. On a line marked private it stays home when the plan is shared (`js/privacy.js`). Test: `test/tags.test.js`
+- [x] F103 Priority it serves (web app): built Dec 27 beside F100. The web app had no What Matters list, so there is one short list now, kept once in the plan (`profile.whatMatters`): twelve words to tap in order, most first, or your own, six at most. Each line picks the one it serves; a word taken off the list stays on its line and says so. The tags and the list survive the spreadsheet there and back. Test: `test/tags.test.js`
 - [x] F209 Pension (web app and app): web app built Dec 27 on the lifetime engine (question 803): a month, a start age, rises with prices or not, and what it changes: "With it, work can be optional a year sooner than without it. Stopping at the same age takes about $59,000 less." Taxed as income, for life; one that does not rise is counted each year at what it buys then. One rule with the SLAM app: `test/pension.test.js` "one rule" holds the two to the same year of income. A larger pension never makes it later or the amount higher (`test/lifechange.test.js`). Seen at 390, 1280, 1440. Left: a partner's pension, and one that goes on for a survivor
 - [x] F210 Expected inheritance (web app): built Dec 27 as the event "An inheritance" in the Life simulator on Plan, Goals: an amount and a rough year. A what-if only: kept in `settings.lifeSim`, apart from the plan, and no other screen counts it (money that is not certain stays out of the base plan). Counted as already taxed, invested the year it comes in. Test: `test/lifesim.test.js`. Seen at 390, 1280, 1440
 - [x] F224 Go-go, slow-go, no-go phases (web app): was already built (batch 56: `goGoShare`, `slowGoShare`, `noGoShare`, `slowGoAge`, `noGoAge`, read by the projection). Spec row relinked. Shares of retirement spending with two ages, not three typed amounts
 - [x] F229 True FI (after tax) (web app): was already built as a rough 15% gross-up on FOO step 9 (`js/math/foo.js`, `rules.trueFiTax`). Spec row relinked. The app has the bracket-based one (feeder 1). Left for later: the web app using the brackets too
 - [x] F233 Scenario blocks, the life simulator (web app): built Dec 27 on the lifetime engine (question 803). Plan, Goals, "Life simulator": nine events to tap (a home, a car, a child, a job change, time off work, a move, a wedding, a side hustle, an inheritance), each with a year and amounts; Earlier and Later put them in order (a tap in place of a drag). The lead says how far the age work can be optional moves, in whole years; each event says its own share and the shares add up to the lead (or two events that only work together share one line). `js/math/lifesim.js` (M8A) turns each event into the lifetime engine's scenario blocks. A blank event counts nothing and says what it needs. Tests: `test/lifesim.test.js`, worked by hand. Seen at 390, 1280, 1440. Left: dragging; a home is typed as a cost and a change a month, with no mortgage built from a price
-- [ ] F234 Ranked priorities, fund and remove (web app): two ranked lists
-- [ ] F235 Best case / dream life (web app): free text and a cost
+- [x] F234 Ranked priorities, fund and remove (web app): built Dec 27. Plan, Goals, "Fund first, remove first": two lists made from the tags (F100, F102, F103) and the goals with a date, each row with what it needs or frees a month, moved with Up and Down (one undo; the order is kept; one tap puts SLAM's order back). A line says how far down Remove first covers what the goals need and the month does not have. Changes no number of the plan. `js/math/ranked.js`, `js/ranked.js`, `js/ui/ranked-ui.js`, M8C, `test/ranked.test.js`. Found on the way: the up arrow was missing from the icon set, so "Move up" on Debt payoff showed an i; added. Seen at 390, 1280, 1440
+- [x] F235 Best case / dream life (web app): built Dec 27 on the lifetime engine. Plan, Goals, "Best case": your own words and a rough cost a month (a tap: a quarter more, half more or double what the plan counts after work; or a box), then what it asks: "At $7,700 a month, work can be optional at 51 on a steady market, 3 years later than on the $5,125 a month your plan counts now", the amount needed at the same age, and what more to save a month to keep that age. A blank cost works nothing out. A what-if: no other screen counts it; kept in the spreadsheet. `lcDream` in `js/math/lifechange.js`, `js/ui/dream-ui.js`, M8D, `test/dreamlife.test.js`. Seen at 390, 1280, 1440
 
 ### Part 3: BACKLOG.md phases 4 to 7
 

@@ -90,7 +90,7 @@ export const rowLeftOut = (r, aud, mode = null) => aud.who !== 'share' && aud.co
 export const notesHidden = (r, aud, mode = null) => !sees(notesSeenOf(r), r, aud, mode);
 
 // What says what a row is, beyond its name and notes: taken off a folded row (nothing the math reads).
-const IDENTIFYING = ['institution', 'institutionId', 'last4', 'equity', 'what', 'coveredBy', 'website'];
+const IDENTIFYING = ['institution', 'institutionId', 'last4', 'equity', 'what', 'coveredBy', 'website', 'whose', 'serves']; // whose value a Budget line is and what it serves can say what it is; need or want stays, so those totals match the coach's
 // An opaque key for an institution (a short hash of its id): equal for rows at one bank, and it names no bank.
 export const bankKeyOf = id => `bank${[...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36)}`;
 // Batch 45 (QUESTIONS 353): a private platform row shows its net only. A 20% fee and a 7-day hold say which platform it

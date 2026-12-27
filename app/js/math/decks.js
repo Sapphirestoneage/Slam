@@ -2,15 +2,16 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=0da269b2';
-import { said } from './audit.js?v=0da269b2';
-import { RULES } from './rules.js?v=0da269b2';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=0da269b2';
-import { retirement } from './retire.js?v=0da269b2';
-import { trueWage } from './joy.js?v=0da269b2';
-import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=0da269b2';
-import { totals } from './waits.js?v=0da269b2';
-import { CALCS, familyHelp } from './depth.js?v=0da269b2';
+import { holds } from '../flow.js?v=90ae650d';
+import { said } from './audit.js?v=90ae650d';
+import { RULES } from './rules.js?v=90ae650d';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=90ae650d';
+import { retirement } from './retire.js?v=90ae650d';
+import { trueWage } from './joy.js?v=90ae650d';
+import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=90ae650d';
+import { totals } from './waits.js?v=90ae650d';
+import { incomeCovers } from './flow.js?v=90ae650d';
+import { CALCS, familyHelp } from './depth.js?v=90ae650d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), share: v => pct(v), n: v => num(v, 1) };
@@ -36,7 +37,7 @@ export function numbers(p) {
     minimums: money(minimums(p).v),
     wage: money(trueWage(p)?.real),
     fi: money(retirement(p).fi),
-    fisay: retirement(p).fiSay ?? '',
+    fisay: incomeCovers(p) ? 'what comes in covers what goes out' : (retirement(p).fiSay ?? ''),
     age: String(val(p, 'age') ?? UNKNOWN),
     stop: String(val(p, 'retire_age') ?? RULES.retireAge),
   };
@@ -80,7 +81,7 @@ export function deck(p, d, data, now = new Date(), all = null) {
         calc = c.calc ? CALCS[c.calc](p, now, all, p.sims?.[key] ?? {}) : null,
         t = { ...n, ...calc },
         fill = s => (s ?? '').replace(/\{(\w+)\}/g, (_, k) => t[k] ?? UNKNOWN),
-        own = calc?.state === 'none' ? [] : (c.rows ?? []).filter(r => !r[2] || t[r[2]] != null);
+        own = ['none', 'unsplit'].includes(calc?.state) ? [] : (c.rows ?? []).filter(r => !r[2] || t[r[2]] != null);
       return {
         ...c,
         key,

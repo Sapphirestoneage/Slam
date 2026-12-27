@@ -3,13 +3,13 @@
 // is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. The
 // first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which
 // never counts as done.
-import { RULES } from './rules.js?v=0da269b2';
-import { REF } from './ref.js?v=0da269b2';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=0da269b2';
-import { ladder, retiredDraw } from './flow.js?v=0da269b2';
-import { retirement } from './retire.js?v=0da269b2';
-import { money } from './fmt.js?v=0da269b2';
-import { soloWork, isRetired } from './income.js?v=0da269b2';
+import { RULES } from './rules.js?v=90ae650d';
+import { REF } from './ref.js?v=90ae650d';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=90ae650d';
+import { ladder, retiredDraw, incomeCovers } from './flow.js?v=90ae650d';
+import { retirement } from './retire.js?v=90ae650d';
+import { money } from './fmt.js?v=90ae650d';
+import { soloWork, isRetired, blankSources, sourceName } from './income.js?v=90ae650d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -29,34 +29,44 @@ export function path(p) {
   // Retired: the paycheck steps do not apply, and a gap that a safe share of the savings covers is the plan working.
   const retired = isRetired(p),
     lives = retiredDraw(p)?.ok && !(left > 0),
+    cover = incomeCovers(p),
     last = 'What you take from your savings each month is small enough to last.';
   const n = v => money(v ?? 0);
+  const [open] = left == null ? blankSources(p) : []; // money coming in with no amount: its number comes before any advice
   const steps = [
-    retired && !(left > 0)
+    open
       ? {
           id: 'cover',
-          act: lives
-            ? 'Live on what comes in plus a safe share of your savings'
-            : 'Bring what goes out closer to what comes in',
+          act: `Add an amount for ${open.name || open.kind === 'life' ? sourceName(open) : sourceName(open).toLowerCase()}`,
           name: 'Money in, money out',
-          get: last,
-          done: !!lives,
+          get: 'It has no amount yet, and a blank is not zero. Your month and your dates wait for it.',
+          done: null,
         }
-      : earning || left > 0
+      : retired && !(left > 0)
         ? {
             id: 'cover',
-            act: 'Spend less than you bring in',
+            act: lives
+              ? 'Live on what comes in plus a safe share of your savings'
+              : 'Bring what goes out closer to what comes in',
             name: 'Money in, money out',
-            get: 'Every month ends with something left.',
-            done: known(left) ? left > 0 : null,
+            get: last,
+            done: !!lives,
           }
-        : {
-            id: 'cover',
-            act: 'Make your cash last until income is back',
-            name: 'Runway',
-            get: 'You know how many months you have, and how to stretch them.',
-            done: false,
-          },
+        : earning || left > 0
+          ? {
+              id: 'cover',
+              act: 'Spend less than you bring in',
+              name: 'Money in, money out',
+              get: 'Every month ends with something left.',
+              done: known(left) ? left > 0 : null,
+            }
+          : {
+              id: 'cover',
+              act: 'Make your cash last until income is back',
+              name: 'Runway',
+              get: 'You know how many months you have, and how to stretch them.',
+              done: false,
+            },
     {
       id: 'littlee',
       act: `Save ${money(le)} for a starter emergency fund`,
@@ -122,7 +132,11 @@ export function path(p) {
     },
     {
       id: 'quiet',
-      act: ret.quiet == null ? 'Invest enough that any job will do' : `Invest ${n(ret.quiet)}, so any job will do`,
+      // Already retired: no amount to save up for, so the two steps that do not apply name none.
+      act:
+        ret.quiet == null || retired
+          ? 'Invest enough that any job will do'
+          : `Invest ${n(ret.quiet)}, so any job will do`,
       name: 'Quiet Quitting FI',
       sub: 'Any job will do',
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
@@ -130,7 +144,10 @@ export function path(p) {
     },
     {
       id: 'coast',
-      act: ret.coast == null ? 'Invest enough that saving can stop' : `Invest ${n(ret.coast)}, so saving can stop`,
+      act:
+        ret.coast == null || retired
+          ? 'Invest enough that saving can stop'
+          : `Invest ${n(ret.coast)}, so saving can stop`,
       name: 'Coast FI',
       sub: 'Saving can stop',
       get: 'You could stop saving for retirement completely and still get there.',
@@ -138,10 +155,18 @@ export function path(p) {
     },
     {
       id: 'fi',
-      act: ret.fi == null ? 'Reach FI' : `Reach FI: ${n(ret.fi)} invested`,
+      // What comes in for life can cover it all: then there is nothing to have invested first, and the step is done.
+      act: cover
+        ? 'Reach FI: what comes in covers what goes out'
+        : ret.fi === 0
+          ? 'Reach FI: money that comes for life covers what goes out'
+          : ret.fi == null
+            ? 'Reach FI'
+            : `Reach FI: ${n(ret.fi)} invested`,
       name: 'Financial independence',
-      get: 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
-      done: ret.fi ? ret.invested >= ret.fi : null,
+      get:
+        cover?.say ?? 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
+      done: cover ? true : ret.fi == null ? null : ret.invested >= ret.fi,
     },
   ];
   let nowSet = false;
@@ -172,7 +197,8 @@ export function beside(p, now = new Date()) {
     // Each person's limit for the year: more from 50 (the IRS catch-up).
     iraFor = a => RULES.iraLimit + ((a ?? 0) >= 50 ? REF.limits.ira.catchUp50 : 0),
     roth = iraFor(val(p, 'age')) + (couple(p) ? iraFor(val(p, 'p_age') ?? val(p, 'age')) : 0),
-    open = done('coast'),
+    retired = isRetired(p), // no pay to put in a Roth IRA from, so there is no yearly check
+    open = done('coast') || (retired && done('fi')),
     on = p.a?.giving_on === 'yes',
     give = val(p, 'giving_year');
   return {
@@ -180,12 +206,15 @@ export function beside(p, now = new Date()) {
       open,
       id: `roth-${year}`,
       topped: p.done?.[`roth-${year}`] === 'done',
-      check: `Top up your Roth IRA for ${year}: ${money(roth)}`,
-      line: open
-        ? 'Open. What you have invested gets you to FI without adding more, so your time can go to what you want ' +
-          'to build. One check each year keeps it true.'
-        : `Opens once saving can stop${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
-          'without adding more, so your time can go to what you want to build.',
+      check: retired ? null : `Top up your Roth IRA for ${year}: ${money(roth)}`,
+      line:
+        open && retired
+          ? 'Open. What goes out is covered, so your time can go to what you want to build.'
+          : open
+            ? 'Open. What you have invested gets you to FI without adding more, so your time can go to what you want ' +
+              'to build. One check each year keeps it true.'
+            : `Opens once saving can stop${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
+              'without adding more, so your time can go to what you want to build.',
     },
     giving: {
       can: done('heavy'),

@@ -61,6 +61,19 @@ export function spendLinesOf(m) {
   return (x.typedLines || []).filter(l => l.amount != null && !x.dupOf?.[l.id] && l.status !== 'Not for me' && !['Debt', 'Retirement'].includes(l.draftt))
     .map(l => { const key = categoryKeyOf(l); return { id: l.id, name: l.name || l.category || 'A line', amt: myShare(l, { roommates: x.roommates ?? 0 }).value ?? 0, cat: l.category || categoryName(key), key, joyRate: enJoyOk(l.joyRate) ? l.joyRate : null }; });
 }
+// One sum with the Budget: an amount typed straight onto a Budget group, with no lines under it or more than its lines
+// add up to, is in the Budget's total (metrics inputs.categories, the one place a group's amount is settled). The part
+// the lines do not cover, one row a group: the Life Pyramid and Tag your lines both add it, so both match the Budget.
+export function looseSpendOf(m, lines = spendLinesOf(m)) {
+  const covered = new Map(), out = [];
+  for (const l of lines) covered.set(l.key, (covered.get(l.key) ?? 0) + l.amt);
+  for (const c of m.inputs?.categories ?? []) {
+    if (c.key === 'Debt' || c.key === 'Retirement' || c.amount == null) continue;
+    const rest = c.amount - (covered.get(c.key) ?? 0);
+    if (rest > 0.5) out.push({ name: c.name, key: c.key, amt: rest });
+  }
+  return out;
+}
 // Joy per dollar: each line's own joy tap, or its category's rating (Joy by category) while it has none of its own.
 export function joyOf(doc, m) {
   const L = spendLinesOf(m), cat = categoryJoyOf(doc);

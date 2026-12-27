@@ -1,7 +1,7 @@
 # Eli: what only you can do
 
-Written Dec 25 2026 by the launch run (SLAM-LAUNCH-1). Four things are built and switched off. Each one waits on a
-step in a screen that only you can open. Nothing here was switched on, and no SQL was run.
+Written Dec 25 2026 by the launch run (SLAM-LAUNCH-1), kept up to date since. Each part below is built and switched
+off, and waits on a step in a screen that only you can open. Last checked against the live database: Dec 27 2026.
 
 **No key goes in the repository, in a chat or in a note.** Each key below goes from the screen that shows it
 straight into the Supabase screen named, and nowhere else.
@@ -14,6 +14,9 @@ The Supabase project is `twuxggigsfsdczsyvupk`. Every address below opens it dir
 | 2. The mail function and sign-in emails | `EMAIL_READY` in `game/account/supa.js`; the function `mail` switches itself on when it has its key | A Resend account, your domain's DNS, one key pasted in two Supabase screens | 30 minutes plus a wait |
 | 3. Passkeys | `PASSKEY_READY` in `game/account/lock.js` | Turn passkeys on in Supabase, if your project offers them | 10 minutes |
 | 4. Guilds between accounts | none (the game checks for the tables) | Done: applied Dec 26 2026 | none |
+| 5 and 7. One plan, two phones, and cancelling its invite link | none (the game checks for the tables) | Two database files to run, or your yes for Claude to run them | 5 minutes, then a try on two phones |
+| The public site waits for the tests | none | GitHub, Settings, Pages, Branch: change `main` to `release`. The steps are at the top of `docs/RELEASE.md` | 1 minute |
+| 8. Pick your coach (game) | none (the game checks for the functions) | One database file to run, or your yes for Claude to run it. It adds two columns to your list of coaches | 5 minutes |
 | 6. The Google Sheets link (web app) | `GOOGLE_SHEETS` in `js/sheet/google-config.js` (`on: false`, `clientId: ''`) | A Google Cloud project, the Drive API switched on, one OAuth client id | 20 minutes, then a test with one sheet |
 
 ---
@@ -158,10 +161,11 @@ moved to `play.stresslessaboutmoney.com`. A passkey is tied to the site's name, 
 
 ---
 
-## 4. Guilds between accounts: your yes or no
+## 4. Guilds between accounts: done, nothing for you to do
 
 A guild works today for the people of one game on one device. To reach people on other accounts it needs
-`supabase/migrations/20261126120000_guilds.sql`. It is **not applied**, and the launch does not need it.
+`supabase/migrations/20261126120000_guilds.sql`. You said yes on Dec 26 2026 and it was applied that day. What is left
+is on Claude's side: the game writing to these tables (being built Dec 27 2026).
 
 What the file does, all of it new (it changes no existing table, rule or function):
 
@@ -360,3 +364,30 @@ link no longer works." Open the old link on a second phone: it says the link was
 
 One rule question waits for you, and nothing was built for it: may a person on a plan **take another person off**
 it? Today each person can only leave by themselves.
+
+---
+
+## 8. Pick your coach: one database file to run
+
+Written Dec 27 2026. You asked for this on Dec 13 2026 ("Both": the invite link, and a step in the game). The screens
+are live in the game: **Your account, Pick your coach** for a player, and **Let players pick you** on the coach page.
+Until the file is run, the player's screen says "This step waits for one change to the database. An invite link from
+your coach works now", and yours says that it waits for this file. The invite link works as before.
+
+The file: `supabase/migrations/20261213160000_pick_your_coach.sql`. It is **not applied** (read from the live database
+on Dec 27 2026). It needs your yes because it touches a table that exists:
+
+- **Two new columns on your list of coaches** (`coaches`): "is this coach on the list" (off for everyone) and "the
+  name to show". No row that exists changes, and nothing is removed.
+- **Four functions.** A coach turns the listing on or off; a signed-in player reads the names on the list, picks one,
+  or leaves one. A visitor can call none of them. No email address is ever shown.
+- The doors are tried in `test/doors.test.js`. To take it back: `supabase/undo/20261213160000_pick_your_coach.sql`.
+
+To run it yourself:
+
+1. Open https://supabase.com/dashboard and pick the SLAM project.
+2. In the left bar, click **SQL Editor**, then the button **New query** (the plus sign).
+3. Open `supabase/migrations/20261213160000_pick_your_coach.sql` on GitHub, click **Raw**, select all, copy.
+4. Paste into the editor and click **Run** (bottom right). It should say "Success. No rows returned".
+5. In the game, open the coach page, then **Let players pick you**, type the name to show, and turn it on. No player
+   sees a coach on the list before that.

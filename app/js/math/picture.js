@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=0da269b2';
-import { money, num, pct } from './fmt.js?v=0da269b2';
-import { fill, fillSay } from './guess.js?v=0da269b2';
-import { sourceIncome } from './income.js?v=0da269b2';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE, levelPayment } from './rules.js?v=90ae650d';
+import { money, num, pct } from './fmt.js?v=90ae650d';
+import { fill, fillSay, shareSay } from './guess.js?v=90ae650d';
+import { sourceIncome } from './income.js?v=90ae650d';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=0da269b2';
+import { setAside } from './tax.js?v=90ae650d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -165,7 +165,7 @@ export function minimumOf(d) {
     kind = DEBT_KINDS[d.kind] ?? DEBT_KINDS.other;
   if (bal <= 0) return 0;
   if (d.kind === 'card') return cardMin(bal, rateOf(d));
-  if (d.kind === 'mortgage') return rateOf(d) ? (bal * rateOf(d)) / 12 / (1 - (1 + rateOf(d) / 12) ** -360) : bal / 360;
+  if (d.kind === 'mortgage') return levelPayment(bal, rateOf(d));
   return Math.min(bal, Math.max(RULES.cardMinFloor, bal * kind.minPct));
 }
 // The usual card minimum: 1% of the balance plus a month of interest, at least $25 (never more than the balance).
@@ -229,12 +229,12 @@ export function minimums(p) {
   return r(
     v,
     c.length
-      ? `${c.map(d => `${money(minimumOf(d))} ${name(d)}`).join(' + ')} = ${money(v)} a month.` +
+      ? `${c.map(d => `${money(minimumOf(d))} ${name(d)}`).join(' + ')} = ${money(v)} a month. ${shareSay(p)}`.trim() +
           (paused ? ' Student loans are paused while you are in school.' : '')
       : paused && ds.some(d => d.kind === 'student')
         ? 'Your student loans are paused while you are in school, so no payment is counted yet.'
         : ds.length
-          ? 'Your mortgage payment is already in Home spending.'
+          ? 'Your mortgage payment is part of Home spending.'
           : 'No debt payments.'
   );
 }

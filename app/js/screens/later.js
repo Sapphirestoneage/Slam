@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=0da269b2';
-import * as store from '../store.js?v=0da269b2';
-import { terms } from '../terms.js?v=0da269b2';
-import { lineChart } from '../chart.js?v=0da269b2';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=90ae650d';
+import * as store from '../store.js?v=90ae650d';
+import { terms } from '../terms.js?v=90ae650d';
+import { lineChart } from '../chart.js?v=90ae650d';
 import {
   afterWork,
   claimTable,
@@ -16,18 +16,19 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=0da269b2';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=0da269b2';
-import { CLAIMS, SCENES } from '../math/social.js?v=0da269b2';
-import { WITHDRAWALS } from '../math/outlook.js?v=0da269b2';
-import { RULES } from '../math/rules.js?v=0da269b2';
-import { short, money, pct } from '../math/fmt.js?v=0da269b2';
+} from '../math/later.js?v=90ae650d';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=90ae650d';
+import { CLAIMS, SCENES } from '../math/social.js?v=90ae650d';
+import { WITHDRAWALS } from '../math/outlook.js?v=90ae650d';
+import { incomeCovers } from '../math/flow.js?v=90ae650d';
+import { RULES } from '../math/rules.js?v=90ae650d';
+import { short, money, pct } from '../math/fmt.js?v=90ae650d';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=0da269b2')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=90ae650d')).json());
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
-export { markets } from './markets.js?v=0da269b2';
+export { markets } from './markets.js?v=90ae650d';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -275,7 +276,10 @@ function claimCard(rows, on) {
 }
 
 // The kinds of FI, smallest number first, each with the age the plan reaches it. Fat FI is theirs to set.
+// Retired, with a month that comes in covered: there is no number to reach, so the card says what savings are for.
 function kindsCard(p, x, now) {
+  const cover = incomeCovers(p);
+  if (cover) return h('section', { class: 'card' }, h('h2', {}, 'What your savings are for'), h('p', {}, cover.say));
   const box = h('section', { class: 'card' });
   const draw = () => {
     const list = kinds(p, { part: x.part || 1000, fat: x.fat, covered: !!x.partCover }, now);
@@ -289,8 +293,10 @@ function kindsCard(p, x, now) {
           h(
             'li',
             {},
-            h('div', {}, h('strong', {}, terms(k.name), `: ${money(k.number)}`), h('small', {}, k.note)),
-            h('span', { class: 'r' }, k.age == null ? 'Not in view yet' : `Age ${k.age}`)
+            h('div', {}, h('strong', {}, terms(k.name), `: ${k.show}`), h('small', {}, k.note)),
+            k.to
+              ? h('a', { class: 'btn ghost small', href: `#/${k.to}?from=later` }, 'Split my spending')
+              : h('span', { class: 'r' }, k.age == null ? 'Not in view yet' : `Age ${k.age}`)
           )
         )
       ),

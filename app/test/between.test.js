@@ -18,7 +18,7 @@ import { rankGuesses } from '../js/math/sharpen.js';
 import { audit, profile } from '../js/math/audit.js';
 import { MENU } from '../js/ui.js';
 import { PLACES, placeOf } from '../js/places.js';
-import { steps, answers, laterLevels, weekChipsOf } from '../js/flow.js';
+import { steps, answers, laterLevels, weekChipsOf, perOf } from '../js/flow.js';
 
 const NOW = new Date(2026, 11, 12);
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));
@@ -411,4 +411,16 @@ test('12. the five places are the whole layout: every screen is in exactly one o
   // Every simulator has a group, so each one lands under Calculators.
   const sims = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims;
   assert.ok(sims.length && sims.every(s => s.group && s.title && s.id));
+});
+
+// KRUG 1 (older than SLAM-VISION-1): a gig source handed the amount box a week to start from with no switch on
+// screen, so $500 tapped with "A month" lit was kept as 500 x 52 / 12 = $2,167, beside unemployment quick picks.
+test('5b. an amount starts by the week only where the week / month switch shows', () => {
+  const gig = { q: { per: false, perStart: 'week' } }, // what Money in hands over for a gig source
+    unemp = { q: { per: true, perStart: 'week' } };
+  assert.equal(perOf(gig), 'month');
+  assert.equal(perMonth(500, perOf(gig)), 500); // by hand: a month is a month
+  assert.equal(perOf(unemp), 'week');
+  assert.equal(Math.round(perMonth(500, perOf(unemp))), 2167); // by hand: 500 x 52 / 12 = 2,166.67
+  assert.equal(perOf({ q: {} }), 'month');
 });

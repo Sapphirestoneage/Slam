@@ -119,6 +119,9 @@ export const AREAS = [
       f('chips.whyNow', 'What prompted this call: chips', 'list'), f('chips.worry', 'Biggest worry: chips', 'list'), f('chips.goalWords', 'Goal: chips', 'list'),
       f('chipStar.whyNow', 'What prompted this call: the main one', 'text'), f('chipStar.worry', 'Biggest worry: the main one', 'text'), f('chipStar.goalWords', 'Goal: the main one', 'text'),
       f('chipOther.whyNow', 'What prompted this call: Other', 'text'), f('chipOther.worry', 'Biggest worry: Other', 'text'), f('chipOther.goalWords', 'Goal: Other', 'text'),
+      f('whatMatters', 'What matters most to you, most first', 'list'), // spec F103: the short list a Budget line serves (js/math/tags.js); its order is the order of priority
+      f('dreamLife.text', 'Best case: the life you would live, in your own words', 'text'), // spec F235
+      f('dreamLife.cost', 'Best case: what a month of it costs, roughly, in today\'s dollars', 'money'),
       f('goalSuggest', 'Goal suggestions set aside', 'list', { sheet: { skip: 'which goal chip suggestions the coach set aside on Plan › Goals; set in SLAM' } }),
       // Batch 25 (Phase 4): who they are with money, on Coach tools › Discovery (js/math/identity.js, M95). Tap answers only; the codes are worked out.
       f('identity.address', 'FI Address taps', 'text', { sheet: { skip: 'tap answers (how money feels, can earn more, can spend less, chosen or imposed, modifiers) on Coach tools › Discovery; the four-character address is worked out (M95)' } }),
@@ -438,6 +441,10 @@ export const AREAS = [
       pick('decision', 'Looking for savings', ['Keep', 'Cut', 'Lower', 'Look into it'], { kinds: ['bill'] }),
       f('target', 'Target or cap a month', 'money', { kinds: ['bill'] }),
       f('tags', 'Tags', 'list', { kinds: ['bill'] }),
+      // Spec F100, F102, F103 (js/math/tags.js): three tags, all optional. A blank is "not tagged", never a want. serves is a word of Profile › What matters most.
+      pick('need', 'Need or want', ['Need', 'Want'], { kinds: ['bill'] }),
+      pick('whose', 'Whose value is this (not who pays)', ['Me', 'Partner', 'Family', 'Other'], { kinds: ['bill'] }),
+      f('serves', 'What it serves (one of What matters most)', 'text', { kinds: ['bill'] }),
       f('group', 'Group', 'text', { kinds: ['bill'] }),
       f('preset', 'Started from a guess', 'yesno', { kinds: ['bill'], sheet: { skip: 'marks a starter guess; set by the app' } }),
       f('autoFrom', 'From another row', 'text', { kinds: ['bill'], sheet: { skip: 'set by the app' } }),
@@ -572,6 +579,7 @@ export const NOT_IN_SHEET = {
   'assumptions.socialSecurity': 'Social Security on Plan › Goals (spec F222): Full scheduled, Reduced % or None; the lifetime plan (M9U, M9J) reads it. The sheet has the same switch as SsTrustCut',
   'settings.googleSheet': 'the live Google Sheets link (off by default, js/sheet/google-config.js): the connected sheet\'s id, link and name, and whether it updates on save. A pointer to the person\'s own file, not a money input; the sign-in token is never kept',
   'settings.lenses': 'the lenses on the planner (SLAM-APP-ALL-1, sitting 3): where each Budget category sits on the Life Pyramid, tapped by the person. Screen choices on numbers the plan already has, not money inputs, so no column',
+  'settings.ranked': 'spec F234: the order you moved the two lists of Plan › Goals into (Fund first, Remove first), kept by row id. The tags and What matters most to you, which the lists are made from, are in the sheet',
   'settings.lifeSim': 'spec F233 and F210: the life simulator\'s events on Plan › Goals (a kind, a year, amounts; an expected inheritance is one of them). A what-if kept apart from the plan: no money input of the plan, so no column',
   'assumptions.pensionMonthly': 'spec F209: the pension a month the client expects, typed on Plan › Goals from the pension statement; the lifetime plan (M9U) counts it as income for life from its start age (js/math/pension.js). The workbook has no lifetime plan, so no column',
   'assumptions.pensionStartAge': 'spec F209: the age the pension starts (blank: the default retire age)',

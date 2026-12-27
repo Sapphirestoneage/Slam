@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
-import { RULES, needKeys, RETIRE_SPEND } from './rules.js?v=0da269b2';
-import { val, spending } from './picture.js?v=0da269b2';
-import { drawOf, returnOf, basics } from './retire.js?v=0da269b2';
-import { isRetired } from './income.js?v=0da269b2';
-import { forecast } from './forecast.js?v=0da269b2';
-import { money, pct } from './fmt.js?v=0da269b2';
-import { healthPile, healthPlan, fiSay } from './after.js?v=0da269b2';
-import { moveOut } from './edges.js?v=0da269b2';
+import { RULES, needKeys, RETIRE_SPEND } from './rules.js?v=90ae650d';
+import { val, spending } from './picture.js?v=90ae650d';
+import { drawOf, returnOf, basics } from './retire.js?v=90ae650d';
+import { isRetired } from './income.js?v=90ae650d';
+import { forecast } from './forecast.js?v=90ae650d';
+import { money, pct } from './fmt.js?v=90ae650d';
+import { healthPile, healthPlan, fiSay } from './after.js?v=90ae650d';
+import { moveOut } from './edges.js?v=90ae650d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs once work stops: spending never eases below these, and Lean FI is these alone. For someone about to move
@@ -92,21 +92,29 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
     id,
     name,
     number: Math.max(0, everyday + h.health),
+    show: everyday + h.health > 0 ? money(everyday + h.health) : `nothing, ${h.name ?? 'what comes in'} covers it`,
     everyday,
     health: h.gross,
     note: `${note} ${fiSay(everyday, h.gross, h.income, h.name)}.`,
     age: h.age,
   });
+  // Lean FI is the needs alone. A group with no number yet is not zero, so it waits for the split.
+  const blank = needKeys(p).some(k => val(p, k) == null);
   return [
-    row(
-      'lean',
-      'Lean FI',
-      lean,
-      p.needs
-        ? 'Your needs only: the groups you tapped as a need on Needs, wants, saved.'
-        : 'Your needs only: home, food, getting around, bills.',
-      side(ownHealth(p, fc, lean), Math.min)
-    ),
+    blank
+      ? {
+          ...{ id: 'lean', name: 'Lean FI', number: 0, show: 'not counted yet', age: null, to: 'q/spend_split' },
+          note: 'Your needs only. It needs your spending split into its groups.',
+        }
+      : row(
+          'lean',
+          'Lean FI',
+          lean,
+          p.needs
+            ? 'Your needs only: the groups you tapped as a need on Needs, wants, saved.'
+            : 'Your needs only: home, food, getting around, bills.',
+          side(ownHealth(p, fc, lean), Math.min)
+        ),
     row(
       'barista',
       'Barista FI',

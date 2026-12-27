@@ -10,14 +10,14 @@
 //   find  where to get it                       to    the screen that takes it in
 //   auto  true when the plan already holds what the paper gives: the line ticks itself, nobody has to
 //   done  auto, or the person tapped "I have it"        na  the person tapped "Not for me"
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=0da269b2';
-import { rateAssumed, couple } from './picture.js?v=0da269b2';
-import { itemName } from '../flow.js?v=0da269b2';
-import { money } from './fmt.js?v=0da269b2';
-import { INST_BY_KIND } from '../lists.js?v=0da269b2';
-import { GROUPS, cardOf } from './doclist.js?v=0da269b2';
-import { rankGuesses } from './sharpen.js?v=0da269b2';
-import { TOTAL } from './guess.js?v=0da269b2';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=90ae650d';
+import { rateAssumed, couple } from './picture.js?v=90ae650d';
+import { itemName } from '../flow.js?v=90ae650d';
+import { money } from './fmt.js?v=90ae650d';
+import { INST_BY_KIND } from '../lists.js?v=90ae650d';
+import { GROUPS, cardOf } from './doclist.js?v=90ae650d';
+import { rankGuesses } from './sharpen.js?v=90ae650d';
+import { TOTAL } from './guess.js?v=90ae650d';
 
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -221,7 +221,7 @@ export function gatherRanked(p, now = new Date()) {
     // The rough total of what you have is cash alone: it stands in for no retirement or investing account.
     const x = p[i.list].find(y => y.id === i.line),
       under = i.list === 'debts' || ACCOUNT_KINDS[x.kind]?.bucket === 'cash',
-      rest = under ? top(r => r.item?.id === `rest-${i.list}`) : null;
+      rest = under ? top(r => r.item?.rough && r.path[0] === i.list) : null;
     if (typeof x.bal === 'number') return said(top(r => r.item?.id === x.id));
     // No balance yet: the rough total stands in for it, so the line is worth what the total's guess is worth.
     if (under && typeof p.a?.[TOTAL[i.list]] === 'number' && !rest)

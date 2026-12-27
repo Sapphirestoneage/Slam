@@ -2,13 +2,13 @@
 // The Charts page (ticket 27): four charts, one at a time. Growth over time leads, then where your money goes, the
 // milestone timeline and debt payoff. Each uses the person's own numbers and opens "Show the math". The numbers
 // come from math/outlook.js and math/flow.js; this file lays them out.
-import { h, math } from '../ui.js?v=0da269b2';
-import { lineChart, flowChart } from '../chart.js?v=0da269b2';
-import { keyDates, growth, debtCurve } from '../math/outlook.js?v=0da269b2';
-import { moneyFlow } from '../math/flow.js?v=0da269b2';
-import { gapFirst } from '../math/waits.js?v=0da269b2';
-import { rangeFor } from '../math/sharpen.js?v=0da269b2';
-import { short, money, monthYear, addMonths } from '../math/fmt.js?v=0da269b2';
+import { h, math } from '../ui.js?v=90ae650d';
+import { lineChart, flowChart } from '../chart.js?v=90ae650d';
+import { keyDates, growth, debtCurve } from '../math/outlook.js?v=90ae650d';
+import { moneyFlow } from '../math/flow.js?v=90ae650d';
+import { gapFirst } from '../math/waits.js?v=90ae650d';
+import { rangeFor } from '../math/sharpen.js?v=90ae650d';
+import { short, money, monthYear, addMonths } from '../math/fmt.js?v=90ae650d';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
@@ -23,7 +23,7 @@ export const growthChart = g =>
     names: ['Following your plan', 'At today\u2019s pace'],
     xLabel: a => `Age ${a}`,
     yLabel: short,
-    target: { y: g.fi, label: `FI: ${short(g.fi)}` },
+    target: g.fi == null ? null : { y: g.fi, label: `FI: ${short(g.fi)}` },
     tip: i => `Age ${g.ages[i]}: ${money(g.plan[i])} (today\u2019s pace ${money(g.vals[i])})`,
   });
 export const debtChart = (dc, now) =>
@@ -66,12 +66,13 @@ export function overTime(p, now = new Date()) {
     growth: () => [
       growthChart(g),
       note(
-        g.planAge
-          ? `Follow your plan and you cross the FI line around age ${Math.round(g.planAge)}` +
+        g.say ??
+          (g.planAge
+            ? `Follow your plan and you cross the FI line around age ${Math.round(g.planAge)}` +
               (g.fiAge
                 ? `. At today\u2019s pace: age ${Math.round(g.fiAge)}.`
                 : '. Today\u2019s pace alone does not get there.')
-          : 'The line stays under FI for now. The What if tab shows what moves it.'
+            : 'The line stays under FI for now. The What if tab shows what moves it.')
       ),
       math(g.how),
     ],

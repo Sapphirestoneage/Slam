@@ -9,6 +9,7 @@ import { cardPickLink } from './cards-ui.js';
 import { libraryCardOf } from '../cardlib.js';
 import { creditMove } from '../math/cards.js';
 import { splitBlock, viewPart, viewLineAmount } from './staples.js';
+import { lineTags, lineTagsPanel } from './tags-ui.js'; // spec F100, F102, F103: need or want, whose value, what it serves
 import { tapPick, openSource, recordList as S_recordList, popover as S_popover, closePop as S_closePop, moreBlock as S_moreBlock, secWrap as S_secWrap, fromButton, confirmBox, toast, button, warnTag, moneyText, value, amount, iconButton, moneyInput, pctInput, textInput, perPicker, perChip, nameInput, toggle, select, labelled, payoffCell, summaryStrip, whoPays, WHO, whoOf, hoursChip, park, parkGroup, parkButtons, parkProfile, metricCard, ownerToggle } from './staples.js';
 import { paidInFull } from '../completion.js';
 import { pct } from '../format.js';
@@ -348,7 +349,8 @@ export function irregularList(ref, { onWalk } = {}) {
         labelled('A trip or flight?', toggle(['Yes', 'No'], r.values.trip ? 'Yes' : null, x => up({ trip: x === 'Yes' }), { label: 'Trip or flight', clearable: true }), { note: 'Count them and price each one' })];
       return [...trip, labelled('Save for it each month', toggle(['Yes', 'No'], r.values.sinking ? 'Yes' : r.values.sinking === false ? 'No' : null, v => up({ sinking: v === 'Yes' }), { label: 'Sinking fund', clearable: true }),
         { note: r.values.sinking ? 'Tracked under Plan › Next 12 months' : null }),
-      labelled('Sinking fund', select(savings.map(a => [a.id, a.name || a.type]), r.values.sinkingFund ?? null, v => up({ sinkingFund: v }), { label: 'Sinking fund', hint: savings.length ? 'Which savings account' : 'No savings account yet', width: 200 }), { note: 'Which savings account holds it' })];
+      labelled('Sinking fund', select(savings.map(a => [a.id, a.name || a.type]), r.values.sinkingFund ?? null, v => up({ sinkingFund: v }), { label: 'Sinking fund', hint: savings.length ? 'Which savings account' : 'No savings account yet', width: 200 }), { note: 'Which savings account holds it' }),
+      ...lineTags(ctx, r, up)];
     },
     subtotal: (ctx, rows) => `${money(sum(rows, r => (r.amount == null ? null : r.amount * viewPart(ctx, r))) / 12)} a month`, // batch 58: one adult's view sets aside their part
     footerTotal: (ctx, recs) => h('span', {}, amount(ctx, recs.some(r => r.amount != null) ? sum(recs, r => (r.amount == null ? null : r.amount * viewPart(ctx, r))) / 12 : null), h('span.muted', {}, ' a month to set aside')),
@@ -748,6 +750,7 @@ function linePanel(ctx, r, up, { pass, ym }) {
     h('section.panel-sec', {}, h('h3', {}, 'Who pays'), whoRow(ctx, r, up)),
     h('section.panel-sec', {}, h('h3.has-tip', { title: 'Level 1 is the big one, 2 the regulars; Everything else folds into one line with its own amount' }, 'Shown as'),
       toggle([[1, 'The big one'], [2, 'A regular'], [3, 'Everything else']], levelOf(r), v => up({ level: v }), { label: 'Level' })),
+    lineTagsPanel(ctx, r, up),
     S_moreBlock(`line-more:${r.id}`, () => h('div.stack', { style: { gap: '12px' } },
       pass === 'Plan' && ym ? monthPlanField(ctx, r, ym) : null,
       lineSuggestion(r, up),

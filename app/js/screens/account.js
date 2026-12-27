@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, rail, mount, toast, loading } from '../ui.js?v=0da269b2';
-import * as store from '../store.js?v=0da269b2';
-import * as auth from '../auth.js?v=0da269b2';
-import { withDevice } from '../math/actual.js?v=0da269b2';
-import { brief } from '../math/levels.js?v=0da269b2';
-import { focusAll } from '../math/focus.js?v=0da269b2';
-import { fillBlanks } from '../math/together.js?v=0da269b2';
-import { coachParts, filledNote } from './together.js?v=0da269b2';
-import { steps } from '../flow.js?v=0da269b2';
-import { modeSwitch, buildNote } from '../live.js?v=0da269b2';
-import { keptPart } from './kept.js?v=0da269b2';
+import { h, btn, bar, back, rail, mount, toast, loading } from '../ui.js?v=90ae650d';
+import * as store from '../store.js?v=90ae650d';
+import * as auth from '../auth.js?v=90ae650d';
+import { withDevice } from '../math/actual.js?v=90ae650d';
+import { brief } from '../math/levels.js?v=90ae650d';
+import { focusAll } from '../math/focus.js?v=90ae650d';
+import { fillBlanks } from '../math/together.js?v=90ae650d';
+import { coachParts, filledNote } from './together.js?v=90ae650d';
+import { steps } from '../flow.js?v=90ae650d';
+import { modeSwitch, buildNote } from '../live.js?v=90ae650d';
+import { keptPart } from './kept.js?v=90ae650d';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.
@@ -235,6 +235,22 @@ export function signin(root, go) {
 }
 
 export async function coach(root, go, data, open) {
+  // Opened by its address with nobody signed in: one line, and the way to sign in.
+  if (!auth.A.user)
+    return mount(
+      root,
+      bar('My clients', back),
+      h(
+        'main',
+        { class: 'menu' },
+        h(
+          'section',
+          { class: 'card slim', id: 'signfirst' },
+          h('p', {}, 'Sign in to see your clients.'),
+          btn('Sign in', () => go('signin'), 'primary small')
+        )
+      )
+    );
   mount(
     root,
     bar('My clients', () => go('profile')),

@@ -2,7 +2,7 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=0da269b2';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=90ae650d';
 import {
   spending,
   SPEND_KEYS,
@@ -14,10 +14,11 @@ import {
   littleE,
   bigE,
   bucket,
+  blankAccounts,
   MONTHS_TO_JOB,
-} from './picture.js?v=0da269b2';
-import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=0da269b2';
-import { money, addDays } from './fmt.js?v=0da269b2';
+} from './picture.js?v=90ae650d';
+import { MONTHS_FOR, stops as sourceStops, isRetired, blankSources } from './income.js?v=90ae650d';
+import { money, addDays } from './fmt.js?v=90ae650d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -107,6 +108,28 @@ export function retiredDraw(p) {
   return { gap, invested, share, ok: share <= (p.assume?.withdrawal ?? RULES.withdrawal) };
 }
 
+// Retired, and what comes in covers what goes out: nothing has to come out of savings, so there is no amount to reach
+// and no age to wait for. One answer for every screen that shows the retirement number: what is left over, and what
+// the savings are then for, as a planner puts it (health and care, a surprise, gifts, what is left to others).
+/** @param {Plan} p */
+export function incomeCovers(p) {
+  const d = retiredDraw(p),
+    left = leftOver(p).v;
+  if (!d || left < 0) return null;
+  const line = `What comes in covers what goes out${Math.round(left) > 0 ? `, with ${money(left)} a month left over` : ''}.`,
+    // An account with no amount yet: the savings are named, never as a total that leaves one out.
+    kept = blankAccounts(p).length
+      ? 'Your savings are'
+      : d.invested > 0
+        ? `The ${money(d.invested)} you have invested is`
+        : '',
+    use = kept
+      ? `${kept} there for what a monthly income does not cover: health and care later on, a surprise, gifts, and ` +
+        'what you leave to others.'
+      : '';
+  return { left, line, use, say: `${line} ${use}`.trim() };
+}
+
 // The one cash ladder: usable cash is split once, by where it sits. Cash in the hub fills the hub buffer. Cash in
 // every other account, and what the hub holds above its buffer, fills little e and then the rest of big e (big e
 // counts little e as its first part). No hub set: no buffer, all cash goes to little e and big e. Path, safety net and
@@ -134,7 +157,10 @@ export function ladder(p) {
     big = cash == null ? null : littlee.have + top.have;
   return {
     cash,
-    hold: !['job', 'gigs', 'self'].includes(p.a?.work) && !(left > 0) && !retiredDraw(p)?.ok,
+    hold:
+      !['job', 'gigs', 'self'].includes(p.a?.work) &&
+      !(left > 0 || (left == null && blankSources(p).length)) &&
+      !retiredDraw(p)?.ok,
     buffer: {
       need,
       have: kept,
