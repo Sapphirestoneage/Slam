@@ -25,7 +25,7 @@ const SS_BRING = [
 ];
 const SS_AREAS = [
   ["take", "What comes in each month, after taxes", "take", "incs", "A main job"],
-  ["spend", "What goes out each month, all in", "spend", "spends", null],
+  ["spend", "What goes out each month, all in, with what is paid on debts now", "spend", "spends", null],
   ["cash", "Cash in checking and savings, together", "cash", "cashes", "Checking"],
   ["inv", "Saved for later (401(k), IRA, investing)", "inv", "invs", "Retirement account"],
   ["debt", "All debt together (cards, loans)", "debt", "debts", "Credit card"],

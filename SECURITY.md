@@ -2,7 +2,8 @@
 
 Written 12 December 2026, after the ten-part security and quality pass. Three programs share this repository:
 the SLAM app (`app/`), SLAM the Game (`game/`) and the older web app at the root. All three are plain files
-served by GitHub Pages from the `release` branch. One Supabase project holds the accounts and the saved data.
+served by GitHub Pages. On Dec 27 2026 the site is still built from `main` (each push to `main` starts a deployment);
+`docs/RELEASE.md` has the one-minute step that moves it to the tested branch, `release`. One Supabase project holds the accounts and the saved data.
 
 Found a problem? Write to stresslessaboutmoney@gmail.com. Do not open a public issue for it: this repository is
 public, and so are its issues.

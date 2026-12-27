@@ -75,6 +75,10 @@ const TERMS = [
   // Batch 34 (Rocket Surgery on the rest of the screens): the words a coach typed that found nothing.
   { term: 'biggest hole', routes: ['#/plan/scorecard'], box: /^score:top$/ },
   { term: 'when can I retire', routes: ['#/plan/timeline'], box: /^fi:when$/ },
+  { term: 'need or want', routes: ['#/cash-flow/budget'], box: /^sec:budget:tags$/ },
+  { term: 'what matters most', routes: ['#/plan/goals'], box: /^sec:goals:ranked$/ },
+  { term: 'fund first', routes: ['#/plan/goals'], box: /^sec:goals:ranked$/ },
+  { term: 'best case', routes: ['#/plan/goals'], box: /^sec:goals:dream$/ },
   { term: 'last month', routes: ['#/report/statements'], box: /^statements:tie$/ },
   { term: 'what changed', routes: ['#/report/history'], box: /^history:since$/ },
   { term: 'spreadsheet', routes: ['#/tools/data'], box: /^btn:Open in a spreadsheet$/ },

@@ -82,7 +82,9 @@ function pathsBase(c, A) {
 function pathsSim(c, A, B, o) {
   o = o || {};
   const rr = A.ret.v / 12,
-    hr = B.hiRate / 1200,
+    /* the debts get the payments that are inside the spending, as in the plan run (runDebts in engine-life.js) */
+    owed = runDebts(c),
+    costly = () => owed.reduce((a, x) => a + (x.high ? x.left : 0), 0),
     goals = (c.goals || [])
       .filter(g => !g.done && (!o.keep || o.keep[g.id]))
       .map((g, i) => ({
@@ -95,7 +97,7 @@ function pathsSim(c, A, B, o) {
       }))
       .sort((a, b) => a.era - b.era || a.i - b.i);
   let cash = B.d.cash,
-    hi = B.hi,
+    hi = costly(),
     inv = c.inv || 0,
     pot = 0,
     first = null,
@@ -109,17 +111,17 @@ function pathsSim(c, A, B, o) {
     phases = {};
   for (let m = 1; m <= B.months; m++) {
     const L = {};
-    let s = B.kept;
+    let s = B.kept + Math.min(dbStep(owed, 0, true), Math.max(0, c.spend || 0));
     const put = (k, v) => {
       const u = Math.max(0, Math.min(s, v));
       if (u > 0) L[k] = (L[k] || 0) + u;
       s -= u;
       return u;
     };
-    if (hi > 0) hi *= 1 + hr;
     cash += put("cushion1", B.starter - cash);
     if (B.matchNeed > 0) inv += 2 * put("match", B.matchNeed); /* the job adds the same amount */
-    hi -= put("debt", hi);
+    for (const x of owed) if (x.high) x.left -= put("debt", x.left);
+    hi = costly();
     if (hi < 0.5) hi = 0;
     cash += put("cushion2", B.target - cash);
     const oxy = cash >= B.target - 0.5 && hi <= 0;
@@ -567,6 +569,7 @@ function pathsSheet() {
       ", Roth IRA (" +
       money(Math.round(P.B.roth)) +
       " a month), HSA, the plan at work, then a regular account.",
+    runDebtWords(c),
     "The oxygen mask rule: no money goes to memories until the cushion is full and high-interest debt is gone.",
     "Most money invests all of it. Best life invests just enough to reach your freedom number of " +
       money(Math.round(P.B.need)) +

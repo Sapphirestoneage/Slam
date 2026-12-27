@@ -18,8 +18,8 @@
                (homeRowAdd).
    RULES       A report carries no money number: the names of screens and buttons only, never a value.
                The picture is chosen by the player. Nothing takes a picture of the screen by itself.
-               Before the database file runs (supabase/migrations/20261125190000_reports.sql), a report
-               stays on the device, and the sheet says so.
+               With no connection a report stays on the device, and the sheet says so. The next time the
+               game opens with a connection it sends itself (the table reports is live since Dec 2026).
    STATE       FB (taps, fixed, at, q).
    ========================================================================= */
 const FB = { taps: [], fixed: [], at: null, q: null, atDone: false };
@@ -161,7 +161,7 @@ function meReports() {
           .map(f => `<div class="small">${nice(f.d)} · ${esc(f.where)} · <b>${esc(f.kind)}</b> · Flagged</div>`)
           .join("") +
         (rpPending(q).length
-          ? `<div class="tiny muted">The ones saved on this device send themselves when the report inbox is ready.</div>`
+          ? `<div class="tiny muted">The ones saved on this device send themselves the next time the game opens with a connection.</div>`
           : "")
       : `<div class="small muted">Tap "Report" at the top of any screen.</div>`
   }</div></details>`;

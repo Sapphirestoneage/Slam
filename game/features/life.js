@@ -225,7 +225,7 @@ function rbSheet() {
   const br = dkCard(
     "Branches: futures from here",
     `<div class="stack" style="gap:6px">${R.branches.map(b => `<div class="row between small" data-fid="rb:${b.id}"><span>${esc(b.n)}<div class="tiny muted">${money(b.save)} a year into the plan</div></span><b>${esc(yr(b.mo))}</b></div>`).join("")}</div>` +
-      `<details class="math"><summary>Show the math</summary><div class="inner tiny stack" style="gap:4px"><div>Each branch is your plan run month by month: the emergency fund, high-interest debt and goals first, then the money is invested on top of ${money(c.inv)} and grows by the plan's return, until it covers your life.</div><div>The same run as the date on Home.</div></div></details>` +
+      `<details class="math"><summary>Show the math</summary><div class="inner tiny stack" style="gap:4px"><div>Each branch is your plan run month by month: the emergency fund, high-interest debt and goals first, then the money is invested on top of ${money(c.inv)} and grows by the plan's return, until it covers your life.</div><div>The same run as the date on Home.${runDebtWords(c) ? " " + esc(runDebtWords(c)) : ""}</div></div></details>` +
       `<button class="ghost wide slim" data-a="blocks">Try a life event as a branch</button>`,
     { cap: "The same roots feed every branch. Only the pace changes." }
   );

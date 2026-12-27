@@ -27,7 +27,8 @@ export const ALLOWED = [
   [/Mistake audit/g, 'the name of the opt-in audit, on the button that opens it'],
 ];
 // Folders and files that hold no copy a person reads in the app.
-const SKIP = [/^game\/vendor\//, /^game\/tests\//, /^game\/unused\//, /^vendor\//, /^node_modules\//, /^js\/registry\//, /^data\/sources\//, /^data\/fields\.json$/, /^fixtures\//, /^tools\//, /^test\//, /^docs\//, /^spec\//, /^audits\//, /^supabase\//];
+// game-next/ is on the branch release only: the test build, a copy of game/ (tools/promote.sh). game/ itself is read.
+const SKIP = [/^game-next\//, /^game\/vendor\//, /^game\/tests\//, /^game\/unused\//, /^vendor\//, /^node_modules\//, /^js\/registry\//, /^data\/sources\//, /^data\/fields\.json$/, /^fixtures\//, /^tools\//, /^test\//, /^docs\//, /^spec\//, /^audits\//, /^supabase\//];
 const walk = dir => readdirSync(join(ROOT, dir)).flatMap(f => { const p = dir ? `${dir}/${f}` : f; if (SKIP.some(r => r.test(`${p}/`) || r.test(p)) || f.startsWith('.')) return []; return statSync(join(ROOT, p)).isDirectory() ? walk(p) : [p]; });
 export const filesToScan = () => walk('').filter(f => /\.(js|cjs|mjs|html|json)$/.test(f) && !/^package(-lock)?\.json$/.test(f) && !AUDIT_FILES.includes(f));
 

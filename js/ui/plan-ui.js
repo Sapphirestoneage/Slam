@@ -13,6 +13,7 @@ import { lcSsWords, lcPensionWords, lcTopLine } from '../math/lifechange.js';
 import { historyData } from './history-data.js';
 import { pensionOf, pensionWords } from '../math/pension.js'; // spec F209
 import { lifeSimSection } from './lifesim-ui.js'; // spec F233 and F210: the life simulator
+import { dreamSection } from './dream-ui.js'; // spec F235: the best case
 import { enoughSection } from './enough-ui.js';
 import { curveSection, richSection } from './joy-ui.js'; // run Finish everything partly built, Part 8
 import { recalcParts } from './recalc-ui.js';
@@ -29,6 +30,7 @@ import { compareOf, proposedOf, setProposed, clearProposed, makeProposedThePlan 
 import { confidenceOf } from '../program.js';
 import { addMonths, ymOf, monthName, dateOf, monthsBetween } from '../month.js';
 import { goalFundSection } from './goalfund-ui.js'; // BL.4: a purpose tag on an account funds the goal of its name
+import { rankedSection } from './ranked-ui.js'; // spec F234: fund first, remove first
 import { winSources } from './spending-ui.js';
 import { money, pct } from '../format.js';
 import { yearItems, usualDates, sinkingOf, takingOver } from '../year.js';
@@ -112,7 +114,7 @@ export function goalsScreen(app, ctx) {
   const reveal = PUI.reveal;
   const top = h('div', {}, goalsTop(app, ctx, { reveal }));
   ctx.onRefresh(() => S.keepPlace(() => clear(top, goalsTop(app, ctx))));
-  return [head('Goals', 'FI target, assumptions, milestones', S.live(ctx, () => fillCounter(app, goalsCompletion(ctx)) ?? h('span'))), S.live(ctx, () => gapCard(app, ctx, ctx.metrics(), { where: 'goals' }) ?? h('span')), affordSection(app, ctx), top, S.live(ctx, () => goalChipSuggestions(ctx)), S.recordList(ctx, { ...milestoneList(), open: false }), goalFundSection(app, ctx)]; // batch 14: X of Y filled in the head; batch 13: milestones start closed
+  return [head('Goals', 'FI target, assumptions, milestones', S.live(ctx, () => fillCounter(app, goalsCompletion(ctx)) ?? h('span'))), S.live(ctx, () => gapCard(app, ctx, ctx.metrics(), { where: 'goals' }) ?? h('span')), affordSection(app, ctx), top, S.live(ctx, () => goalChipSuggestions(ctx)), S.recordList(ctx, { ...milestoneList(), open: false }), goalFundSection(app, ctx), rankedSection(app, ctx)]; // batch 14: X of Y filled in the head; batch 13: milestones start closed
 }
 // Batch 10 (item 4): the goal chips from About you › Why now that match a Plan goal or FOO step, each with Add. The
 // coach confirms; nothing is added on its own. Not now sets one aside for this client.
@@ -234,7 +236,8 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
   const enough = enoughSection(ctx); // run Not built, groups 1 to 5, Part 3: Enough and room for error (Housel)
   const curve = curveSection(ctx), rich = richSection(ctx); // run Finish everything partly built, Part 8: the fulfillment curve, the rich-life list
   const sim = lifeSimSection(ctx, { top: topDate }); // spec F233: life events on the lifetime engine
-  return (reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, sim, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, sim, enough, curve, rich, ...dests, lens]).filter(Boolean);
+  const dream = dreamSection(ctx, { top: topDate }); // spec F235: a life with its own cost a month, on the same engine
+  return (reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, sim, dream, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, sim, dream, enough, curve, rich, ...dests, lens]).filter(Boolean);
 }
 
 // Batch 15, items 6 and 13: the known changes ahead, one line each ("Benefits end Jan 2027: your month changes by

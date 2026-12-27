@@ -83,12 +83,14 @@ function fxPlainNote(c, d) {
   return `This is spending times ${Math.round(1 / SWR)}. It leaves out ${list}. With ${L.length === 1 ? "that" : "those"} counted, your retirement number is ${money(fi)}.`;
 }
 /* The plain way has an age and the game's own plan has none: the real reason, in words. The plan pays the costly debt
-   and fills the emergency fund before it invests; the plain way invests every dollar from today. "" when both have an
-   age, or neither has. plainAge: the age of the plain number (cbNumbers in couldbe.js). */
+   and fills the emergency fund before it invests; the plain way invests every dollar from today. When the costly debt
+   does not end in the plan run, that is the reason. "" when both have an age, or neither has.
+   plainAge: the age of the plain number (cbNumbers in couldbe.js). */
 function fxNoAge(c, d, plainAge) {
   if (plainAge == null || workOptional(c).mo != null) return "";
   d = d || derive(c);
   const owe = hiDebt(c),
+    stuck = owe > 0 && goalSim(c).debtAt == null,
     first = []
       .concat(owe > 0 ? ["pays your costly debt (" + money(Math.round(owe)) + ")"] : [])
       .concat(
@@ -98,9 +100,11 @@ function fxNoAge(c, d, plainAge) {
       );
   return (
     `The age ${plainAge} is for the plain number, with every dollar you save invested from today. Your own plan has no age yet. ` +
-    (first.length
-      ? `It ${first.join(" and ")} before it invests, and what is left after that does not reach your number in the years the plan runs.`
-      : "What you save each month does not reach your number in the years the plan runs.")
+    (stuck
+      ? `It pays your costly debt (${money(Math.round(owe))}) first, and today's payment with all the money left does not end it, so nothing is invested.`
+      : first.length
+        ? `It ${first.join(" and ")} before it invests, and what is left after that does not reach your number in the years the plan runs.`
+        : "What you save each month does not reach your number in the years the plan runs.")
   );
 }
 /* Why the game's own FI age and the plain rows differ, as facts read from the engine (nothing is worked out here).

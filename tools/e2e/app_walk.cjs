@@ -220,14 +220,18 @@ const PICKS = [
     if (!kept || open) errors.push(`${to}: a typed 643 is ${kept ? 'kept' : 'lost'}, and its line is ${open ? 'still open' : 'shut'}`);
   };
   await typeAndShut('debts_amt', 'debts'); await typeAndShut('sources', 'sources', '+ Side');
+  const staysPut = async (on, low) => {
+    await low.waitFor(); await low.scrollIntoViewIfNeeded();
+    const was = await page.evaluate(() => scrollY); await low.click(); await page.waitForTimeout(250);
+    const is = await page.evaluate(() => scrollY);
+    // (The page may have grown shorter: then it stands at its end, not at its top.)
+    if (was < 150 || is < 100) errors.push(`${on}: a tap at ${was} left the page at ${is}`);
+  };
+  await page.goto(`${BASE}/app/#/gather`); await page.waitForSelector('main h1');
+  await staysPut('gather', page.getByRole('button', { name: 'Not for me' }).last());
   await page.goto(`${BASE}/app/#/values`);
   await page.locator('main summary', { hasText: 'Your ideal life right now' }).click();
-  const low = page.locator('main details[open] .chip').last(); await low.waitFor();
-  await low.scrollIntoViewIfNeeded();
-  const was = await page.evaluate(() => scrollY); await low.click(); await page.waitForTimeout(250);
-  const is = await page.evaluate(() => scrollY);
-  // (The page may have grown shorter: then it stands at its end, not at its top.)
-  if (was < 150 || is < 100) errors.push(`values: a tap at ${was} left the page at ${is}`);
+  await staysPut('values', page.locator('main details[open] .chip').last());
   await browser.close();
   console.log(JSON.stringify({ screens, taps, came, moves, after, sideScroll: wide, errors }, null, 1));
   if (errors.length || wide || moves.length !== 1 || after[0] === moves[0]) process.exit(1);

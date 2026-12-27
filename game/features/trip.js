@@ -98,9 +98,12 @@ function tpgJourney(c) {
     };
   let when = {},
     whenAfter = {},
-    fiDays = null;
+    fiDays = null,
+    soon = "";
   try {
-    when = at(goalSim(c));
+    const sim = goalSim(c);
+    when = at(sim);
+    soon = ltSoon(eraDates(c, d, sim)); /* lifemap.js: the sooner month of the costly debt, in words */
     if (trip) {
       whenAfter = at(goalSim(c, { once: trip }));
       const a = freeAt(c),
@@ -123,7 +126,7 @@ function tpgJourney(c) {
     whenAfter,
     fiDays,
   });
-  return { L, J, st: L.cur === "USD" ? kitState([kitSharp(c, "take"), kitSharp(c, "spend")]) : "Guess" };
+  return { L, J, soon, st: L.cur === "USD" ? kitState([kitSharp(c, "take"), kitSharp(c, "spend")]) : "Guess" };
 }
 /* The stages of the journey with the FIRE statuses between them, in date order (Eli, 2026-11-27). Coast and FI
    are stages of the journey already, so they get no second marker. No stage moves. */
@@ -415,7 +418,7 @@ function tripSheet() {
                       (s.after && s.after.months != null && s.after.months > s.months
                         ? ", with the trip " + fmtDur(s.after.months)
                         : "")
-            )}</div>`
+            )}${s.id === "debt" && Q.soon ? `<div class="tiny muted">${esc(Q.soon)}</div>` : ""}</div>`
         )
         .join("")
     );

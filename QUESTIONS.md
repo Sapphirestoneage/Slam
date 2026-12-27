@@ -30,17 +30,21 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 826. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 830. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (129)
+### December 2026: open (133)
 
 | # | What it is about |
 |---|---|
+| [829](docs/questions/2026-12.md#q829) | The SLAM app's fixes of Dec 27 2026 (built: one rough total takes the kinds picked, so a mortgage is not high-interest d |
+| [828](docs/questions/2026-12.md#q828) | SLAM-APP-ALL-1, the last web app rows (Dec 27 2026; built: tags on Budget lines, What Matters, "Fund first, remove first |
+| [827](docs/questions/2026-12.md#q827) | SLAM the Game: two calls that are yours (Dec 27 2026). |
+| [826](docs/questions/2026-12.md#q826) | Web app, a person who has stopped work, and pensions: the calls made while building (Dec 27 2026). |
 | [825](docs/questions/2026-12.md#q825) | Goals and high-interest debt (from the app fixes, Dec 27 2026). |
 | [824](docs/questions/2026-12.md#q824) | Money that has to be borrowed or found (from the app fixes, Dec 27 2026). |
 | [823](docs/questions/2026-12.md#q823) | Safe to spend for a retired person who has not said how they file or their state (Dec 27 2026). |

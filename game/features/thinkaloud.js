@@ -15,7 +15,7 @@
                dkTile, dkStatRow, dkCaption), screens/ui.js, features/testkit.js (tkChipSafe calls taDockSafe).
    RULES       A player never sees the panel unless the mode is on. The panel counts taps by the name of
                the button only, never a value. A report carries no money number (fbreport.js rules).
-               No new table: a report waits on the device until the report inbox is ready.
+               No new table: with no connection a report waits on the device and sends itself later.
    STATE       G.ta = { tasks: [{ t, taps, secs, st, at }], i, t0, sent }, G.taRuns (the last 20).
    ========================================================================= */
 /* The three tasks of Batch B, phase 7, in Eli's words: the same list as Test with a friend (testkit.js). */
