@@ -2,7 +2,7 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES, GONE } from './rules.js?v=50dfaa07';
+import { RULES, GONE } from './rules.js?v=24316785';
 import {
   minimumOf,
   rateOf,
@@ -16,12 +16,12 @@ import {
   takeHome,
   cashInterest,
   val,
-} from './picture.js?v=50dfaa07';
-import { money } from './fmt.js?v=50dfaa07';
-import { ladder, retiredDraw, hubBuffer } from './flow.js?v=50dfaa07';
+} from './picture.js?v=24316785';
+import { money } from './fmt.js?v=24316785';
+import { ladder, retiredDraw, hubBuffer } from './flow.js?v=24316785';
 // forecast.js reads this file too: each uses the other only inside a function, never while loading.
-import { walk, lifeChanges, timeOff } from './forecast.js?v=50dfaa07';
-import { notCounted } from './waits.js?v=50dfaa07';
+import { walk, lifeChanges, timeOff } from './forecast.js?v=24316785';
+import { notCounted } from './waits.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // debts: [{ id, bal, rate, min }]. extra: a month (or a list, one amount for each month). delay: months before the

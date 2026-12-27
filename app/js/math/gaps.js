@@ -12,15 +12,15 @@ import {
   netWorth,
   blankDebts,
   usableCash,
-} from './picture.js?v=50dfaa07';
-import { RULES, GONE } from './rules.js?v=50dfaa07';
-import { hsaLimit } from './accounts.js?v=50dfaa07';
-import { REF } from './ref.js?v=50dfaa07';
-import { TOTAL, fill } from './guess.js?v=50dfaa07';
-import { afterMove } from './edges.js?v=50dfaa07';
-import { isRetired } from './income.js?v=50dfaa07';
-import { taxes, setAside } from './tax.js?v=50dfaa07';
-import { money, pct, addDays, addMonths, mo } from './fmt.js?v=50dfaa07';
+} from './picture.js?v=24316785';
+import { RULES, GONE } from './rules.js?v=24316785';
+import { hsaLimit } from './accounts.js?v=24316785';
+import { REF } from './ref.js?v=24316785';
+import { TOTAL, fill } from './guess.js?v=24316785';
+import { afterMove } from './edges.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { taxes, setAside } from './tax.js?v=24316785';
+import { money, pct, addDays, addMonths, mo } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -40,7 +40,7 @@ export function unnamed(p) {
 // the words say so.
 /** @param {Plan} p */
 export const lifePay = p => {
-  const gross = taxes(p)?.gross;
+  const gross = taxes(p)?.pay || undefined;
   return { year: gross ?? (takeHome(p).v ?? 0) * 12, name: gross ? 'pay' : 'take-home pay' };
 };
 // Life insurance: ten times a year of pay (RULES.lifeTimes) when someone counts on it.

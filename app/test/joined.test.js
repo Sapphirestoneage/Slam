@@ -170,10 +170,11 @@ test('retired: spending all of the safe amount stays inside income plus the plan
 test('retired: income tax on what comes out, and savings held for a goal ahead, are not safe to spend', () => {
   const p = client('retired');
   assert.match(freeToSpend(p).how, /Income tax on it is not taken off until filing status and state are in/);
-  // Single, 78, no state income tax. Of 25,200 a year 1,050 is over the 24,150 of deductions (16,100 + 2,050 + 6,000):
-  // $105. With 10,400 from the IRA, 11,450: $1,145. So $1,040 a year, $86.67 a month: 866.67 - 86.67 = $780.
+  // Single, 78, no state income tax. 25,200 a year is Social Security: half of it and 10,400 from the IRA is 23,000, under
+  // the 25,000 where any of it starts to be taxed. 10,400 is under the 24,150 of deductions. No tax: $866.67.
+  // A case where tax does come off is in moneyin.test.js.
   Object.assign(p.a, { filing: 'single', state: 'FL' });
-  assert.ok(Math.abs(freeToSpend(p).v - 780) < 0.5, String(freeToSpend(p).v));
+  assert.ok(Math.abs(freeToSpend(p).v - 866.67) < 0.01, String(freeToSpend(p).v));
   // A $60,000 trip this year is spoken for: (260,000 - 60,000) x 4% / 12 = $666.67 before tax.
   const q = client('retired');
   q.goals = [{ id: 'g', kind: 'travel', cost: 60000, when: 'age:78' }];

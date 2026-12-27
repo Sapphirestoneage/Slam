@@ -3,9 +3,9 @@
 // source and date. Every amount in the app is in today's dollars, so only the difference from other prices counts: a
 // price at its date is the price today x (1 + the difference) for each year. What a price did is a record. That it goes
 // on is a guess, so every line that uses a row is marked Guess. Pure.
-import { goalWhen, wantMonths } from './goalplans.js?v=50dfaa07';
-import { val } from './picture.js?v=50dfaa07';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=50dfaa07';
+import { goalWhen, wantMonths } from './goalplans.js?v=24316785';
+import { val } from './picture.js?v=24316785';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const OWN = 'SLAM\u2019s own guess',
@@ -98,7 +98,7 @@ export function rise(p, id, kind = id) {
     pace = PACES.find(x => x.id === p.life?.pace?.[id]) ?? PACES[1],
     base = (1 + r.rate) / (1 + r.all) - 1,
     usual = r.guess
-      ? `${r.why}, so it goes up as fast as other prices.`
+      ? `${r.why.replace(/\.$/, '')}, so it goes up as fast as other prices.`
       : `${r.what} gone up ${speed(base)} other prices since ${r.from}.`,
     why = pace.step
       ? `You picked ${pace.name}: ${pace.sub} a year than ${r.guess ? 'other prices' : `its record since ${r.from}`}.`

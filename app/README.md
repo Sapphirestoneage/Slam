@@ -201,6 +201,8 @@ The parts you will meet most:
 | `js/math/paycheck.js` | The paycheck rebuilder: one stub line by line, the compare with the real stub, the W-2 boxes and the refund or amount owed. |
 | `js/math/statetax.js` | State and city income tax: New York by its brackets, credits and its own rules; any other state by one rate. |
 | `js/math/payyear.js` | Which paycheck stands for which year: no employer (nothing to rebuild), one job of a bigger year, or the whole year. Also one paycheck as the rebuilder takes it. |
+| `js/math/moneyin.js` | What comes in over a year, sorted by how it is taxed: pay from work, other income, Social Security, and money that is not income. |
+| `js/math/taxcredits.js` | The tax credits, one function each, and the premium credit for a marketplace health plan. |
 | `js/math/taxview.js` | The tax view: a year in Form 1040 order from the plan's own numbers, this year and next, with marginal rate, effective rate and room left in the bracket. Also the premium credit and the required withdrawal. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The simulators of the What if place, with the ones of `sims-money.js`. |
@@ -359,7 +361,7 @@ token to `tokens.css` and use `var(--name)`. To see what a change did, take pict
 
 ## 9. The rules (the tests enforce them)
 
-- The app's own code stays under 43,100 lines. No script is over 400 lines. No line is over 140 characters.
+- The app's own code stays under 43,200 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
 - A color is written once, in `tokens.css`. Every class in a style sheet is one the code names (a rule for a class

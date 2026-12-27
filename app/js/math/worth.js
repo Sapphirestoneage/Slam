@@ -6,7 +6,7 @@
 // A thing with no honest figure gets no tag (null). The tag never changes the order of the road: it sorts only the
 // "top by dollars" list of a session and the guesses to firm up. Each tag says how it was worked out ("how"), and one
 // that stands on a typical number is marked (est): a guess says it is a guess.
-import { RULES } from './rules.js?v=50dfaa07';
+import { RULES } from './rules.js?v=24316785';
 import {
   val,
   takeHome,
@@ -22,15 +22,15 @@ import {
   isHeavy,
   toPay,
   SPEND_KEYS,
-} from './picture.js?v=50dfaa07';
-import { guesses, setOn } from './sharpen.js?v=50dfaa07';
-import { READS, unconfirmed } from './gather.js?v=50dfaa07';
-import { typicalOf } from './rough.js?v=50dfaa07';
-import { taxes, setAside } from './tax.js?v=50dfaa07';
-import { sources } from './income.js?v=50dfaa07';
-import { restingCash } from './debt.js?v=50dfaa07';
-import { returnOf } from './retire.js?v=50dfaa07';
-import { money, pct } from './fmt.js?v=50dfaa07';
+} from './picture.js?v=24316785';
+import { guesses, setOn } from './sharpen.js?v=24316785';
+import { READS, unconfirmed } from './gather.js?v=24316785';
+import { typicalOf } from './rough.js?v=24316785';
+import { taxes, setAside } from './tax.js?v=24316785';
+import { sources } from './income.js?v=24316785';
+import { restingCash } from './debt.js?v=24316785';
+import { returnOf } from './retire.js?v=24316785';
+import { money, pct } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // How long a quick thing takes, in hours, by its size (math/todo.js). Bigger things have no "for each hour".
@@ -60,8 +60,10 @@ export function ownPay(p) {
     home = takeHome(p).v ?? 0,
     alone = !couple(p) && !sources(p).length, // one rough total for all of it: yours when nobody else brings any in
     mine = amt != null && p.a?.pay_every ? perMonth(amt, p.a.pay_every) : alone ? home : 0,
-    before = taxes(p)?.gross ?? val(p, 'gross');
-  return before && home > 0 ? before * Math.min(1, (mine - (setAside(p)?.month ?? 0)) / home) : mine * 12;
+    t = taxes(p),
+    before = t?.pay ?? val(p, 'gross'),
+    work = t ? t.inn.pay / 12 : home; // take-home from work alone
+  return before && work > 0 ? before * Math.min(1, (mine - (setAside(p)?.month ?? 0)) / work) : mine * 12;
 }
 // The match from work. How much of it is missing is a guess until the amount is typed in, and none once it is: the part
 // still missing is not known until the full match is. Nothing known yet: a whole common match, said as "could be".

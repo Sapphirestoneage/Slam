@@ -3,16 +3,18 @@
 // next year. No tax rule is written here: every amount comes from taxOn (tax.js), and the rules that are only
 // used here (the IRA deduction range, the premium credit) are data in payref.js. Pure.
 // What it does not count is listed in LIMITS, and the screen shows that list.
-import { REF } from './ref.js?v=50dfaa07';
-import { rulesOf, bracketsYear, nextRules, saverMatch, creditNeeds, rmdAge } from './taxrules.js?v=50dfaa07';
-import { PAY } from './payref.js?v=50dfaa07';
-import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=50dfaa07';
-import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=50dfaa07';
-import { payScope, stubInput } from './payyear.js?v=50dfaa07';
-import { val, spending } from './picture.js?v=50dfaa07';
-import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=50dfaa07';
-import { benchmarkAt } from './after.js?v=50dfaa07';
-import { money, pct } from './fmt.js?v=50dfaa07';
+import { REF } from './ref.js?v=24316785';
+import { rulesOf, bracketsYear, nextRules, saverMatch, creditNeeds, rmdAge } from './taxrules.js?v=24316785';
+import { PAY } from './payref.js?v=24316785';
+import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=24316785';
+import { premiumCredit } from './taxcredits.js?v=24316785';
+import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=24316785';
+import { payScope, stubInput } from './payyear.js?v=24316785';
+import { val } from './picture.js?v=24316785';
+import { moneyIn } from './moneyin.js?v=24316785';
+import { sources, monthly, sourceName, isRetired } from './income.js?v=24316785';
+import { benchmarkAt } from './after.js?v=24316785';
+import { money, pct } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const LIMITS = [
@@ -32,27 +34,6 @@ function iraOff(put, income, filing, covered, R) {
   return cap * Math.min(1, Math.max(0, (to - income) / (to - from)));
 }
 
-// The premium credit: the price of the benchmark marketplace plan for a year, less the share of income the rules
-// say a household pays itself. None over 4 times the poverty line. size: the people on the tax return.
-export function premiumCredit({ income, size, benchmark }) {
-  const P = PAY.premium,
-    line = P.poverty.base + P.poverty.perPerson * (size - 1),
-    ratio = income / line;
-  if (!(benchmark > 0) || ratio > P.cliff || ratio < 1) return { v: 0, share: null, ratio };
-  // The share rises in straight lines between the steps of the table.
-  let low = 1,
-    share = P.applicable[0][1];
-  for (const [top, from, to] of P.applicable) {
-    if (ratio <= top) {
-      share = from + ((to - from) * (ratio - low)) / (top - low || 1);
-      break;
-    }
-    low = top;
-    share = to;
-  }
-  return { v: Math.max(0, benchmark - share * income), share, ratio };
-}
-
 // What the tax of a year is worked out from. next: true for next year. null until filing status and state are in.
 /** @param {Plan} p */
 export function taxInputs(p, next = false) {
@@ -67,15 +48,23 @@ export function taxInputs(p, next = false) {
     // Next year is worked out by next year's rules, as far as they are published (taxrules.js).
     more = { tuition: x.tuition ?? 0, tuitionEarly: x.tuitionEarly !== false, age, partnerAge, year, rulesYear: year };
   // Already retired: Social Security, a pension, and what spending needs beyond those from pre-tax savings.
+  const inn = moneyIn(p, next);
   if (isRetired(p)) {
-    const life = sources(p).reduce((n, s) => n + (monthly(s) ?? 0) * 12, 0),
-      benefits = x.benefits ?? life,
-      pension = x.pension ?? 0,
-      need = (spending(p).v ?? 0) * 12,
-      withdrawals = x.withdrawals ?? Math.max(0, need - benefits - pension);
+    const { benefits, pension, drawn: withdrawals } = inn,
+      pay = base?.pay ?? 0,
+      other = withdrawals + inn.taxed;
     return {
-      args: { ...facts, ...more, gross: withdrawals + pension, wages: false, benefits, selfEmployed: false },
-      wages: 0,
+      args: {
+        ...facts,
+        ...more,
+        gross: pay + other,
+        unearned: pay > 0 ? other : 0,
+        pretax: base?.pretax ?? 0,
+        wages: pay > 0,
+        benefits,
+        selfEmployed: false,
+      },
+      wages: pay - (base?.pretax ?? 0),
       other: [
         ['Pensions', pension],
         ['Money from pre-tax savings (IRA, 401(k))', withdrawals],
@@ -87,9 +76,7 @@ export function taxInputs(p, next = false) {
     };
   }
   // Unemployment for the months it runs: taxed, with no Social Security or Medicare tax on it.
-  const unemp = sources(p)
-    .filter(s => s.kind === 'unemp')
-    .reduce((n, s) => n + (monthly(s) ?? 0) * (next ? 0 : (MONTHS_FOR[s.ends] ?? 12)), 0);
+  const { unemp, taxed, benefits } = inn;
   // The paycheck page knows the pay to the dollar. Without it, gross pay is the answer on file or an estimate.
   const own = payScope(p) === 'whole' ? stubInput(p) : null,
     // Next year's paychecks hold tax back by next year's tables.
@@ -97,27 +84,30 @@ export function taxInputs(p, next = false) {
     // This year only: the paychecks still to come and the year so far, once that set is complete.
     part = next ? {} : yearSoFar(x).use,
     y = stub ? payOfYear(stub, part) : null;
-  if (!y && !base && !(unemp > 0)) return null;
-  const pay = y ?? { gross: base?.gross ?? 0, pretax: base?.pretax ?? 0, ficaFree: 0 };
+  if (!y && !base && !(taxed + benefits > 0)) return null;
+  const pay = y ?? { gross: base?.pay ?? 0, pretax: base?.pretax ?? 0, ficaFree: 0 };
   if (!y && a.hsa_ok === 'yes') pay.ficaFree = val(p, 'hsa_put') ?? 0;
   const covered = (val(p, 'retire_monthly') ?? 0) > 0 || ['getting', 'partly'].includes(a.match),
     ira = iraOff(x.ira ?? 0, pay.gross - pay.pretax, a.filing, covered, rulesOf(year)),
     adjustments = ira + (x.hsaDirect ?? 0),
-    all = { ...facts, ...more, adjustments };
+    all = { ...facts, ...more, adjustments, benefits };
   // With a paycheck the year is the paycheck page's own projection: one sum, so the two pages cannot disagree.
-  const proj = stub ? projectYear(stub, { ...part, facts: { ...all, otherIncome: unemp } }) : null;
+  const proj = stub ? projectYear(stub, { ...part, facts: { ...all, otherIncome: taxed } }) : null;
   return {
     args: proj?.args ?? {
       ...all,
-      gross: pay.gross + unemp,
-      unearned: unemp,
+      gross: pay.gross + taxed,
+      unearned: taxed,
       pretax: pay.pretax,
       ficaFree: pay.ficaFree,
     },
     proj,
     wages: pay.gross - pay.pretax,
-    other: [['Unemployment', unemp]],
-    benefits: 0,
+    other: [
+      ['Unemployment', unemp],
+      ['Other income', taxed - unemp],
+    ],
+    benefits,
     ira,
     hsaDirect: x.hsaDirect ?? 0,
     // What the paychecks hold back (with any extra Medicare tax an employer took), or the W-2 box a document gave.
@@ -199,7 +189,10 @@ export function taxView(p, next = false) {
       row('1a', 'Wages', inp.wages, 'in', `Box 1 of your W-2: pay after the lines taken before tax. ${inp.why}`)
     );
   for (const [name, v] of inp.other)
-    if (v > 0) rows.push(row(name === 'Unemployment' ? '8' : name === 'Pensions' ? '5b' : '4b', name, v, 'in'));
+    if (v > 0)
+      rows.push(
+        row(['Unemployment', 'Other income'].includes(name) ? '8' : name === 'Pensions' ? '5b' : '4b', name, v, 'in')
+      );
   if (inp.benefits > 0)
     rows.push(
       row('6a', 'Social Security benefits', inp.benefits, 'note', 'All of your benefits for the year.'),

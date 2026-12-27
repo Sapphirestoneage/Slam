@@ -3,21 +3,21 @@
 // its details: each step holds the cards that belong to it (money flow under step 1, debts under heavy debt, taxes
 // under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount } from '../ui.js?v=50dfaa07';
-import * as store from '../store.js?v=50dfaa07';
-import { road, besideRoad } from './road.js?v=50dfaa07';
-import { mapView, openStep } from './map.js?v=50dfaa07';
-import { placeBlanks } from './openbars.js?v=50dfaa07';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=50dfaa07';
-import { returnOf, drawOf } from '../math/retire.js?v=50dfaa07';
-import { pathView, allDone } from '../math/today.js?v=50dfaa07';
-import { nextMoves } from '../math/moves.js?v=50dfaa07';
-import { safety } from '../math/outlook.js?v=50dfaa07';
-import { sharpenCard } from './outlook.js?v=50dfaa07';
-import { overTime } from './charts.js?v=50dfaa07';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=50dfaa07';
-import { moveCard } from './movecard.js?v=50dfaa07';
-import { money, pct } from '../math/fmt.js?v=50dfaa07';
+import { h, btn, tile, rail, mount } from '../ui.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { road, besideRoad } from './road.js?v=24316785';
+import { mapView, openStep } from './map.js?v=24316785';
+import { placeBlanks } from './openbars.js?v=24316785';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=24316785';
+import { returnOf, drawOf } from '../math/retire.js?v=24316785';
+import { pathView, allDone } from '../math/today.js?v=24316785';
+import { nextMoves } from '../math/moves.js?v=24316785';
+import { safety } from '../math/outlook.js?v=24316785';
+import { sharpenCard } from './outlook.js?v=24316785';
+import { overTime } from './charts.js?v=24316785';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=24316785';
+import { moveCard } from './movecard.js?v=24316785';
+import { money, pct } from '../math/fmt.js?v=24316785';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),

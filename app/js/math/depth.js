@@ -3,32 +3,32 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=50dfaa07';
-import { REF } from './ref.js?v=50dfaa07';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=50dfaa07';
-import { rateOf, isHeavy, littleE, annualFees, both, couple, SPEND_KEYS, blankDebts } from './picture.js?v=50dfaa07';
-import { drawOf } from './retire.js?v=50dfaa07';
-import { restingCash } from './debt.js?v=50dfaa07';
-import { practice, meter } from './spendlearn.js?v=50dfaa07';
-import { taxes } from './tax.js?v=50dfaa07';
-import { kinds } from './later.js?v=50dfaa07';
-import { joy, trueWage } from './joy.js?v=50dfaa07';
-import { ratios } from './ratios.js?v=50dfaa07';
-import { investments } from './keep.js?v=50dfaa07';
-import { MONEY } from './sims-money.js?v=50dfaa07';
-import { money, pct, num } from './fmt.js?v=50dfaa07';
-import { pathView } from './today.js?v=50dfaa07';
-import { currentStep } from './path.js?v=50dfaa07';
-import { BUDGET } from './budget.js?v=50dfaa07';
-import { CHOICES } from './scen.js?v=50dfaa07';
-import { HABITS } from './habits.js?v=50dfaa07';
-import { wrapped } from './daily.js?v=50dfaa07';
-import { twoLines, HEALTH_NUMS } from './after.js?v=50dfaa07';
-import { thisMonth } from './forecast.js?v=50dfaa07';
-import { incomeCovers } from './flow.js?v=50dfaa07';
-import { retireBlank } from './waits.js?v=50dfaa07';
-import { isRetired } from './income.js?v=50dfaa07';
-import { notCounted } from './waits.js?v=50dfaa07';
+import { RULES } from './rules.js?v=24316785';
+import { REF } from './ref.js?v=24316785';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=24316785';
+import { rateOf, isHeavy, littleE, annualFees, both, couple, SPEND_KEYS, blankDebts } from './picture.js?v=24316785';
+import { drawOf } from './retire.js?v=24316785';
+import { restingCash } from './debt.js?v=24316785';
+import { practice, meter } from './spendlearn.js?v=24316785';
+import { taxes } from './tax.js?v=24316785';
+import { kinds } from './later.js?v=24316785';
+import { joy, trueWage } from './joy.js?v=24316785';
+import { ratios } from './ratios.js?v=24316785';
+import { investments } from './keep.js?v=24316785';
+import { MONEY } from './sims-money.js?v=24316785';
+import { money, pct, num } from './fmt.js?v=24316785';
+import { pathView } from './today.js?v=24316785';
+import { currentStep } from './path.js?v=24316785';
+import { BUDGET } from './budget.js?v=24316785';
+import { CHOICES } from './scen.js?v=24316785';
+import { HABITS } from './habits.js?v=24316785';
+import { wrapped } from './daily.js?v=24316785';
+import { twoLines, HEALTH_NUMS } from './after.js?v=24316785';
+import { thisMonth } from './forecast.js?v=24316785';
+import { incomeCovers } from './flow.js?v=24316785';
+import { retireBlank } from './waits.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { notCounted } from './waits.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -127,7 +127,7 @@ export const CALCS = {
     const t = taxes(p);
     if (!t) return { state: 'none' };
     const d = t.deduction,
-      taxable = Math.max(0, t.gross - t.pretax - d.amount - (d.loanInterest ?? 0)),
+      taxable = t.parts.ordinary,
       b = REF.tax.brackets[t.filing] ?? REF.tax.brackets.single,
       i = b.findLastIndex(x => taxable >= x[0]),
       room = b[i + 1] ? b[i + 1][0] - taxable : null;

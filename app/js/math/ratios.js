@@ -15,15 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=50dfaa07';
-import { untilKnown, retireBlank } from './waits.js?v=50dfaa07';
-import { DEBT_KINDS, wantKeys, ownNeeds } from './rules.js?v=50dfaa07';
-import { isRetired } from './income.js?v=50dfaa07';
-import { retiredRows } from './retired.js?v=50dfaa07';
-import { unnamed } from './gaps.js?v=50dfaa07';
-import { retirement } from './retire.js?v=50dfaa07';
-import { taxes } from './tax.js?v=50dfaa07';
-import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=50dfaa07';
+} from './picture.js?v=24316785';
+import { untilKnown, retireBlank } from './waits.js?v=24316785';
+import { DEBT_KINDS, wantKeys, ownNeeds } from './rules.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { retiredRows } from './retired.js?v=24316785';
+import { unnamed } from './gaps.js?v=24316785';
+import { retirement } from './retire.js?v=24316785';
+import { taxes } from './tax.js?v=24316785';
+import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -98,7 +98,7 @@ function allRatios(p, mode) {
     roof = home == null ? null : home + (debtPay ?? 0);
   // Lenders and HUD measure on pay before tax. Once the tax questions are answered these two rows do too.
   const tx = next == null && taxes(p),
-    pay = next ?? (tx ? tx.gross / 12 : t),
+    pay = next ?? (tx ? tx.month : t),
     payName = next != null ? 'the next job\u2019s take-home' : tx ? 'pay before tax' : 'take-home',
     onGross = tx ? '' : ` (on gross pay; this uses ${payName})`,
     // The two for-your-age rows are on a year of pay before tax too (Fidelity; The Millionaire Next Door).

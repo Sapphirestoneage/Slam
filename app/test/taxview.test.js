@@ -2,7 +2,8 @@
 // The tax view (js/math/taxview.js): a year in Form 1040 order from the plan's own numbers, this year and next.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { taxView, taxYears, premiumCredit, paycheckYear, LIMITS } from '../js/math/taxview.js';
+import { taxView, taxYears, paycheckYear, LIMITS } from '../js/math/taxview.js';
+import { premiumCredit } from '../js/math/taxcredits.js';
 import { taxOn, taxFacts } from '../js/math/tax.js';
 import { payScope } from '../js/math/payyear.js';
 import { CLIENTS } from './clients.js';

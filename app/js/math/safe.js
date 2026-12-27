@@ -5,17 +5,18 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/actual.js keeps each
 // month's totals) and spending logged in the money log (math/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from './rules.js?v=50dfaa07';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=50dfaa07';
-import { goalPlans, afterGoals, goalPile } from './goalplans.js?v=50dfaa07';
-import { keyDates } from './outlook.js?v=50dfaa07';
-import { GROUPS } from './actual.js?v=50dfaa07';
-import { money, pct, monthYear, addMonths, localDay } from './fmt.js?v=50dfaa07';
-import { retiredDraw } from './flow.js?v=50dfaa07';
-import { drawOf, returnOf } from './retire.js?v=50dfaa07';
-import { taxes, taxOn } from './tax.js?v=50dfaa07';
-import { taxPlace, pileMix } from './later.js?v=50dfaa07';
-import { timeOff, thisMonth } from './forecast.js?v=50dfaa07';
+import { RULES } from './rules.js?v=24316785';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=24316785';
+import { goalPlans, afterGoals, goalPile } from './goalplans.js?v=24316785';
+import { keyDates } from './outlook.js?v=24316785';
+import { GROUPS } from './actual.js?v=24316785';
+import { money, pct, monthYear, addMonths, localDay } from './fmt.js?v=24316785';
+import { retiredDraw } from './flow.js?v=24316785';
+import { drawOf, returnOf } from './retire.js?v=24316785';
+import { moneyIn } from './moneyin.js?v=24316785';
+import { taxes, taxOn } from './tax.js?v=24316785';
+import { taxPlace, pileMix } from './later.js?v=24316785';
+import { timeOff, thisMonth } from './forecast.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.
@@ -33,9 +34,13 @@ const drawnTax = (p, out, income, age) => {
     then = taxPlace(p, t, age),
     mix = pileMix(p, age);
   if (!then) return 0;
+  // Social Security is taxed by its own rule and a gift is not taxed: only the rest is plain income (moneyin.js).
+  const inn = moneyIn(p),
+    base = { ...then, benefits: inn.benefits },
+    plain = Math.max(0, income - inn.month * 12) + inn.taxed;
   return (
-    taxOn({ ...then, gross: income + mix.pre * out, gains: mix.taxable * out * RULES.gainShare }).total -
-    taxOn({ ...then, gross: income }).total
+    taxOn({ ...base, gross: plain + mix.pre * out, gains: mix.taxable * out * RULES.gainShare }).total -
+    taxOn({ ...base, gross: plain }).total
   );
 };
 

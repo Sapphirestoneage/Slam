@@ -4,7 +4,7 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, needKeys, ownNeeds } from './rules.js?v=50dfaa07';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, needKeys, ownNeeds } from './rules.js?v=24316785';
 import {
   val,
   both,
@@ -15,19 +15,19 @@ import {
   realDebts,
   bareDebts,
   business,
-} from './picture.js?v=50dfaa07';
-import { moveOut } from './edges.js?v=50dfaa07';
-import { healthPile } from './after.js?v=50dfaa07';
-import { returnOf, drawOf } from './retire.js?v=50dfaa07';
-import { forecast } from './forecast.js?v=50dfaa07';
-import { needsOf } from './fi.js?v=50dfaa07';
-import { ownHealth } from './later.js?v=50dfaa07';
-import { taxes } from './tax.js?v=50dfaa07';
-import { learned, GROUPS } from './actual.js?v=50dfaa07';
-import { joy } from './joy.js?v=50dfaa07';
-import { itemName } from '../flow.js?v=50dfaa07';
-import { labelOf } from './flow.js?v=50dfaa07';
-import { isRetired } from './income.js?v=50dfaa07';
+} from './picture.js?v=24316785';
+import { moveOut } from './edges.js?v=24316785';
+import { healthPile } from './after.js?v=24316785';
+import { returnOf, drawOf } from './retire.js?v=24316785';
+import { forecast } from './forecast.js?v=24316785';
+import { needsOf } from './fi.js?v=24316785';
+import { ownHealth } from './later.js?v=24316785';
+import { taxes } from './tax.js?v=24316785';
+import { learned, GROUPS } from './actual.js?v=24316785';
+import { joy } from './joy.js?v=24316785';
+import { itemName } from '../flow.js?v=24316785';
+import { labelOf } from './flow.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -271,7 +271,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
     const note = 'From the tax tables in the app.';
     section('Taxes for the year');
     add('gross', {
-      label: t.estimated ? 'Pay before tax (estimated from take-home)' : 'Pay before tax',
+      label: `${t.word === 'pay' ? 'Pay' : 'Income'} before tax${t.estimated ? ' (estimated from take-home)' : ''}`,
       v: t.gross,
       carried: t.estimated,
     });

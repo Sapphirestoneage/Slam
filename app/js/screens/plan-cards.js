@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=50dfaa07';
-import { edgeLines } from '../math/edges.js?v=50dfaa07';
-import { terms } from '../terms.js?v=50dfaa07';
-import * as store from '../store.js?v=50dfaa07';
-import { answers, debtName, itemName } from '../flow.js?v=50dfaa07';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=50dfaa07';
+import { h, btn, math } from '../ui.js?v=24316785';
+import { edgeLines } from '../math/edges.js?v=24316785';
+import { terms } from '../terms.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { answers, debtName, itemName } from '../flow.js?v=24316785';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=24316785';
 import {
   business,
   annualFees,
@@ -18,16 +18,16 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=50dfaa07';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=50dfaa07';
-import { rankGuesses } from '../math/sharpen.js?v=50dfaa07';
-import { shareSay } from '../math/guess.js?v=50dfaa07';
-import { notCounted, gapFirst } from '../math/waits.js?v=50dfaa07';
-import { debtPlan } from '../math/moves.js?v=50dfaa07';
-import { taxes } from '../math/tax.js?v=50dfaa07';
-import { rothLean, nextDollar } from '../math/accounts.js?v=50dfaa07';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=50dfaa07';
-import { timeOff } from '../math/forecast.js?v=50dfaa07';
+} from '../math/picture.js?v=24316785';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=24316785';
+import { rankGuesses } from '../math/sharpen.js?v=24316785';
+import { shareSay } from '../math/guess.js?v=24316785';
+import { notCounted, gapFirst } from '../math/waits.js?v=24316785';
+import { debtPlan } from '../math/moves.js?v=24316785';
+import { taxes } from '../math/tax.js?v=24316785';
+import { rothLean, nextDollar } from '../math/accounts.js?v=24316785';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=24316785';
+import { timeOff } from '../math/forecast.js?v=24316785';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -134,11 +134,12 @@ export function taxCard(p, go) {
   return h(
     'details',
     { class: 'card fold' },
-    h('summary', {}, `Taxes: ${money(t.total)} a year, ${pct(t.effective)} of your pay`),
+    h('summary', {}, `Taxes: ${money(t.total)} a year, ${pct(t.effective)} of your ${t.word}`),
     h(
       'ul',
       { class: 'list stmt' },
-      line(t.estimated ? 'Pay before tax (estimated)' : 'Pay before tax', t.gross),
+      t.pay > 0 ? line(t.estimated ? 'Pay before tax (estimated)' : 'Pay before tax', t.pay) : null,
+      t.gross > t.pay ? line(t.pay > 0 ? 'Other income' : 'Income before tax', t.gross - t.pay) : null,
       line('Federal income tax', -t.federalBefore),
       t.credits.child > 0 ? line('Child Tax Credit', t.credits.child) : null,
       t.credits.earned > 0 ? line('Earned income credit', t.credits.earned) : null,
@@ -150,31 +151,36 @@ export function taxCard(p, go) {
     ),
     math(t.how),
     t.estimated ? btn('Add my real pay before tax', () => go('q/gross?from=plan'), 'ghost small') : null,
-    h('div', { class: 'label' }, 'Pre-tax or Roth'),
-    h('p', {}, lean.line),
-    btn('Try it with my numbers', () => go('sims/roth'), 'ghost small'),
-    h('div', { class: 'label' }, 'Where the next dollar of investing goes, by tax saved'),
-    next.started ? null : h('p', { class: 'muted' }, 'This starts once your path reaches investing.'),
-    h(
-      'ul',
-      { class: 'list' },
-      next.steps.map((s, i) =>
-        h(
-          'li',
-          {},
+    // With no pay from work there is no contribution to place.
+    ...(t.pay > 0
+      ? [
+          h('div', { class: 'label' }, 'Pre-tax or Roth'),
+          h('p', {}, lean.line),
+          btn('Try it with my numbers', () => go('sims/roth'), 'ghost small'),
+          h('div', { class: 'label' }, 'Where the next dollar of investing goes, by tax saved'),
+          next.started ? null : h('p', { class: 'muted' }, 'This starts once your path reaches investing.'),
           h(
-            'div',
-            {},
-            h('strong', {}, `${i + 1}. ${s.label}`),
-            h(
-              'small',
-              {},
-              [s.room == null ? null : `${money(s.room)} of room this year`, s.note].filter(Boolean).join(' · ')
+            'ul',
+            { class: 'list' },
+            next.steps.map((s, i) =>
+              h(
+                'li',
+                {},
+                h(
+                  'div',
+                  {},
+                  h('strong', {}, `${i + 1}. ${s.label}`),
+                  h(
+                    'small',
+                    {},
+                    [s.room == null ? null : `${money(s.room)} of room this year`, s.note].filter(Boolean).join(' · ')
+                  )
+                )
+              )
             )
-          )
-        )
-      )
-    )
+          ),
+        ]
+      : [])
   );
 }
 
