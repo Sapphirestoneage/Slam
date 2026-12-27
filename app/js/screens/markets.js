@@ -189,9 +189,7 @@ export async function markets(root, go, now = new Date()) {
                 { class: 'list stmt' },
                 early ? row(`Your plan at ${f.stop}, at a steady ${pct(today.grow)} a year`, money(today.plan)) : null,
                 early ? row(`Money at ${f.stop}, a middle market`, money(r.atStop)) : null,
-                early
-                  ? row(`Money at ${f.stop}, from a bad stretch of years to a strong one`, bandAt(r, f.stop))
-                  : null,
+                early ? row(`Money at ${f.stop}, from a bad stretch of years to a good one`, bandAt(r, f.stop)) : null,
                 row(`Money left at ${f.end}, a middle market`, money(r.atEnd))
               ),
               math(r.how)
@@ -335,7 +333,7 @@ export async function markets(root, go, now = new Date()) {
   );
 }
 
-// The money at one age, from a bad stretch of years (the 10th of 100 markets) to a strong one (the 90th).
+// The money at one age, from a bad stretch of years (the 10th of 100 markets) to a good one (the 90th).
 const bandAt = (r, age) => {
   const b = r.bands.find(x => x.age === age) ?? r.bands[0];
   return `${short(b.p10)} to ${short(b.p90)}`;

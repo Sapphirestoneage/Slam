@@ -336,11 +336,13 @@ function kindsCard(p, x, now) {
           })
         )
       ),
-      h(
-        'p',
-        { class: 'muted small' },
-        'The age is when your plan gets there if every left-over dollar follows the path.'
-      )
+      list.every(k => k.undated)
+        ? '' // no age is listed while a month is short
+        : h(
+            'p',
+            { class: 'muted small' },
+            'The age is when your plan gets there if every left-over dollar follows the path.'
+          )
     );
   };
   if (!all()) return null;
