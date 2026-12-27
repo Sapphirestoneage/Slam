@@ -13,7 +13,7 @@
    INPUT       The setup sheet (W.kind setup): W.step, W.o, W.sp (the screen between two rounds), W.spLast
                (the route of the round before), W.spBeat (the pick that shows for a beat). The profile, for
                the first plan. The taps of the player (the actions in OUTPUT).
-   OUTPUT      Math: spPreview, spNumber, spFifty, spRoute, spDest, spMonthsTo, spDepends, spPlan, spiralBook.
+   OUTPUT      Math: spPreview, spNumber, spFifty, spRoute, spDest, spMonthsTo, spDepends, spPlan, spiralBook, spHomeLoan.
                Views: spHead, spChecklist, spSetupSheet, spPlanSheet. Parts of functions in other files:
                spOn, spRoundEnd, spNextLabel, spBeatStart, spBeatOn (screens/smart.js and setupSheet() in
                ui.js), spPlanOpen (finishSetupReveal in element.js). Actions (ACT): spnext, spgo, spstop,
@@ -97,17 +97,32 @@ function spPreview(w) {
   if (typeof smTaxApply === "function") smTaxApply(o);
   if (typeof amApply === "function") amApply(o); /* amounts.js: the amounts of the rounds become rows */
   applyTypical(o);
+  if (typeof amDebtPay === "function") amDebtPay(o); /* amounts.js: the payment on cards and loans */
   return { c: o, d: derive(o) };
 }
 const spSum = (rows, f) => (rows || []).reduce((t, r) => t + f(r), 0);
 /* The ONE number of a letter: { big, short (for the chain), what, st, keys (for "Where's this from?") }. */
+/* The home loan is with the home (c.x.home), not in the list of debts: the home is not in net worth, so its loan is not
+   in it either. A round that counts only the list says so, and never says that nothing is owed. */
+const spHomeLoan = c => (c.x && c.x.home && +c.x.home.bal > 0 ? +c.x.home.bal : 0);
 function spNumber(L, c, d) {
   const debts = (c.debts || []).filter(x => x.amt > 0);
   if (L === "D") {
-    const t = spSum(debts, x => x.amt);
+    const t = spSum(debts, x => x.amt),
+      home = spHomeLoan(c);
     return debts.length
       ? { big: money(t), short: lkK(t) + " owed", what: "What you owe", st: knSt(debts), keys: ["debt"], v: t }
-      : { big: "$0", short: "$0 owed", what: "What you owe", st: "Close", keys: [], v: 0, none: true };
+      : home > 0
+        ? {
+            big: money(home),
+            short: lkK(home) + " home loan",
+            what: "Your home loan",
+            st: (c.x.home.balcf || 2) >= 3 ? "Exact" : "Close",
+            keys: [],
+            v: 0,
+            home,
+          }
+        : { big: "$0", short: "$0 owed", what: "What you owe", st: "Close", keys: [], v: 0, none: true };
   }
   if (L === "A") {
     const own = [].concat(
@@ -498,21 +513,36 @@ function spChain(r, c, d) {
 function spConnect(L, c, d, rt) {
   const N = spNumber(L, c, d),
     debt = spNumber("D", c, d).v,
-    dest = spDest(rt);
+    dest = spDest(rt),
+    home = spHomeLoan(c);
   if (L === "D")
-    return N.none
-      ? "Nothing owed. Your route starts with a clear road."
-      : "This is where your route starts. Next comes what you have.";
+    return N.home
+      ? "That is what is left on your home loan. No other debt. SLAM keeps the loan with your home, so neither is in the net worth of the next rounds."
+      : N.none
+        ? "Nothing owed. Your route starts with a clear road."
+        : "This is where your route starts. Next comes what you have." +
+          (home > 0 ? " Your home loan of " + money(home) + " is not in it: SLAM keeps it with your home." : "");
   if (L === "A") {
     const R = lkNwText(c, d);
-    return "You have " + N.big + " and you owe about " + money(debt) + ". Together: a net worth of " + R.txt + ".";
+    return (
+      "You have " +
+      N.big +
+      " and you owe about " +
+      money(debt) +
+      ". Together: a net worth of " +
+      R.txt +
+      "." +
+      (home > 0 ? " Your home and its loan are not in it." : "")
+    );
   }
   if (L === "I")
     return debt > 0 && c.take > 0
       ? "What you owe is about " +
           (Math.round((debt / c.take) * 10) / 10).toLocaleString() +
           " months of what comes in."
-      : "With nothing owed, all of the " + money(c.take) + " can work for your plan.";
+      : (home > 0 ? "Besides your home loan nothing is owed, so all of the " : "With nothing owed, all of the ") +
+          money(c.take) +
+          " can work for your plan.";
   if (L === "T")
     return (
       "You earn about " + money(N.gross) + ", about " + N.pct + "% comes off the top, and " + money(c.take) + " lands."
@@ -581,6 +611,8 @@ function spRevealSheet(w) {
 function spCoach(L, c, d) {
   const debts = (c.debts || []).filter(x => x.amt > 0);
   if (L === "D") {
+    if (!debts.length && spHomeLoan(c) > 0)
+      return `<div class="small">Your home loan, ${money(spHomeLoan(c))}, and no other debt. Every dollar left over can go to your cushion and your future.</div>`;
     if (!debts.length)
       return '<div class="small">Nothing owed. Every dollar left over can go to your cushion and your future.</div>';
     const hi = debts.filter(x => x.high).map(x => x.k.toLowerCase());

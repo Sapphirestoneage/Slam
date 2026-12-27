@@ -303,7 +303,7 @@ function llMarks(c, w) {
         id: "st:" + s.key,
         kind: "status",
         n: s.key === "FI" ? "FI: work is optional" : s.full,
-        sub: money(Math.round(s.value)) + " invested",
+        sub: money(Math.round(s.then || s.value)) + " invested" /* the amount that date waits for (coast.js) */,
         st: K.st,
         value: s.value,
         fixed: !!opt && s.key === "Coast",

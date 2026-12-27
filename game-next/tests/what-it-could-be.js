@@ -165,7 +165,7 @@ CB_AUTO.on = false;
     K.sums.health.years > 0 &&
       K.sums.wtax.years > 0 &&
       /Health insurance before 65/.test(h) &&
-      /Tax on traditional withdrawals/.test(h)
+      /Tax on the way out/.test(h)
   );
   chk(
     "health insurance runs from the year work stops until 65",
@@ -296,8 +296,7 @@ CB_AUTO.on = false;
   N = cbNumbers(c);
   chk(
     "both costs counted: both are named",
-    N.raisedBy.join() === "health,wtax" &&
-      /health insurance before 65 and tax on traditional withdrawals/.test(cbTop(c))
+    N.raisedBy.join() === "health,wtax" && /health insurance before 65 and tax on the way out/.test(cbTop(c))
   );
   cbCount("health", false);
   cbCount("wtax", false);

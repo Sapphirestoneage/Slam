@@ -12,7 +12,7 @@
                in c.caught.score, the home in c.home). c.x["stg_" + id]: the inputs of one strategy, as { v, cf } (kit.js).
                The open sheet (W.kind): strat (W.id, W.sec), stratlib.
    OUTPUT      Functions: stgFact, stgFactSet, stgOpenFacts, stgLevers, stgAskCard, stgLeverCard,
-               stgAnswers, stgPmt, stgRun, stgInputs, stgCalc, stgImpact, stgVerdict, stgScore, stgRank,
+               stgAnswers, stgPmt, stgRun, stgInputs, stgCalc, stgImpact, stgProfile, stgVerdict, stgScore, stgRank,
                stgSheet, stgLibSheet, stgBook. Actions (ACT): strat, stratlib, stgsec, stgfit, stgalready,
                stgdial, stghead, stgmetro, stglisting, stgtyped, stgadd, stgfact, stglever. Parts of functions in other files:
                planTabStrat (planTab in planner.js), hrsSheetStrat (hrsSheet in ui.js). Menu: "Moves
@@ -52,7 +52,7 @@ const STG_DIAL = [
   ["pays", "It pays me", 1.1],
 ];
 const STG_SEC = ["Fit check", "Rough impact", "Sharpen", "Scenario dial", "Break-even", "Verdict"];
-const SGX = { memo: {}, n: 0 };
+const SGX = { memo: {}, n: 0, seen: new Map(), last: 0 };
 /* ---------- math helpers ---------- */
 /* The level payment of a loan: P at the monthly rate r for n months. */
 function stgPmt(P, r, n) {
@@ -261,22 +261,16 @@ function stgCalc(c, S, I) {
    save lowers spending. take raises pay. equity (with the full headline) counts as money kept. A
    one-time gain goes to invested money (or, for an interest move, comes off the costly debt), and a
    one-time cost is paid from the next months. */
+/* Every answer the plan run can read, as one text with a short number: a new payment, rate, pension or loan is a new
+   number. The history lists of the profile are left out: the run does not read them, and they are long. */
+function stgProfile(c) {
+  const t = JSON.stringify(Object.assign({}, c, { hist: 0, moves: 0, diary: 0 }));
+  if (!SGX.seen.has(t)) SGX.seen.set(t, ++SGX.last);
+  return SGX.seen.get(t);
+}
 function stgImpact(c, F, head) {
   const eq = head === "cash" ? 0 : F.equity,
-    key = [
-      c.name,
-      c.take,
-      c.spend,
-      c.inv,
-      c.debt,
-      (c.goals || []).length,
-      c.age,
-      F.save,
-      F.take,
-      eq,
-      F.once,
-      F.toDebt ? 1 : 0,
-    ]
+    key = [stgProfile(c), F.save, F.take, eq, F.once, F.toDebt ? 1 : 0]
       .map(v => (typeof v === "number" ? Math.round(v * 100) / 100 : v))
       .join("|");
   if (SGX.memo[key]) return SGX.memo[key];
@@ -326,6 +320,7 @@ function stgImpact(c, F, head) {
   if (out.fiNew != null) out.days = Math.max(out.days, 365);
   if (++SGX.n > 400) {
     SGX.memo = {};
+    SGX.seen.clear();
     SGX.n = 0;
   }
   return (SGX.memo[key] = out);

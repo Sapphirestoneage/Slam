@@ -105,7 +105,7 @@
   X("close");
   X("kwgo", "tax", "gig");
   chk("the set-aside fact opens the tax screen", W.kind === "gig" && W.tab === "tax");
-  X("gxset", "30", "pct");
+  oneSay("gxtax", "pct", 30);
   X("close");
   chk("answering moves the number", kwAll(C(), derive(C())).A.find(x => x.k === "T").pct === 50);
   C().spends.forEach(r => {

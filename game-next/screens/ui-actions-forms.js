@@ -266,7 +266,8 @@ Object.assign(ACT, {
       c = C(),
       S = SEC[w.sec],
       k = c[w.sec][w.i].k;
-    c[w.sec].splice(w.i, 1);
+    if (w.sec === "debts") dbDrop(c, w.i); /* engine-life.js: its payment can still be inside the spending */
+    else c[w.sec].splice(w.i, 1);
     if (S[4]) c[S[4]] = c[S[4]].filter(x => x !== k);
     afterMoney(c, D.realm, false);
     closeSheet();

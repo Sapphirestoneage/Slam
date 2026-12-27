@@ -2,14 +2,15 @@
    SLAM the Game: features/peers.js
    PURPOSE     You and people like you (run Finish everything partly built, Part 9). One private sheet:
                your net worth next to the middle household of your age, your savings rate next to the
-               whole country's, your household's pay next to the middle household's, the next milestone
+               whole country's, your household's pay next to the middle household's and next to the tax returns
+               of people your age (IRS, 2023), the next milestone
                of the journey, and "people like you" lines from the published shares. Each source is
                named on the screen, with its date. Nothing leaves this device.
    INPUT       The profile (derive: nw, rate; c.age), the answer c.x.pe.gross ({ v, cf }, kit.js), the
                journey (features/trip.js, tpgJourney). The open sheet (W.kind): peers.
-   OUTPUT      Math of the feature: pgNums, peBook. Views: peSheet. Actions (ACT): peers, pecoach. Menu: "You and
+   OUTPUT      Math of the feature: pgNums, pgFiling, peBook. Views: peSheet, pgAgePay. Actions (ACT): peers, pecoach. Menu: "You and
                people like you" (My money). Quest mode's Where you rank links here (qvRankBody).
-   DEPENDS ON  core/peers.js (the one engine, a copy of js/math/peers.js of the web app, with PE_PRIORS),
+   DEPENDS ON  core/peers.js (the one engine, a copy of js/math/peers.js of the web app, with PE_PRIORS and PE_INCOME_AGE), features/couldbe.js (cbFiling),
                core/engine.js (derive), screens/ui.js (money, esc, head, mathBox, sheet), screens/dash.js
                (dkCaption, dkStatRow, dkTile, dkCard, dkProgress, dkPill), features/kit.js (kitAsk,
                kitValue, kitState, kitSharp, kitScreen, kitMenu), features/trip.js (tpgJourney),
@@ -40,6 +41,23 @@ function pgNums(c) {
     nwSt: kitState([kitSharp(c, "cash"), kitSharp(c, "inv"), kitSharp(c, "debt")]),
     rateSt: kitState([kitSharp(c, "take"), kitSharp(c, "spend")]),
   };
+}
+/* How the player files, only when it is known: picked on a tax screen, or married. Else null: every return. */
+function pgFiling(c) {
+  const F = cbFiling(c);
+  return F.given || c.rel === "Married" ? F.filing : null;
+}
+/* Income at your age: one line under the household's pay, with the table's own limits said beside it. */
+function pgAgePay(c, gross) {
+  const A = peIncomeAge({ gross, age: c.age, filing: pgFiling(c), table: PE_INCOME_AGE }, money);
+  if (!A.row) return "";
+  return (
+    `<div class="tile" style="margin-top:8px"><b class="small">At your age</b><div class="small">${esc(A.ready ? A.line : A.middleLine)}</div>` +
+    `<div class="tiny muted" style="margin-top:4px">${esc(A.note)}</div>` +
+    (A.ready ? mathBox(A.math) : "") +
+    pgSource(A.source) +
+    `</div>`
+  );
 }
 /* One line for a source, with its date. */
 function pgSource(S) {
@@ -114,7 +132,8 @@ function peSheet() {
           ? `<div class="small muted">The middle household had ${money(I.middle)} a year before taxes in ${esc(I.row.year)}. Tap yours to place it.</div>`
           : "") +
       `<div class="tiny muted" style="margin-top:6px">${esc(I.notYet)}</div>` +
-      pgSource(I.source),
+      pgSource(I.source) +
+      pgAgePay(c, X.gross),
     I.ready ? { right: dkPill(X.grossSt) } : {}
   );
   const nextCard = dkCard(
@@ -169,7 +188,9 @@ function peBook(c) {
   const rows = [],
     d = derive(c),
     N = peNetWorth({ nw: d.nw, age: c.age, rows: PE_PRIORS.rows }),
-    I = peIncome({ gross: pgNums(c).gross, data: PE_PRIORS });
+    gross = pgNums(c).gross,
+    I = peIncome({ gross, data: PE_PRIORS }),
+    A = peIncomeAge({ gross, age: c.age, filing: pgFiling(c), table: PE_INCOME_AGE });
   if (N.ready) {
     rows.push({ id: "pe_nw", label: "Net worth", v: d.nw });
     rows.push({ id: "pe_mid", label: "The middle net worth at your age (Federal Reserve survey, 2025)", v: N.median });
@@ -179,6 +200,10 @@ function peBook(c) {
     rows.push({ id: "pe_gross", label: "Household pay a year, before taxes", v: I.gross });
     rows.push({ id: "pe_incmid", label: "The middle household's pay (Census 2025)", v: I.middle });
     rows.push({ id: "pe_incratio", label: "Your pay, of the middle", v: I.ratio, f: "={pe_gross}/{pe_incmid}" });
+  }
+  if (A.ready) {
+    rows.push({ id: "pe_ageless", label: "Returns at your age with less, at least (IRS, 2023)", v: A.less[0] });
+    rows.push({ id: "pe_agetop", label: "Returns at your age with less, at most", v: A.less[1] });
   }
   return { title: "You and people like you", rows };
 }

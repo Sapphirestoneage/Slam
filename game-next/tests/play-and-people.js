@@ -70,6 +70,7 @@
     Math.abs(T.R.ways.cushion.cashLeft - Math.max(0, d.cash - T.cost)) < 0.01
   );
   chk("the same challenge all day", lsPick(a, d, "2026-11-26").id === lsPick(a, d, "2026-11-26").id);
+  save(); /* a save writes down the payment of each open debt (dbKeep): before the picture is taken */
   const before = JSON.stringify([a.cashes, a.debts, a.inv]);
   X("lsopen");
   chk("the challenge sheet draws clean", clean(ov()) && ov().includes("Daily challenge"), junk(ov()));

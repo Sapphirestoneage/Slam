@@ -2,20 +2,33 @@
    SLAM the Game, test: tests/pays-for-itself.js
    PURPOSE     Examine "Pays for itself" (run CC-1, item 21): only a coach sees it (a player has no
                row, no menu line, and the action does nothing); the three parts come from their own
-               engines; a part that was not found is "Not found yet" and is not counted; with no fee
-               set there is no headline number; with a fee the headline is the sum next to the fee.
+               engines; a part that was not found is "Not found yet" and is not counted; the coach types
+               the fee on the sheet, it stays in this browser and is in no game; with no fee there is no
+               headline number (a blank and $0 are not a fee); with a fee the headline is the sum next
+               to the fee, with Change beside it.
    INPUT       The game scripts, loaded by harness.cjs. The sample game. A coach is a stand-in:
-               SUPA.as is set by the test, with no sign-in.
+               SUPA.as is set by the test, with no sign-in. The storage of the browser is a stand-in too.
    OUTPUT      One result for each chk() call.
-   DEPENDS ON  tests/harness.cjs. Examines: features/paysitself.js, core/coachfee.js, data/offer.js.
+   DEPENDS ON  tests/harness.cjs. Examines: features/paysitself.js, core/coachfee.js.
    ========================================================================= */
 {
-  const { execFileSync } = require("child_process");
+  const { execFileSync } = require("child_process"),
+    fs = require("fs");
   const G0 = G,
     as0 = SUPA.as,
     role0 = SUPA.asRole,
-    fee0 = COACH_OFFER.fee,
-    roles0 = Object.assign({}, ROLES);
+    roles0 = Object.assign({}, ROLES),
+    ls0 = global.localStorage,
+    store = {};
+  global.localStorage = {
+    getItem: k => (k in store ? store[k] : null),
+    setItem: (k, v) => {
+      store[k] = String(v);
+    },
+    removeItem: k => {
+      delete store[k];
+    },
+  };
   const fresh1 = costly => {
     G = clone(G0);
     G.demo = true;
@@ -54,7 +67,7 @@
   };
   const text = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
-  /* 0. THE GAME'S COPY OF THE MATH IS CURRENT, AND THE FEE IS A SETTING THAT IS EMPTY */
+  /* 0. THE GAME'S COPY OF THE MATH IS CURRENT, AND NO PRICE IS IN THE CODE (Eli, Dec 18 2026) */
   let stale = "";
   try {
     execFileSync(process.execPath, [GAME_DIR + "../tools/game_coachfee_build.mjs", "--check"], { encoding: "utf8" });
@@ -63,12 +76,14 @@
   }
   chk("core/coachfee.js matches js/math/coachfee.js", stale === "", stale);
   chk(
-    "the fee is one named setting, empty until the owner fills it",
-    Object.keys(COACH_OFFER).includes("fee") && fee0 === null
+    "no price is in the code: the file of the offer is gone, and a new device has no fee",
+    !fs.existsSync(GAME_DIR + "data/offer.js") && typeof COACH_OFFER === "undefined" && pfiFee() === null
   );
   chk(
-    "no value of the offer is filled in code",
-    Object.values(COACH_OFFER).every(v => v === null)
+    "a typed fee is a number above 0: a blank, $0, a minus and a word are not",
+    pfiNum("3,000") === 3000 &&
+      pfiNum("$ 2500.50") === 2500.5 &&
+      ["", "  ", null, undefined, "0", "$0", "-5", "abc", "1e", "NaN"].every(v => pfiNum(v) === null)
   );
 
   /* 1. A PLAYER NEVER SEES IT */
@@ -100,11 +115,14 @@
       ["pfifees", "pfibonus", "pfiinterest"].every(k => h.includes("term:" + k))
   );
   chk(
-    "no fee set: no headline number, and it says what it needs",
+    "no fee: no headline number, one amount box, and plain words from the coach's side",
     !R.R.ready &&
-      /No headline number yet\./.test(h) &&
-      /It needs the coaching fee\./.test(text(h)) &&
-      /placeholder until Eli sets it/.test(h)
+      !/data-fid="pfi:head"/.test(h) &&
+      /<label class="small" for="pfiIn">Your fee, in dollars<\/label><input type="text" id="pfiIn" inputmode="decimal"/.test(
+        h
+      ) &&
+      text(h).includes("Type your fee to see it next to what was found. It stays on this device.") &&
+      !/placeholder|offer\.js|Eli/i.test(h)
   );
   chk("no times and no net are worked out", R.R.net === null && R.R.times === null && !/times the fee/.test(h));
   const fees = R.parts[0],
@@ -134,10 +152,11 @@
       text(h).includes("At least " + money(Math.round(want)))
   );
   chk(
-    "Show the math is closed, and one button is filled",
+    "Show the math is closed, and one button is filled: Save",
     /<details class="math"/.test(h) &&
       !/<details class="math" open/.test(h) &&
-      (h.match(/class="primary/g) || []).length === 1
+      (h.match(/class="primary/g) || []).length === 1 &&
+      /class="primary" data-a="pfisave"/.test(h)
   );
   chk(
     "each part has a button to its tool",
@@ -148,13 +167,41 @@
     clean(h) && !/\b(mistake|failed|behind|off track|guarantee)\b/i.test(text(h)),
     junk(h)
   );
-  X("close");
+  /* a blank and $0 are not a fee */
+  X("pfisave");
+  chk(
+    "Save with nothing typed keeps nothing and says what to type",
+    pfiFee() === null && text(ov()).includes("Type a number above 0.") && !/data-fid="pfi:head"/.test(ov())
+  );
+  W.o.pfiIn = "0";
+  X("pfisave");
+  chk(
+    "$0 is not a fee: nothing is kept, and what was typed stays in the box",
+    pfiFee() === null && !("slam_coach_fee" in store) && /id="pfiIn"[^>]*value="0"/.test(ov())
+  );
 
-  /* 3. THE FEE IS SET: ONE HEADLINE NUMBER */
-  COACH_OFFER.fee = 500;
-  X("pfi");
+  /* 3. THE COACH TYPES THE FEE: ONE HEADLINE NUMBER, AT ONCE */
+  const game0 = JSON.stringify(G);
+  W.o.pfiIn = "$500";
+  X("pfisave");
   h = ov();
   R = pfiRead(c);
+  chk(
+    "the fee is kept in this browser, and in no game",
+    store.slam_coach_fee === "500" && JSON.stringify(G) === game0 && !/slam_coach_fee|pfiIn/.test(JSON.stringify(G))
+  );
+  chk(
+    "Delete my account clears it from the device with the rest of the game's keys",
+    TU_GAME_KEYS.test("slam_coach_fee")
+  );
+  chk(
+    "Change is beside the saved fee, the box is closed, and Done is the one filled button",
+    text(h).includes("Your fee: " + money(500)) &&
+      /data-a="pfichange"/.test(h) &&
+      !/id="pfiIn"/.test(h) &&
+      (h.match(/class="primary/g) || []).length === 1 &&
+      /class="primary wide" data-a="close"/.test(h)
+  );
   chk(
     "with a fee the headline is ready",
     R.R.ready && R.R.fee === 500 && R.R.net === want - 500 && Math.abs(R.R.times - want / 500) < 1e-9
@@ -165,17 +212,61 @@
       text(h).includes("next to your fee of " + money(500)) &&
       /times the fee/.test(h)
   );
+  X("pfichange");
+  h = ov();
+  chk(
+    "Change opens the box with the fee in it, a way to keep it, and a way to take it off this device",
+    /id="pfiIn"[^>]*value="500"/.test(h) &&
+      text(h).includes("Keep " + money(500)) &&
+      /data-a="pfioff"/.test(h) &&
+      (h.match(/class="primary/g) || []).length === 1
+  );
+  X("pfichange");
+  chk("Keep closes the box with the fee as it was", pfiFee() === 500 && !/id="pfiIn"/.test(ov()));
+  X("pfichange");
+  W.o.pfiIn = "1,000,000";
+  X("pfisave");
   chk(
     "a sum under the fee is said plainly",
+    /less than the fee/.test(text(ov())) && !/\b(bad|poor|not worth)\b/i.test(text(ov()))
+  );
+  X("pfichange");
+  W.o.pfiIn = "99.50";
+  X("pfisave");
+  chk(
+    "a fee with cents shows its cents",
+    text(ov()).includes("next to your fee of $99.50") && store.slam_coach_fee === "99.5"
+  );
+  X("pfichange");
+  X("pfioff");
+  chk(
+    "Take it off this device: the storage is empty, and the headline waits for a fee again",
+    !("slam_coach_fee" in store) && pfiFee() === null && /id="pfiIn"/.test(ov()) && !/data-fid="pfi:head"/.test(ov())
+  );
+  /* a browser that keeps nothing: the fee is there until the game is closed, and nothing breaks */
+  const setItem0 = global.localStorage.setItem;
+  global.localStorage.setItem = () => {};
+  W.o.pfiIn = "500";
+  X("pfisave");
+  chk(
+    "a browser that keeps nothing still shows the headline for this visit",
+    pfiFee() === 500 && !("slam_coach_fee" in store) && /data-fid="pfi:head"/.test(ov())
+  );
+  global.localStorage.setItem = setItem0;
+  X("close");
+  chk(
+    "a player's taps change no fee",
     (() => {
-      COACH_OFFER.fee = 1000000;
-      drawSheet();
-      const t = text(ov());
-      COACH_OFFER.fee = 500;
-      return /less than the fee/.test(t) && !/\b(bad|poor|not worth)\b/i.test(t);
+      coach(false);
+      W = { kind: "pfi", o: { pfiIn: "7" } };
+      ACT.pfisave({ dataset: {} });
+      ACT.pfioff({ dataset: {} });
+      W = null;
+      const ok = pfiFee() === 500;
+      coach(true);
+      return ok;
     })()
   );
-  X("close");
 
   /* 4. A CLIENT WITH COSTLY DEBT */
   coach(false);
@@ -216,7 +307,8 @@
   ROLES.coach = true;
   chk("an account with the coach role has the menu line", menuItems().some(m => m[1] === "pfi") && pfiCan());
   Object.assign(ROLES, roles0);
-  COACH_OFFER.fee = fee0;
+  PFI.fee = null;
+  global.localStorage = ls0;
   SUPA.as = as0;
   SUPA.asRole = role0;
   G = G0;

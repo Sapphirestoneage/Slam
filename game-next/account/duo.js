@@ -41,7 +41,7 @@ const DUO_KEY = "slam_duo",
   DUO_DEEP = { x: 1 },
   /* Parts that belong to one device and one sitting, not to the plan: the last taps (for a report), the numbers
      of the last visit (for "While you were away"), the time of the last visit. They are never sent or read. */
-  DUO_LOCAL = { "x.trail": 1, "x.wb": 1, "x.lastOpen": 1 },
+  DUO_LOCAL = { "x.gnme": 1, "x.trail": 1, "x.wb": 1, "x.lastOpen": 1 },
   DUO_BIG = 100000,
   DUO_NOTES = 30;
 

@@ -59,6 +59,8 @@ function home() {
   if (typeof homeFrontRow === "function") h = homeFrontRow(h); /* ask3.js: the four questions (hidden by default) */
   if (typeof homeQuestRow === "function")
     h = homeQuestRow(h); /* questlog.js: Continue and "Where am I", under the top numbers */
+  if (typeof homeGoneAsk === "function")
+    h = homeGoneAsk(h); /* debts.js: a debt is gone; is its payment still inside the spending? */
   if (typeof homeRcRow === "function") h = homeRcRow(h); /* recalc.js: the row "Recalculating", when a date moved */
   if (typeof trHomeRow === "function") h = trHomeRow(h); /* track.js: "Continue your plan: step X of 6" */
   if (typeof homeDoorRow === "function") h = homeDoorRow(h); /* okay.js: a game with no account, and how to keep it */

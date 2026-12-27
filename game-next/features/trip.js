@@ -113,13 +113,18 @@ function tpgJourney(c) {
   } catch (e) {
     report(e, "trip.js: tpgJourney");
   }
+  /* the amount that goes with the date of a stage (stGame in coast.js), so the two belong together */
+  const then = (k, v) => {
+    const s = stGame(c, d).list.find(x => x.key === k);
+    return s && s.then > (c.inv || 0) ? s.then : v;
+  };
   const J = tpJourney({
     /* a balance with no answer stays open: the engine says "tap yours", never "reached" */
     cash: balKnown(c, "cash") ? d.cash : null,
     debt: balKnown(c, "debt") ? hiDebt(c) : null,
     invested: balKnown(c, "inv") ? c.inv || 0 : null,
-    coast: d.coastNum > 0 ? d.coastNum : null,
-    fi: d.fi > 0 ? d.fi : null,
+    coast: d.coastNum > 0 ? then("Coast", d.coastNum) : null,
+    fi: d.fi > 0 ? then("FI", d.fi) : null,
     monthly: c.take - c.spend,
     trip,
     when,

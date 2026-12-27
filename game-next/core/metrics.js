@@ -1423,7 +1423,13 @@ function knMetrics(c, d) {
           : [
               "Invested: " + money(c.inv),
               "Kept each year: " + money(d.save),
-              "Freedom number: " + money(d.fi),
+              "Freedom number, to stop today: " + money(d.fi),
+              y > 0 && free.need != null
+                ? "What work optional needs at age " +
+                  free.at +
+                  ", when the date comes: " +
+                  money(Math.round(free.need))
+                : null,
               "Your plan is run month by month: the emergency fund, high-interest debt and goals are paid first, then the money is invested.",
               runDebtWords(c),
             ],
@@ -1817,6 +1823,10 @@ Object.assign(ACT, {
       c.x.taxPct = v;
       I.taxcf = 2;
     } else I[k] = { v, cf: typed ? 3 : 2, d: todayISO() };
+    if (k === "debtPay") {
+      dbSpread(c, v, typed ? 3 : 2, true); /* engine-life.js: the debts get this payment in every plan */
+      if (c.led) syncAll(c);
+    }
     W.pad = null;
     W.ask = null;
     save();

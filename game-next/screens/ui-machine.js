@@ -87,17 +87,7 @@ function deadlineBlock(c, g, sim) {
     M = Math.max(0, sim.M),
     pc = n && n.shareNeed != null ? Math.ceil(n.shareNeed * 20) * 5 : null;
   return `<div class="tile stack" style="gap:6px"><div class="row between small"><span><b>Needed by</b></span><span>${g.byDate ? parseISO(g.byDate).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "No date set"}</span></div>${n ? (n.ok ? `<div class="small good">On time${n.late != null && n.late < -0.5 ? ", with about " + fmtDur(-n.late) + " to spare" : ""}.</div>` : `<div class="small">To make the date it needs <b>${money(n.need)} a month</b>. It's getting ${money(n.have)}${n.late != null ? ", so it lands about " + fmtDur(n.late) + " late" : ""}.</div>${pc != null && pc <= 100 ? `<button class="primary wide slim" data-a="gshare2" data-v="${pc}">Send ${pc}% of what's left over to goals</button>` : `<div class="small muted">That's more than the ${money(M)} left over each month. Move the date, shrink the price, or try a move.</div><button class="ghost wide slim" data-a="moves">Try a move</button>`}`) : ""}
- <div class="chips">${[
-   ["No date", 0],
-   ["6 months", 6],
-   ["1 year", 12],
-   ["18 months", 18],
-   ["2 years", 24],
-   ["3 years", 36],
-   ["5 years", 60],
- ]
-   .map(x => `<button class="chip" data-a="gbyset" data-v="${x[1]}">${x[0]}</button>`)
-   .join("")}</div></div>`;
+ <button class="ghost slim" style="align-self:flex-start" data-a="oqopen" data-v="goalq" data-k="by">${g.byDate ? "Change the date" : "Set a date"}</button></div>`;
 }
 (() => {
   const pmoved = ACT.pmoved,
@@ -186,18 +176,6 @@ function deadlineBlock(c, g, sim) {
         save();
         render();
       }
-    },
-    gby: t => {
-      W.o.by = +t.dataset.v;
-      drawSheet();
-    },
-    gbyset: t => {
-      const g = curGoal(),
-        v = +t.dataset.v;
-      g.byDate = v ? addDays(todayISO(), Math.round(v * 30.44)) : null;
-      save();
-      render();
-      drawSheet();
     },
     gshare2: t => {
       C().goalShare = +t.dataset.v / 100;

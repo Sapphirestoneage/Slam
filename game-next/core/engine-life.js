@@ -3,8 +3,8 @@
    PURPOSE     Version 14, the whole life: Social Security, income that does not need work,
                the FI need, the debts and the debt plan, the plan run month by month (goalSim),
                the dates of the eras, survival, the outlook of the debts, and what a goal needs.
-   OUTPUT      26 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, fiYears, fiNeed,
-               dbRate, dbEst, dbPay, dbLive, dbRows, dbStep, dbPlan, dbMine, runDebts,
+   OUTPUT      32 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, fiYears, fiNeed,
+               dbRate, dbEst, dbPay, dbLive, dbSpread, dbHold, dbKeep, dbWatch, dbDrop, dbGone, dbRows, dbStep, dbPlan, dbMine, runDebts,
                runDebtWords, hiRate, goalSim, debtDates, eraDates, workOptional, workOptionalIn,
                survival, debtOutlook, monthsUntil, goalNeed.
    DEPENDS ON  core/engine.js and the files before it. This file was a part of
@@ -138,6 +138,87 @@ function dbPay(x) {
 function dbLive(c) {
   return (c.debts || []).map((x, i) => ({ x, i })).filter(o => o.x.amt > 0);
 }
+/* ONE PAYMENT GIVEN FOR ALL DEBTS TOGETHER ("Card and loan payments" in setup, "All your debt payments" in Key numbers).
+   It goes to the debts that have no payment of their own yet. One such debt: the whole amount, as sure as the answer.
+   More than one: shared the way the smallest payments are (dbEst), and each share is SLAM's own guess (x.payfrom "all",
+   paycf 1), so the plan pays the player's total and still asks for each one. car: the answer includes the car loan. */
+function dbSpread(c, total, cf, car) {
+  if (!(total > 0)) return;
+  const L = dbLive(c)
+      .map(o => o.x)
+      .filter(x => car || !/^car/i.test(x.k || "")),
+    own = x => x.pay != null && x.payfrom !== "all",
+    open = L.filter(x => !own(x)),
+    rest = total - L.filter(own).reduce((a, x) => a + +x.pay, 0),
+    all = open.reduce((a, x) => a + dbEst(x), 0);
+  if (!(rest > 0) || !open.length) return;
+  open.forEach(x => {
+    x.pay = Math.round((rest * dbEst(x) * 100) / all) / 100;
+    x.payfrom = "all";
+    x.paycf = open.length === 1 ? cf || 2 : 1;
+  });
+}
+/* THE PAYMENT OF A DEBT THAT IS GONE (Dec 27 2026). What a player pays on debts is a part of what they spend, so the day
+   a debt is paid off its payment is still inside the spending they gave: from then on it is money left. While a debt is
+   open the row keeps x.last: p the payment and cf how sure it is, k the line of spending that holds it ("" is the total),
+   f what that line was, s whether the balance is the player's own.
+   dbKeep(c): writes it down for each open debt. dbHold(c, x): the line that holds the payment, and its amount now.
+   dbWatch(c): on each save of a player's own game. When that line was changed after the debt was gone, the payment can be
+   inside it or not, and the game cannot know: x.last.ask, one question with two taps (features/debts.js).
+   dbDrop(c, i): a debt taken off the list. Its payment stays in c.x.gone with the same question.
+   dbGone(c): [{ x, id, name, p, cf, line, f, ask }] for each debt that is gone, without the ones the player said no to. */
+function dbHold(c, x) {
+  const k = /^car/i.test(x.k || "") ? "Getting around" : "Fun and everything else",
+    r = (c.spends || []).find(z => z.k === k);
+  return r ? { k, f: +r.amt || 0 } : { k: "", f: +c.spend || 0 };
+}
+function dbKeep(c) {
+  if (!c.led) return;
+  (c.debts || []).forEach(x => {
+    if (!(x.amt > 0)) return;
+    const p = dbPay(x),
+      h = dbHold(c, x);
+    x.last = { p: p.v, cf: p.cf, k: h.k, f: h.f, s: !!x.s };
+  });
+}
+function dbWatch(c) {
+  if (!c || !c.led) return;
+  dbKeep(c);
+  dbGone(c).forEach(o => {
+    if (o.x.last && !o.ask && Math.abs(dbHold(c, o.x).f - o.x.last.f) > 0.5) o.x.last.ask = true;
+  });
+}
+function dbDrop(c, i) {
+  const x = c.debts[i];
+  c.debts.splice(i, 1);
+  if (!x || !x.last || x.last.no || !(x.last.p > 0)) return;
+  c.x = c.x || {};
+  if (x.amt > 0) x.last.ask = true;
+  (c.x.gone = c.x.gone || []).push({ k: x.k, nick: x.nick, card: x.card, amt: 0, was: x.was, last: x.last });
+}
+function dbGone(c) {
+  if (!c.led) return [];
+  const one = (x, id) => {
+    /* a debt that was paid off before the game wrote the payment down: only a payment the player gave is asked about */
+    const l = x.last || (x.was > 0 && x.pay > 0 ? { p: +x.pay, cf: x.paycf || 2, ask: true } : null);
+    if (x.amt > 0 || !l || l.no || !(l.p > 0)) return null;
+    const h = dbHold(c, x);
+    return {
+      x,
+      id,
+      name: typeof debtName === "function" ? debtName(x, c) : x.k,
+      p: l.p,
+      cf: l.cf || 0,
+      line: h.k,
+      f: h.f,
+      ask: !!l.ask || (l.s === false && !l.yes),
+    };
+  };
+  return (c.debts || [])
+    .map((x, i) => one(x, "d" + i))
+    .concat(((c.x && c.x.gone) || []).map((x, i) => one(x, "g" + i)))
+    .filter(Boolean);
+}
 /* The debts still owed, each with its rate and its payment, in an order of the debt plan (avalanche: the highest rate
    first; snowball: the smallest first; hassle: the most annoying first). high: it charges 8% or more. */
 function dbRows(c, order) {
@@ -229,7 +310,24 @@ function dbMine(c, more) {
    payment (the interest plus 1%, at least $25), never more than the part of spending that can hold it, which is
    "Fun and everything else" in the game's own split of a total. */
 function runDebts(c) {
-  if (c.led) return dbRows(c, (c.x && c.x.dplan && c.x.dplan.order) || "avalanche");
+  if (c.led)
+    return dbRows(c, (c.x && c.x.dplan && c.x.dplan.order) || "avalanche").concat(
+      /* a debt that is gone: its payment is money left from the first month on */
+      dbGone(c)
+        .filter(o => !o.ask)
+        .map(o => ({
+          i: null,
+          name: o.name,
+          end: 999999,
+          bal: 0,
+          apr: 0,
+          pay: o.p,
+          high: false,
+          left: 0,
+          interest: 0,
+          off: 0,
+        }))
+    );
   const x = { k: "Credit card", amt: hiDebt(c), high: true },
     sp = c.home === "With family" ? SPLIT_FAM : SPLIT;
   x.pay = Math.min(dbEst(x), Math.max(0, c.spend || 0) * sp[sp.length - 1]);
@@ -237,10 +335,18 @@ function runDebts(c) {
 }
 /* That rule in words, for Show the math of a date that comes from the plan run. "" when nothing is owed. */
 function runDebtWords(c) {
-  const L = runDebts(c);
+  const L = runDebts(c),
+    gone = L.filter(x => x.off === 0).reduce((a, x) => a + x.pay, 0);
   if (!L.length) return "";
+  if (L.every(x => x.off === 0))
+    return (
+      "The " +
+      m$(gone) +
+      " a month you paid on debts that are gone is still inside what you spend, so your plan counts it as money left each month."
+    );
   return (
     "What you pay on debts now is part of what you spend. So each debt gets its payment every month, and when it is gone, its payment is money left." +
+    (gone > 0 ? " That is so now for the " + m$(gone) + " a month of the debts that are gone." : "") +
     (c.led
       ? ""
       : " You gave one total for what you owe, so the game counts the smallest card payment on it, " +

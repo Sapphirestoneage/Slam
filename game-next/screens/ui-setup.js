@@ -222,6 +222,10 @@ function finishSetupBase() {
     o.placed = false;
   }
   applyTypical(o);
+  if (typeof amDebtPay === "function" && o.led !== false) {
+    amDebtPay(o); /* amounts.js: the payment on cards and loans, for a debt that setup just added */
+    syncDebt(o);
+  }
   o.confEra = null;
   const d = derive(o);
   if (!o.placed) {

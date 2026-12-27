@@ -96,9 +96,10 @@ function rsLead(c, d) {
       act: "metric",
       v: "yearsfi",
       math: (y ? y.math : []).concat([
-        "Month by month: what you invest grows and the money left each month goes in, until it reaches your freedom number (" +
-          money(d.fi) +
-          ").",
+        "Month by month: what you invest grows and the money left each month goes in, until it reaches what work optional needs" +
+          (m > 0
+            ? " at that age: " + money(Math.round(workOptional(c).need)) + ". To stop today it is " + money(d.fi) + "."
+            : ": " + money(d.fi) + "."),
       ]),
     };
   }
@@ -253,13 +254,16 @@ function rsCard(c, d, id, M) {
     sub: mo == null ? "No FI date yet" : mo <= 0 ? "Work is optional" : "FI at age " + Math.round(c.age + mo / 12),
     st: m.st,
     typ: m.st === "Guess",
-    target: "100%: " + lkK(d.fi) + " invested",
+    target: "100%: " + lkK(d.fi) + " invested, to stop today",
     time: mo == null ? "Needs money left each month" : mo <= 0 ? "There now" : dkMonth(mo) + ", " + rcSpan(mo),
     unlock: "Work optional",
     act: "metric",
     v: "fi",
     math: (m.math || []).concat([
-      "FI date: month by month, what you invest grows and the money left each month goes in.",
+      "FI date: month by month, what you invest grows and the money left each month goes in" +
+        (mo > 0
+          ? ", until it reaches " + money(Math.round(workOptional(c).need)) + ": what work optional needs at that age."
+          : "."),
       runDebtWords(c),
     ]),
   });

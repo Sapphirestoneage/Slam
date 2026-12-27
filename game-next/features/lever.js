@@ -9,7 +9,7 @@
    OUTPUT      15 functions. Parts of functions in other files: msSideLever. Actions (ACT): lever,
                lvopen, lvset, lvgo, lvquiz, lvpick, lvnext. Menu: "Which lever matters most".
    DEPENDS ON  core/engine.js, screens/ui.js, screens/planner.js, core/metrics.js, features/debts.js,
-               features/compare.js.
+               features/compare.js, features/ask.js (askBtn), account/leverlink.js (lkfLine, lkfSharePart).
    RULES       A lever on a guess shows the word Guess and is not named the largest. In the guessing
                game nothing is random, and nothing is won or lost. Taps only.
    STATE       c.x.lvq = {n, of, d}, after the player did the guessing game.
@@ -380,6 +380,7 @@ function lvSheet() {
     d = D || derive(c),
     w = W,
     R0 = lvRank(c, d);
+  if (w.v === "share") return lkfSharePart(R0); /* leverlink.js: the result as a link */
   if (w.v === "two") {
     const o = w.o,
       r = lvTwo(c, o),
@@ -443,12 +444,14 @@ function lvSheet() {
   return (
     head("Menu", "Which lever matters most") +
     `<div class="small muted">Six ways to move your money forward, all in the same unit: dollars a year. Earning more is the biggest swing for most people, and it is not promised, so it sits apart from the ones fully in your hands.</div>` +
+    lkfLine() /* leverlink.js: a result someone shared */ +
     lvHead(R0) +
     `<div class="stack" style="gap:6px">${R0.L.slice()
       .sort((a, b) => (b.lock || b.done ? -1 : b.yr) - (a.lock || a.done ? -1 : a.yr))
       .map(x => lvRow(x, R0.max))
       .join("")}</div>` +
     `<div class="row" style="gap:8px"><button class="ghost" style="flex:1" data-a="lvopen" data-v="two">Two paths: invest or learn</button><button class="${played ? "ghost" : "primary"}" style="flex:1" data-a="lvquiz">${played ? "Play the guessing game again" : "Guess which one wins"}</button></div>` +
+    (R0.top ? askBtn("lvopen", "Share my biggest lever", "ghost", "share") : "") +
     `<button class="term" data-a="info" data-k="gloss:lever">What is a lever?</button>`
   );
 }
@@ -561,4 +564,6 @@ function msSideLever(out, c) {
   return out;
 }
 
+lkfActs(); /* leverlink.js: the buttons of the share screen */
+lkfBoot();
 if (typeof document !== "undefined" && document.getElementById && document.getElementById("app")) render();

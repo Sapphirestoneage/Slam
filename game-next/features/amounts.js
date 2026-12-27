@@ -12,7 +12,7 @@
    INPUT       The setup sheet (W.kind setup): W.o (the answers), W.o.am (the answers of this file, by
                question id), W.o.amIn (the typed number), W.amKnow (the question whose box is open).
    OUTPUT      Math: AM_RNG, amSteps, amApply, amGroupTotal, amGroupGuess, amCarryInv (part of openSetupCb in
-               couldbe.js), amMonthly, amRateSet, amHouseQs (the two count
+               couldbe.js), amCarryRest (the rest of that total), amDebtPay (the payment on cards and loans), amMonthly, amRateSet, amHouseQs (the two count
                questions of page 2). Views: amBody, amAcctRow, amChecklist. Parts of functions in other files:
                finishSetupAm (finishSetup in ui.js), amApply (spPreview in spiral.js), amChecklist
                (spChecklist in spiral.js), amHouseQs (smQs in smart.js), amAcctRow (SETUP[5] in smart.js),
@@ -297,7 +297,7 @@ const AM_GROUPS = [
       ["Going out and hobbies", "fun"],
       ["Shopping", "fun"],
       ["Gifts and other", "s50"],
-      ["Card and loan payments (not the car)", "dpay"],
+      ["Card and loan payments (not the car)" /* AM_DPAY */, "dpay"],
     ],
   ],
 ];
@@ -456,6 +456,41 @@ function amCarryInv(base) {
     kept: true,
   };
 }
+/* THE REST OF THE TOTAL (Dec 27 2026). The amount carried in is all that is invested, not only the first account. So each
+   other account with an amount comes out of it, and the first account holds the rest: $310,000, less a Roth IRA of $50,000
+   and $80,000 elsewhere, is $180,000. When the others are as much as the total or more, the total was not right: the
+   account has no answer any more, and its question is asked like the others. */
+function amCarryRest(o) {
+  const am = o.am || {},
+    k = Object.keys(am).find(z => z.indexOf("a:") === 0 && am[z] && am[z].kept);
+  if (!k) return;
+  const a = am[k],
+    all = a.all == null ? a.guess : a.all,
+    own = amOwned(o).filter(r => r[2] === "Investments"),
+    acct = own.find(r => "a:" + amSlug(r[1]) === k),
+    typed = own.reduce((t, r) => {
+      const b = r === acct ? null : amA(o, "a:" + amSlug(r[1]));
+      return t + (b && b.v > 0 ? b.v : 0);
+    }, 0),
+    row = acct ? (o.invs || []).find(x => x.k === acct[0]) : null;
+  if (!acct || (!typed && a.all == null)) return;
+  if (all - typed <= 0) {
+    delete am[k];
+    if (row) o.invs = o.invs.filter(x => x !== row);
+    return;
+  }
+  const exact = a.cf >= 3,
+    w = v => (exact ? money(v) : "About " + money(v));
+  am[k] = Object.assign({}, a, {
+    all,
+    guess: all - typed,
+    lab: typed ? w(all - typed) + ", the rest of your " + money(all) : w(all) + ", from your quick answers",
+  });
+  if (row) {
+    row.amt = all - typed;
+    delete row.rg;
+  }
+}
 /* The lines of spending group g from the answers. */
 function amGroupLines(o, g) {
   return g[3].map((L, j) => {
@@ -545,6 +580,7 @@ function amApply(o) {
     }
   }
   /* A: each account */
+  amCarryRest(o);
   const owned = amOwned(o);
   if (o.iraPick) o.accts = (o.accts || []).filter(a => a !== AM_IRA).concat(o.iraPick.length ? [AM_IRA] : []);
   owned.forEach(r => {
@@ -625,7 +661,16 @@ function amApply(o) {
     }
     o.spends = (o.spends || []).filter(z => z.k !== g[0]).concat(x);
   });
+  amDebtPay(o);
   return o;
+}
+/* The line "Card and loan payments (not the car)" of the spending round is also what the debts get each month
+   (dbSpread in engine-life.js). It runs again when setup adds the debts that had no amount (finishSetup). */
+const AM_DPAY = "Card and loan payments (not the car)";
+function amDebtPay(o) {
+  const g = (o.spends || []).find(z => z.k === "Fun and everything else"),
+    l = g && (g.parts || []).find(z => z.n === AM_DPAY);
+  if (l) dbSpread(o, l.amt, l.cf, false);
 }
 /* Part of finishSetup() in ui.js. The answers become rows, then the work keys go. */
 function finishSetupAm() {
@@ -1173,6 +1218,7 @@ function amRecord(w, id, a) {
   const p = w.step,
     wasAll = amSteps(w, p).every(x => x.done);
   w.o.am[id] = a;
+  if (/^a:/.test(id)) amCarryRest(w.o);
   /* a count that went down: the answers past the new count go */
   if (id === "cards.n" || id === "cards.carry" || /\.n$/.test(id)) amTrim(w.o);
   return { p, wasAll };

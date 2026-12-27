@@ -123,7 +123,7 @@ function doorHtml(wait) {
  <div class="door-brand"><img class="door-logo" src="logo-mark-144.png" width="56" height="56" alt=""><p class="door-eye">SLAM the Game<br><span>Stress Less About Money</span></p></div>
  <h1>When could work become optional for you?</h1>
  <p class="door-q">See your FI number and the moves that bring it closer. About 2 minutes, all taps, free.</p>
- ${doorPeek()}
+ ${(typeof lkfPeek === "function" && lkfPeek()) /* leverlink.js: a result someone shared */ || doorPeek()}
  <button type="button" class="door-go" data-door="start">Start</button>
  <button type="button" class="door-in2" data-door="in">I have an account. Sign in</button>
  <details class="door-more"><summary>Or start from a typical situation</summary>${doorSitRow()}</details>
