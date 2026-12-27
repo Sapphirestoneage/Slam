@@ -82,11 +82,11 @@ if (typeof document !== 'undefined') {
   const ask = thinkAsk(location.search);
   if (ask != null) { try { ls()?.setItem(THINK_KEY, ask); } catch { /* storage off: the address alone decides */ } }
   if (thinkOn(location.search, (() => { try { return ls()?.getItem(THINK_KEY); } catch { return null; } })())) {
-    const bar = thinkBar(document, { facts, send, store: ls() });
+    const bar = thinkBar(document, { facts, send, store: ls(), onResize: () => place() });
     // sit above what the page already pins to the foot of the screen, and leave room so the bar covers nothing
     const place = () => { if (!bar.isConnected) return; bar.style.bottom = '0px';
       const fixed = [...document.querySelectorAll('body *')].filter(e => e !== bar && !bar.contains(e) && getComputedStyle(e).position === 'fixed' && e.offsetHeight > 0).map(e => e.getBoundingClientRect());
-      const lift = thinkLift(fixed, innerHeight); bar.style.bottom = `${lift}px`; document.body.style.paddingBottom = `${bar.offsetHeight + 8}px`; };
+      const lift = thinkLift(fixed, innerHeight, innerWidth); bar.style.bottom = `${lift}px`; document.body.style.paddingBottom = `${bar.offsetHeight + 8}px`; };
     place(); addEventListener('resize', place); setTimeout(place, 800); addEventListener('hashchange', () => setTimeout(place, 300));
   }
 }

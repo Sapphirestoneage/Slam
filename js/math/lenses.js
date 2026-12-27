@@ -86,9 +86,12 @@ export function lnCommute({ miles = null, minutes = null, days = null, weeks = L
 export function lnPocket({ brings = null, payment = null, costs = null, value = null, owed = null } = {}) {
   const b = lnNum(brings), p = lnNum(payment), c = lnNum(costs), v = lnNum(value), o = lnNum(owed);
   if (b === null && p === null && c === null) return { ready: false };
-  const comesIn = b ?? 0, out = (p ?? 0) + (c ?? 0), net = lnRound(comesIn - out), equity = v === null ? null : lnRound(v - (o ?? 0));
+  // needOwed: it has a loan payment and a worth but nothing typed for what is owed, so what you own of it is not
+  // known: empty is not zero (the tester's major 3, sitting 3: the page said "less $0 owed" on a thing with a loan).
+  const needOwed = v !== null && o === null && (p ?? 0) > 0;
+  const comesIn = b ?? 0, out = (p ?? 0) + (c ?? 0), net = lnRound(comesIn - out), equity = v === null || needOwed ? null : lnRound(v - (o ?? 0));
   return { ready: true, in: comesIn, payment: p ?? 0, costs: c ?? 0, out, net, year: lnRound(net * 12), side: net > 0 ? 'in' : net < 0 ? 'out' : 'even',
-    value: v, owed: v === null ? null : o ?? 0, equity,
+    value: v, owed: v === null || needOwed ? null : o ?? 0, equity, needOwed,
     cashOn: equity !== null && equity > 0 ? (net * 12) / equity : null }; // a year of its cash over what you own of it
 }
 

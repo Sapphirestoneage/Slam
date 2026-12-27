@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 309. Lines: 141,778. Top-level functions: 3607. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 310. Lines: 142,083. Top-level functions: 3614. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -102,7 +102,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 88 | `screens/ui-setup.js` | 391 | 11 | 7 | 0 | The sheets that take the first numbers: getting started (setup), the questions that make a number exact (sharpen), and the credit list |
 | 89 | `screens/ui-month.js` | 179 | 6 | 1 | 0 | The month round and the daily check: the sheet of the month, the feeling of the day, and the summary of the moves |
 | 90 | `screens/ui-payday.js` | 264 | 9 | 6 | 0 | The payday round: where each dollar of a pay goes (cushion, extra on debt, invest, fun), the math of the plan, the picks, the targets and the sheet |
-| 91 | `screens/ui-sheets.js` | 330 | 13 | 10 | 0 | More sheets: crossroads, find a character, the year wrapped, the coach, people, share, backup, the flag, and the editor of one row of the ledger |
+| 91 | `screens/ui-sheets.js` | 332 | 13 | 10 | 0 | More sheets: crossroads, find a character, the year wrapped, the coach, people, share, backup, the flag, and the editor of one row of the ledger |
 | 92 | `screens/ui-render.js` | 162 | 8 | 0 | 0 | render(): the function that draws the page |
 | 93 | `screens/ui-actions.js` | 303 | 0 | 0 | 0 | ACT: the table of actions. The click handler calls ACT[name] for the element that the player taps (data-a) |
 | 94 | `screens/ui-actions-forms.js` | 377 | 0 | 0 | 0 | The second half of the table of actions (ACT): the actions of the sheets that take answers and save them |
@@ -320,7 +320,8 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 306 | `features/shapes.js` | 225 | 8 | 4 | 0 | One number shown as a thermometer, a bucket or a bar (run SLAM-GAME-ALL-1, order item 4) |
 | 307 | `features/pyramid.js` | 186 | 7 | 2 | 0 | Needs first: the life pyramid lens (run SLAM-GAME-ALL-1, order item 4) |
 | 308 | `features/wins.js` | 268 | 7 | 2 | 0 | Small wins: the under-$100 fixes, batched (run SLAM-GAME-ALL-1, order item 4) |
-| 309 | `features/built.js` | 2,409 | 4 | 70 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 309 | `features/agenda.js` | 296 | 7 | 2 | 0 | A coach's session agenda and checklist (run SLAM-GAME-ALL-1, order item 5) |
+| 310 | `features/built.js` | 2,416 | 4 | 71 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 
@@ -338,7 +339,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1233 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1238 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

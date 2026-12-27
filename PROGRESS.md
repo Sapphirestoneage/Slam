@@ -240,7 +240,7 @@ Pays back, the title of the sheet "Working for yourself".
 
 ### 5. Coach rows
 
-- [ ] A coach's session agenda and checklist (status now: n): the coach sees an agenda and a checklist for the next session of each client.
+- [x] A coach's session agenda and checklist (was n, now b, Dec 27 2026, sitting 4): Coach view, Open agenda next to each person, or Menu, Session agenda (group Coach). An agenda of five parts in the usual order of a coaching session (check in, look back, make one number real, one focus, one next step), each line read from that person's game (Money weather, the numbers still guesses, the step of the plan and the next-dollar line, the person's own Next Steps). A checklist of six lines to tick, the one agreed step by a tap, the next session in 1, 2 or 4 weeks; Close this session keeps it (12 kept) and starts a clean checklist. How money felt shows only when the player turned on Show diary to coach. It is in the game of the client (`c.x.ag`), so it works for the people in one game and for a client's game a coach opens; the roster page `coach.html` is not changed. `features/agenda.js`, one line in `screens/ui-sheets.js`, `tests/session-agenda.js` (38 checks). Seen at 390, 1280 and 1440.
 - [ ] A board of cards with a limit on how many are in play (status now: n): the moves as cards in columns, with a limit on the cards in play.
 - [ ] Done-for-you setup: your coach fills in from a CSV file, and you confirm each line (status now: p): statement files that are not CSV wait for Eli; the row says so.
 - [ ] For a coach: Pays for itself, one number for the first call (status now: p): waits for the one fee that Eli fills; the row says so.

@@ -1956,7 +1956,14 @@ const WB = [
     "A guild member who finished a whole skill track can offer to be asked about it. The others see who to ask on that track's steps and in the money date.",
     "guild",
   ],
-  ["slam", "A coach's session agenda and checklist", "n", null, "Not built. The coach view shows each person.", null],
+  [
+    "slam",
+    "A coach's session agenda and checklist",
+    "b",
+    () => WB_HAS("agenda") && WB_FN("agOf") && WB_FN("coachSheetAgenda"),
+    "Coach view, Open agenda next to each person, or Menu, Session agenda. An agenda for the next session, filled from that person's game, in the usual order of a coaching session: check in, look back, make one number real, one focus, one next step. A checklist of six lines to tick during the session. It ends with one agreed step and the date of the next session, and each closed session is kept. How money felt shows only when the player turned on Show diary to coach.",
+    "agenda",
+  ],
   ["slam", "A board of cards with a limit on how many are in play", "n", null, "Not built. Parked for later.", null],
   [
     "slam",

@@ -65,10 +65,11 @@ test('retired: what comes in is counted, the gap comes from savings, and work is
   assert.deepEqual([step(p, 'cover').state, step(p, 'cover').figure], ['done', '$100 a month from savings']);
   for (const id of ['match', 'invest', 'quiet', 'coast']) assert.equal(step(p, id).state, 'skip');
   assert.match(focus(p, NOW, 'okay').line, /^Your savings cover the \$100 a month that income does not\./);
-  // The FI number: $30,000 a year / 4% = $750,000, plus $153,867 for health, less what comes in for life. That is
-  // $28,800 a year / 4% = $720,000, so $183,867 is the number, and $380,000 is past it.
+  // The FI number: $30,000 a year / 4% = $750,000. Nothing is added for health: at 65 or older, retired, Medicare
+  // costs are in the spending they gave (fix round 3, one rule everywhere). Less what comes in for life, $28,800 a
+  // year / 4% = $720,000, so $30,000 is the number, and $380,000 is past it.
   const r = retirement(p, NOW);
-  assert.deepEqual([Math.round(r.fiIncome), Math.round(r.fi)], [720000, 183867]);
+  assert.deepEqual([Math.round(r.fiIncome), Math.round(r.fi)], [720000, 30000]);
   assert.equal(step(p, 'fi').state, 'done');
   // Taking more than the share that lasts is said plainly, not as "until income is back".
   const q = retired(500);

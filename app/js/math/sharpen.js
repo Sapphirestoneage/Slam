@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which guesses to make exact first. Each guessed number is tried 25% lower and 25% higher; the ones that would change
 // your step, your first move or your dates go to the top. A guess that changes nothing can stay a guess.
-import { leftOver, realDebts, rateAssumed, rateOf } from './picture.js?v=731f788f';
-import { retirement } from './retire.js?v=731f788f';
-import { path, currentStep } from './path.js?v=731f788f';
-import { nextMoves, debtPlan } from './moves.js?v=731f788f';
-import { money, pct, months as mo } from './fmt.js?v=731f788f';
+import { leftOver, realDebts, rateAssumed, rateOf } from './picture.js?v=3f3d63a4';
+import { retirement } from './retire.js?v=3f3d63a4';
+import { path, currentStep } from './path.js?v=3f3d63a4';
+import { nextMoves, debtPlan } from './moves.js?v=3f3d63a4';
+import { money, pct, months as mo } from './fmt.js?v=3f3d63a4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Every guessed number in the plan, with a way to read and change it on a copy.

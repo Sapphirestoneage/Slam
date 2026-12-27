@@ -140,6 +140,8 @@ function coachSheet() {
   coachSheetBase();
   if (typeof coachSheetForks === "function") coachSheetForks(); /* fork.js: the fork load of each person */
   if (typeof coachSheetAudit === "function") coachSheetAudit(); /* csp.js: the money audit score of each person */
+  if (typeof coachSheetAgenda === "function")
+    coachSheetAgenda(); /* agenda.js: the session agenda and checklist of each person */
 }
 function coachSheetBase() {
   const t = todayISO();

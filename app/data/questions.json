@@ -2258,10 +2258,7 @@
       "boost": "work",
       "if": [
         "work",
-        "notin",
-        [
-          "retired"
-        ]
+        "working"
       ],
       "moves": "Your work-optional date",
       "ask": "Once work is optional, what will you spend compared to now?",

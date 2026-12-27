@@ -225,3 +225,30 @@ test('the price tag in FI days, by hand: $10,000 off $100,000 growing 7% with no
   assert.equal(lnPriceFi(m, 0, { from }), null); assert.equal(lnPriceFi(null, 500, { from }), null); assert.equal(lnPriceFi({ inputs: {} }, 500, { from }), null);
   const more = { ...m, investing: { monthly: 1500 } }; assert.ok(lnPriceFi(more, 10000, { from }).days < F.days, 'a plan that adds each month is moved less by the same price');
 });
+
+test('one sum with the Budget: an amount typed straight onto a Budget group reaches the pyramid, and the two totals agree', () => {
+  const s = new Store(newHousehold({ name: 'T' }));
+  s.add('bill', { name: 'Rent', amount: 1200, per: 'month', values: { draftt: 'Accommodation', category: 'Rent or mortgage' } });
+  const before = metrics(s.doc, ref, { now: NOW }), cats = before.inputs.categories.filter(c => !['Debt', 'Retirement'].includes(c.key));
+  assert.equal(pyramidOf(s.doc, before).total, 1200);
+  // type $600 a month on a group that has no lines, and $1,500 on the group whose one line is $1,200
+  const empty = cats.find(c => c.amount == null), housing = cats.find(c => c.amount === 1200);
+  s.add('spending', { amount: 600, per: 'month' }, { type: empty.key }); s.add('spending', { amount: 1500, per: 'month' }, { type: housing.key });
+  const m = metrics(s.doc, ref, { now: NOW }), P = pyramidOf(s.doc, m);
+  const budget = m.inputs.categories.filter(c => !['Debt', 'Retirement'].includes(c.key)).reduce((t, c) => t + (c.amount ?? 0), 0);
+  assert.equal(budget, 2100, 'the Budget: 1,500 + 600'); assert.equal(P.total, 2100, 'the pyramid: the same sum (1,200 of lines + 300 more on its group + 600 typed)');
+  assert.ok(P.cats.some(r => r.cat === empty.name && r.amt === 600)); assert.ok(P.cats.some(r => r.cat === housing.name && r.amt === 300));
+});
+
+test('a thing with a loan payment and no owed amount: what you own of it is not known, never "less $0 owed"', async () => {
+  const { lnPocket } = await import('../js/math/lenses.js'); const { LENS_SPECS } = await import('../js/solo/lenses.js');
+  const R = lnPocket({ payment: 1100, costs: 300, value: 240000 });
+  assert.equal(R.needOwed, true); assert.equal(R.equity, null); assert.equal(R.owed, null); assert.equal(R.cashOn, null); assert.equal(R.net, -1400);
+  const text = JSON.stringify(LENS_SPECS.pocket.answer(R));
+  assert.ok(!/owed = |less \$0 owed|you own\./.test(text), text.slice(0, 300)); assert.match(text, /Add what is still owed to see what you own of it/);
+  // paid off, said: $0 owed is an answer
+  const paid = lnPocket({ costs: 300, value: 240000, owed: 0, payment: 0 }); assert.equal(paid.equity, 240000); assert.equal(paid.needOwed, false);
+  assert.equal(lnPocket({ payment: 1100, value: 240000, owed: 150000 }).equity, 90000);
+  assert.equal(lnPocket({ brings: 50, value: 10000 }).equity, 10000, 'no loan payment: nothing owed is the plain reading');
+  const owed = LENS_SPECS.pocket.fields.find(f => f.key === 'owed'); assert.ok(owed && !owed.when, 'the box for what is owed is always on the page');
+});
