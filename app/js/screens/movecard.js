@@ -2,14 +2,14 @@
 // One thing to do, on Today, Tasks and the Path: what to do, by when, how long it takes and what it is worth in
 // dollars (math/worth.js), why, and the three answers to it. "I did this" also adds its dollars to the list of money
 // found (math/found.js) when they come in or are saved.
-import { h, btn } from '../ui.js?v=a8530acc';
-import * as store from '../store.js?v=a8530acc';
-import { terms } from '../terms.js?v=a8530acc';
-import { sized } from '../math/todo.js?v=a8530acc';
-import { numberFor } from '../math/moves.js?v=a8530acc';
-import { worthOf } from '../math/worth.js?v=a8530acc';
-import { foundFrom } from '../math/found.js?v=a8530acc';
-import { calLink } from './outlook.js?v=a8530acc';
+import { h, btn } from '../ui.js?v=0d38b185';
+import * as store from '../store.js?v=0d38b185';
+import { terms } from '../terms.js?v=0d38b185';
+import { sized } from '../math/todo.js?v=0d38b185';
+import { numberFor } from '../math/moves.js?v=0d38b185';
+import { worthOf } from '../math/worth.js?v=0d38b185';
+import { foundFrom } from '../math/found.js?v=0d38b185';
+import { calLink } from './outlook.js?v=0d38b185';
 
 const SAID = { done: 'Done', na: 'Not for me', later: 'Not now, back in a month' };
 // Under the title of a thing to do (or a paper to gather): how long it takes, and what it is worth in dollars when it has

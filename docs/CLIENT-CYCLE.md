@@ -1,15 +1,15 @@
 # The client cycle: spec
 
-Written Dec 26 2026, on branch `cycle-1` (cut from `beta`). It follows one client from the invite to the wrap-up, and says for each part what the app does now and what comes next.
+Written Dec 26 2026 on branch `cycle-1`, joined to the rest of the app and checked against its math on Dec 27 2026. It follows one client from the invite to the wrap-up, and says for each part what the app does now and what comes next.
 
-**Built** means it is on `cycle-1`, with tests in `app/test/cycle.test.js`. **Had** means the app already did it. **Next** means ready to build, no decision needed. **Later** means it can wait. **Eli** means it needs Eli's word.
+**Built** means it is in the app, with tests in `app/test/cycle.test.js` and `app/test/worth.test.js`. **Had** means the app already did it. **Next** means ready to build, no decision needed. **Later** means it can wait. **Eli** means it needs Eli's word.
 
 The order of the stages is the order of the work: get the numbers in, make them exact, decide, act, keep going, finish.
 
 ## 1. Before the call
 
 - 1.1 A file link to text, and the list of what to gather as a message. Had.
-- 1.2 A dollar tag on each paper, the one the most dollars ride on first (`math/worth.js gatherWorth`). Built.
+- 1.2 A dollar tag on each paper, what moves the plan most first, and among equals the most dollars (`math/worth.js gatherWorth`). A paper that barely moves the plan has no tag. Built.
 - 1.3 The coach's brief before opening a client: their stage, the one thing in the way, how long the plan has been quiet. Built, on the client list and at the top of the session page.
 - 1.4 One button that sends the link and the gather list together. Next.
 - 1.5 A "before our call" mode: the first round of taps only, then "that's all until we talk". Next.
@@ -18,7 +18,7 @@ The order of the stages is the order of the work: get the numbers in, make them 
 
 - 2.1 The session kind "Money setup day", with its checklist (`math/coach.js SHAPES.setup`). Built.
 - 2.2 The gap as the first number, and the five numbers on the call page. Had (beta).
-- 2.3 Ask next: guesses to firm up come most dollars first, each with "Up to $X a year rides on it". Built.
+- 2.3 Ask next: what the whole plan waits on comes first, then the guesses, most dollars first, each with "Up to $X a year rides on it". Built.
 - 2.4 Top things to do, by dollars, with one tap to make each homework. Built.
 - 2.5 Open tap questions ranked by what they unlock. Next. It needs a measure for a tap that has no dollars of its own.
 - 2.6 A "do it now" walk-through for the top quick thing, so the first win happens on the call. Next.
@@ -41,10 +41,10 @@ The order of the stages is the order of the work: get the numbers in, make them 
 ## 5. Act
 
 - 5.1 A dollar tag on every thing to do (`math/worth.js worthOf`). Four kinds: "About $X a year", "$X, once", "Protects $X", "A year of it grows to about $X by 65". Built.
-- 5.2 No honest figure, no tag. Health cover, autopay and a match that is partly known get none. Built.
+- 5.2 No honest figure, no tag. Health cover and autopay get none. Nor does investing when the money is not there: short each month, months without pay, retired. A tap on a tag shows how it was worked out. Built.
 - 5.3 The road sets the order. Dollars sort only the "top by dollars" list of a session. Built.
-- 5.4 Dollars next to the time a thing takes ("1 hour · About $1,677 a year"). Built. A sort by dollars for each hour (Return on Hassle) is worked out in the math and not yet a view. Next.
-- 5.5 Money found: "I did this" adds the thing's dollars to a list, when they come in or are saved. What only protects money, or grows later, is not counted (`math/found.js`). Built.
+- 5.4 Dollars next to the time a thing takes ("1 hour · About $1,342 a year"). Built. A sort by dollars for each hour (Return on Hassle) is worked out in the math and not yet a view. Next.
+- 5.5 Money found: "I did this" adds the thing's dollars to a list, when they come in or are saved. Only what the tap makes true counts: a fee gone, a bonus, the rest of a match, high-yield savings, a debt paid from cash. Paying extra each month, closing a gap, and what only protects money or grows later are not counted (`math/found.js`). Built.
 - 5.6 A line added by hand, with taps: what it was, how much. Remove on every line. Built.
 - 5.7 What the coaching cost, set by the coach with a tap, and "that is X times what the coaching cost". Built.
 - 5.8 An estimate is marked "(about)". Built. It should be replaced by itself when the real number comes in (the match). Next.
@@ -61,7 +61,7 @@ The order of the stages is the order of the work: get the numbers in, make them 
 - 6.4 A stage on every client, from the plan itself: Invited, Rough plan, Solid numbers, Plan picked, Acting, Keeping it up, Finished (`math/stage.js`). Built.
 - 6.5 The client list shows the stage, the one thing in the way and "Quiet for N days", the quietest first. Built.
 - 6.6 Notes and homework by tap, with "Say or type something else" folded under. Built.
-- 6.7 "Send the recap": the phone's share sheet, or an email draft to the client. The recap carries the money found and the dollars of each thing to do. Built.
+- 6.7 A session ends in one place, its own page: while one is on, the plan's banner leads back to it. "End call" is for a call with no session. "Send the recap": the phone's share sheet, or an email draft to the client. The recap carries what was updated today, the money found and the dollars of each thing to do. Built.
 - 6.8 Ended sessions are kept: which, its kind, its days, how much of its checklist got done (`p.sessions`). Built. A timeline of them on the client's page. Next.
 - 6.9 A nudge when a client is quiet for 14 days or a check-in is due. Next. Eli: a text or an email, and sent by you or by the app.
 - 6.10 The recap sends itself at "End this session". Next, with the email sender.
@@ -84,11 +84,12 @@ The order of the stages is the order of the work: get the numbers in, make them 
 
 ## 8. Across the whole cycle
 
-- 8.1 The new math has 12 tests with numbers worked by hand in the comments. Built. Add the dollar tags and money found to the independent proof. Next.
-- 8.2 Two assumptions are new, both in `math/rules.js` with their reasons. Eli: confirm or change them.
-  - A match nobody typed in yet is valued at 3% of pay (the example the match question uses).
-  - Cash moved to high-yield savings is valued at 3.5% a year (the stand-in `math/moves.js` already used).
-- 8.3 Size: the app is at 34,206 of 36,000 lines with this in. `vision-1` adds lines too. Eli: raise the limit again, or trim first.
+- 8.1 The new math has 27 tests with numbers worked by hand in the comments. Built. Add the dollar tags and money found to the independent proof. Next.
+- 8.2 Two assumptions are new, both in `math/rules.js` with their sources and dates. Eli: confirm or change them.
+  - A match nobody knows yet is valued at 3% of the person's own pay (the most common formula: half of the first 6%).
+  - When only some of the match comes in, the missing part is valued at 2.4% of pay.
+  - Cash moved to high-yield savings uses the app's own gap of 3.5 points (`RULES.hassle.yieldGap`), or the rate typed on their own account.
+- 8.3 Size: this adds about 1,100 lines, and the limit went up by the same (`app/test/budget.test.js`).
 - 8.4 Three real clients from stage 1 to stage 5 before the next batch of features. Their sessions will reorder this page better than any list.
 
 ## Where things are

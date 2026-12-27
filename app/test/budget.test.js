@@ -20,7 +20,9 @@ const ROOT = new URL('..', import.meta.url).pathname;
 // 41,500 the same day, on the joined app: beta's fixes after its re-test (months without pay and a month that is short
 // come first on every screen, the map, Steps, the three states and Learning to spend included), and room for the three
 // rows still to come (Eli: every row built). 40,200 lines were in it that day.
-const BUDGET = 41_500,
+// 42,600 on Dec 27 2026: the client cycle joined it (dollar tags, money found, stages, sessions, the wrap-up). It added
+// about 1,100 lines, so the room kept above for the rows still to come stays what it was.
+const BUDGET = 42_600,
   PER_FILE = 400,
   PER_LINE = 140;
 const walk = dir =>

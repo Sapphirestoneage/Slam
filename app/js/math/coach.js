@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=a8530acc';
-import { labelOf, retiredDraw } from './flow.js?v=a8530acc';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=a8530acc';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=a8530acc';
-import { thingsToDo } from './todo.js?v=a8530acc';
-import { audit, profile, said } from './audit.js?v=a8530acc';
-import { sourceName, monthly } from './income.js?v=a8530acc';
-import { learned } from './actual.js?v=a8530acc';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=a8530acc';
-import { brief } from './levels.js?v=a8530acc';
-import { money, pct, monthYear, addMonths, localDay, dayYear } from './fmt.js?v=a8530acc';
-import { timeOff } from './forecast.js?v=a8530acc';
-import { gapFirst, notCounted } from './waits.js?v=a8530acc';
-import { gather } from './gather.js?v=a8530acc';
-import { worthOf, rides, keyOf } from './worth.js?v=a8530acc';
-import { found } from './found.js?v=a8530acc';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=0d38b185';
+import { labelOf, retiredDraw } from './flow.js?v=0d38b185';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=0d38b185';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=0d38b185';
+import { thingsToDo } from './todo.js?v=0d38b185';
+import { audit, profile, said } from './audit.js?v=0d38b185';
+import { sourceName, monthly } from './income.js?v=0d38b185';
+import { learned } from './actual.js?v=0d38b185';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=0d38b185';
+import { brief } from './levels.js?v=0d38b185';
+import { money, pct, monthYear, addMonths, localDay, dayYear } from './fmt.js?v=0d38b185';
+import { timeOff } from './forecast.js?v=0d38b185';
+import { gapFirst, notCounted } from './waits.js?v=0d38b185';
+import { gather } from './gather.js?v=0d38b185';
+import { worthOf, rides, keyOf } from './worth.js?v=0d38b185';
+import { found } from './found.js?v=0d38b185';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -36,7 +36,8 @@ export function agenda(p, data, now = new Date()) {
     );
   if (m) {
     // An amount missing then or now has no change to show (null): it is left out, not counted as zero.
-    const part = (label, v) => v != null && `${label} ${v >= 0 ? 'up' : 'down'} ${money(Math.abs(v))}`,
+    const part = (label, v) =>
+        v != null && `${label} ${Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`}`,
       parts = [part('cash', m.cash), part('invested', m.inv), part('debt', m.owe)].filter(Boolean);
     add(
       'moved',
@@ -203,7 +204,7 @@ export function bars(p, data, now = new Date()) {
 // A recap to paste into an email after the session.
 /** @param {Plan} p */
 // link: the app's own address (math/invite.js appHome), from the screen; with none the last line is left out.
-export function recap(p, { homework = [], next = null, link = null } = {}, now = new Date()) {
+export function recap(p, { homework = [], next = null, link = null, changed = [] } = {}, now = new Date()) {
   const b = brief(p),
     look = outlook(p, now),
     off = timeOff(p, now),
@@ -230,6 +231,7 @@ export function recap(p, { homework = [], next = null, link = null } = {}, now =
             : `${retiredDraw(p)?.ok ? 'Out of savings' : 'Short'} each month: ${money(-left)}`,
       look?.fiAge == null ? null : `Work optional at about ${Math.round(look.planAge ?? look.fiAge)}`,
       f.rows.length ? `Money found so far: ${f.line}` : null,
+      changed.length ? `\nWhat we updated today:\n${changed.map(c => `- ${c.line}`).join('\n')}` : null,
       '',
       'What to do before we meet again:',
       ...(homework.length ? homework : moves.map(m => m.title)).map((t, i) => `${i + 1}. ${withTag(t)}`),

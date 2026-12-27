@@ -3,8 +3,8 @@
 // thing to do marked "I did this" adds its own line when that tap makes its dollars real (COUNTS below); a line can
 // also be added by hand (a card bonus, a bill that was cut). What only protects money, or grows later, is not counted:
 // the total is money a person can point at.
-import { worthOf } from './worth.js?v=a8530acc';
-import { money, cap, localDay, dayYear } from './fmt.js?v=a8530acc';
+import { worthOf } from './worth.js?v=0d38b185';
+import { money, cap, localDay, dayYear } from './fmt.js?v=0d38b185';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What a line added by hand can be: [id, name, per]. per: 'once', or 'year' for money that comes back every year.
@@ -60,7 +60,7 @@ export function found(p) {
   const line = !rows.length
     ? 'Nothing is listed yet. Tap "I did this" on a fee, a bonus or a match, and its dollars show here.'
     : `${cap(say(rows))} found in the first year` +
-      (year ? `, and ${say(of('year'))} of it comes back every year` : '') +
+      (year ? `, and ${once ? `${say(of('year'))} of it` : 'all of it'} comes back every year` : '') +
       (fee
         ? `. The coaching cost ${money(fee)}` + (first < fee ? `: ${money(fee - first)} more covers it.` : '.')
         : '.');
@@ -73,6 +73,7 @@ export function found(p) {
     once,
     year,
     first,
+    big: cap(say(rows)),
     fee,
     times: fee && first >= fee ? Math.round((first / fee) * 10) / 10 : null,
     line,

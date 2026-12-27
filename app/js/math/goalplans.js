@@ -3,16 +3,16 @@
 // emergency fund come off first, and it waits until the starter emergency fund is full and the high-interest debt is
 // gone. A goal after work stops is spending at an age, paid from the retirement money, so it is part of the retirement
 // number. Pure.
-import { val, bigE } from './picture.js?v=a8530acc';
-import { ladder } from './flow.js?v=a8530acc';
-import { debtPlan } from './moves.js?v=a8530acc';
+import { val, bigE } from './picture.js?v=0d38b185';
+import { ladder } from './flow.js?v=0d38b185';
+import { debtPlan } from './moves.js?v=0d38b185';
 // forecast.js reads this file too: each uses the other only inside a function, never while loading.
-import { walk, freed, lifeChanges } from './forecast.js?v=a8530acc';
-import { notCounted, gapFirst } from './waits.js?v=a8530acc';
-import { isRetired } from './income.js?v=a8530acc';
-import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=a8530acc';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=a8530acc';
-import { goalLean } from './values.js?v=a8530acc';
+import { walk, freed, lifeChanges } from './forecast.js?v=0d38b185';
+import { notCounted, gapFirst } from './waits.js?v=0d38b185';
+import { isRetired } from './income.js?v=0d38b185';
+import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=0d38b185';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=0d38b185';
+import { goalLean } from './values.js?v=0d38b185';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.

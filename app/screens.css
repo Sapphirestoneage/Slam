@@ -2142,6 +2142,24 @@ main.progress .amt small {
 .card.found .amt {
   white-space: nowrap;
 }
+/* On a phone the amount and Remove go under the name. */
+.card.found .skill {
+  flex-wrap: wrap;
+}
+.card.found .skill > div {
+  flex: 1 1 160px;
+}
+main.finish {
+  display: grid;
+  gap: 14px;
+}
+main.finish > * {
+  margin: 0;
+  min-width: 0;
+}
+.menu > .list.card {
+  padding: 4px 14px;
+}
 .foundadd {
   display: grid;
   gap: 6px;

@@ -223,6 +223,8 @@ test('money found holds only what the tap makes true', () => {
     'About $1,642 found in the first year, and about $1,342 of it comes back every year. The coaching cost $2,500: $858 more covers it.'
   );
   assert.equal(found(p).times, null);
+  p.found.pop(); // only yearly money: the same dollars are not said twice
+  assert.match(found(p).line, /^About \$1,342 found in the first year, and all of it comes back every year\./);
 });
 
 test('the recap and the agenda: a blank, a month that is short, and someone who lives on savings', () => {
@@ -277,4 +279,13 @@ test('the top by dollars keeps the same dollars as the cards on Today', () => {
     const moves = candidates(c.plan, NOW).map(m => sized(m, NOW));
     for (const m of topByDollars(c.plan, moves, 3, NOW)) assert.equal(m.worth.v, worthOf(c.plan, m, NOW).v, c.id);
   }
+});
+
+test('the recap of a session names what changed in it, and says nothing when nothing did', () => {
+  const p = client('cards');
+  assert.match(
+    recap(p, { changed: [{ line: 'Savings: $900 to $1,400' }] }, NOW),
+    /^What we updated today:\n- Savings: \$900 to \$1,400$/m
+  );
+  assert.doesNotMatch(recap(p, {}, NOW), /What we updated/);
 });

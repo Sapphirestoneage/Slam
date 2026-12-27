@@ -3,11 +3,11 @@
 // the one copy) read for this plan as one of five things, with one line of why. Which steps a rule fits is the
 // game's own sorting (fwTranslate). Who a rule was written for, and the name of each of the five readings, is
 // data/advice.json. Pure.
-import { toPay, isHeavy } from './picture.js?v=a8530acc';
-import { learnsToSpend } from './spendlearn.js?v=a8530acc';
-import { SECTIONS } from './map.js?v=a8530acc';
-import { factsOf, fits } from './suggest.js?v=a8530acc';
-import { afterWork } from './later.js?v=a8530acc';
+import { toPay, isHeavy } from './picture.js?v=0d38b185';
+import { learnsToSpend } from './spendlearn.js?v=0d38b185';
+import { SECTIONS } from './map.js?v=0d38b185';
+import { factsOf, fits } from './suggest.js?v=0d38b185';
+import { afterWork } from './later.js?v=0d38b185';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The step of the game's order for each step of the app's path (1 to 9, then 10: all done). The path's first two

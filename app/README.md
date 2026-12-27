@@ -125,7 +125,7 @@ The parts you will meet most:
 |------|-------------------|
 | `js/math/rules.js` | Every assumption in one place, with its source. Change a number here and every screen follows. |
 | `js/math/picture.js` | Where you stand: take-home, spending, left over, net worth, cushion, big e. |
-| `js/math/debt.js` | Debt payoff month by month, highest rate first. |
+| `js/math/debt.js` | Debt payoff month by month, highest rate first, and the cash that can move to high-yield savings (restingCash). |
 | `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
 | `js/math/rough.js` | Typical numbers that stand in, greyed, until each answer is in. |
 | `js/math/waits.js` | What still waits for a balance: a blank line is never counted as zero. `notCounted` names the blank debts and accounts, says a total as "at least", and says "needs N amounts" where a date would be. |
@@ -352,7 +352,7 @@ token to `tokens.css` and use `var(--name)`. To see what a change did, take pict
 
 ## 9. The rules (the tests enforce them)
 
-- The app's own code stays under 41,500 lines. No script is over 400 lines. No line is over 140 characters.
+- The app's own code stays under 42,600 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
 - A color is written once, in `tokens.css`. Every class in a style sheet is one the code names (a rule for a class

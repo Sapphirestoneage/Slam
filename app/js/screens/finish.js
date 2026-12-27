@@ -3,12 +3,12 @@
 // and now, how money feels, the money found next to what the coaching cost, what is going right, what comes next.
 // A coach also sees the two messages to send after, and "Mark the work finished". foundCard is the same card of
 // money found for the session page.
-import { h, btn, chip, rail, mount, toast } from '../ui.js?v=a8530acc';
-import * as store from '../store.js?v=a8530acc';
-import { finish, askWords } from '../math/finish.js?v=a8530acc';
-import { found, foundBy, FOUND_KINDS, FOUND_AMOUNTS, FEES } from '../math/found.js?v=a8530acc';
-import { money, typed, localDay } from '../math/fmt.js?v=a8530acc';
-import { placeBlanks } from './openbars.js?v=a8530acc';
+import { h, btn, chip, rail, mount, toast } from '../ui.js?v=0d38b185';
+import * as store from '../store.js?v=0d38b185';
+import { finish, askWords } from '../math/finish.js?v=0d38b185';
+import { found, foundBy, FOUND_KINDS, FOUND_AMOUNTS, FEES } from '../math/found.js?v=0d38b185';
+import { money, typed, localDay } from '../math/fmt.js?v=0d38b185';
+import { placeBlanks } from './openbars.js?v=0d38b185';
 
 // A number box with amounts to tap beside it: a tap or Enter gives the amount to "take".
 const amounts = (list, label, take) => {
@@ -63,7 +63,7 @@ export function foundCard(again) {
     'section',
     { class: 'card found' },
     h('h2', {}, 'Money found'),
-    f.rows.length ? h('div', { class: 'big' }, money(f.first)) : null,
+    f.rows.length ? h('div', { class: 'big' }, f.big) : null,
     h('p', {}, f.line),
     f.times ? h('p', { class: 'muted' }, `That is ${f.times} times what the coaching cost.`) : null,
     f.rows.length

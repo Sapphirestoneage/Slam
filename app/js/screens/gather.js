@@ -5,11 +5,11 @@
 // Road 2 ("from your papers"): every account and debt has its own line, with what is still open on it, how it
 // stands, what it is worth to the plan, and its own ways in. Those open Bring your documents with the line already
 // picked, so nobody is asked "which card is this?". Nobody is asked for a bank login or a password.
-import { h, btn, rail, mount, toast } from '../ui.js?v=a8530acc';
-import * as store from '../store.js?v=a8530acc';
-import { gatherRanked, gatherText, STATUS } from '../math/gather.js?v=a8530acc';
-import { gatherWorth } from '../math/worth.js?v=a8530acc';
-import { sizeLine } from './movecard.js?v=a8530acc';
+import { h, btn, rail, mount, toast } from '../ui.js?v=0d38b185';
+import * as store from '../store.js?v=0d38b185';
+import { gatherRanked, gatherText, STATUS } from '../math/gather.js?v=0d38b185';
+import { gatherWorth } from '../math/worth.js?v=0d38b185';
+import { sizeLine } from './movecard.js?v=0d38b185';
 
 // Tick a line by hand, or take the tick back (how: 'have', 'na' or null).
 const mark = (id, how, again) => {

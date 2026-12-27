@@ -5,21 +5,22 @@
 // The kind of session comes from where the work stands (math/stage.js): one tap starts it. Homework and notes are
 // taps first; a box to say or type something else is folded under each. Notes are the coach's own rows. Homework
 // shows in the client's own app (Today), where they tick it off, and goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=a8530acc';
-import * as auth from '../auth.js?v=a8530acc';
-import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../math/coach.js?v=a8530acc';
-import { stageOf } from '../math/stage.js?v=a8530acc';
-import { topByDollars, worthOf } from '../math/worth.js?v=a8530acc';
-import { candidates, setAside } from '../math/moves.js?v=a8530acc';
-import { thingsToDo, sized } from '../math/todo.js?v=a8530acc';
-import { calLink } from './outlook.js?v=a8530acc';
-import { appHome } from '../math/invite.js?v=a8530acc';
-import * as store from '../store.js?v=a8530acc';
-import { sessionCard } from './setup.js?v=a8530acc';
-import { gatherCard } from './gather.js?v=a8530acc';
-import { foundCard } from './finish.js?v=a8530acc';
-import { sizeLine } from './movecard.js?v=a8530acc';
-import { placeBlanks } from './openbars.js?v=a8530acc';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=0d38b185';
+import * as auth from '../auth.js?v=0d38b185';
+import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../math/coach.js?v=0d38b185';
+import { changes } from '../math/live.js?v=0d38b185';
+import { stageOf } from '../math/stage.js?v=0d38b185';
+import { topByDollars, worthOf } from '../math/worth.js?v=0d38b185';
+import { candidates, setAside } from '../math/moves.js?v=0d38b185';
+import { thingsToDo, sized } from '../math/todo.js?v=0d38b185';
+import { calLink } from './outlook.js?v=0d38b185';
+import { appHome } from '../math/invite.js?v=0d38b185';
+import * as store from '../store.js?v=0d38b185';
+import { sessionCard } from './setup.js?v=0d38b185';
+import { gatherCard } from './gather.js?v=0d38b185';
+import { foundCard } from './finish.js?v=0d38b185';
+import { sizeLine } from './movecard.js?v=0d38b185';
+import { placeBlanks } from './openbars.js?v=0d38b185';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -36,9 +37,11 @@ const NOTES = [
   'Ready for more',
 ];
 
-// client: the shared plan row { owner, data, updated_at }. data: the questions (for the audit and the sheet).
+// client: the shared plan row { owner, data, updated_at }, and the plan as it was when the coach opened it (before).
+// data: the questions (for the audit and the sheet).
 export async function session(root, go, data, client, now = new Date()) {
-  const who = client.data?.email || 'A client';
+  const who = client.data?.email || 'A client',
+    names = Object.fromEntries(data.questions.map(q => [q.id, q.short ?? q.id]));
   let rows = await auth.notes(client.owner),
     next = null;
   const save = async (kind, body) => {
@@ -121,7 +124,16 @@ export async function session(root, go, data, client, now = new Date()) {
           has(m.title) ? null : save('quest', m.title)
         ),
       text = () =>
-        recap(p, { homework, next: next ? day(next).toLocaleDateString() : null, link: appHome(location.href) }, now);
+        recap(
+          p,
+          {
+            homework,
+            next: next ? day(next).toLocaleDateString() : null,
+            link: appHome(location.href),
+            changed: client.before ? changes(client.before, p, names) : [],
+          },
+          now
+        );
     mount(
       root,
       bar(`Session: ${who}`, () => go('coach')),

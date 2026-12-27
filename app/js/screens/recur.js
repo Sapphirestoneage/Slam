@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=a8530acc';
-import { terms } from '../terms.js?v=a8530acc';
-import * as store from '../store.js?v=a8530acc';
-import { lineChart } from '../chart.js?v=a8530acc';
-import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=a8530acc';
-import { audit, HOW } from '../math/audit.js?v=a8530acc';
-import { monthOf } from '../math/forecast.js?v=a8530acc';
-import { runSim, mine, EFFECTS, breakWho } from '../math/sims.js?v=a8530acc';
-import { realDebts } from '../math/picture.js?v=a8530acc';
-import { homeAmounts } from '../math/homes.js?v=a8530acc';
-import { level } from '../math/levels.js?v=a8530acc';
-import { labelOf } from '../math/flow.js?v=a8530acc';
-import { GONE } from '../math/rules.js?v=a8530acc';
-import { money, pct, num, dayMonth, typed, localDay } from '../math/fmt.js?v=a8530acc';
-import { compare } from './outlook.js?v=a8530acc';
-import { library, scenCard, tryRow, graph, deckCard } from './decks.js?v=a8530acc';
-import { stillCard } from './keep.js?v=a8530acc';
+import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=0d38b185';
+import { terms } from '../terms.js?v=0d38b185';
+import * as store from '../store.js?v=0d38b185';
+import { lineChart } from '../chart.js?v=0d38b185';
+import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=0d38b185';
+import { audit, HOW } from '../math/audit.js?v=0d38b185';
+import { monthOf } from '../math/forecast.js?v=0d38b185';
+import { runSim, mine, EFFECTS, breakWho } from '../math/sims.js?v=0d38b185';
+import { realDebts } from '../math/picture.js?v=0d38b185';
+import { homeAmounts } from '../math/homes.js?v=0d38b185';
+import { level } from '../math/levels.js?v=0d38b185';
+import { labelOf } from '../math/flow.js?v=0d38b185';
+import { GONE } from '../math/rules.js?v=0d38b185';
+import { money, pct, num, dayMonth, typed, localDay } from '../math/fmt.js?v=0d38b185';
+import { compare } from './outlook.js?v=0d38b185';
+import { library, scenCard, tryRow, graph, deckCard } from './decks.js?v=0d38b185';
+import { stillCard } from './keep.js?v=0d38b185';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 // One change since the check-in before. An amount missing then or now has no change to show.

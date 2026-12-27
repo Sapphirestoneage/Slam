@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // In the card vault, closed: the best card for each kind of spending (math/cardfit.js bestCards): the best one you have,
 // the best with no yearly fee, and the one with a fee once your spending pays for it.
-import { h, math } from '../ui.js?v=a8530acc';
-import { bestCards } from '../math/cardfit.js?v=a8530acc';
+import { h, math } from '../ui.js?v=0d38b185';
+import { bestCards } from '../math/cardfit.js?v=0d38b185';
 
 const SAYS = {
   blank:

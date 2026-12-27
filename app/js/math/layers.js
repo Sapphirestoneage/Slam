@@ -2,13 +2,13 @@
 // "Turn it" on the growth chart: the plan as layers, one behind the other. Main, each Sim that holds something,
 // and the plan with every goal and life change priced Lean, Usual and Comfortable (WAYS in rules.js). Each layer is
 // the growth chart's own run (math/outlook.js growth) on that version of the plan: nothing new is worked out. Pure.
-import { growth } from './outlook.js?v=a8530acc';
-import { SLOTS, simPlan, what } from './scen.js?v=a8530acc';
-import { everyGoal } from './goalplans.js?v=a8530acc';
-import { WAYS } from './rules.js?v=a8530acc';
-import { joy } from './joy.js?v=a8530acc';
-import { notCounted } from './waits.js?v=a8530acc';
-import { money, num, cap } from './fmt.js?v=a8530acc';
+import { growth } from './outlook.js?v=0d38b185';
+import { SLOTS, simPlan, what } from './scen.js?v=0d38b185';
+import { everyGoal } from './goalplans.js?v=0d38b185';
+import { WAYS } from './rules.js?v=0d38b185';
+import { joy } from './joy.js?v=0d38b185';
+import { notCounted } from './waits.js?v=0d38b185';
+import { money, num, cap } from './fmt.js?v=0d38b185';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The plan with every goal and every life change on one way (the id of a row of WAYS).

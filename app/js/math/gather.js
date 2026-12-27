@@ -10,14 +10,14 @@
 //   find  where to get it                       to    the screen that takes it in
 //   auto  true when the plan already holds what the paper gives: the line ticks itself, nobody has to
 //   done  auto, or the person tapped "I have it"        na  the person tapped "Not for me"
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=a8530acc';
-import { couple, SPEND_KEYS } from './picture.js?v=a8530acc';
-import { itemName } from '../flow.js?v=a8530acc';
-import { money } from './fmt.js?v=a8530acc';
-import { INST_BY_KIND } from '../lists.js?v=a8530acc';
-import { GROUPS, cardOf } from './doclist.js?v=a8530acc';
-import { rankGuesses } from './sharpen.js?v=a8530acc';
-import { TOTAL } from './guess.js?v=a8530acc';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=0d38b185';
+import { couple, SPEND_KEYS } from './picture.js?v=0d38b185';
+import { itemName } from '../flow.js?v=0d38b185';
+import { money } from './fmt.js?v=0d38b185';
+import { INST_BY_KIND } from '../lists.js?v=0d38b185';
+import { GROUPS, cardOf } from './doclist.js?v=0d38b185';
+import { rankGuesses } from './sharpen.js?v=0d38b185';
+import { TOTAL } from './guess.js?v=0d38b185';
 
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -227,7 +227,7 @@ export function gatherRanked(p, now = new Date()) {
     ranks = rankGuesses(unconfirmed(p), now),
     top = pick => ranks.filter(pick).sort((a, b) => b.score - a.score)[0],
     quiet = { score: 0, worth: 'It barely moves your plan. A guess is fine here.' },
-    said = r => (r ? { score: r.score, worth: r.why } : quiet);
+    said = r => (r && r.why !== quiet.worth ? { score: r.score, worth: r.why } : quiet); // too small to say: quiet
   const worthOf = i => {
     // Getting the whole match can be the first thing on the road (path.js), so its page is never "barely moves".
     if (i.id === 'match') return { score: 50, worth: 'It says how much to put in at work to get all of it.' };

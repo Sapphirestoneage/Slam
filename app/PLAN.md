@@ -34,7 +34,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `last` | Who made the last change, for the other person on the file. | `store.js` | none |
 | `stop` | The last question answered (its id): how far the person got. No value. | `store.js` | none |
 | `todos` | To-dos the person or their coach added: a ready-made one (item, from data/setup.json) or their own words, the stage it is at, who added it, and what it is waiting on with a day to check back. | `math/scen.js`, `screens/setup.js` | `math/coach.js`, `math/stage.js`, `math/todo.js` |
-| `session` | The session checklist both people see: which session, its kind (math/coach.js SHAPES), the day it started, what was ticked by hand. | `screens/session.js`, `screens/setup.js` | `math/coach.js` |
+| `session` | The session checklist both people see: which session, its kind (math/coach.js SHAPES), the day it started, what was ticked by hand. | `screens/session.js`, `screens/setup.js` | `main.js`, `math/coach.js` |
 | `sessions` | The sessions that ended: which, its kind, the days it started and ended, and how much of its checklist got done. | `screens/session.js` | `math/coach.js`, `math/stage.js` |
 | `found` | Money found (math/found.js): what it was, the dollars, 'once' or a 'year', the day, and whether the figure is an estimate. | `screens/finish.js`, `screens/movecard.js` | `math/coach.js`, `math/found.js`, `math/stage.js` |
 | `fee` | What the coaching cost, set by the coach: the money found is shown next to it. | `screens/finish.js` | `math/found.js` |
