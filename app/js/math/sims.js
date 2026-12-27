@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { GONE, RULES, SIM, levelPayment } from './rules.js?v=d9f27b4d';
-import { val, usableCash, bucket, hasPay, takeHome, spending, minimums, couple, payOf } from './picture.js?v=d9f27b4d';
-import { realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=d9f27b4d';
-import { retirement, returnOf } from './retire.js?v=d9f27b4d';
-import { payoff, drawTax, noDebt } from './debt.js?v=d9f27b4d';
-import { MONEY } from './sims-money.js?v=d9f27b4d';
-import { taxes } from './tax.js?v=d9f27b4d';
-import { stopAge } from './goalplans.js?v=d9f27b4d';
-import { labelOf } from './flow.js?v=d9f27b4d';
-import { typicalHome, moveTax } from './homes.js?v=d9f27b4d';
-import { money, pct, num, UNKNOWN } from './fmt.js?v=d9f27b4d';
-import { simWaits, whenIn } from './waits.js?v=d9f27b4d';
-import { putsIn } from './forecast.js?v=d9f27b4d';
+import { GONE, RULES, SIM, levelPayment } from './rules.js?v=c5086fc5';
+import { val, usableCash, bucket, hasPay, takeHome, spending, minimums, couple, payOf } from './picture.js?v=c5086fc5';
+import { realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=c5086fc5';
+import { retirement, returnOf } from './retire.js?v=c5086fc5';
+import { payoff, drawTax, noDebt } from './debt.js?v=c5086fc5';
+import { MONEY } from './sims-money.js?v=c5086fc5';
+import { taxes } from './tax.js?v=c5086fc5';
+import { stopAge } from './goalplans.js?v=c5086fc5';
+import { labelOf } from './flow.js?v=c5086fc5';
+import { typicalHome, moveTax } from './homes.js?v=c5086fc5';
+import { money, pct, num, UNKNOWN } from './fmt.js?v=c5086fc5';
+import { simWaits, whenIn } from './waits.js?v=c5086fc5';
+import { putsIn } from './forecast.js?v=c5086fc5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */

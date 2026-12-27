@@ -12,13 +12,13 @@ import {
   rateOf,
   val,
   both,
-} from './picture.js?v=d9f27b4d';
-import { wantKeys } from './rules.js?v=d9f27b4d';
-import { moneyFlow, ladder, labelOf, retiredDraw } from './flow.js?v=d9f27b4d';
-import { paydays, payers } from './keep.js?v=d9f27b4d';
-import { goalPlans } from './goalplans.js?v=d9f27b4d';
-import { timeOff, thisMonth } from './forecast.js?v=d9f27b4d';
-import { money, num, pct, dayMonth, monthYear, localDay } from './fmt.js?v=d9f27b4d';
+} from './picture.js?v=c5086fc5';
+import { wantKeys } from './rules.js?v=c5086fc5';
+import { moneyFlow, ladder, labelOf, retiredDraw } from './flow.js?v=c5086fc5';
+import { paydays, payers } from './keep.js?v=c5086fc5';
+import { goalPlans } from './goalplans.js?v=c5086fc5';
+import { timeOff, thisMonth } from './forecast.js?v=c5086fc5';
+import { money, num, pct, dayMonth, monthYear, localDay } from './fmt.js?v=c5086fc5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Where this month's left-over money goes: the one plan (the walk in forecast.js), read by every card that names a place.

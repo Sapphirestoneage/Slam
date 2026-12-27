@@ -10,11 +10,11 @@ import {
   val,
   usableCash,
   invested,
-} from './picture.js?v=d9f27b4d';
-import { lifeChanges } from './forecast.js?v=d9f27b4d'; // each uses the other only inside a function
-import { nameIn } from './flow.js?v=d9f27b4d';
-import { money, months, monthYear, addMonths, listed } from './fmt.js?v=d9f27b4d';
-import { isRetired, blankSources, sourceName } from './income.js?v=d9f27b4d';
+} from './picture.js?v=c5086fc5';
+import { lifeChanges } from './forecast.js?v=c5086fc5'; // each uses the other only inside a function
+import { nameIn } from './flow.js?v=c5086fc5';
+import { money, months, monthYear, addMonths, listed } from './fmt.js?v=c5086fc5';
+import { isRetired, blankSources, sourceName } from './income.js?v=c5086fc5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of

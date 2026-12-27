@@ -2,18 +2,18 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=d9f27b4d';
-import { forecast, worthAt, timeOff } from './forecast.js?v=d9f27b4d';
-import { retirement } from './retire.js?v=d9f27b4d';
-import { debtPlan } from './moves.js?v=d9f27b4d';
-import { path, currentStep } from './path.js?v=d9f27b4d';
-import { thingsToDo } from './todo.js?v=d9f27b4d';
-import { pickedSay } from './outlook.js?v=d9f27b4d';
-import { labelOf } from './flow.js?v=d9f27b4d';
-import { isRetired } from './income.js?v=d9f27b4d';
-import { drawTile } from './retired.js?v=d9f27b4d';
-import { money, cap, monthYear, addMonths } from './fmt.js?v=d9f27b4d';
-import { noDate, notCounted } from './waits.js?v=d9f27b4d';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=c5086fc5';
+import { forecast, worthAt, timeOff } from './forecast.js?v=c5086fc5';
+import { retirement } from './retire.js?v=c5086fc5';
+import { debtPlan } from './moves.js?v=c5086fc5';
+import { path, currentStep } from './path.js?v=c5086fc5';
+import { thingsToDo } from './todo.js?v=c5086fc5';
+import { pickedSay } from './outlook.js?v=c5086fc5';
+import { labelOf } from './flow.js?v=c5086fc5';
+import { isRetired } from './income.js?v=c5086fc5';
+import { drawTile } from './retired.js?v=c5086fc5';
+import { money, cap, monthYear, addMonths } from './fmt.js?v=c5086fc5';
+import { noDate, notCounted } from './waits.js?v=c5086fc5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).
@@ -133,12 +133,11 @@ export function sideBySide(p, q, now = new Date()) {
       return w && cap(w);
     },
     fiWords = x => {
-      const fc = forecast(x, now);
       if (isRetired(x)) return drawTile(x)?.value ?? 'Not yet';
-      return (
-        until(x) ??
-        (fc?.fiAt == null ? 'Not in view yet' : `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.round(fc.fiAge)})`) // rounded, as on every screen
-      );
+      const fc = forecast(x, now),
+        wait = until(x);
+      if (wait || fc?.fiAt == null) return wait ?? 'Not in view yet';
+      return `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.round(fc.fiAge)})`; // rounded, as on every screen
     },
     // The age picked: its own row, apart from the age the plan reaches.
     picked = x => (notCounted(x).needs('invested') ? until(x, 'invested') : pickedSay(retirement(x, now))),

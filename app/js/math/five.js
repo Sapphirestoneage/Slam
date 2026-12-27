@@ -17,16 +17,16 @@ import {
   rateOf,
   promoLeft,
   listed,
-} from './picture.js?v=d9f27b4d';
-import { RULES } from './rules.js?v=d9f27b4d';
-import { typicalFill } from './rough.js?v=d9f27b4d';
-import { retirement } from './retire.js?v=d9f27b4d';
-import { debtDates, debtCurve, growth } from './outlook.js?v=d9f27b4d';
-import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=d9f27b4d';
-import { waiting, notCounted, gapFirst } from './waits.js?v=d9f27b4d';
-import { isRetired } from './income.js?v=d9f27b4d';
-import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=d9f27b4d';
-import { timeOff, thisMonth } from './forecast.js?v=d9f27b4d';
+} from './picture.js?v=c5086fc5';
+import { RULES } from './rules.js?v=c5086fc5';
+import { typicalFill } from './rough.js?v=c5086fc5';
+import { retirement } from './retire.js?v=c5086fc5';
+import { debtDates, debtCurve, growth } from './outlook.js?v=c5086fc5';
+import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=c5086fc5';
+import { waiting, notCounted, gapFirst } from './waits.js?v=c5086fc5';
+import { isRetired } from './income.js?v=c5086fc5';
+import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=c5086fc5';
+import { timeOff, thisMonth } from './forecast.js?v=c5086fc5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const about = v => `About ${money(v)}`;
@@ -101,6 +101,7 @@ export function five(p, now = new Date()) {
   const heavy = [...realDebts(p), ...mineToPay(p)].filter(isHeavy),
     cost = heavy.reduce((t, d) => t + (promoLeft(d, now) ? 0 : (d.bal * rateOf(d)) / 12), 0),
     paid = notCounted(p).needs('paid'),
+    noEnd = gapFirst(p, now) ? 'until the month balances' : 'at these numbers yet',
     // While the month comes up short there is no honest end date: a payoff date assumes every minimum gets paid (waits.js).
     gone = heavy.length && !owes && s != null ? debtDates(p, now).heavy : null;
   out.push(
@@ -119,7 +120,7 @@ export function five(p, now = new Date()) {
             value: `${money(cost)}/mo`,
             sub:
               gone == null
-                ? `In interest. ${paid ? `Its end date ${paid}` : `No end date ${gapFirst(p, now) ? 'until the month balances' : 'at these numbers yet'}`}`
+                ? `In interest. ${paid ? `Its end date ${paid}` : `No end date ${noEnd}`}`
                 : `In interest. Gone around ${monthYear(addMonths(now, gone))}`,
             how: heavy.map(d => `${money(d.bal)} at ${pct(rateOf(d), 1)}`).join(' + '),
           }

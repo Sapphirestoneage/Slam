@@ -3,12 +3,12 @@
 // one-time spends (goals), the incomes that stop, and the typical bumps by age (data/heartbeat.json: every row a
 // guess until checked against the table it names). A picture only, until the person asks for the bumps to count:
 // that is one ordinary life change (math/sims.js EFFECTS event) with the id BUMPS. Pure.
-import { val } from './picture.js?v=d9f27b4d';
-import { sources, monthly, sourceName, tempLeft } from './income.js?v=d9f27b4d';
-import { goalPlans } from './goalplans.js?v=d9f27b4d';
-import { monthsUntil, monthOf } from './forecast.js?v=d9f27b4d';
-import { eventCost } from './map.js?v=d9f27b4d';
-import { money, cap, addMonths, monthYear } from './fmt.js?v=d9f27b4d';
+import { val } from './picture.js?v=c5086fc5';
+import { sources, monthly, sourceName, tempLeft } from './income.js?v=c5086fc5';
+import { goalPlans } from './goalplans.js?v=c5086fc5';
+import { monthsUntil, monthOf } from './forecast.js?v=c5086fc5';
+import { eventCost } from './map.js?v=c5086fc5';
+import { money, cap, addMonths, monthYear } from './fmt.js?v=c5086fc5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const BUMPS = 'bumps';

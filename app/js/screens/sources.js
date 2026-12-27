@@ -2,14 +2,14 @@
 // The list of what comes in besides the main paycheck (math/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { h, btn, chip } from '../ui.js?v=d9f27b4d';
-import * as store from '../store.js?v=d9f27b4d';
-import { money } from '../math/fmt.js?v=d9f27b4d';
-import { SOURCE_KINDS, SCHOOL, SCHOOL_PER, schoolPer, PER, monthly, sourceName } from '../math/income.js?v=d9f27b4d';
-import { whoseTaps, GOES, MONTHS_FOR, tempLeft } from '../math/income.js?v=d9f27b4d';
-import { monthYear, addMonths } from '../math/fmt.js?v=d9f27b4d';
-import { takeHome } from '../math/picture.js?v=d9f27b4d';
-import { amount } from './amount.js?v=d9f27b4d';
+import { h, btn, chip } from '../ui.js?v=c5086fc5';
+import * as store from '../store.js?v=c5086fc5';
+import { money } from '../math/fmt.js?v=c5086fc5';
+import { SOURCE_KINDS, SCHOOL, SCHOOL_PER, schoolPer, PER, monthly, sourceName } from '../math/income.js?v=c5086fc5';
+import { whoseTaps, GOES, MONTHS_FOR, tempLeft } from '../math/income.js?v=c5086fc5';
+import { monthYear, addMonths } from '../math/fmt.js?v=c5086fc5';
+import { takeHome } from '../math/picture.js?v=c5086fc5';
+import { amount } from './amount.js?v=c5086fc5';
 
 const CHIPS = [500, 1000, 2000, 3000, 4500].map(v => [v, '']),
   WEEK = [300, 500, 700].map(v => [v, '']);
@@ -29,6 +29,11 @@ let n = 0;
 export function sourceList(step, p, next, at = null) {
   if (at) (open.clear(), open.add(at));
   const wrap = h('div', { class: 'ledger' });
+  // The amount box of the open line. A number typed there and not saved yet is kept before any other tap is followed.
+  let box = null;
+  const kept =
+    fn =>
+    (...x) => (box?.saveTyped(), fn(...x));
   const edit = (id, fn, label = 'a source of income') =>
     store.change(pp => fn((pp.sources || []).find(x => x.id === id)), `edit to ${label}`, true);
   const pick = (label, options, cur, set) =>
@@ -47,12 +52,12 @@ export function sourceList(step, p, next, at = null) {
     const kind = SOURCE_KINDS[s.kind] ?? SOURCE_KINDS.other,
       on = open.has(s.id),
       m = monthly(s);
-    const set = (f, v) => {
+    const set = kept((f, v) => {
       edit(s.id, x => (x[f] = v), sourceName(s));
       draw();
-    };
+    });
     // "How long": an end also keeps its date, so the months left count down.
-    const ends = v => {
+    const ends = kept(v => {
       const to = MONTHS_FOR[v] ? addMonths(new Date(), MONTHS_FOR[v]) : null;
       edit(
         s.id,
@@ -64,7 +69,7 @@ export function sourceList(step, p, next, at = null) {
         sourceName(s)
       );
       draw();
-    };
+    });
     const until = MONTHS_FOR[s.ends] ? monthYear(addMonths(new Date(), tempLeft(s))) : null;
     const head = h(
       'button',
@@ -72,10 +77,10 @@ export function sourceList(step, p, next, at = null) {
         type: 'button',
         class: 'ihead',
         'aria-expanded': String(on),
-        onclick: () => {
+        onclick: kept(() => {
           on ? open.delete(s.id) : (open.clear(), open.add(s.id));
           draw();
-        },
+        }),
       },
       h(
         'span',
@@ -112,6 +117,7 @@ export function sourceList(step, p, next, at = null) {
         () => {},
         false
       );
+    box = entry;
     return h(
       'div',
       { class: 'item on' },
@@ -205,10 +211,10 @@ export function sourceList(step, p, next, at = null) {
           { class: 'row' },
           btn(
             'Done with this one',
-            () => {
+            kept(() => {
               open.delete(s.id);
               draw();
-            },
+            }),
             'primary small'
           ),
           btn(
@@ -230,6 +236,7 @@ export function sourceList(step, p, next, at = null) {
   }
 
   function draw() {
+    box = null;
     const pp = store.get(),
       items = pp.sources || [],
       lead = FIRST[pp.a.work] ?? [],
@@ -247,7 +254,7 @@ export function sourceList(step, p, next, at = null) {
           kinds.map(([k, v]) =>
             btn(
               `+ ${v.name}`,
-              () => {
+              kept(() => {
                 const id = `s${Date.now().toString(36)}${n++}`;
                 store.change(x => {
                   x.sources = [...(x.sources || []), { id, kind: k, ...(v.varies ? { varies: true } : {}) }];
@@ -256,7 +263,7 @@ export function sourceList(step, p, next, at = null) {
                 open.clear();
                 open.add(id);
                 draw();
-              },
+              }),
               'ghost small add',
               { title: v.sub }
             )
@@ -268,12 +275,12 @@ export function sourceList(step, p, next, at = null) {
             : pp.a.work === 'between'
               ? 'Nothing comes in right now'
               : 'Nothing else comes in',
-          () => {
+          kept(() => {
             store.change(x => {
               x.a.sources_done = true;
             });
             next();
-          },
+          }),
           items.length ? 'primary wide' : 'ghost wide'
         ),
       ]
