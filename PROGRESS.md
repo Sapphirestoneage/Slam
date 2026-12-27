@@ -1,5 +1,14 @@
 # Progress
 
+## Launches
+
+- **Dec 27 2026, 06:48 UTC: beta 5672849f is live** (main and `release` hold it). It carries PHOTO-1, NIGHT-1, ROADS-1, the
+  15 app rows, the web app rows and the four game sittings of the two lists below. Checked on that exact version: the full
+  suite (2,811 pass, 0 fail), the game tests (8,463 checks, 0 failed), nine walks, the policy walk (158 pages, nothing
+  refused) and the layout walk (0 findings at 390, 1280 and 1440, light and dark). The release script ran both suites again.
+- **Next:** `everything-1` (the joined `vision-1`), with the fixes of its use test, the values layer, and the branches
+  `app-fix-5`, `web-rows-1` and `game-rows-1`.
+
 ## SLAM-APP-ALL-1 checklist (started Dec 27 2026)
 
 How to resume: read this list top to bottom and continue from the first unticked item of the first group that still

@@ -1,7 +1,7 @@
 # Eli: what only you can do
 
-Written Dec 25 2026 by the launch run (SLAM-LAUNCH-1). Four things are built and switched off. Each one waits on a
-step in a screen that only you can open. Nothing here was switched on, and no SQL was run.
+Written Dec 25 2026 by the launch run (SLAM-LAUNCH-1), kept up to date since. Each part below is built and switched
+off, and waits on a step in a screen that only you can open. Last checked against the live database: Dec 27 2026.
 
 **No key goes in the repository, in a chat or in a note.** Each key below goes from the screen that shows it
 straight into the Supabase screen named, and nowhere else.
@@ -14,6 +14,7 @@ The Supabase project is `twuxggigsfsdczsyvupk`. Every address below opens it dir
 | 2. The mail function and sign-in emails | `EMAIL_READY` in `game/account/supa.js`; the function `mail` switches itself on when it has its key | A Resend account, your domain's DNS, one key pasted in two Supabase screens | 30 minutes plus a wait |
 | 3. Passkeys | `PASSKEY_READY` in `game/account/lock.js` | Turn passkeys on in Supabase, if your project offers them | 10 minutes |
 | 4. Guilds between accounts | none (the game checks for the tables) | Done: applied Dec 26 2026 | none |
+| 5 and 7. One plan, two phones, and cancelling its invite link | none (the game checks for the tables) | Two database files to run, or your yes for Claude to run them | 5 minutes, then a try on two phones |
 | 6. The Google Sheets link (web app) | `GOOGLE_SHEETS` in `js/sheet/google-config.js` (`on: false`, `clientId: ''`) | A Google Cloud project, the Drive API switched on, one OAuth client id | 20 minutes, then a test with one sheet |
 
 ---
@@ -158,10 +159,11 @@ moved to `play.stresslessaboutmoney.com`. A passkey is tied to the site's name, 
 
 ---
 
-## 4. Guilds between accounts: your yes or no
+## 4. Guilds between accounts: done, nothing for you to do
 
 A guild works today for the people of one game on one device. To reach people on other accounts it needs
-`supabase/migrations/20261126120000_guilds.sql`. It is **not applied**, and the launch does not need it.
+`supabase/migrations/20261126120000_guilds.sql`. You said yes on Dec 26 2026 and it was applied that day. What is left
+is on Claude's side: the game writing to these tables (being built Dec 27 2026).
 
 What the file does, all of it new (it changes no existing table, rule or function):
 
