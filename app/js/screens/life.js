@@ -90,7 +90,13 @@ export function lifeView(p, go, again) {
   const item = m =>
     m.kind === 'life'
       ? h('li', { class: 'ms' }, h('strong', {}, `${m.canText}: ${m.label}`), h('small', { class: 'muted' }, m.note))
-      : h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), dates(m), leaves(m), gap(m), want(m));
+      : h(
+          'li',
+          { class: `ms ${m.kind}` },
+          h('strong', {}, m.label),
+          m.note ? h('small', { class: 'muted' }, m.note) : null,
+          ...[dates, leaves, gap, want].map(part => part(m))
+        );
 
   // Smooth: the milestones alone. Real life: also what the smooth line leaves out (math/heartbeat.js). A picture
   // only, until the person asks for the bumps to count: then they are one life change, like any other.

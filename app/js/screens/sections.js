@@ -187,8 +187,14 @@ export const SECTIONS = {
 export async function section(root, go, id) {
   const p = store.get(),
     [title, sub] = SECTIONS[id];
-  // A redraw in place keeps the bar of blank lines (openbars.js).
-  const parts = await PAGES[id](p, go, () => section(root, go, id).then(() => placeBlanks(root, go, id)));
+  // A redraw in place keeps its spot on the page and the bar of blank lines (openbars.js).
+  const again = async () => {
+    const y = window.scrollY;
+    await section(root, go, id);
+    placeBlanks(root, go, id);
+    window.scrollTo(0, y);
+  };
+  const parts = await PAGES[id](p, go, again);
   // The pages of My money and of Plan open from a list, so each has a way back to it.
   const up = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'tasks'].includes(id)
     ? btn('\u2190 Back', back, 'ghost small')

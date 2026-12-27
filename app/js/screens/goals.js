@@ -14,6 +14,7 @@ import {
 } from '../math/goalplans.js?v=5b3d6728';
 import { suggest } from '../math/suggest.js?v=5b3d6728';
 import { goalMoves } from '../math/goalmoves.js?v=5b3d6728';
+import { stopWays } from '../math/map.js?v=5b3d6728';
 import { firmSay, orderSay } from '../math/values.js?v=5b3d6728';
 import { money, pct, cap, localDay } from '../math/fmt.js?v=5b3d6728';
 import { loadTree } from './skills.js?v=5b3d6728';
@@ -30,9 +31,34 @@ export const movesLine = m => [
   m ? h('p', { class: 'small' }, h('span', { class: 'label' }, 'What it moves '), m.say) : null,
   m?.how ? math(m.how) : null,
 ];
-// Three prices for a goal and the skills behind them (math/goalplans.js skillPrices; every saving is a guess). The
-// skills are ticked here or on Learn: one list (p.skills). Their names come with the skill tree, fetched when the
-// fold is first opened. open: the goals whose fold is open, kept over a redraw.
+// The three ways to a goal or a life change (math/map.js stopWays), as taps: on a goal's card and on a stop on the map.
+// x: its id and name. A tap keeps the way on the plan (p.life.ways), then done() draws the page again.
+export function ways(p, x, done, now = new Date()) {
+  const w = stopWays(p, x.id, now);
+  if (!w.rows.length) return null;
+  const pick = row => () => {
+    store.change(pp => (((pp.life ??= {}).ways ??= {})[x.id] = row.id), `${x.name}: the ${row.name} way`);
+    done();
+  };
+  return h(
+    'div',
+    { class: 'ways' },
+    h('div', { class: 'label' }, 'Three ways there ', status('guess')),
+    taps(
+      `Three ways to ${x.name}`,
+      // A goal keeps its own date (the heading), so each way shows what it asks a month.
+      w.rows.map(r =>
+        chip(r.name, `${money(r.price)} \u00b7 ${r.monthly ? `${money(r.monthly)} a month` : r.by}`, r.picked, pick(r))
+      ),
+      'three'
+    ),
+    h('p', { class: 'muted small' }, w.rows.find(r => r.picked)?.say),
+    math(w.how)
+  );
+}
+// What the skills do to a goal's price (math/goalplans.js skillPrices; every saving is a guess), folded. The skills are
+// ticked here or on Learn: one list (p.skills). Their names come with the skill tree, fetched when the fold is first
+// opened. open: the goals whose fold is open, kept over a redraw.
 const open = new Set(),
   shown = new Set(); // the goal cards open now, kept over a redraw the same way
 const keepOpen = (set, id, on) => set[on ? 'add' : 'delete'](id);
@@ -42,7 +68,6 @@ function prices(p, g, go, redraw) {
   const list = taps(`Skills that lower the price of ${g.name}`, []),
     how = h('div', {});
   const tick = r => {
-    const y = window.scrollY;
     store.change(
       pp => {
         if (r.has) delete pp.skills?.[r.skill];
@@ -51,7 +76,6 @@ function prices(p, g, go, redraw) {
       `${r.has ? 'Not done after all' : 'Marked done'}: ${r.name}`
     );
     redraw();
-    window.scrollTo(0, y);
   };
   const fill = async () => {
     const named = skillPrices(p, g, await loadTree().catch(() => null));
@@ -66,11 +90,6 @@ function prices(p, g, go, redraw) {
   return h(
     'div',
     { class: 'gprices' },
-    stmt([
-      ['Full price', money(sp.full)],
-      ['With skills you have', money(sp.have)],
-      ['With skills you could learn', `${money(sp.could)} (${money(sp.couldLow)} to ${money(sp.couldHigh)})`],
-    ]),
     h(
       'details',
       {
@@ -84,6 +103,11 @@ function prices(p, g, go, redraw) {
       h('summary', {}, h('span', {}, 'Skills that lower this price '), status('guess')),
       h('p', { class: 'muted small' }, 'Tap the ones you have done. Learn keeps the same list.'),
       list,
+      stmt([
+        ['Full price', money(sp.full)],
+        ['With skills you have', money(sp.have)],
+        ['With skills you could learn', `${money(sp.could)} (${money(sp.couldLow)} to ${money(sp.couldHigh)})`],
+      ]),
       how
     ),
     g.kind === 'travel' ? btn('See which card fits this trip', () => go('cards'), 'ghost small') : null
@@ -238,25 +262,10 @@ export function goalsCard(p, go, redraw) {
       store.change(pp => void ((pp.life ??= {}).tags = tags), 'What a goal does for you');
       redraw();
     };
-  // One goal, closed to a line: its name, price, date and what it moves. A tap opens the rest.
+  // One goal, closed to a line: its name, price, date and what it moves. A tap opens the rest, built the first time.
   const goalRow = g => {
-    const moves = goalMoves(p, g.id);
-    return h(
-      'li',
-      {},
-      h(
-        'details',
-        { class: 'fold goalrow', open: shown.has(g.id) || null, ontoggle: e => keepOpen(shown, g.id, e.target.open) },
-        h(
-          'summary',
-          {},
-          h(
-            'span',
-            {},
-            h('strong', {}, `${cap(g.name)}: ${money(g.cost)}${g.at === null ? '' : ` by ${g.by}`}`),
-            moves?.short ? h('small', { class: 'muted' }, cap(moves.short)) : null
-          )
-        ),
+    const moves = goalMoves(p, g.id),
+      rest = () => [
         h(
           'p',
           { class: 'small' },
@@ -271,13 +280,35 @@ export function goalsCard(p, go, redraw) {
         ),
         st(`goal:${g.id}`),
         movesLine(moves),
+        ways(p, { id: g.id, name: cap(g.name) }, redraw),
         prices(p, g, go, redraw),
         pickRow('What does it do for you?', g.id, TAGS, tags, tagged),
         g.id === 'goal'
           ? btn('Change', () => go('q/goal_kind?from=plan'), 'ghost small')
-          : btn('Remove', () => remove(g.id), 'ghost small')
-      )
-    );
+          : btn('Remove', () => remove(g.id), 'ghost small'),
+      ],
+      fill = () => row.children.length > 1 || row.append(...rest().flat().filter(Boolean)),
+      row = h(
+        'details',
+        {
+          class: 'fold goalrow',
+          open: shown.has(g.id) || null,
+          ontoggle: e => (keepOpen(shown, g.id, e.target.open), e.target.open && fill()),
+        },
+        h(
+          'summary',
+          {},
+          h(
+            'span',
+            {},
+            h('strong', {}, `${cap(g.name)}: ${money(g.price)}${g.at === null ? '' : ` by ${g.by}`}`),
+            g.priceSay ? h('small', { class: 'muted' }, g.priceSay) : null,
+            moves?.short ? h('small', { class: 'muted' }, cap(moves.short)) : null
+          )
+        )
+      );
+    if (shown.has(g.id)) fill();
+    return h('li', {}, row);
   };
   if (!named) form.classList.add('hide');
   else setTimeout(() => form.scrollIntoView({ block: 'center' }), 0);

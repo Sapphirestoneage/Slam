@@ -20,7 +20,7 @@ const rows = list =>
   h(
     'ul',
     { class: 'srows' },
-    list.map(r => h('li', {}, h('span', {}, r[0]), h('strong', {}, r[1])))
+    list.map(([label, v, note]) => h('li', {}, h('span', {}, label, note && h('small', {}, note)), h('strong', {}, v)))
   );
 
 export function sheet(o, name, go = null) {
@@ -79,6 +79,7 @@ export function sheet(o, name, go = null) {
                 o.goals.map(g => [
                   `${g.name}: ${g.cost}${g.by ? ` by ${g.by}` : ''}`,
                   g.fits ? g.month : `${g.month}, more than is free now`,
+                  g.from,
                 ])
               )
             )

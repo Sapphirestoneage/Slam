@@ -348,6 +348,7 @@ export function onePage(p, now = new Date()) {
     goals: goalPlans(p, now).map(g => ({
       name: g.name.replace(/^(a|the|your) /, '').replace(/^./, c => c.toUpperCase()),
       cost: money(g.price),
+      from: g.priceSay,
       by: g.at == null ? null : g.by,
       month: g.at == null ? cap(g.undated) : g.monthly ? g.each : 'Covered',
       fits: g.fits,

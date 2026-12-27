@@ -72,7 +72,10 @@ function cans(p, now) {
     out.push({ id: 'debtfree', label: 'All debt gone', kind: 'debt', can: plan.months });
   }
   for (const g of rankedGoals(p, now))
-    out.push({ id: g.id, label: `Money for ${g.name}: ${money(g.price)}`, kind: 'goal', can: g.at, when: g.when });
+    out.push({
+      ...{ id: g.id, label: `Money for ${g.name}: ${money(g.price)}`, note: g.priceSay },
+      ...{ kind: 'goal', can: g.at, when: g.when },
+    });
   // A month that is short closes its gap first, and that is what each line says in place of a date.
   const gap = gapFirst(p, now);
   return gap ? out.map(o => ({ ...o, can: null, canText: gap.replace('once', 'Once') })) : out;

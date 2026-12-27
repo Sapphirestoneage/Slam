@@ -80,6 +80,7 @@ const stopOf = g => ({
   by: g.by,
   side: g.side,
   tag: g.tag,
+  priceSay: g.priceSay,
   say:
     g.side === 'after'
       ? `${money(g.price - g.help)} from your retirement money at ${g.by}`

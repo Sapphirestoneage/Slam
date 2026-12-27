@@ -133,10 +133,17 @@ const dated = p =>
       const tag = TAGS.find(([k]) => k === p.life?.tags?.[g.id])?.[1] ?? null;
       return { ...g, usual, way: way.id, tag, price, help: Math.min(price, g.help ?? 0), ...goalWhen(p, g.when) };
     });
+// The line beside a goal's price, the same on every page: the way picked and the full price it comes from. null: nothing
+// was picked and no skill takes anything off, so the price is the full price.
+const priceSay = ({ way, usual, cost }) =>
+  way === 'usual' && usual === cost
+    ? null
+    : `The ${WAYS.find(w => w.id === way).name} way${usual < cost ? ', with the skills you have' : ''}. ` +
+      `The full price is ${money(cost)}.`;
 // What both sides of work stopping say about a goal.
 const core = ({ id, kind, name, side, cost, price, usual, way, tag, help }) => {
   name ??= GOALS[kind]; // a goal the travel agent suggested (math/suggest.js) keeps its own name
-  return { id, kind, name, side, cost, price, usual, way, tag, help };
+  return { id, kind, name, side, cost, price, usual, way, tag, help, priceSay: priceSay({ way, usual, cost }) };
 };
 // The goals before work stops, each as a monthly amount from the month the plan has money for goals (starts) to the month
 // it is wanted, and `at` is the one date every screen shows: the month its money is in place. Money goes in rank order
