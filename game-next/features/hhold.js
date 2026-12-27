@@ -184,7 +184,11 @@ function hxItems() {
     out.push({
       id: "worth",
       label: "What we have together",
-      lines: ["Cash: " + money(H.cash), "Invested: " + money(H.inv), "Owed: " + money(H.debt)],
+      lines: [
+        ["cash", "Cash: "],
+        ["inv", "Invested: "],
+        ["debt", "Owed: "],
+      ].map(x => x[1] + (H.open.includes(x[0]) ? "not known yet" : money(H[x[0]]))),
     });
   P.forEach(p =>
     out.push({

@@ -355,9 +355,10 @@ function suSet(s) {
    of the screen (tuGateFoot in trust.js). */
 const SU_NEW_LINE = "Your game saves to your account. Eli can see it to support you.";
 function suGateTop(mode, invited) {
+  const join = typeof duoGateLine === "function" ? duoGateLine() : ""; /* duo.js: an invite to a shared plan */
   if (mode !== "new")
-    return `<h1>Sign in</h1><p>SLAM the Game. Welcome back. Your game is waiting where you left it.</p>`;
-  return `<h1>Create your account</h1><p class="su-one" style="margin:0 0 6px">${SU_NEW_LINE}</p><p class="su-share" style="margin:0 0 14px;font-size:13px">${suShareLine(invited)}</p>`;
+    return `<h1>Sign in</h1>${join}<p>SLAM the Game. Welcome back. Your game is waiting where you left it.</p>`;
+  return `<h1>Create your account</h1>${join}<p class="su-one" style="margin:0 0 6px">${SU_NEW_LINE}</p><p class="su-share" style="margin:0 0 14px;font-size:13px">${suShareLine(invited)}</p>`;
 }
 /* The password box with its Show / Hide button. The button changes the box in place, so the typed letters stay. */
 function suPwBox(mode) {

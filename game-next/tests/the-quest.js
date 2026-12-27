@@ -19,7 +19,8 @@
       take: 5000,
       spend: 4000,
       inv: 20000,
-      months: 0.5,
+      /* not the 0.5 of a new game: that one is a guess, and a guess is no answer */
+      months: 0.6,
       debt: 6000,
       high: "yes",
     });
@@ -103,7 +104,11 @@
       R.where === (d.nw < 33000 * 0.9 ? "below" : d.nw > 33000 * 1.1 ? "above" : "near") &&
       R.match === (R.where === "above")
   );
-  chk("rank screen: the source and no junk", ov().includes("Federal Reserve survey of family finances") && clean(ov()), junk(ov()));
+  chk(
+    "rank screen: the source and no junk",
+    ov().includes("Federal Reserve survey of family finances") && clean(ov()),
+    junk(ov())
+  );
   /* (5) opponents */
   X("qxtab", "rivals");
   chk("opponents: values first", ov().includes('data-a="values"'));

@@ -70,10 +70,12 @@ function ltHeadStart(c, d) {
 function ltMap(c, d) {
   d = d || derive(c);
   let sim = { eraAt: {} },
+    DT = null,
     fiM = null;
   try {
     sim = goalSim(c);
     fiM = freeAt(c);
+    DT = eraDates(c, d, sim); /* engine-life.js: the plan's one debt-free date and one Coast date */
   } catch (e) {
     report(e, "lifemap.js: ltMap");
   }
@@ -83,7 +85,7 @@ function ltMap(c, d) {
     end = Math.max(fiAge || 0, c.ret || 60, age + 1),
     eras = ERAS.map((e, i) => {
       const st = i < d.era ? "done" : i === d.era ? "here" : i === nx ? "current" : i === nx + 1 ? "next" : "later",
-        at = i <= d.era ? 0 : sim.eraAt[i],
+        at = i <= d.era ? 0 : DT ? DT.at[i] : sim.eraAt[i],
         steps = i >= 1 ? eraSteps(c, d, i) : [];
       return {
         i,
@@ -93,6 +95,19 @@ function ltMap(c, d) {
         one: e.one,
         st,
         months: at == null ? null : at,
+        run: sim.eraAt[i] == null ? null : sim.eraAt[i],
+        note:
+          i === 7 && DT && DT.reached
+            ? "Your Coast number is reached already. This era opens when your cushion is full."
+            : i === 3 && DT && at != null && at > 0
+              ? "This is the date of your debt plan, " +
+                dbPace(c) +
+                "." +
+                (DT.more
+                  ? " Your last debt, at under 8%, ends " + dkMonth(DT.more) + ": that is your debt-free date."
+                  : "")
+              : "",
+        coast: i === 7 && !!DT && DT.reached,
         age: i <= d.era || at == null ? null : Math.round(age + at / 12),
         steps,
         done: steps.filter(x => x.done).length,
@@ -108,7 +123,7 @@ function ltMap(c, d) {
   }
   const marks = stMarkers(sts.list, { skip: ["Coast", "FI"] }).filter(m => m.reached || sts.st !== "Guess"),
     rows = stWeave(eras, marks, e =>
-      e.st === "done" || e.st === "here" ? "done" : e.months != null ? e.months : e.i === nx ? 0 : null
+      e.st === "done" || e.st === "here" ? "done" : e.run != null ? e.run : e.i === nx ? 0 : null
     );
   return {
     rows,
@@ -152,7 +167,9 @@ function ltEra(c, d, i) {
       e.st === "done" || e.st === "here"
         ? "Reached"
         : e.months == null
-          ? "Not on the calendar yet"
+          ? i === 3 && hiDebt(c) > 0
+            ? "No date at today's payments"
+            : "Not on the calendar yet"
           : e.months <= 0
             ? "Ready when its steps are done"
             : "About " + rcSpan(e.months) + ", age " + e.age + " (" + dkMonth(e.months) + ")",
@@ -163,8 +180,11 @@ function ltEra(c, d, i) {
         : null,
     math: [
       e.gate + ".",
+      e.note,
       e.months != null && e.months > 0
-        ? "The date: your plan run month by month (the same run as the FI date), the first month this era's gate is met."
+        ? i === 3
+          ? "The date: each debt at its payment, with interest added each month, until the last one at 8% or more reaches $0. The eras after it are on your plan run, which puts all the money left toward that debt first."
+          : "The date: your plan run month by month (the same run as the FI date), the first month this era's gate is met."
         : "",
       gap != null && gap > 0 && e.st !== "done" && e.st !== "here"
         ? "To go: the gate less what you have now, " + money(gap) + "."
@@ -199,11 +219,13 @@ function ltColHtml(e) {
       ? "Starting bonus"
       : e.st === "here"
         ? "You launch in here"
-        : e.age != null
-          ? "About age " + e.age
-          : e.st === "current"
-            ? "Unlocking now"
-            : "Later";
+        : e.coast
+          ? "Coast number reached"
+          : e.age != null
+            ? "About age " + e.age
+            : e.st === "current"
+              ? "Unlocking now"
+              : "Later";
   const pill =
     e.st === "done" || e.st === "here" ? "✓" : e.st === "current" ? "Now" : e.st === "next" ? "Next" : "Later";
   return `<button class="ltcol ${e.st}" data-a="ltnode" data-v="${e.i}" data-fid="lt:${e.i}"><span class="row between tiny"><span class="muted">Era ${e.i}</span><span class="pill">${pill}</span></span><b class="small">${esc(e.n)}</b><span class="tiny muted">${esc(lab)}</span>${e.steps.length ? `<span class="ltdots" aria-label="${e.done} of ${e.steps.length} steps">${e.steps.map(s => `<i class="${s.done ? "on" : ""}"></i>`).join("")}</span>` : ""}${e.bonus ? `<span class="tiny ltbon">${esc(e.bonus.v)}</span>` : ""}<span class="tiny ltview">View <i class=chev aria-hidden=true></i></span></button>`;
@@ -244,7 +266,7 @@ function ltSheet() {
   return (
     head("Your life map", esc(e.n)) +
     `<div class="row wrap" style="gap:6px"><span class="pill">${e.st === "done" || e.st === "here" ? "Reached" : e.st === "current" ? "Unlocking now" : e.st === "next" ? "Next" : "Later"}</span><span class="tiny muted">Era ${e.i} of 9</span></div>` +
-    `<div class="tile stack" style="gap:6px"><div class="small"><span class="muted">What</span> ${esc(e.p)}: ${esc(e.gate)}.</div><div class="small"><span class="muted">Why</span> ${esc(e.one)}</div><div class="small"><span class="muted">Time</span> <b>${esc(X.time)}</b></div>${X.gap != null && X.gap > 0 ? `<div class="small"><span class="muted">Money</span> <b>${money(X.gap)}</b> to go</div>` : ""}${e.bonus ? `<div class="small"><span class="muted">Starting bonus</span> <b>${esc(e.bonus.v)}</b></div>` : ""}${mathBox(X.math)}</div>` +
+    `<div class="tile stack" style="gap:6px"><div class="small"><span class="muted">What</span> ${esc(e.p)}: ${esc(e.gate)}.</div><div class="small"><span class="muted">Why</span> ${esc(e.one)}</div><div class="small"><span class="muted">Time</span> <b>${esc(X.time)}</b></div>${e.note ? `<div class="small">${esc(e.note)}</div>` : ""}${X.gap != null && X.gap > 0 ? `<div class="small"><span class="muted">Money</span> <b>${money(X.gap)}</b> to go</div>` : ""}${e.bonus ? `<div class="small"><span class="muted">Starting bonus</span> <b>${esc(e.bonus.v)}</b></div>` : ""}${mathBox(X.math)}</div>` +
     (e.steps.length
       ? `<div class="stack" style="gap:6px"><div class="tiny muted">${e.done} of ${e.steps.length} steps done</div>${e.steps.map(s => `<button class="rowbtn ${s.done ? "okrow" : ""}" data-a="node" data-v="${esc(s.id)}"><span>${esc(s.title)}</span><span class="tiny">${s.done ? "Done ✓" : "<i class=chev aria-hidden=true></i>"}</span></button>`).join("")}</div>`
       : "") +

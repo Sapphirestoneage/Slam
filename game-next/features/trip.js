@@ -88,9 +88,10 @@ function tpgJourney(c) {
     d = derive(c),
     trip = L.T.ready && L.cur === "USD" ? L.T.total : null,
     at = sim => {
-      const o = {};
+      const o = {},
+        T = eraDates(c, d, sim).at; /* engine-life.js: the same dates as the map */
       Object.keys(TPG_ERA).forEach(k => {
-        const v = sim.eraAt[TPG_ERA[k]];
+        const v = T[TPG_ERA[k]];
         if (v != null) o[k] = v;
       });
       return o;
@@ -110,9 +111,10 @@ function tpgJourney(c) {
     report(e, "trip.js: tpgJourney");
   }
   const J = tpJourney({
-    cash: d.cash,
-    debt: hiDebt(c),
-    invested: c.inv || 0,
+    /* a balance with no answer stays open: the engine says "tap yours", never "reached" */
+    cash: balKnown(c, "cash") ? d.cash : null,
+    debt: balKnown(c, "debt") ? hiDebt(c) : null,
+    invested: balKnown(c, "inv") ? c.inv || 0 : null,
     coast: d.coastNum > 0 ? d.coastNum : null,
     fi: d.fi > 0 ? d.fi : null,
     monthly: c.take - c.spend,

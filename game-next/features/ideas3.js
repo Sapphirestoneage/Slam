@@ -351,9 +351,10 @@ igAdd({
   body: x => {
     const part = x.v("part", 1000),
       S = x.S,
-      need = Math.max(0, S - part * 12) / SWR,
-      y0 = yearsTo(x.inv, x.d.save, x.d.fi) /* both sides on a flat number, so the change is like for like */,
-      y1 = yearsTo(x.inv, x.d.save, need);
+      /* the plan's own number, with this pay as income that comes in: the same way as the full number next to it */
+      need = fiNeed(x.c, x.c.age, { passive: part }),
+      y0 = freeAt(x.c),
+      y1 = freeAt(x.c, { passive: part });
     return {
       big: igM(need) + " makes work optional",
       cap:
@@ -365,8 +366,8 @@ igAdd({
         igI("ig_hester"),
       html:
         igRows([
-          ["Years to full freedom", igYr(y0)],
-          ["Years to work optional", igYr(y1)],
+          ["Time to full freedom", igYr(y0)],
+          ["Time to work optional", igYr(y1)],
         ]) + `<div class="small"><b>The non-money side</b></div>`,
       checks: IG_WOPT,
       ins: [
@@ -387,13 +388,14 @@ igAdd({
       math: [
         "Your spending: " + igM(S) + " a year",
         "Still earned: " + igM(part) + " × 12 = " + igM(part * 12),
-        "Left for savings to cover: " + igM(Math.max(0, S - part * 12)),
-        "÷ 4% = " + igM(need),
+        "Left for savings to cover: " + igM(Math.max(0, S - part * 12)) + " a year",
+        "÷ 4%, with Social Security, a pension and payments that end counted from the year they start or end = " +
+          igM(need),
       ],
       note: "The checklist is the game's own wording.",
     };
   },
-  val: x => "With $1,000 a month of work you like: " + igM(Math.max(0, x.S - 12000) / SWR),
+  val: x => "With $1,000 a month of work you like: " + igM(fiNeed(x.c, x.c.age, { passive: 1000 })),
 });
 /* ---------- 23. Rule of 55 and 72(t) ---------- */
 igAdd({
@@ -868,8 +870,8 @@ igAdd({
       z = igQz(x, q),
       s = z.sc.s || 0,
       extra = x.v("extra", 500),
-      y0 = x.d.yrs,
-      y1 = yearsToFi(x.c, x.inv, x.d.save + extra * 12, x.c.age);
+      y0 = freeAt(x.c),
+      y1 = freeAt(x.c, { flows: [{ at: 0, monthly: extra }] });
     return {
       big: z.all
         ? s >= 10
@@ -912,7 +914,7 @@ igAdd({
       ],
       math: [
         "Kept today: " + igM(x.d.save) + " a year. With the extra: " + igM(x.d.save + extra * 12),
-        "Years to your freedom number of " + igM(x.d.fi) + ": " + igYr(y1),
+        "Time to your freedom date with it, on your plan run month by month: " + igYr(y1),
         z.all ? "Idea score: six answers, 0 to 2 each = " + s + " of 12" : null,
       ],
       note: "The six questions are the game's own.",
@@ -998,8 +1000,8 @@ igAdd({
       lost = mo * x.take,
       save = x.kept > 0 ? Math.ceil(cost / x.kept) : null,
       n = Math.max(0, Math.floor((x.ret - x.age) / every)),
-      y0 = x.d.yrs,
-      y1 = yearsToFi(x.c, Math.max(0, x.inv), x.d.save - (cost + lost - mo * x.c.spend) / every, x.c.age);
+      y0 = freeAt(x.c),
+      y1 = freeAt(x.c, { flows: [{ at: 0, monthly: -(cost + lost - mo * x.c.spend) / every / 12 }] });
     return {
       big: igM(cost) + " each",
       cap:

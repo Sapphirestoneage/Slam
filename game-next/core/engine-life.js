@@ -55,37 +55,53 @@ function endsOf(c) {
    spending less what is paid IN THOSE YEARS, never below zero: a dollar is counted one time, however many payments
    there are. opt: monthly (more spending), passive (more income that comes in with no work). */
 function fiYears(c, age, opt) {
+  /* plain loops: goalSim asks this for every month of the plan, and many screens run goalSim */
   opt = opt || {};
   const p = passives(c),
     y = Math.max(0, age - c.age),
-    base = c.spend + (opt.monthly || 0) + (c.home === "With family" ? c.moveOut || 0 : 0),
-    all = endsOf(c),
-    late = Math.max(0, base - all.reduce((a, e) => a + e.amt, 0)),
-    ends = all.map(e => ({ n: e.yrs - y, amt: e.amt })).filter(e => e.n > 0),
-    starts = []
-      .concat(p.ss > 0 ? [{ n: 67 - age, amt: p.ss }] : [])
-      .concat(p.pen ? [{ n: p.pen.age - age, amt: p.pen.amt }] : []),
-    cuts = [0]
-      .concat(
-        ends.map(e => e.n),
-        starts.map(s => s.n)
-      )
-      .filter((n, i, L) => n >= 0 && L.indexOf(n) === i)
-      .sort((a, b) => a - b);
-  return cuts.map((n0, i) => {
-    const spend = late + ends.reduce((a, e) => a + (n0 < e.n ? e.amt : 0), 0),
-      pays = p.now + (opt.passive || 0) + starts.reduce((a, s) => a + (n0 >= s.n ? s.amt : 0), 0);
-    return { n0, n1: i + 1 < cuts.length ? cuts[i + 1] : Infinity, spend, pays, gap: Math.max(0, spend - pays) };
-  });
+    ends = endsOf(c),
+    cuts = [0],
+    cut = n => {
+      if (n > 0 && !cuts.includes(n)) cuts.push(n);
+    },
+    ssAt = 67 - age,
+    penAt = p.pen ? p.pen.age - age : 0;
+  let late = c.spend + (opt.monthly || 0) + (c.home === "With family" ? c.moveOut || 0 : 0);
+  for (const e of ends) {
+    late -= e.amt;
+    cut(e.yrs - y);
+  }
+  late = Math.max(0, late);
+  if (p.ss > 0) cut(ssAt);
+  if (p.pen) cut(penAt);
+  if (cuts.length > 1) cuts.sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i < cuts.length; i++) {
+    const n0 = cuts[i];
+    let spend = late,
+      pays = p.now + (opt.passive || 0);
+    for (const e of ends) if (n0 < e.yrs - y) spend += e.amt;
+    if (p.ss > 0 && n0 >= ssAt) pays += p.ss;
+    if (p.pen && n0 >= penAt) pays += p.pen.amt;
+    out.push({ n0, n1: i + 1 < cuts.length ? cuts[i + 1] : Infinity, spend, pays, gap: Math.max(0, spend - pays) });
+  }
+  return out;
 }
 /* How much invested makes work optional at a given age: the gap of each year (fiYears), brought back to that age at the
    rate of the plan (SWR), and the last gap paid for good. With one payment that starts later, or none, this is spending
    less that payment, times 25, plus the years to fill before it starts. More income, or an earlier start, can only lower
    it. Until Dec 27 2026 the years before Social Security and before a pension were each filled on their own, so a larger
-   pension could raise the number. */
+   pension could raise the number (docs/krug-game-all-1/SITTING-4.md, blocker 1). */
 function fiNeed(c, age, opt) {
-  const worth = n => (n === Infinity ? 1 : 1 - Math.pow(1 + SWR, -n)) / SWR;
-  return fiYears(c, age, opt).reduce((a, s) => a + s.gap * 12 * (worth(s.n1) - worth(s.n0)), 0);
+  let need = 0,
+    from = 0;
+  for (const s of fiYears(c, age, opt)) {
+    /* what a dollar a year is worth, from `age` to the end of these years, less what it was worth to their start */
+    const to = (s.n1 === Infinity ? 1 : 1 - Math.pow(1 + SWR, -s.n1)) / SWR;
+    need += s.gap * 12 * (to - from);
+    from = to;
+  }
+  return need;
 }
 function hiRate(c) {
   if (!c.led) return debtRateGuess({ high: true }); /* the one guess for heavy debt (debtRate) */
@@ -111,7 +127,10 @@ function goalSim(c, opt) {
     runway = null;
   const fund = opt.fund || {},
     hr = hiRate(c) / 1200,
-    lim = X.limit > 0 ? X.limit * 0.9 : Infinity;
+    lim = X.limit > 0 ? X.limit * 0.9 : Infinity,
+    /* opt.r: another yearly growth for this run (features/range.js: the lower and the higher line). Left out: R. */
+    r = opt.r == null ? R : opt.r,
+    rm = opt.r == null ? RM : Math.pow(1 + r, 1 / 12) - 1;
   const gs = (c.goals || [])
     .filter(g => !g.done && (g.era != null || opt.all))
     .map((g, i) => ({
@@ -132,25 +151,28 @@ function goalSim(c, opt) {
     if (g.need <= 0) goalAt[g.id] = 0;
   });
   const chain = m => {
+    /* the gates in order, each asked only when the one before it is open: the need of an age is the slow question, and
+       most months stop at the cash or the debt */
+    if (!(cash >= first)) return 0;
+    if (!(hi <= 0.5)) return 2;
+    if (!(cash >= target - 0.5)) return 3;
     const left = Math.max(0, toRet - m / 12),
-      g = [
-        true,
-        cash >= first,
-        true,
-        hi <= 0.5,
-        cash >= target - 0.5,
-        true,
-        grow(inv, Math.round(left), ROTH) >= needRet,
-        inv >= needRet / Math.pow(1 + R, left),
-        inv >= fiNeed(c, c.age + m / 12, opt),
-      ];
-    let e = 0;
-    for (let i = 1; i < 9; i++) {
-      if (g[i]) e = i;
-      else break;
-    }
-    return e;
+      /* past the age the player picked to stop, the need is the one of the age they are by then: the years since that
+         age do not have to be paid for any more */
+      now = left > 0 ? null : fiNeed(c, c.age + m / 12, opt),
+      ret = now == null ? needRet : Math.min(needRet, now);
+    if (!(grow(inv, Math.round(left), ROTH, r) >= ret)) return 5;
+    if (!(inv >= ret / Math.pow(1 + r, left))) return 6;
+    return inv >= (now == null ? fiNeed(c, c.age + m / 12, opt) : now) ? 8 : 7;
   };
+  /* THE ONE COAST DATE: the first month the money invested reaches the Coast number of that month. No gate stands in
+     front of it. After the age the player picked to stop there is no Coast date. */
+  let coastAt = null;
+  const coasts = m => {
+    const left = toRet - m / 12;
+    if (coastAt == null && left > 0 && inv > 0 && inv >= needRet / Math.pow(1 + r, left)) coastAt = m;
+  };
+  coasts(0);
   const e0 = chain(0);
   for (let k = era + 1; k <= e0; k++) eraAt[k] = 0;
   era = Math.max(era, e0);
@@ -174,7 +196,7 @@ function goalSim(c, opt) {
         cash = 0;
       }
       if (runway === null && cash <= 0) runway = m;
-      inv *= 1 + RM;
+      inv *= 1 + rm;
       if (m > lastEnd && (runway !== null || m > 240)) break;
       continue;
     }
@@ -206,7 +228,8 @@ function goalSim(c, opt) {
     u = Math.min(Math.max(0, target - cash), rest);
     cash += u;
     rest -= u;
-    inv = inv * (1 + RM) + rest;
+    inv = inv * (1 + rm) + rest;
+    coasts(m);
     const e = chain(m);
     if (e > era) {
       for (let k = era + 1; k <= e; k++) eraAt[k] = m;
@@ -216,7 +239,50 @@ function goalSim(c, opt) {
     /* a once cost still being paid (opt.once) keeps the run going: the month after it is paid, money is left again */
     if (s === 0 && inv <= 0 && owe <= 0 && m > lastEnd) break;
   }
-  return { M, eraAt, goalAt, share, runway };
+  return { M, eraAt, goalAt, share, runway, coastAt };
+}
+/* THE DATE EACH ERA SHOWS. One plan has one debt-free date and one Coast date, thus the two eras with those names read
+   them (docs/krug-game-all-1/SITTING-4.md, Re-test, major 1):
+   era 3: the month the last debt at 8% or more is paid in the player's own debt plan (dbMine in debts.js), at today's
+          payments and with the extra a month of that plan. The run above puts all the money left toward it, so the run
+          can end sooner: that is a what-if, not the date.
+   era 7: coastAt. When the Coast number is reached already but the cushion is not full, `reached` is true and the
+          month is the one the era opens.
+   Each other era: the run. Returns { at: [months or null, by era], reached, more: months to the end of every debt when
+   that is later than era 3, else null }. */
+function debtDates(c) {
+  if (!c.led || !(hiDebt(c) > 0) || typeof dbMine !== "function") return null;
+  const P = dbMine(c),
+    off = P.debts.filter(x => (c.debts[x.i] || {}).high).map(x => x.off);
+  return { high: !off.length || off.some(x => x == null) ? null : Math.max(...off), all: P.months };
+}
+function eraDates(c, d, sim) {
+  const at = ERAS.map((e, i) => (i <= d.era ? 0 : sim.eraAt[i] == null ? null : sim.eraAt[i])),
+    out = { at, reached: false, more: null };
+  const D = d.era < 3 ? debtDates(c) : null;
+  if (D) {
+    at[3] = D.high;
+    if (D.all != null && D.high != null && D.all > D.high) out.more = D.all;
+  }
+  if (d.era < 7 && sim.coastAt === 0) out.reached = true;
+  else if (d.era < 7 && at[7] != null && sim.coastAt != null) at[7] = sim.coastAt;
+  return out;
+}
+/* THE ONE DATE WORK IS OPTIONAL. Each screen that names this age, date or number of years reads it here (or from
+   freeAt(), which is this function's mo). It is the plan run month by month: the emergency fund, the high-interest
+   debt and the goals come first, then the money is invested. The simple count d.yrs of derive() leaves those out, so
+   it lands sooner: no screen shows it as the date (docs/krug-app-all-1/SITTING-3.md, major 5).
+   { mo: months from today (0: now; null: not on the calendar), yrs, age (exact), at: the age as every screen writes
+   it (rounded to the nearest year), need: the money that covers life at that age }. opt: as for goalSim. */
+function workOptional(c, opt) {
+  const mo = derive(c).era >= 8 ? 0 : goalSim(c, opt).eraAt[8];
+  if (mo == null) return { mo: null, yrs: null, age: null, at: null, need: null };
+  const age = c.age + mo / 12;
+  return { mo, yrs: mo / 12, age, at: Math.round(age), need: fiNeed(c, age, opt) };
+}
+/* The time until work is optional, in words: "Now", "34.4 years", "7 months", or "Not on the calendar yet". */
+function workOptionalIn(mo) {
+  return mo == null ? "Not on the calendar yet" : mo <= 0 ? "Now" : durS(mo);
 }
 /* when nothing is left over */
 function survival(c, d) {
@@ -234,6 +300,10 @@ function survival(c, d) {
     hoursWk: tl.wage > 0 ? short / tl.wage / 4.33 : null,
   };
 }
+/* The high-interest debt: what is owed, the interest of a month (int), and mo, the months until it is gone. With the
+   debts on the profile, mo is read off the one debt plan (dbMine in features/debts.js), so it is the date of every
+   other screen; null: at today's payments it does not end. five: how much more a month clears it in five years.
+   With only a total (no list of debts), the smallest card payment plus what is left over each month. */
 function debtOutlook(c, d) {
   const bal = hiDebt(c);
   if (bal <= 0) return null;
@@ -242,6 +312,15 @@ function debtOutlook(c, d) {
     int = Math.round(bal * r),
     five = Math.round((bal * r) / (1 - Math.pow(1 + r, -60)) - (bal * r + bal * 0.01));
   if (M < 0) return { bal, rate: r * 1200, grow: true, perMo: Math.round(-M), int, five: Math.max(0, five) };
+  const hot = i => !!(c.debts || [])[i] && !!c.debts[i].high,
+    plan = c.led && typeof dbMine === "function" ? dbMine(c) : null,
+    list = plan ? plan.debts.filter(x => hot(x.i)) : [];
+  if (list.length) {
+    const mo = list.some(x => x.off == null) ? null : Math.max(...list.map(x => x.off)),
+      paid = list.reduce((a, x) => a + x.pay, 0) + plan.extra,
+      in5 = Math.round((bal * r) / (1 - Math.pow(1 + r, -60)) - paid);
+    return { bal, rate: r * 1200, mo, int, slow: mo == null || mo > 84, extra: plan.extra, five: Math.max(0, in5) };
+  }
   let b = bal,
     m = 0;
   while (b > 50 && m < 720) {

@@ -77,7 +77,9 @@ function fwNextDollarLine(c) {
   if (!S.row) return null;
   const r = S.row,
     m = S.K.rows.find(x => x.k === "match"),
-    left = r.step ? r.need - r.put : r.cap === Infinity ? null : r.cap - r.put;
+    /* a step that needs an amount: the whole gap today, the same amount as the plan report and the summary
+       (nxaCushionGap of nextacct.js for the cushion). This month's money has not gone in yet. */
+    left = r.step ? r.need : r.cap === Infinity ? null : r.cap - r.put;
   return fwNextDollar({
     kind: r.k,
     left,
@@ -231,7 +233,7 @@ igAdd({
       cap: "Where your next dollar goes says where you are. " + T.now.length + " fit now.",
       html:
         (T.unlearn
-          ? `<div class="banner small"><b>To unlearn now: "${esc(T.unlearn.advice)}"</b><div class="tiny">${esc(T.unlearn.line)}</div></div>`
+          ? `<div class="banner small"><b>To unlearn now: "${esc(T.unlearn.advice)}"</b><div class="tiny">${esc(typeof ulLine === "function" ? ulLine(x.c, T.unlearn) : T.unlearn.line)}</div></div>`
           : "") +
         list("Fits you now", T.now) +
         list("Fit you before", T.before) +
@@ -241,7 +243,10 @@ igAdd({
         "That is the step: " + (FW_STEP_HEAD[T.step] || ""),
         "Each piece of advice lists the steps where it fits. Before: every one of them is earlier. Later: every one is later.",
       ],
-      links: [["Which account next", "nxa", ""]],
+      links: [
+        ["Which account next", "nxa", ""],
+        ["Every rule, with its steps", "unlearn", ""] /* unlearn.js */,
+      ],
     };
   },
   val: x => {

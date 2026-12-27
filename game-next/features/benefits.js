@@ -7,7 +7,8 @@
                ESPP discount, each from its own dated source. (3) Coverage: what you may qualify for at
                your income (Medicaid, the Essential Plan in New York, the marketplace credit), the lines
                in dollars, and what a raise does to your health coverage. (4) Plans: two or three plans
-               side by side, premium after the credit, deductible, out-of-pocket max.
+               side by side, premium after the credit, deductible, out-of-pocket max. (5) A raise: the
+               benefits cliff map, drawn by clTab of features/cliffmap.js.
    INPUT       The profile: c.age, c.take, c.rel, the tax view (knNet), the account advice (acRec),
                hhSize(c, true), and the answers c.x.ben (kit answers, { v, cf }) and c.x.benplans (the
                plans). The open sheet (W.kind): benefits, with W.tab.
@@ -29,6 +30,7 @@ const BH_TABS = [
   ["employer", "Your employer"],
   ["cover", "Coverage"],
   ["plans", "Plans"],
+  ["raise", "A raise"],
 ];
 const BH_OPTS = {
   rate: [15, 20, 25, 30, 35, 40],
@@ -108,7 +110,9 @@ function bhRead(c) {
     ),
     coIn = v("commute"),
     commuter = bpCommuter({ monthly: coIn.v, rate }, Rr),
-    gross = Math.round((knNet(c).gross * 12) / 1000) * 1000,
+    /* pay before taxes is one fact: the number of the tax view (its own answer, or its guess from the take-home
+       pay). Before Dec 27 2026 this line worked it back a second way and the two could differ. */
+    gross = typeof taxvInputs === "function" ? taxvInputs(c).gross.v : Math.round((knNet(c).gross * 12) / 1000) * 1000,
     cv = {
       state: bhVal(c, "state", null),
       size: bhVal(c, "size", hhSize(c, true)),
@@ -466,7 +470,7 @@ function bhCoverTab(c, B) {
   h += dkCard(
     "What a raise does to your coverage",
     (L.ready
-      ? `<div class="small">${L.from === L.to ? "A " + money(L.raise) + " raise keeps you on " + esc(L.fromWords) + (L.extra > 0.5 ? ", and coverage costs " + money(L.extra) + " more a year" : "") + "." : "A " + money(L.raise) + " raise moves you from " + esc(L.fromWords) + " to " + esc(L.toWords) + (L.extra > 0.5 ? ", about " + money(L.extra) + " more a year" : "") + "."} ${L.net < -0.5 ? "After coverage you keep " + money(L.net) + " less" + (L.even ? ", until the raise is " + money(L.even) : "") + "." : "After coverage you keep " + money(L.net) + " more."}</div><div class="tiny muted">Coverage only, before tax. The web app's Raise and benefits adds food help, the EITC and child care.</div>`
+      ? `<div class="small">${L.from === L.to ? "A " + money(L.raise) + " raise keeps you on " + esc(L.fromWords) + (L.extra > 0.5 ? ", and coverage costs " + money(L.extra) + " more a year" : "") + "." : "A " + money(L.raise) + " raise moves you from " + esc(L.fromWords) + " to " + esc(L.toWords) + (L.extra > 0.5 ? ", about " + money(L.extra) + " more a year" : "") + "."} ${L.net < -0.5 ? "After coverage you keep " + money(L.net) + " less" + (L.even ? ", until the raise is " + money(L.even) : "") + "." : "After coverage you keep " + money(L.net) + " more."}</div><div class="tiny muted">Coverage only, before tax. The tab A raise adds tax, food help, the EITC and child care.</div><button class="ghost slim" data-a="bhtab" data-v="raise">See the whole raise</button>`
       : `<div class="tiny muted">Tap ${esc(L.needs.join(", "))}.</div>`) +
       bhAsk(
         c,
@@ -551,12 +555,15 @@ function benefitsSheet() {
   if (tab === "worth") h += bhWorthTab(c, B);
   else if (tab === "employer") h += bhEmployerTab(c);
   else if (tab === "cover") h += bhCoverTab(c, B);
+  else if (tab === "raise") h += clTab(c, B); /* cliffmap.js: a raise, with tax, food help, the EITC and child care */
   else h += bhPlansTab(c, B);
   return h + `<button class="ghost wide slim" data-a="care">Health and insurance quests</button>`;
 }
 Object.assign(ACT, {
   benefits: t => {
-    W = { kind: "benefits", tab: (t && t.dataset && t.dataset.v) || "worth", o: {} };
+    /* the Menu hands over its own word, not a tab: anything that is not a tab opens the first one */
+    const want = t && t.dataset && t.dataset.v;
+    W = { kind: "benefits", tab: BH_TABS.some(x => x[0] === want) ? want : "worth", o: {} };
     sheet(benefitsSheet);
   },
   bhtab: t => {

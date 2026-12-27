@@ -267,7 +267,18 @@ const TX_DEF = { "Retirement plan at work": "pre", "IRA or Roth IRA": "roth", "O
     hsa: "Health account",
   };
 function txOf(r) {
-  return r.tx || TX_DEF[r.k] || "tax";
+  /* the player's own pick, then the kind, then the name of a line the player typed */
+  return (
+    r.tx ||
+    TX_DEF[r.k] ||
+    (/\broth\b/i.test(r.k)
+      ? "roth"
+      : /\bhsa\b|health/i.test(r.k)
+        ? "hsa"
+        : /\b(401|403|457|ira|tsp)|retire|pension/i.test(r.k)
+          ? "pre"
+          : "tax")
+  );
 }
 function txSplit(c) {
   const o = { pre: 0, roth: 0, tax: 0, hsa: 0 };

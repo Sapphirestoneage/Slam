@@ -6,8 +6,9 @@
                sheet "Working for yourself" (features/gig.js) uses it.
    INPUT       Numbers, dates (YYYY-MM-DD) and lists. No profile, no screen.
    OUTPUT      Constants: GIG_OWNER_RATE, GIG_TERMS, GIG_AGES, GIG_NUDGES, GIG_CYCLE_DAYS, GIG_PF_KEYS,
-               GIG_PF_SAMPLE, and two from data/reference-2026.json: GIG_SAFE_HARBOR (tax.safeHarbor,
-               the IRS rules with their source and date) and GIG_DUE (tax.quarterlyDue, month-day).
+               GIG_PF_SAMPLE, and three from data/reference-2026.json: GIG_SAFE_HARBOR (tax.safeHarbor,
+               the IRS rules with their source and date), GIG_DUE (tax.quarterlyDue, month-day) and
+               GIG_PLATFORMS (platforms: only the apps whose own help page was read, with its date).
                Functions: gigNeedOf, gigHoursOf, gigFloorFrom, gigProfitFlat, gigSoFarFrom,
                gigLimitsOf, gigRetireOf, gigInvoiceOf, gigInvoicesOf, gigNudgeOf, gigAppsOf,
                gigPayoutsOf, gigSafeHarborOf, gigVsFloorOf, gigProfitFirstOf.
@@ -276,3 +277,5 @@ function gigProfitFirstOf({ income = null, pcts = GIG_PF_SAMPLE } = {}) {
 /* From data/reference-2026.json, written by tools/game_gig_build.mjs (run Finish everything partly built, Part 14). */
 const GIG_SAFE_HARBOR = {"current":0.9,"prior":1,"priorHigh":1.1,"highAgi":150000,"highAgiSeparate":75000,"owe":1000,"source":"IRS 2026 Form 1040-ES (irs.gov/pub/irs-pdf/f1040es.pdf): pay the smaller of 90% of the 2026 tax or 100% of the 2025 tax (110% when 2025 AGI was more than $150,000, $75,000 married filing separately); the 2025 return must cover all 12 months. IRS Estimated tax FAQ (irs.gov/faqs/estimated-tax) and Publication 505 (2026, dated Mar 31 2026): no estimated tax is needed when you expect to owe less than $1,000 after withholding and refundable credits, or when the prior year had no tax liability, was a 12-month year and you were a U.S. citizen or resident all year. Read through web search Nov 26 2026 (irs.gov itself does not open from here)"};
 const GIG_DUE = ["04-15","06-15","09-15","01-15"];
+/* Only the apps whose own help page was read (own), with the day it was read. A typical figure from a guide is left out. */
+const GIG_PLATFORMS = {"Uber":{"own":{"holdDays":1,"payout":"week","url":"help.uber.com (Receiving earnings; Direct deposit late or missing)","read":"2026-11-26","says":"The week closes Monday 4 am; the deposit starts Monday and lands as early as Tuesday; banks can take 1 to 5 business days"}},"DoorDash":{"own":{"holdDays":3,"payout":"week","url":"help.doordash.com (When do Dashers get paid?)","read":"2026-11-26","says":"Weekly direct deposit, usually 2 to 3 days to show up in the bank; a Monday bank holiday adds a day"}},"Upwork":{"own":{"holdDays":10,"payout":"week","url":"support.upwork.com (Get paid for hourly and fixed-price contracts)","read":"2026-11-26","says":"Hourly: the week is invoiced Monday, the client reviews to Friday, and the money is available the following Wednesday; fixed-price: a 5-day security hold. Available to withdraw, then the bank transfer on top"}}};

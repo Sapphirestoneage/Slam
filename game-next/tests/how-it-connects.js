@@ -51,7 +51,7 @@
   const cov = cxCoverage();
   chk(
     "a real share of skills lead to a screen, and every route is a live action",
-    cov.tot === 625 && cov.n >= 50 && CX_ROUTES.every(r => typeof ACT[r[1]] === "function"),
+    cov.tot === 750 && cov.n >= 50 + 25 * 5 && CX_ROUTES.every(r => typeof ACT[r[1]] === "function"),
     JSON.stringify(cov)
   );
   chk(
@@ -182,7 +182,7 @@
   chk(
     "the checklist rows pass",
     btRows().some(
-      r => r.n.startsWith("How it all connects") && r.st === "b" && /links between the 25 tracks/.test(r.note)
+      r => r.n.startsWith("How it all connects") && r.st === "b" && /links between the 50 tracks/.test(r.note)
     ) && btCount(btRows()).x === 0
   );
   G.chars.length = n0;

@@ -55,7 +55,7 @@
     /^<details class="math"/.test(m) && !/ open/.test(m.slice(0, 40)) && m.includes(HL_MATH_URL)
   );
   chk(
-    "it shows the 25 times line and the FI age of derive()",
-    m.includes("$42,000") && m.includes("$1,050,000") && /age 49/.test(m)
+    "it shows the 25 times line and the one work-optional age of the plan (workOptional, as on every screen)",
+    m.includes("$42,000") && m.includes("$1,050,000") && m.includes("about age " + workOptional(c).at)
   );
 }

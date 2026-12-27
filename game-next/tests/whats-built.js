@@ -18,9 +18,10 @@
   );
   // btRows() gives the rows that this player can see. A row for the owner only is not in it for other players.
   // Thus the counts add up to R.length. They add up to WB.length (the full list) only for the owner.
+  // The lists "partly" and "not yet" get shorter as rows are built, so they have no floor but one.
   chk(
     "the three counts add up and none is empty",
-    c.b + c.p + c.n === R.length && R.length <= WB.length && c.b > 20 && c.p > 3 && c.n > 10,
+    c.b + c.p + c.n === R.length && R.length <= WB.length && c.b > 20 && c.p > 0 && c.n > 0,
     JSON.stringify(c) + " rows " + R.length + " of " + WB.length
   );
   chk(

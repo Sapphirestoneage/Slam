@@ -172,7 +172,10 @@ function doorGate(done) {
   } else if (DOOR.guest) {
     /* The visitor tapped Start before this call. The game runs. */
   } else if (doorHasGame()) DOOR.guest = true;
-  else if (
+  else if (typeof duoJoinCode === "function" && duoJoinCode() && typeof suGate === "function") {
+    /* duo.js: a person who came by an invite to a shared plan makes an account first */
+    doorSignIn("new");
+  } else if (
     doorGet("slam.era") &&
     typeof erRead !== "function" &&
     typeof window !== "undefined" &&

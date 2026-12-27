@@ -161,6 +161,11 @@ function homeQuadTop(h) {
         '">' +
         fw +
         stat +
+        /* twophones.js: a word from the other phone (a change, a person who joined or left). It sits directly under
+           the four top numbers, the ones that moved, and it is there only until the player has looked at it. */
+        (typeof homeTogetherNote === "function" ? homeTogetherNote() : "") +
+        /* guesses.js: a guess whose day has come, until the player says what happened */
+        (typeof homeGuessNote === "function" ? homeGuessNote() : "") +
         (first || rs) +
         cj +
         '<div class="rsmore">' +

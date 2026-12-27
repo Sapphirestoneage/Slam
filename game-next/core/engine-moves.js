@@ -103,6 +103,8 @@ function candidates(c, d, today) {
   if (typeof SKILLS !== "undefined")
     Object.keys(TREES).forEach(t => {
       if (!SKILLS[t]) return;
+      /* a short tree joins the path when the player picks it: in focus, or one step done */
+      if (treeShort(t) && !c.garden.includes(t) && !treeDone(c, t)) return;
       const i = nextSkill(c, t);
       if (i < 0) return;
       const id = t + ":" + i;
@@ -165,9 +167,14 @@ function bestMove(c, d, today) {
     }
   );
 }
+/* A short tree of data/skills2.js. It is an extra: it does not count in the level of an area, so the level of a
+   saved game stays as it was. */
+function treeShort(t) {
+  return typeof SKILLS_SHORT !== "undefined" && !!SKILLS_SHORT[t];
+}
 function areaLevel(c, d, r) {
   const reg = REGIONS.find(x => x.id === r),
-    ts = regionTrees(r);
+    ts = regionTrees(r).filter(t => !treeShort(t));
   let lv = 0,
     cur = null;
   for (let b = 0; b < 5; b++) {
@@ -220,7 +227,7 @@ function regionTrees(r) {
 }
 function regionScore(c, d, r) {
   const reg = REGIONS.find(x => x.id === r),
-    ts = regionTrees(r);
+    ts = regionTrees(r).filter(t => !treeShort(t));
   let done = ts.reduce((a, t) => a + treeDone(c, t), 0),
     den = 5 * ts.length;
   if (reg.start) {

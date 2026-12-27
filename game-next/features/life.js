@@ -91,6 +91,7 @@ function lsToday(c) {
     cost,
     R,
     A,
+    open: !balKnown(c, "cash"),
     done: st.d === todayISO() && st.id === x.id ? st.way : null,
     n: st.n || 0,
     lv: lsLevel(c, d),
@@ -114,6 +115,12 @@ function lsRun(c) {
     return dkCard(
       "Daily challenge",
       `<div class="small">${esc(T.x.t)}.</div><div class="tiny muted">It needs ${esc(R.needs.join(" and "))} first. A guess is fine.</div><button class="ghost wide slim" data-a="sharp">Add a rough number</button>`
+    );
+  /* the months of cushion are the whole point of the challenge: with no cash answer there is nothing to play with */
+  if (T.open)
+    return dkCard(
+      "Daily challenge",
+      `<div class="small"><b>${esc(T.x.t)}.</b> It costs about ${money(T.cost)}.</div><div class="tiny muted">Your cash is not known yet, so the challenge cannot show what each way leaves. A guess is fine.</div>${balAsk("cash")}`
     );
   const ways = LS_WAYS.concat(T.x.no ? [["no", "Say no this time"]] : []);
   const picked = T.done;
@@ -158,7 +165,7 @@ function lsSheet() {
 
 /* ---------- (2) Roots and branches ---------- */
 /* The numbers of the tree. Home can call this later. Roots: the saved check-ins (c.hist), the steps done, the proof
-   kept. Trunk: today. Branches: the years to work optional (yearsTo, the same as the plan) at four paces. */
+   kept. Trunk: today. Branches: the time until work is optional (freeAt, the same run as Home) at four paces. */
 function rbData(c) {
   const d = derive(c),
     h = (c.hist || []).filter(x => x && x.d),
@@ -167,13 +174,20 @@ function rbData(c) {
     tracks =
       typeof TREES !== "undefined" && typeof SKILLS !== "undefined" ? Object.keys(TREES).filter(t => SKILLS[t]) : [],
     full = tracks.filter(t => nextSkill(c, t) < 0),
-    yrs = s => yearsToFi(c, c.inv, s, c.age),
+    M = (c.take || 0) - (c.spend || 0),
+    /* the months until work is optional (engine-life.js), with money added to or taken from what is left each month */
+    at = flows => freeAt(c, flows ? { flows } : undefined),
     ten = Math.round((c.take || 0) * 0.1) * 12;
   const branches = [
-    { id: "now", n: "As you are", save: d.save, yrs: yrs(d.save) },
-    { id: "plus100", n: "$100 more a month", save: d.save + 1200, yrs: yrs(d.save + 1200) },
-    { id: "plus10", n: "10% more of take-home", save: d.save + ten, yrs: yrs(d.save + ten) },
-    { id: "pause", n: "A year with no saving, then as you are", save: d.save, yrs: d.yrs == null ? null : d.yrs + 1 },
+    { id: "now", n: "As you are", save: d.save, mo: at() },
+    { id: "plus100", n: "$100 more a month", save: d.save + 1200, mo: at([{ at: 0, monthly: 100 }]) },
+    { id: "plus10", n: "10% more of take-home", save: d.save + ten, mo: at([{ at: 0, monthly: ten / 12 }]) },
+    {
+      id: "pause",
+      n: "A year with no saving, then as you are",
+      save: d.save,
+      mo: M > 0 ? at([{ at: 0, monthly: -M }, { at: 12, monthly: M }]) : at(), // prettier-ignore
+    },
   ];
   return {
     d,
@@ -183,14 +197,14 @@ function rbData(c) {
     steps,
     full: full.length,
     proof: pfCount(c),
-    trunk: { nw: d.nw, yrs: d.yrs, age: c.age },
+    trunk: { nw: d.nw, mo: at(), at: workOptional(c).at },
     branches,
   };
 }
 function rbSheet() {
   const c = C(),
     R = rbData(c),
-    yr = v => (v == null ? "past 80 years" : v === 0 ? "now" : v + (v === 1 ? " year" : " years"));
+    yr = workOptionalIn;
   const roots = dkCard(
     "Roots: where you came from",
     (R.first
@@ -206,12 +220,12 @@ function rbSheet() {
   );
   const trunk = dkCard(
     "The trunk: today",
-    `<div class="small">${money(R.trunk.nw)} of net worth. Work optional: ${esc(yr(R.trunk.yrs))}${R.trunk.yrs ? " (about age " + (R.trunk.age + R.trunk.yrs) + ")" : ""}.</div>`
+    `<div class="small">${money(R.trunk.nw)} of net worth. Work optional: ${esc(yr(R.trunk.mo))}${R.trunk.mo ? " (about age " + R.trunk.at + ")" : ""}.</div>`
   );
   const br = dkCard(
     "Branches: futures from here",
-    `<div class="stack" style="gap:6px">${R.branches.map(b => `<div class="row between small" data-fid="rb:${b.id}"><span>${esc(b.n)}<div class="tiny muted">${money(b.save)} a year into the plan</div></span><b>${esc(yr(b.yrs))}</b></div>`).join("")}</div>` +
-      `<details class="math"><summary>Show the math</summary><div class="inner tiny stack" style="gap:4px"><div>Each branch grows what you have invested (${money(c.inv)}) by the plan's return each year, adds that year's saving, and counts the years to the full number (${money(R.d.fi)}).</div><div>The same count as the date on Home.</div></div></details>` +
+    `<div class="stack" style="gap:6px">${R.branches.map(b => `<div class="row between small" data-fid="rb:${b.id}"><span>${esc(b.n)}<div class="tiny muted">${money(b.save)} a year into the plan</div></span><b>${esc(yr(b.mo))}</b></div>`).join("")}</div>` +
+      `<details class="math"><summary>Show the math</summary><div class="inner tiny stack" style="gap:4px"><div>Each branch is your plan run month by month: the emergency fund, high-interest debt and goals first, then the money is invested on top of ${money(c.inv)} and grows by the plan's return, until it covers your life.</div><div>The same run as the date on Home.</div></div></details>` +
       `<button class="ghost wide slim" data-a="blocks">Try a life event as a branch</button>`,
     { cap: "The same roots feed every branch. Only the pace changes." }
   );

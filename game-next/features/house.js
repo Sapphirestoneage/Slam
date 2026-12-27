@@ -90,7 +90,17 @@ function hsPeople() {
   const base = typeof frPpl === "function" ? (frState().ppl ? frPpl() : []) : [];
   return base.map(p => {
     const c = p.linked ? G.chars[p.from] : null;
-    if (!c) return { n: p.n, inc: p.inc || 0, spend: 0, cash: 0, inv: 0, debt: 0, full: false };
+    if (!c)
+      return {
+        n: p.n,
+        inc: p.inc || 0,
+        spend: 0,
+        cash: 0,
+        inv: 0,
+        debt: 0,
+        full: false,
+        open: ["cash", "inv", "debt"],
+      };
     const d = derive(c);
     return {
       n: p.n,
@@ -99,6 +109,7 @@ function hsPeople() {
       cash: d.cash || 0,
       inv: c.inv || 0,
       debt: hsOwed(c),
+      open: ["cash", "inv", "debt"].filter(k => !balKnown(c, k)),
       full: true,
       guess: !c.led || [c.incs, c.spends, c.cashes].some(a => (a || []).some(r => !r.s)),
     };
@@ -112,8 +123,11 @@ function hsSum(P) {
     inv = s("inv"),
     debt = s("debt"),
     full = P.length > 0 && P.every(p => p.full);
+  /* a balance that one person did not answer: the total is not known, it is not zero */
+  const open = ["cash", "inv", "debt"].filter(k => P.some(p => (p.open || []).includes(k)));
   return {
     n: P.length,
+    open,
     inc,
     spend,
     left: inc - spend,
@@ -121,7 +135,7 @@ function hsSum(P) {
     inv,
     debt,
     nw: cash + inv - debt,
-    months: spend > 0 ? cash / spend : null,
+    months: spend > 0 && !open.includes("cash") ? cash / spend : null,
     full,
     guess: P.some(p => p.guess),
   };
@@ -129,7 +143,7 @@ function hsSum(P) {
 function hsStop(P, i) {
   const S = hsSum(P),
     left = S.left - P[i].inc;
-  return { left, months: left < 0 && S.cash > 0 ? S.cash / -left : null };
+  return { left, months: left < 0 && S.cash > 0 && !S.open.includes("cash") ? S.cash / -left : null };
 }
 function hsMo(n) {
   return n == null
@@ -148,8 +162,14 @@ function hsPicture() {
     return `<div class="tile small">A household needs at least two people. Add them under Sharing costs fairly, or look around with a made-up household of three.</div><button class="primary wide" data-a="fair">Add the people</button><button class="ghost wide slim" data-a="hssample" data-v="1">Load a made-up household</button>`;
   const top = Math.max.apply(null, P.map(p => p.inc).concat([1]));
   return `${H.sample ? `<div class="banner small"><b>Made-up household.</b> Rin, Sol and Tay are invented. Nothing here is saved to a real person. <button class="term" data-a="hssample" data-v="0">Clear it</button></div>` : ""}
- <div class="cpgrid" style="grid-template-columns:1fr 1fr">${cpCell(money(S.inc), "comes in a month")}${cpCell(money(S.spend), "goes out a month")}${cpCell(money(Math.abs(S.left)), S.left >= 0 ? "left over, together" : "short, together")}${cpCell(S.months == null ? "?" : hsMo(S.months), "the cash would last")}</div>
- <div class="cpgrid" style="grid-template-columns:1fr 1fr 1fr">${cpCell(money(S.cash), "cash")}${cpCell(money(S.inv), "invested")}${cpCell(money(S.debt), "owed")}</div>
+ <div class="cpgrid" style="grid-template-columns:1fr 1fr">${cpCell(money(S.inc), "comes in a month")}${cpCell(money(S.spend), "goes out a month")}${cpCell(money(Math.abs(S.left)), S.left >= 0 ? "left over, together" : "short, together")}${cpCell(S.months == null ? (S.open.includes("cash") ? BAL_OPEN : "?") : hsMo(S.months), "the cash would last")}</div>
+ <div class="cpgrid" style="grid-template-columns:1fr 1fr 1fr">${[
+   ["cash", "cash"],
+   ["inv", "invested"],
+   ["debt", "owed"],
+ ]
+   .map(x => cpCell(S.open.includes(x[0]) ? BAL_OPEN : money(S[x[0]]), x[1]))
+   .join("")}</div>
  ${!S.full ? `<div class="tiny muted">Some people here are guests with only an income. Add them as people in the game for the full picture.</div>` : S.guess ? `<div class="tiny muted">Some of these numbers are still guesses, so the totals are too.</div>` : ""}
  <b class="small">Who brings what</b><div class="stack" style="gap:6px">${P.map(p => `<div><div class="row between small"><span>${esc(p.n)}</span><b>${money(p.inc)}${S.inc > 0 ? " · " + Math.round((p.inc / S.inc) * 100) + "%" : ""}</b></div><div class="kbar" style="margin:4px 0 2px"><i style="width:${Math.max(2, Math.round((p.inc / top) * 100))}%"></i></div></div>`).join("")}</div>
  <b class="small">If one person's income stopped</b><div class="stack" style="gap:6px">${P.map((p, i) => {
@@ -293,7 +313,15 @@ function onePage(c, d) {
       " left."
   );
   L.push(
-    "BALANCE: " + money(d.cash || 0) + " cash, " + money(c.inv || 0) + " invested, " + money(hsOwed(c)) + " owed."
+    "BALANCE: " +
+      [
+        ["cash", d.cash || 0, "cash"],
+        ["inv", c.inv || 0, "invested"],
+        ["debt", hsOwed(c), "owed"],
+      ]
+        .map(x => (balKnown(c, x[0]) ? money(x[1]) + " " + x[2] : x[2] + " not known yet"))
+        .join(", ") +
+      "."
   );
   L.push("");
   if (pick.length) {
@@ -355,10 +383,8 @@ function onePage(c, d) {
         " in, " +
         money(S.spend) +
         " out, " +
-        money(S.cash) +
-        " cash, " +
-        money(S.debt) +
-        " owed."
+        (S.open.includes("cash") ? "cash not known yet, " : money(S.cash) + " cash, ") +
+        (S.open.includes("debt") ? "debts not known yet." : money(S.debt) + " owed.")
     );
     const open = HS_DOCS.filter(x => (H.docs[x[0]] || "todo") === "todo").length;
     L.push("Paperwork still open: " + open + " of " + HS_DOCS.length + ".");

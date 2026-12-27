@@ -51,30 +51,32 @@ function rsPutKey(c, id) {
   const sl = typeof sharpList === "function" ? sharpList(c) : [];
   return (RS_KEYS[id] || []).find(k => sl.includes(k) && !isSharp(c, k)) || null;
 }
-/* Months to the end of every debt at today's payments (dbPlan with no extra). 0 with no debt. */
+/* Months to the end of every debt: the one debt-free date (dbMine in debts.js). extra: a what-if. 0 with no debt. */
 function rsDebtFree(c, extra) {
   if (!dbLive(c).length) return { months: 0, plan: null };
-  const p = dbPlan(c, "avalanche", extra || 0);
+  const p = dbMine(c, extra);
   return { months: p.months, plan: p };
 }
 
 /* ---------- THE LEAD NUMBER ---------- */
+/* While the debts are not known, net worth is not known, thus it does not pick the debt-free date. */
+const rsLeadKind = (c, d) => fwLead({ worth: balKnown(c, "debt") ? d.nw : null, fire: rsFire(c) });
 function rsLead(c, d) {
   d = d || derive(c);
-  const kind = fwLead({ worth: d.nw, fire: rsFire(c) });
+  const kind = rsLeadKind(c, d);
   if (kind === "debtfree") {
     const m = rsDebtFree(c, 0).months;
     return {
       kind,
       label: "Debt-free date",
       big: m == null ? "No end yet" : m <= 0 ? "Now" : dkMonth(m),
-      sub: m == null ? "Payments cover the interest only" : m <= 0 ? "Nothing owed" : "at today's payments",
+      sub: m == null ? "Payments cover the interest only" : m <= 0 ? "Nothing owed" : dbPace(c),
       months: m,
       st: dbStatus(c),
       act: "debtplan",
       v: "",
       math: [
-        "Each debt at its payment each month, the highest rate first, with interest added each month.",
+        "Each debt at its payment each month, in the order of your debt plan, with interest added each month.",
         "The month the last one reaches $0 is the date.",
       ],
     };
@@ -105,8 +107,8 @@ function rsLead(c, d) {
     kind,
     label: "Your next stop",
     big: dest ? dest.n : "Past every stop",
-    sub: dest ? spWhen(dest.m) : "",
-    months: dest ? dest.m : 0,
+    sub: dest ? spStopWhen(dest) : "",
+    months: dest ? (dest.i === 3 ? dest.plan : dest.m) : 0,
     st: knSt(
       c.incs || [],
       c.spends || [],
@@ -173,14 +175,16 @@ function rsCard(c, d, id, M) {
     const m = rsMetric(M, "cushion"),
       rt = spRoute(c, d),
       s = rt.stops.find(x => x.i === 4),
-      mo = s ? s.m : 0;
+      open = !balKnown(c, "cash"),
+      mo = open ? null : s ? s.m : 0;
     return Object.assign(out, {
       label: "Months of cushion",
-      val: m.val,
+      val: open ? BAL_OPEN : m.val,
+      put: open ? "cash" : put,
       st: m.st,
       typ: m.st === "Guess",
       target: knN1(d.target) + " months",
-      time: mo == null ? "No date yet" : mo <= 0 ? "There now" : "about " + rcSpan(mo),
+      time: open ? "When your cash is in" : mo == null ? "No date yet" : mo <= 0 ? "There now" : "about " + rcSpan(mo),
       unlock: ERAS[4].n + ": a job loss is covered",
       act: "metric",
       v: "cushion",
@@ -269,7 +273,7 @@ function rsCards(c, d) {
    it brings closer. */
 function rsNextWin(c, d) {
   d = d || derive(c);
-  const lead = fwLead({ worth: d.nw, fire: rsFire(c) }),
+  const lead = rsLeadKind(c, d),
     ns = nextStep(c, d),
     dest = spDest(spRoute(c, d)),
     step = () => ({
@@ -340,7 +344,7 @@ function rsNextWin(c, d) {
    it is never the goal here. No formula of its own. */
 function rsGoal(c, d) {
   d = d || derive(c);
-  if (fwLead({ worth: d.nw, fire: rsFire(c) }) === "debtfree") {
+  if (rsLeadKind(c, d) === "debtfree") {
     const L = rsLead(c, d);
     return {
       kind: "debtfree",
@@ -359,7 +363,7 @@ function rsGoal(c, d) {
   return {
     kind: "stop",
     t: dest ? dest.n : "Past every stop",
-    s: dest ? spWhen(dest.m) : "",
+    s: dest ? spStopWhen(dest) : "",
     a: "tab",
     v: "map",
     go: "See the map",
@@ -526,7 +530,7 @@ function rsMonthCard(c, d) {
 }
 function rsRouteCard(c, d) {
   const R = rsRoute(c, d);
-  return `<button class="card dkcard rsq rsroute" data-a="tab" data-v="map" data-fid="rs:route"><span class="row between dkhead"><span class="dklabel">You are here</span><span class="caret"><i class=chev aria-hidden=true></i></span></span><span class="rsstrip" aria-hidden="true">${R.nodes.map(n => `<i class="${n.s}"></i>`).join("")}</span><b class="small">${esc(R.here)}</b><span class="tiny muted">${R.dest ? "Next: " + esc(R.dest.n) + ", " + esc(spWhen(R.dest.m)) : "Past every stop"}</span>${typeof rsRouteStatus === "function" ? rsRouteStatus(c, d) /* coast.js: the FIRE statuses reached, and the next one */ : ""}<span class="tiny rsgo">See the full map</span></button>`;
+  return `<button class="card dkcard rsq rsroute" data-a="tab" data-v="map" data-fid="rs:route"><span class="row between dkhead"><span class="dklabel">You are here</span><span class="caret"><i class=chev aria-hidden=true></i></span></span><span class="rsstrip" aria-hidden="true">${R.nodes.map(n => `<i class="${n.s}"></i>`).join("")}</span><b class="small">${esc(R.here)}</b><span class="tiny muted">${R.dest ? "Next: " + esc(R.dest.n) + ", " + esc(spStopWhen(R.dest)) : "Past every stop"}</span>${typeof rsRouteStatus === "function" ? rsRouteStatus(c, d) /* coast.js: the FIRE statuses reached, and the next one */ : ""}${typeof rsRouteLevel === "function" ? rsRouteLevel(c) /* levels.js: the web app's level, next to the era */ : ""}<span class="tiny rsgo">See the full map</span></button>`;
 }
 function rsTilesCard(c, d) {
   const T = rsTiles(c, d);
@@ -554,27 +558,42 @@ function homeResultsMore(c, d) {
     if (typeof dkSec !== "function")
       return `<div class="rsgrid">${rsMonthCard(c, d)}${rsRouteCard(c, d)}${rsTilesCard(c, d)}</div>`;
     const E = rsMonthEnd(c, d);
+    let secs = [
+      {
+        id: "month",
+        html: dkSec(
+          "home-month",
+          "📅",
+          "By the end of " + (E.next ? "next" : "this") + " month",
+          "Your net worth then, with your next win.",
+          `<span class="${E.st === "Guess" ? "guess" : ""}">${esc(E.txt)}</span>`,
+          rsMonthCard(c, d)
+        ),
+      },
+      {
+        id: "route",
+        html: dkSec("home-route", "🧭", "You are here", "Your place on the route.", "", rsRouteCard(c, d)),
+      },
+      {
+        id: "nums",
+        /* a number from typical amounts is labeled "typical": the label stays in view while the section is closed */
+        html: dkSec(
+          "home-nums",
+          "🔢",
+          "Your numbers",
+          "Four key numbers.",
+          rsTiles(c, d).some(x => x.typ) ? `<span class="pill rstyp">typical</span>` : "",
+          rsTilesCard(c, d)
+        ),
+      },
+    ];
+    /* arrange.js: the player's own order, the cards the player hid and the cards the player added */
+    if (typeof homeArrange === "function") secs = homeArrange(c, d, secs);
     return (
       `<div class="rsgrid rssecs">` +
-      dkSec(
-        "home-month",
-        "📅",
-        "By the end of " + (E.next ? "next" : "this") + " month",
-        "Your net worth then, with your next win.",
-        `<span class="${E.st === "Guess" ? "guess" : ""}">${esc(E.txt)}</span>`,
-        rsMonthCard(c, d)
-      ) +
-      dkSec("home-route", "🧭", "You are here", "Your place on the route.", "", rsRouteCard(c, d)) +
-      /* a number from typical amounts is labeled "typical": the label stays in view while the section is closed */
-      dkSec(
-        "home-nums",
-        "🔢",
-        "Your numbers",
-        "Four key numbers.",
-        rsTiles(c, d).some(x => x.typ) ? `<span class="pill rstyp">typical</span>` : "",
-        rsTilesCard(c, d)
-      ) +
-      `</div>`
+      secs.map(x => x.html).join("") +
+      `</div>` +
+      (typeof homeArrangeBtn === "function" ? homeArrangeBtn(c) : "") /* arrange.js: the button Arrange Home */
     );
   } catch (e) {
     report(e, "results.js: homeResultsMore");

@@ -148,7 +148,7 @@ function homeBase() {
      : `<div class="small muted" style="margin-top:4px">Nothing logged yet. Tap + Log at the bottom.</div>`;
  })()}</div></div>
  ${G.fire ? `<div class="tile" ${ds("tiles")}><div class="row between"><span class="tiny muted">Freedom date</span>${ib("term:eta")}</div><div class="big">${freeAt(c) == null ? "Not yet" : "Age " + (c.age + Math.round(freeAt(c) / 12))}</div><div class="tiny muted">${freeAt(c) == null ? "Needs a gap between money in and money out" : freeAt(c) <= 0 ? "You're there" : fmtDur(freeAt(c)) + " from now"}${d.level > 0 ? " · " + d.level + "% of the way" : ""}. This assumes your life costs what it costs today${c.home === "With family" ? ", plus " + money(c.moveOut) + " a month for when you move out" : ""}. A partner, kids or a move changes it.</div></div>` : ""}
- <div class="card stack" ${ds("bars", nb)}><div><div class="row between small"><span>${T("Runway", "HP")} ${ib("term:runway")}</span><span>${mo(c.months)} of ${mo(d.target)} months</span></div>${bar(d.hp * 100, "hp")}</div>
+ <div class="card stack" ${ds("bars", nb)}><div><div class="row between small"><span>${T("Runway", "HP")} ${ib("term:runway")}</span><span>${balKnown(c, "cash") ? mo(c.months) + " of " + mo(d.target) + " months" : BAL_OPEN}</span></div>${bar(d.hp * 100, "hp")}</div>
  <div><div class="row between small"><span>${T("Protection", "AC")} ${ib("term:protection")}</span><span>${d.acDone} of ${d.acMax}</span></div>${bar(d.acMax ? (d.acDone / d.acMax) * 100 : 0, "ac")}</div></div>
  ${bad.length ? (gt ? `<details ${ds("watch")}><summary>Things to keep an eye on (${bad.length})</summary><div class="inner stack">${bad.map(cond).join("")}</div></details>` : `<div class="card" ${ds("watch")}><div class="tiny muted" style="margin-bottom:6px">Watch out for (${bad.length})</div><div class="stack">${bad.map(cond).join("")}</div></div>`) : ""}
  ${good.length ? `<details ${ds("going", nb)}><summary>Going for you (${good.length})</summary><div class="inner stack">${good.map(cond).join("")}</div></details>` : ""}
@@ -179,7 +179,7 @@ function homeBase() {
  }
  ${nb && real ? `<div class="tiny muted" style="order:80;text-align:center">More shows up here as you play: your cushion, your protection and your levels.</div>` : ""}
  <div style="order:90">${unna()}</div>
- <button class="ghost wide" style="order:91" data-a="dash">Rearrange this screen</button>
+ <button class="ghost wide" style="order:91" data-a="dash">Arrange Home</button>
  <div style="order:92">${flagBtn()}</div></div>`;
 }
 function houseCard() {
@@ -195,7 +195,7 @@ function houseCard() {
       return `<div class="row between"><span class="small"><b>${esc(x.name)}</b> · ${eraN(dd.era)}</span>${i === G.active ? `<span class="tiny muted">Playing now</span>` : `<button class="ghost slim" data-a="switch" data-v="${i}">Switch</button>`}</div>`;
     })
     .join("");
-  return `${rows}<div class="grid2"><div class="tile"><div class="tiny muted">Together: own minus owe</div><b>${money(nw)}</b></div><div class="tile"><div class="tiny muted">Shared runway</div><b>${spend > 0 ? mo(cash / spend) : "0"} months</b></div></div><div class="tiny muted">Combining money with: ${esc(G.house.share)}. Each person keeps their own character.</div>`;
+  return `${rows}<div class="grid2"><div class="tile"><div class="tiny muted">Together: own minus owe</div><b>${money(nw)}</b></div><div class="tile"><div class="tiny muted">Shared runway</div><b>${!G.chars.every(x => balKnown(x, "cash")) ? BAL_OPEN : (spend > 0 ? mo(cash / spend) : "0") + " months"}</b></div></div><div class="tiny muted">Combining money with: ${esc(G.house.share)}. Each person keeps their own character.</div>`;
 }
 /* The button "Report" at the end of a tab. With fbreport.js the button is in the top bar of each tab, so this
    place stays empty. */
@@ -291,7 +291,7 @@ function treeView() {
     z = treeSize(t),
     per = z / 5,
     nxt = nextSkill(c, t);
-  let h = `<div class="card stack"><div><h3>${esc(trackN(t))}</h3><div class="small muted">${TREE_ONE[t] || ""} ${dn} of ${z} done.</div></div><div class="small"><b>When it fits:</b> ${TREES[t].best}</div>
+  let h = `<div class="card stack"><div><h3>${esc(trackN(t))}</h3><div class="small muted">${TREE_ONE[t] || ""} ${dn} of ${z} done.</div></div><div class="small"><b>When it fits:</b> ${TREES[t].best}</div>${treeShort(t) ? `<div class="tiny muted">A short track: one step for each level, each with the screen that does it. It does not count in your area level.</div>` : ""}
   ${g ? `<div class="banner small"><b>Not the best time yet.</b> ${g.why}<br><b>How to open it:</b> ${g.route}<div class="tiny muted">You can still look and learn. The game won't stop you.</div></div>` : ""}
   ${dn >= z ? `<span class="pill buff">Finished. It stays finished.</span>` : planted ? `<div class="row between"><span class="pill info">In your focus</span><button class="ghost slim" data-a="wither" data-v="${t}">Pause</button></div>` : `<button class="${g ? "ghost" : "primary"}" data-a="plant" data-v="${t}">Focus on this track</button><div class="tiny muted">${c.garden.length >= c.slots ? "Your focus is full. Adding this is a lot at once." : "Tracks in focus move up your path."}</div>`}</div>`;
   for (let b = 0; b < 5; b++) {

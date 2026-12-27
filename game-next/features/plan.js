@@ -128,7 +128,8 @@ function summaryGaps(c) {
   } catch (e) {
     report(e, "plan.js: summaryGaps (debt)");
   }
-  const cushGap = Math.max(0, d.target * sp - d.cash);
+  /* nextacct.js: the same gap as Home's line of the next dollar */
+  const cushGap = typeof nxaCushionGap === "function" ? nxaCushionGap(c) : Math.max(0, d.target * sp - d.cash);
   if (cushGap > 1)
     add({
       area: "Cushion",
@@ -293,6 +294,7 @@ function summarySheet() {
     `<div class="summarypage">` +
     head("Plan", "My plan on one page") +
     pathLine +
+    (typeof summaryRange === "function" ? summaryRange(c) : "") /* range.js: the plan on three lines */ +
     `<div class="card stack" style="gap:6px"><div class="row between"><h3>The 7 steps of a plan</h3>${kitInfo("cfp7")}</div>${S.map((s, i) => `<div class="row between small summarystep" style="gap:8px;align-items:flex-start"><span style="min-width:0"><b>${i + 1}. ${esc(s.n)}</b><div class="tiny muted">${esc(s.why)}</div></span><span class="row" style="gap:6px;flex:none"><span class="pill ${s.st === "done" ? "okp" : s.st === "partial" ? "info" : "warn"}">${SUMMARY_ST[s.st]}</span>${s.st === "done" ? "" : `<button class="ghost slim" data-a="${s.go[1]}" data-v="${esc(s.go[2])}">${esc(s.go[0])}</button>`}</span></div>`).join("")}</div>` +
     `<div class="card stack" style="gap:8px"><h3>Your top ${top.length || ""} gaps</h3>${top.length ? top.map((g, i) => `<div class="tile stack summarygap" style="gap:4px"><div class="row between" style="gap:8px"><span class="tiny muted">${i + 1}. ${esc(g.area)}</span>${kitPill(g.st)}</div><b>${esc(g.n)}</b><div class="small">${esc(g.impact)}. ${esc(g.why)}</div><button class="ghost slim" data-a="${g.go[1]}" data-v="${esc(g.go[2])}">${esc(g.go[0])}</button></div>`).join("") : `<div class="small">No gaps the game can see right now.</div>`}</div>` +
     `<div class="card stack" style="gap:6px"><h3>Estate checklist</h3>${SUMMARY_ESTATE.map(x => `<button class="rowbtn ${E[x[0]] ? "okrow" : ""}" data-a="summaryestate" data-v="${x[0]}"><span>${esc(x[1])}</span><b class="tiny">${E[x[0]] ? "Done ✓" : "Tap when done"}</b></button>`).join("")}</div>` +
@@ -331,6 +333,12 @@ Object.assign(ACT, {
   },
   summaryprint: () => {
     try {
+      /* print only the open sheet: the screen behind it stays off the paper (the print rules in index.html) */
+      if (typeof document !== "undefined" && document.body && document.body.classList)
+        document.body.classList.toggle("printsheet", !!(typeof SH !== "undefined" && SH));
+      /* off again after the print, so a later print of the screen itself is not empty */
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function")
+        window.addEventListener("afterprint", () => document.body.classList.remove("printsheet"), { once: true });
       if (typeof window !== "undefined" && typeof window.print === "function") window.print();
     } catch (e) {
       report(e, "plan.js: summaryprint");

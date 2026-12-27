@@ -90,7 +90,7 @@ function gradSheet() {
         { right: kitInfo(T.term) }
       )
     ).join("") +
-    `<div class="tiny muted" data-fid="grad:foot">${any ? "" : "The names are placeholders for now: Eli has not added any yet. "}No one pays to be on this page, and SLAM earns nothing if you call them. This is a list of kinds of help, not advice to hire anyone.</div>` +
+    `<div class="tiny muted" data-fid="grad:foot">${any ? "" : "The names are placeholders for now: none has been added yet. The kinds of help show you who to look for. "}No one pays to be on this page, and SLAM earns nothing if you call them. This is a list of kinds of help, not advice to hire anyone.</div>` +
     `<button class="primary wide" data-a="close">Done</button>`
   );
 }
