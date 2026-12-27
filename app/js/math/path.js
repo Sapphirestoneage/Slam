@@ -9,7 +9,7 @@ import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from
 import { ladder, retiredDraw, incomeCovers } from './flow.js?v=0da269b2';
 import { retirement } from './retire.js?v=0da269b2';
 import { money } from './fmt.js?v=0da269b2';
-import { soloWork, isRetired } from './income.js?v=0da269b2';
+import { soloWork, isRetired, blankSources, sourceName } from './income.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -32,32 +32,41 @@ export function path(p) {
     cover = incomeCovers(p),
     last = 'What you take from your savings each month is small enough to last.';
   const n = v => money(v ?? 0);
+  const [open] = left == null ? blankSources(p) : []; // money coming in with no amount: its number comes before any advice
   const steps = [
-    retired && !(left > 0)
+    open
       ? {
           id: 'cover',
-          act: lives
-            ? 'Live on what comes in plus a safe share of your savings'
-            : 'Bring what goes out closer to what comes in',
+          act: `Add an amount for ${open.name || open.kind === 'life' ? sourceName(open) : sourceName(open).toLowerCase()}`,
           name: 'Money in, money out',
-          get: last,
-          done: !!lives,
+          get: 'It has no amount yet, and a blank is not zero. Your month and your dates wait for it.',
+          done: null,
         }
-      : earning || left > 0
+      : retired && !(left > 0)
         ? {
             id: 'cover',
-            act: 'Spend less than you bring in',
+            act: lives
+              ? 'Live on what comes in plus a safe share of your savings'
+              : 'Bring what goes out closer to what comes in',
             name: 'Money in, money out',
-            get: 'Every month ends with something left.',
-            done: known(left) ? left > 0 : null,
+            get: last,
+            done: !!lives,
           }
-        : {
-            id: 'cover',
-            act: 'Make your cash last until income is back',
-            name: 'Runway',
-            get: 'You know how many months you have, and how to stretch them.',
-            done: false,
-          },
+        : earning || left > 0
+          ? {
+              id: 'cover',
+              act: 'Spend less than you bring in',
+              name: 'Money in, money out',
+              get: 'Every month ends with something left.',
+              done: known(left) ? left > 0 : null,
+            }
+          : {
+              id: 'cover',
+              act: 'Make your cash last until income is back',
+              name: 'Runway',
+              get: 'You know how many months you have, and how to stretch them.',
+              done: false,
+            },
     {
       id: 'littlee',
       act: `Save ${money(le)} for a starter emergency fund`,

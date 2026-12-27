@@ -283,7 +283,11 @@ export function onePage(p, now = new Date()) {
     who: who(p),
     line: bottomLine(p, now),
     top: [
-      { label: 'Net worth', value: nc.total('nw', netWorth(p).v), sub: nc.say || 'What you have less what you owe' },
+      {
+        label: 'Net worth',
+        value: nc.total('nw', netWorth(p).v),
+        sub: nc.why('nw') || 'What you have less what you owe',
+      },
       {
         label: off
           ? 'To cover each month'

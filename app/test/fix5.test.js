@@ -22,6 +22,8 @@ import { five } from '../js/math/five.js';
 import { CALCS } from '../js/math/depth.js';
 import { deck } from '../js/math/decks.js';
 import { kinds } from '../js/math/fi.js';
+import { notCounted } from '../js/math/waits.js';
+import { drawTile } from '../js/math/retired.js';
 import { agenda, recap } from '../js/math/coach.js';
 import { steps, answered, because } from '../js/flow.js';
 import { money, months } from '../js/math/fmt.js';
@@ -381,4 +383,35 @@ test('12: a blank reads "not counted yet", with one tap to answer it', async () 
   // Five amounts blank: no measure says that a goal is already reached.
   for (const r of ratios(who('blanks'), 'fire'))
     assert.doesNotMatch(`${r.show} ${r.target}`, /already gets you there|not known yet inv/);
+});
+
+// 13. One income line with no amount, for a retired couple whose other lines (5,550) already cover the 4,500 that goes out.
+test('13: a blank income line is named, and no advice to spend less is given before it is in', () => {
+  for (const [id, kind, name] of [
+    ['retired-couple', 'life', 'Social Security or a pension'],
+    ['cards', 'gig', 'gig or freelance'],
+  ]) {
+    const p = who(id);
+    p.sources = [...(p.sources ?? []), { id: 'x1', kind }];
+    const nc = notCounted(p);
+    assert.equal(nc.say, '1 income line has no amount yet');
+    assert.deepEqual([nc.lines[0].list, nc.lines[0].label.toLowerCase()], ['sources', name.toLowerCase()]);
+    assert.equal(nc.why('nw'), '', 'net worth does not wait for it');
+    assert.equal(nc.needs('left'), 'needs 1 amount');
+    assert.equal(leftOver(p).v, null);
+    const first = path(p)[0];
+    assert.deepEqual([first.state, first.act], ['unknown', `Add an amount for ${name}`]);
+    for (const why of ['okay', 'work'])
+      assert.doesNotMatch(focus(p, NOW, why).line, /closer to what comes in|spend less than/, `${id} ${why}`);
+    assert.ok(!candidates(p, NOW).some(m => ['freeup', 'runway'].includes(m.id)));
+  }
+  const p = who('retired-couple');
+  p.sources.push({ id: 'x1', kind: 'life' });
+  assert.equal(FL.ladder(p).hold, false, 'the cash is not called a runway while the income is not known');
+  assert.equal(fourNumbers(p, NOW).find(x => x.label === 'Debt-free date').value, 'No debt');
+  assert.deepEqual([drawTile(p).label, drawTile(p).value], ['Taken from savings each year', 'needs 1 amount']);
+  // The amount goes in: the step is done and the line is gone.
+  p.sources.at(-1).amt = 100;
+  assert.equal(notCounted(p).n, 0);
+  assert.equal(FL.incomeCovers(p).left, 1150);
 });

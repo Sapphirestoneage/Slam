@@ -17,7 +17,7 @@ import {
   blankAccounts,
   MONTHS_TO_JOB,
 } from './picture.js?v=0da269b2';
-import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=0da269b2';
+import { MONTHS_FOR, stops as sourceStops, isRetired, blankSources } from './income.js?v=0da269b2';
 import { money, addDays } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -157,7 +157,10 @@ export function ladder(p) {
     big = cash == null ? null : littlee.have + top.have;
   return {
     cash,
-    hold: !['job', 'gigs', 'self'].includes(p.a?.work) && !(left > 0) && !retiredDraw(p)?.ok,
+    hold:
+      !['job', 'gigs', 'self'].includes(p.a?.work) &&
+      !(left > 0 || (left == null && blankSources(p).length)) &&
+      !retiredDraw(p)?.ok,
     buffer: {
       need,
       have: kept,

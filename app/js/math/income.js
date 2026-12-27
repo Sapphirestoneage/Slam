@@ -81,6 +81,10 @@ export const sourceName = s =>
   (s.kind === 'school' && SCHOOL.find(([k]) => k === s.sub)?.[1]) ||
   (SOURCE_KINDS[s.kind] ?? SOURCE_KINDS.other).name;
 
+// The lines of money coming in with no amount yet: not zero, so nothing that reads the month is settled before they are.
+/** @param {Plan} p */
+export const blankSources = p => sources(p).filter(s => monthly(s) == null);
+
 // What the sources bring in a month, for you ('me') or a partner. null while a source has no amount yet.
 /** @param {Plan} p */
 export function sourceIncome(p, who = 'me') {

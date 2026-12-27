@@ -228,7 +228,11 @@ export function fourNumbers(p, now = new Date()) {
     {
       label: 'Net worth',
       value: nw.v == null && !nc.n ? 'Not yet' : nc.total('nw', nw.v),
-      sub: nc.n ? nc.say : nw.v < 0 ? 'Zero is your first milestone' : 'What you have minus what you owe',
+      sub: nc.needs('nw')
+        ? nc.why('nw')
+        : nw.v < 0
+          ? 'Zero is your first milestone'
+          : 'What you have minus what you owe',
       how: nw.how,
     },
     {
@@ -244,7 +248,7 @@ export function fourNumbers(p, now = new Date()) {
             ? 'Not in view'
             : monthYear(addMonths(now, months))),
       sub: nc.needs('paid')
-        ? nc.say
+        ? nc.why('paid')
         : !debts.length
           ? house
             ? 'Everything else is paid'

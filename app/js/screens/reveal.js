@@ -62,7 +62,7 @@ export function reveal(root, go) {
         'Left over each month',
         nc.total('left', left),
         nc.needs('left')
-          ? nc.say
+          ? nc.why('left')
           : left > 0
             ? 'Yours to put to work'
             : rw
@@ -88,7 +88,7 @@ export function reveal(root, go) {
       stat(
         'Net worth',
         nc.total('nw', nw),
-        nc.say || (nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe'),
+        nc.why('nw') || (nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe'),
         2
       ),
       draw
@@ -129,7 +129,7 @@ export function reveal(root, go) {
               ? `You've already done ${done} of ${steps.length} steps.`
               : 'Every plan starts at step 1.'
         ),
-        cur ? h('p', {}, `Next up: ${cur.act.toLowerCase()}.`) : null,
+        cur ? h('p', {}, `Next up: ${cur.act[0].toLowerCase()}${cur.act.slice(1)}.`) : null,
         btn(
           'See what to do first',
           () => {

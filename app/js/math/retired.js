@@ -5,15 +5,19 @@ import { retiredDraw, incomeCovers } from './flow.js?v=0da269b2';
 import { row } from './ratios.js?v=0da269b2';
 import { RULES } from './rules.js?v=0da269b2';
 import { money, pct } from './fmt.js?v=0da269b2';
+import { notCounted } from './waits.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Retired: the number that says whether the money lasts is the share taken from savings each year.
 /** @param {Plan} p */
 export function drawTile(p) {
-  const d = isRetired(p) ? retiredDraw(p) : null;
+  const d = isRetired(p) ? retiredDraw(p) : null,
+    label = 'Taken from savings each year',
+    nc = notCounted(p);
+  if (isRetired(p) && nc.needs('left'))
+    return { label, value: nc.needs('left'), sub: nc.why('left'), how: `${nc.why('left')}.` };
   if (!d || !Number.isFinite(d.share)) return null;
   const most = p.assume?.withdrawal ?? RULES.withdrawal,
-    label = 'Taken from savings each year',
     cover = incomeCovers(p);
   if (cover) return { label, value: 'Nothing', sub: 'What comes in covers it', how: cover.say };
   return {
