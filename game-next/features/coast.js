@@ -151,7 +151,7 @@ function stGame(c, d, opt) {
     st = knSt(RW.sp, c.invs || []),
     need = rsum(RW.needs),
     wants = Math.max(0, (c.spend || 0) - need),
-    lean = RW.needs.length && need > 0 && wants > 0 ? fiNeed(c, c.age, { passive: wants }) : null,
+    lean = RW.needs.length && need > 0 && wants > 0 ? fiNeed(c, c.age, { passive: wants, lean: true }) : null,
     X = (c.x && c.x.coast) || {},
     pct = Math.round(SWR * 100) + "%",
     coastOn = d.coastNum > 0 && d.toRet > 0;
@@ -159,7 +159,7 @@ function stGame(c, d, opt) {
     leanM = null;
   try {
     fiM = freeAt(c, opt);
-    leanM = lean == null ? null : freeAt(c, Object.assign({}, opt, { passive: wants }));
+    leanM = lean == null ? null : freeAt(c, Object.assign({}, opt, { passive: wants, lean: true }));
   } catch (e) {
     report(e, "coast.js: stGame");
   }
@@ -169,8 +169,8 @@ function stGame(c, d, opt) {
   const K = coastOn ? cstDate(c, d, opt) : null,
     then = {
       Coast: K && K.months > 0 ? d.coastNum * Math.pow(1 + R, K.months / 12) : null,
-      Lean: leanM > 0 ? fiNeed(c, c.age + leanM / 12, Object.assign({}, opt, { passive: wants })) : null,
-      FI: fiM > 0 ? fiNeed(c, c.age + fiM / 12, opt) : null,
+      Lean: leanM > 0 ? fiNeedRun(c, leanM, Object.assign({}, opt, { passive: wants, lean: true })) : null,
+      FI: fiM > 0 ? fiNeedRun(c, fiM, opt) : null,
     },
     off = ["The game does not work this number out yet"],
     items = [

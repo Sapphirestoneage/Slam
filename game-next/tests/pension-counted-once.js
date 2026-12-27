@@ -43,19 +43,25 @@
   /* 38 to 65: 27 years of 4,300 x 12 = 51,600. A dollar a year for 27 years at 4% is (1 - 1.04^-27) / 0.04 = 16.3296
      today: 842,607. 65 to 67: the pension pays 4,000 of the 4,300, so 300 x 12 = 3,600 for two years. For 29 years a
      dollar is worth 16.9837, less the first 27: 0.6541, so 2,355. From 67 the pension and Social Security pay it all.
-     842,607 + 2,355 = 844,962, to the dollar with the parts not rounded: 844,961. */
+     842,607 + 2,355 = 844,962, to the dollar with the parts not rounded: 844,961.
+     His student loan (Dec 27 2026: a debt payment counts until the debt is gone). The 180 is inside the 4,300, and 9,000 at
+     5% ends in -ln(1 - 9,000 x 0.0041667 / 180) / ln(1.0041667) = 56.2, month 57. So 2,160 a year is not needed from 4.75
+     to 27 years: 16.3296 less 4.2491 = 12.0805, or 26,094; and in the two years of 300 a month, 180 less: 0.6541 x 2,160 =
+     1,413. 844,961 - 26,094 - 1,413 = 817,454, with the parts not rounded: 817,455. */
   chk("Ben gets Social Security in this plan, so from 67 nothing is left to pay", ss + 4000 > 4300, ss);
-  chk("Ben by hand, a pension of $4,000 a month from 65: $844,961", need("ben", 4000) === 844961, need("ben", 4000));
+  chk("Ben by hand, a pension of $4,000 a month from 65: $817,455", need("ben", 4000) === 817455, need("ben", 4000));
   const Y = fiYears(ben, 38);
   chk(
-    "Ben's years: 27 with 4,300 to pay, two with 300, then nothing",
-    Y.length === 3 && Y.map(s => s.gap).join() === "4300,300,0" && Y.map(s => s.n1).join() === "27,29,Infinity",
+    "Ben's years: 4.75 with 4,300 to pay, then 4,120 to 65, two years with 120, then nothing",
+    Y.length === 4 &&
+      Y.map(s => s.gap).join() === "4300,4120,120,0" &&
+      Y.map(s => s.n1).join() === "4.75,27,29,Infinity",
     JSON.stringify(Y)
   );
   const steps = [0, 2000, 3000, 4000].map(a => need("ben", a));
   chk(
     "Ben, no pension, $2,000, $3,000, $4,000: each one lower than the one before",
-    steps.join() === "1074570,866480,852811,844961",
+    steps.join() === "1029749,833154,825305,817455",
     steps
   );
 
@@ -81,6 +87,7 @@
         const c = make(k, x);
         c.age = age;
         c.ret = Math.max(age, 62);
+        c.debts = []; /* this rule is about what comes in: no debt payment ends */
         one++;
         if (Math.abs(before(c, age) - fiNeed(c, age)) > 0.5) moved.push([k, age, JSON.stringify(x)]);
       })

@@ -1,5 +1,5 @@
 /* ============================================================================
-   SLAM the Game, test: tests/money-numbers-after-play-test.js
+   SLAM the Game, test: tests/money-numbers-by-hand.js
    PURPOSE     Seven wrong money numbers that a play test found on Dec 27 2026, each with the hand sum:
                1. a debt that is paid off makes work optional sooner, never later (its payment is money left), with one
                   question when the game cannot know if the payment is still inside the spending;
@@ -56,16 +56,17 @@
 
   /* ---- 1. THE CARD IS GONE. Ana takes home 3,100 and spends 2,900, and 190 of it goes to the card: 200 a month is left.
      Paid off today, by hand: 200 + 190 = 390 a month. The fund: 5.2 x 2,900 = 15,080, less the 1,000 there is: 14,080 /
-     390 = 36.1, so month 37 (the last of it goes to investing). Then n months of 390 at 7% a year: at month 417, n = 380:
-     390 x (1.07^(380 / 12) - 1) / 0.00565415 = 518,762, and the 350 that month 37 has left over is 2,983 by then. Work optional needs 870,000 (2,900 x 12 / 4%) less her Social
-     Security from 67, and that is less each month she is older. With the card: month 437. So 20 months sooner. Before
+     390 = 36.1, so month 37 (the last of it goes to investing). Then n months of 390 at 7% a year: at month 404, n = 367:
+     390 x (1.07^(367 / 12) - 1) / 0.00565415 = 477,223, and the 350 that month 37 has left over is 2,772 by then: 479,995.
+     The 190 is not needed once the card is gone (Dec 27 2026), so she needs 813,000 (2,710 x 12 / 4%) less her Social
+     Security from 67 (1,490 a month): 477,841 at that age. With the card: month 423. So 19 months sooner. Before
      Dec 27 the run dropped the 190 with the card and gave a later month. */
   let c = ana();
   const with0 = at8(c);
-  chk("Ana with the card: month 437", with0 === 437, with0);
+  chk("Ana with the card: month 423", with0 === 423, with0);
   chk(
-    "What each debt costs you: the card costs 20 months",
-    near(owRows(c).rows[0].free, 20, 0),
+    "What each debt costs you: the card costs 19 months",
+    near(owRows(c).rows[0].free, 19, 0),
     owRows(c).rows[0].free
   );
   const steps = [5000, 1000, 1, 0].map(a => {
@@ -78,13 +79,13 @@
     [with0].concat(steps).every((m, i, L) => !i || m <= L[i - 1]),
     steps
   );
-  chk("with the card gone work is optional in month 417", steps[3] === 417, steps);
+  chk("with the card gone work is optional in month 404", steps[3] === 404, steps);
   /* month 37 fills the fund and leaves 1,000 + 37 x 390 - 15,080 = 350 to invest first */
   const hand = n => (390 * (Math.pow(1.07, n / 12) - 1)) / RM + 350 * Math.pow(1.07, n / 12);
   chk(
-    "the hand sum: 380 months of $390 reach what age 60.75 needs, and a month before they do not",
-    hand(380) >= fiNeed(c, 26 + 417 / 12) && hand(379) < fiNeed(c, 26 + 416 / 12),
-    [Math.round(hand(380)), Math.round(fiNeed(c, 26 + 417 / 12))]
+    "the hand sum: 367 months of $390 reach what age 59.67 needs, and a month before they do not",
+    hand(367) >= fiNeed(c, 26 + 404 / 12) && hand(366) < fiNeed(c, 26 + 403 / 12),
+    [Math.round(hand(367)), Math.round(fiNeed(c, 26 + 404 / 12))]
   );
   chk("the fund is full in month 37", goalSim(c).eraAt[4] === 37, goalSim(c).eraAt[4]);
   chk(
@@ -141,7 +142,7 @@
     /Is the \$190 a month you paid on Credit card/.test(plain(app()))
   );
   X("dbgone", "yes", "g0");
-  chk("and Yes counts it", at8(c) === 417, at8(c));
+  chk("and Yes counts it", at8(c) === 404, at8(c));
   c = ana({ debts: [] });
   chk("a player who never had a debt has nothing extra", !runDebts(c).length && !/dbgone/.test(app()));
   c = ana({ debts: [row("Credit card", 0, { rate: 26, pay: 0 })] });
