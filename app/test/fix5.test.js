@@ -22,7 +22,8 @@ import { five } from '../js/math/five.js';
 import { CALCS } from '../js/math/depth.js';
 import { agenda, recap } from '../js/math/coach.js';
 import { steps, answered, because } from '../js/flow.js';
-import { money } from '../js/math/fmt.js';
+import { money, months } from '../js/math/fmt.js';
+import { milestones } from '../js/math/life.js';
 
 const NOW = new Date(2026, 11, 27, 12),
   who = id => structuredClone(CLIENTS.find(c => c.id === id).plan),
@@ -312,4 +313,21 @@ test('6: what goals still take comes off before "then invest"', () => {
       freed = inv.waits ? realDebts(q).filter(isHeavy).reduce((s, d) => s + minimumOf(d), 0) : 0;
     assert.ok(+inv.title.replace(/\D/g, '') + taken <= leftOver(q).v + freed + 0.01, c.id);
   }
+});
+
+// 7. Both numbers carry their unit. Wanted in 5 years (60 months): the gap is the month the plan gets there less 60, and
+// $500 more a month takes off the difference between the same plan with and without it.
+test('7: how much sooner more a month brings a date is said in years and months', () => {
+  const p = who('cards');
+  p.life = { wants: { fi: 'y5' } };
+  const fi = q => milestones(q, NOW).find(x => x.id === 'fi'),
+    m = fi(p),
+    more = structuredClone(p);
+  more.a.adj_out = -500;
+  const back = m.can - fi(more).can;
+  assert.ok(back > 12 && back < m.gap, 'part of the gap, more than a year');
+  assert.equal(m.gap, m.can - 60);
+  assert.equal(m.fix, `Putting $500 more a month toward it gets you ${months(back)} of those ${months(m.gap)} back.`);
+  assert.match(m.fix, /gets you \d+ years?( \d+ months?)? of those \d+ years?( \d+ months?)? back\./);
+  assert.equal(m.gapLine, `You want this ${months(m.gap)} sooner than your current pace.`);
 });
