@@ -3,7 +3,7 @@
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
 import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=0da269b2';
 import { money, num, pct } from './fmt.js?v=0da269b2';
-import { fill, fillSay } from './guess.js?v=0da269b2';
+import { fill, fillSay, shareSay } from './guess.js?v=0da269b2';
 import { sourceIncome } from './income.js?v=0da269b2';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
 import { setAside } from './tax.js?v=0da269b2';
@@ -229,7 +229,7 @@ export function minimums(p) {
   return r(
     v,
     c.length
-      ? `${c.map(d => `${money(minimumOf(d))} ${name(d)}`).join(' + ')} = ${money(v)} a month.` +
+      ? `${c.map(d => `${money(minimumOf(d))} ${name(d)}`).join(' + ')} = ${money(v)} a month. ${shareSay(p)}`.trim() +
           (paused ? ' Student loans are paused while you are in school.' : '')
       : paused && ds.some(d => d.kind === 'student')
         ? 'Your student loans are paused while you are in school, so no payment is counted yet.'

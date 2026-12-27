@@ -221,7 +221,7 @@ export function gatherRanked(p, now = new Date()) {
     // The rough total of what you have is cash alone: it stands in for no retirement or investing account.
     const x = p[i.list].find(y => y.id === i.line),
       under = i.list === 'debts' || ACCOUNT_KINDS[x.kind]?.bucket === 'cash',
-      rest = under ? top(r => r.item?.id === `rest-${i.list}`) : null;
+      rest = under ? top(r => r.item?.rough && r.path[0] === i.list) : null;
     if (typeof x.bal === 'number') return said(top(r => r.item?.id === x.id));
     // No balance yet: the rough total stands in for it, so the line is worth what the total's guess is worth.
     if (under && typeof p.a?.[TOTAL[i.list]] === 'number' && !rest)

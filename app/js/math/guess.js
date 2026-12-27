@@ -2,8 +2,8 @@
 // One rough total, and the real lines under it. The guess stays the total until the lines fill it: guess $2,500 with
 // rent $1,400 and food $500 is "$1,900 identified, $600 not yet accounted for". When the lines pass the guess, the
 // lines win and the overage shows. The same rule for money in, money out, what you owe and the cash you have.
-import { money } from './fmt.js?v=0da269b2';
-import { ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=0da269b2';
+import { money, pct } from './fmt.js?v=0da269b2';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE, RULES } from './rules.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The answer that holds each rough total, by what it is the total of.
@@ -45,9 +45,59 @@ export const listFill = (p, list) =>
     (p[list] || []).filter(x => counts(list, x)).reduce((s, x) => s + x.bal, 0)
   );
 
-// Keeps one line in each list for the part of the guess no line accounts for yet, so every number of the plan
-// (net worth, minimums, the cash steps) counts the whole guess. The store runs this after each change. The line
-// for cash has no bank and no job, so on the cash ladder it is cash outside the hub account.
+// A rough total of what is owed takes the kinds the person picked, the way a planner reads it. The kinds with no
+// balance yet share what is left of the total. With a mortgage among them, each other kind takes its typical balance
+// (rules.js), together no more than half, and the mortgage takes the rest. With no mortgage the typical balances are
+// the shares. In steps of $100, so a guess looks like one. Every line has its balance: the rest goes with the largest
+// of them. Nothing on the list: "other". A line that is the only one of its kind lends its lender and its rate.
+const shares = (p, rest) => {
+  const mine = (p.debts || []).filter(d => !d.rough && !d.biz && !GONE.includes(d.status)),
+    open = mine.filter(d => typeof d.bal !== 'number' && !d.pif),
+    typ = k => DEBT_KINDS[k].typ ?? 0,
+    kinds = [...new Set(open.map(d => (DEBT_KINDS[d.kind] ? d.kind : 'other')))].sort((a, b) =>
+      a === 'mortgage' ? 1 : b === 'mortgage' ? -1 : typ(a) - typ(b)
+    ),
+    sum = kinds.reduce((s, k) => s + typ(k), 0),
+    pool = kinds.at(-1) === 'mortgage' ? Math.min(sum, rest / 2) : rest;
+  if (!kinds.length) {
+    const kind = [...mine].sort((a, b) => (b.bal ?? 0) - (a.bal ?? 0))[0]?.kind ?? 'other';
+    return [{ id: 'rest-debts', kind, name: 'Not yet accounted for', bal: rest }];
+  }
+  let left = rest;
+  return kinds
+    .map(k => {
+      const same = open.filter(d => d.kind === k),
+        // The last (the mortgage, else the largest kind) takes what is left, so the parts add up to the total.
+        bal = k === kinds.at(-1) ? left : Math.min(left, Math.round((pool * typ(k)) / sum / 100) * 100);
+      left -= bal;
+      const one = same.length === 1 ? same[0] : {},
+        name = `${one.name || [one.inst, DEBT_KINDS[k].name].filter(Boolean).join(' ')} (a guess)`;
+      return { ...one, id: `rest-debts-${k}`, kind: k, name, bal };
+    })
+    .filter(d => d.bal > 0);
+};
+// The same in words, for "Show the math". '' when no part of a rough total stands in for a debt.
+/** @param {Plan} p */
+export function shareSay(p) {
+  const xs = (p.debts || []).filter(d => d.rough),
+    of = d => `${money(d.bal)} ${DEBT_KINDS[d.kind].name.toLowerCase()}`,
+    last = xs.at(-1);
+  if (!last) return '';
+  const first = xs.slice(0, -1).map(of).join(', ');
+  return (
+    (!first
+      ? `${money(last.bal)} of your rough total is counted as one kind: ${DEBT_KINDS[last.kind].name.toLowerCase()}` +
+        (last.kind === 'other' ? `, at a middle rate of ${pct(DEBT_KINDS.other.rate)}` : '')
+      : `Your rough total takes the kinds you picked: ${first} ` +
+        (last.kind === 'mortgage'
+          ? `(from typical balances) and what is left, ${of(last)}`
+          : `and ${of(last)}, by their typical balances`)) + '. A guess until each balance is in.'
+  );
+}
+
+// Keeps lines in each list for the part of the guess no line accounts for yet, so every number of the plan (net
+// worth, minimums, the cash steps) counts the whole guess. The store runs this after each change. The line for cash
+// has no bank and no job, so on the cash ladder it is cash outside the hub account.
 /** @param {Plan} p */
 export function settle(p) {
   if (!p.a) return p;
@@ -62,17 +112,12 @@ export function settle(p) {
     const f = listFill(p, list);
     if (!old && !(f && f.rest > 0)) continue;
     p[list] = real;
-    if (f && f.rest > 0)
-      p[list].push(
-        /** @type {any} */ ({
-          id: `rest-${list}`,
-          kind: list === 'debts' ? 'other' : 'savings',
-          name: 'Not yet accounted for',
-          rough: true,
-          bal: f.rest,
-          st: { bal: 'guess' },
-        })
-      );
+    if (!(f && f.rest > 0)) continue;
+    const parts =
+      list === 'debts'
+        ? shares(p, f.rest)
+        : [{ id: 'rest-accounts', kind: 'savings', name: 'Not yet accounted for', bal: f.rest }];
+    p[list].push(...parts.map(x => /** @type {any} */ ({ ...x, rough: true, st: { ...x.st, bal: 'guess' } })));
   }
   return p;
 }

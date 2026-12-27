@@ -21,6 +21,7 @@ import {
 } from '../math/picture.js?v=0da269b2';
 import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=0da269b2';
 import { rankGuesses } from '../math/sharpen.js?v=0da269b2';
+import { shareSay } from '../math/guess.js?v=0da269b2';
 import { notCounted, gapFirst } from '../math/waits.js?v=0da269b2';
 import { debtPlan } from '../math/moves.js?v=0da269b2';
 import { taxes } from '../math/tax.js?v=0da269b2';
@@ -30,8 +31,10 @@ import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=0da269b2';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function debtCard(p, left) {
-  // A debt with no amount yet is on the list too: it is not counted, and the order and the dates wait for it.
-  const ds = [...realDebts(p), ...bareDebts(p)];
+  // A debt with no amount yet is on the list too: it is not counted, and the order and the dates wait for it. One that a
+  // part of the rough total stands in for (guess.js) is there once, as that guess.
+  const real = realDebts(p),
+    ds = [...real, ...bareDebts(p).filter(d => !real.some(x => x.rough && x.kind === d.kind))];
   if (!ds.length) return null;
   const plan = debtPlan(p),
     nc = notCounted(p);
@@ -74,11 +77,11 @@ export function debtCard(p, left) {
             h(
               'small',
               {},
-              plan.waits
-                ? d.bal == null
-                  ? 'not counted'
-                  : `its date ${nc.needs('paid')}`
-                : (gapFirst(p) ??
+              d.bal == null
+                ? 'not counted'
+                : plan.waits
+                  ? `its date ${nc.needs('paid')}`
+                  : (gapFirst(p) ??
                     (when(d.id) ? `gone ${monthYear(addMonths(new Date(), when(d.id)))}` : 'needs a bigger payment'))
             )
           )
@@ -107,7 +110,7 @@ export function debtCard(p, left) {
             ? `full, everything left over each month goes to the high-interest debt in order. ${nc.say}, so the order, the ` +
               'dates and the interest are not worked out yet.'
             : `full, ${money(Math.max(0, left ?? 0))} a month extra goes to each high-interest debt in order, and ` +
-              `each payment that frees up rolls to the next. Total interest: ${money(plan.interest)}.`)
+              `each payment that frees up rolls to the next. Total interest: ${money(plan.interest)}. ${shareSay(p)}`)
       )
     )
   );

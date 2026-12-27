@@ -4,7 +4,7 @@
 import { h, btn } from '../ui.js?v=0da269b2';
 import * as store from '../store.js?v=0da269b2';
 import { money } from '../math/fmt.js?v=0da269b2';
-import { listFill, fillSay } from '../math/guess.js?v=0da269b2';
+import { listFill, fillSay, shareSay } from '../math/guess.js?v=0da269b2';
 import { takeHome, spending } from '../math/picture.js?v=0da269b2';
 import { amount } from './amount.js?v=0da269b2';
 
@@ -29,6 +29,7 @@ export function totalRow(q, list, redraw) {
     'div',
     { class: 'card total' },
     h('p', {}, h('strong', {}, `About ${money(f.guess)} all together. `), fillSay(f)),
+    list === 'debts' && f.rest > 0 ? h('p', { class: 'muted small' }, shareSay(p)) : null,
     h(
       'details',
       { class: 'fold' },
