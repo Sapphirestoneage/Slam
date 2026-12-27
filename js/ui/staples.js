@@ -937,7 +937,7 @@ export function recordList(ctx, cfg) {
     toast(n > 1 ? `Deleted ${n}.` : 'Deleted.', { undo: () => ctx.store.undo() });
   };
   // Batch 8 (B9): a row left with no name and nothing typed disappears on its own, without a toast.
-  const dropIfBlank = id => { const r = ctx.store.get(id); if (!r || cfg.fixed || cfg.countsBlank || !isBlankRow(r, coreOf(r))) return; if (state.open === id) state.open = null; ctx.store.remove([id], { withLinked: false, quiet: true }); };
+  const dropIfBlank = id => { const r = ctx.store.get(id); if (!r || cfg.fixed || cfg.countsBlank || !isBlankRow(r, coreOf(r))) return; if (state.open === id) state.open = null; ctx.store.discard(id); };
   const reset = ids => { const n = ids.length; ctx.store.reset(ids); toast(n > 1 ? `Reset ${n}.` : 'Reset.', { undo: () => ctx.store.undo() }); };
 
   // ---------- in-place updates ----------
@@ -1138,7 +1138,7 @@ export function recordList(ctx, cfg) {
               open ? 'Less' : view.moreLabel, icon(open ? 'down' : 'right')),
             rowMenuButton(r))));
         // Enter in a row = new row below (R168).
-        tr.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.target.dispatchEvent(new Event('change')); addNew(r.type, null, r.id); } });
+        tr.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') ctx.store.transaction('Edit', () => { e.target.dispatchEvent(new Event('change')); addNew(r.type, null, r.id); }); }); // one step: Undo takes back the amount and the row it opened
         tr.addEventListener('focusout', () => setTimeout(() => { if (!tr.isConnected || tr.contains(document.activeElement)) return; dropIfBlank(r.id); }, 120)); // batch 8 (B9): left empty, it goes
         rowEls.set(r.id, tr);
         body.append(tr);

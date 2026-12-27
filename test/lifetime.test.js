@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lifetime, earliestFreedom, taxableSocialSecurity, yearTax, fillRoom, needAt, STRATEGIES, FILLS, medicareSurcharge, bracketRoom } from '../js/math/lifetime.js';
+import { lifetime, earliestFreedom, seniorDeduction, taxableSocialSecurity, yearTax, fillRoom, needAt, STRATEGIES, FILLS, medicareSurcharge, bracketRoom } from '../js/math/lifetime.js';
 import { replay, shuffle, safeFreedom, mixOf } from '../js/math/stress.js';
 import { lifeOf, strategiesOf, fillsOf, claimsOf, stressOf, cliffsOf, taxNowOf, taxSheetOf, lifeSettingsOf } from '../js/lifetime/inputs.js';
 import { federalTax } from '../js/math/income.js';
@@ -56,7 +56,7 @@ test('Social Security is taxed by the provisional-income rule', () => {
 test('pretax money is taxed on the way out, and the tax is drawn too', () => {
   const x = { ...plain, start: { taxable: 0, pretax: 1000000, roth: 0 }, spendingAfter: 50000 };
   const y = lifetime(x, ref).years[0];
-  near(y.tax, federalTax({ gross: y.withdraw, filingStatus: 'Single' }, ref).value, 2, 'tax on the whole withdrawal');
+  near(y.tax, federalTax({ gross: y.withdraw, pretax: x.age >= 65 ? ref.tax.seniorExtra.single : 0, filingStatus: 'Single' }, ref).value, 2, 'tax on the whole withdrawal');
   near(y.withdraw - y.tax, 50000, 2, 'what is left after tax is the spending');
   assert.ok(y.tax > 3000 && y.tax < 7000);
   assert.equal(lifetime({ ...x, start: { taxable: 0, pretax: 0, roth: 1000000 } }, ref).years[0].tax, 0, 'Roth money comes out untaxed');
@@ -309,4 +309,21 @@ test('money taken out in a working year is taxed as income on top of that year\'
   // is $83,900 taxable, in the 22% bracket up to $105,700 and 24% past it. D = 30000 + 0.10 D + tax(D).
   let D = 30000; for (let i = 0; i < 60; i++) { const top = 83900 + D, tax = (Math.min(top, 105700) - 83900) * 0.22 + Math.max(0, top - 105700) * 0.24; D = 30000 + 0.10 * D + tax; }
   near(y.withdraw, D, 1, 'what comes out'); near(y.penalty, D * 0.10, 1, 'the 10%'); near(y.tax, D - 30000 - D * 0.10, 1, 'the income tax');
+});
+
+test('from 65: the extra standard deduction, and the added deduction through 2028 that fades with income (2026 numbers)', () => {
+  const d = (o, fs = 'Single') => seniorDeduction(o, fs, ref);
+  assert.equal(d({ over65: 0, income: 50000, year: 2026 }).total, 0);
+  assert.equal(d({ over65: 1, income: 50000, year: 2026 }).total, 2050 + 6000); // Rev. Proc. 2025-32 and the 2025 law
+  assert.equal(d({ over65: 1, income: 100000, year: 2026 }).total, 2050 + 6000 - 0.06 * 25000);
+  assert.equal(d({ over65: 1, income: 175000, year: 2026 }).total, 2050, 'gone at 175,000');
+  assert.equal(d({ over65: 1, income: 50000, year: 2029 }).total, 2050, 'the added one ends after 2028'); assert.equal(d({ over65: 1, income: 50000 }).total, 2050, 'no year, no added one');
+  assert.equal(d({ over65: 2, income: 170000, year: 2026 }, 'Married jointly').total, 2 * 1650 + 2 * (6000 - 0.06 * 20000));
+  assert.equal(d({ over65: 2, income: 50000, year: 2026 }).total, 8050, 'one person files a single return'); assert.equal(d({ over65: 1, income: 50000, year: 2026 }, 'Married separately').total, 1650);
+  // 40,000 from an IRA at 66: 40,000 - 16,100 - 2,050 - 6,000 = 15,850 taxed: 12,400 at 10% and 3,450 at 12%
+  near(yearTax({ ordinary: 40000, ss: 0, over65: 1, year: 2026 }, { filingStatus: 'Single', place: null }, ref), 1240 + 414, 0.01, 'by hand');
+  // the plan counts a year from today for each age, so the added deduction is there for 2026 to 2028 only
+  const x = { ...plain, age: 66, retireAge: 66, start: { taxable: 0, pretax: 1000000, roth: 0 }, spendingAfter: 50000, tax: { ...plain.tax, year: 2026 } }, y = lifetime(x, ref).years;
+  assert.ok(y[2].tax < y[3].tax); near(y[3].tax, y[4].tax, 1, 'level again from 2029');
+  assert.equal(fillRoom('deduction', { filingStatus: 'Single' }, ref, 1) - fillRoom('deduction', { filingStatus: 'Single' }, ref), 2050, 'the fill line holds the lasting part only');
 });

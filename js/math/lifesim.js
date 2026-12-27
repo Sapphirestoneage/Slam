@@ -7,7 +7,8 @@
 // A planner's rule: money that is not certain (an inheritance) is never in the base plan, only in a what-if.
 // A block: { id, kind, year (years from now, 1 or more), once, monthly, months, dir }. Every number is the person's own
 // tap or typed number. A block with no number yet counts nothing and says what it needs: a blank is never a zero.
-import { lcOutcome, lcYears, lcBasis, LC_UNTIL } from './lifechange.js';
+import { lifetime } from './lifetime.js';
+import { lcOutcome, lcYears, lcBasis, lcEases, LC_UNTIL, LC_MARKET } from './lifechange.js';
 export const LS_YEARS = [1, 2, 3, 5, 10, 15, 20];
 export const LS_MAX = 8; // events at once: each one is another run of the plan
 // once: a one-time amount ('cost' goes out, 'in' comes in). monthly: a change a month ('spend' more going out,
@@ -105,18 +106,24 @@ export function lsRun(x, ref, events, { retired = false } = {}) {
     else if (j != null) { const n = groups.length; for (let q = j; q < i; q++) groupOf[q] = n; groups.push({ labels: whole.slice(j, i).map(e => lsKind(e.kind).label), moved: F[i] - F[j] }); }
     j = i;
   }
+  // When the whole years do not move, the dollars still do: what is left at the plan's last year, the stopping age (retired:
+  // today) kept the same, with the events so far less without the last one. Null when the money runs short either way.
+  const endOf = es => { const run = lifetime({ ...x, retireAge: retired ? x.age : base.age, blocks: [...(x.blocks || []), ...es.flatMap(blocksOf)] }, ref); return run.ok ? run.end : null; };
+  const leftOf = n => { const a = endOf(whole.slice(0, n)), b = endOf(whole.slice(0, n + 1)); return a == null || b == null ? null : b - a; };
   const each = list.map(e => {
     const n = whole.indexOf(e), ok = n >= 0, blocks = blocksOf(e);
-    return { id: e.id, kind: e.kind, label: lsKind(e.kind)?.label ?? e.kind, year: e.year ?? null, whole: ok, needs: lsNeeds(e), event: e, blocks, moved: ok ? share[n] : null, group: ok ? groupOf[n] : null,
+    return { id: e.id, kind: e.kind, label: lsKind(e.kind)?.label ?? e.kind, year: e.year ?? null, whole: ok, needs: lsNeeds(e), event: e, blocks, moved: ok ? share[n] : null, group: ok ? groupOf[n] : null, left: ok && share[n] === 0 && base.age != null && blocks.length ? leftOf(n) : null,
       neverWith: ok && F[n + 1] == null && F[n] != null, backWith: ok && F[n + 1] != null && F[n] == null,
       afterWork: ok && !retired && F[n] != null && blocks.length > 0 && blocks.every(b => b.when === 'work' && b.fromAge >= F[n]), noPay: ok && retired && blocks.length === 0 };
   });
   const moved = F[0] == null || F.at(-1) == null ? null : F.at(-1) - F[0];
-  return { retired, base, all, today: x.age, count: whole.length, moved, each, groups, adds: moved != null && share.reduce((t, v) => t + (v ?? 0), 0) + groups.reduce((t, g) => t + g.moved, 0) === moved };
+  return { retired, base, all, today: x.age, eases: lcEases(x), count: whole.length, moved, each, groups, adds: moved != null && share.reduce((t, v) => t + (v ?? 0), 0) + groups.reduce((t, g) => t + g.moved, 0) === moved };
 }
 
+const near = v => Math.round(v / 1000) * 1000;
 // The words. money: a formatter.
-export function lsWords(R, money = v => `$${Math.round(v).toLocaleString('en-US')}`) {
+// top: the FI date at the top of Goals (lcBasis), or null.
+export function lsWords(R, money = v => `$${Math.round(v).toLocaleString('en-US')}`, { top = null } = {}) {
   const it = R.count === 1 ? 'it' : 'them', these = R.count === 1 ? 'this event' : `these ${R.count} events`, last = R.base.last;
   const moves = n => (R.retired ? (n ? `${lcYears(n)} ${n > 0 ? 'longer' : 'shorter'}` : 'No change in whole years') : n ? `${lcYears(n)} ${n > 0 ? 'later' : 'sooner'}` : 'No change in whole years');
   const big = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -128,22 +135,25 @@ export function lsWords(R, money = v => `$${Math.round(v).toLocaleString('en-US'
       if (b == null) return `With ${these}, your money runs short at ${a}. Without ${it}, it lasts to ${last}.`;
       return a === b ? `With ${these}, your money runs short at ${a}, the same year as without ${it}.` : `With ${these}, your money runs short at ${a}, ${lcYears(R.moved)} ${R.moved > 0 ? 'later' : 'sooner'} than without ${it}.`;
     }
-    if (R.base.age == null) return R.all.age == null ? `No stopping age up to ${LC_UNTIL} makes the money last to ${last}, with ${these} or without ${it}.` : `With ${these}, work can become optional. Without ${it}, no stopping age up to ${LC_UNTIL} makes the money last to ${last}.`;
-    if (R.all.age == null) return `With ${these}, no stopping age up to ${LC_UNTIL} makes the money last to ${last}. Without ${it}, work can become optional.`;
-    if (!R.moved) return R.all.age === R.today ? `With ${these}, work can still be optional today.` : `With ${these}, there is no change in whole years in when work can be optional.`;
-    return `With ${these}, work can be optional ${lcYears(R.moved)} ${R.moved > 0 ? 'later' : 'sooner'} than without ${it}.`;
+    if (R.base.age == null) return R.all.age == null ? `No stopping age up to ${LC_UNTIL} makes the money last to ${last}, with ${these} or without ${it}.` : `With ${these}, work can be optional at ${R.all.age} ${LC_MARKET}. Without ${it}, no stopping age up to ${LC_UNTIL} makes the money last to ${last}.`;
+    if (R.all.age == null) return `With ${these}, no stopping age up to ${LC_UNTIL} makes the money last to ${last}. Without ${it}, work can be optional at ${R.base.age} ${LC_MARKET}.`;
+    if (!R.moved) return R.all.age === R.today ? `With ${these}, work can still be optional today.` : `With ${these}, work can still be optional at ${R.all.age} ${LC_MARKET}: no change in whole years.`;
+    return `With ${these}, work can be optional at ${R.all.age} ${LC_MARKET}, ${lcYears(R.moved)} ${R.moved > 0 ? 'later' : 'sooner'} than without ${it}.`;
   };
-  const text = e => (!e.whole ? `Needs ${e.needs.join(', ')}` : e.group != null ? 'Read together with the others below' : e.neverWith ? `With it, no stopping age up to ${LC_UNTIL} works` : e.backWith ? 'With it, work can become optional'
-    : e.noPay ? 'There is no pay to lose, so it changes nothing' : e.afterWork ? 'It starts after work can stop, so it changes nothing' : e.moved == null ? 'Still no stopping age that works' : big(moves(e.moved)));
+  const leftWords = e => (e.left == null || near(e.left) === 0 ? '' : `. About ${money(Math.abs(near(e.left)))} ${e.left > 0 ? 'more' : 'less'} would be left at ${last}`);
+  const text = e => (!e.whole ? `Needs ${e.needs.join(', ')}` : e.group != null ? 'Read together with the others below' : e.neverWith ? `With it, no stopping age up to ${LC_UNTIL} works` : e.backWith ? 'With it, work can be optional again'
+    : e.noPay ? 'There is no pay to lose, so it changes nothing' : e.afterWork ? 'It starts after work can stop, so it changes nothing' : e.moved == null ? 'Still no stopping age that works' : big(moves(e.moved)) + leftWords(e));
   const partsOf = e => { const K = lsKind(e.kind), v = e.event, out = []; if (!e.whole) return out;
     if (K.once && has(v.once)) out.push(`${money(v.once)} ${K.once[0] === 'in' ? 'comes in' : 'goes out'} in year ${v.year}`);
     if (K.monthly && has(v.monthly)) { const months = K.fixed ?? (Array.isArray(K.months) ? v.months : null); out.push(`${money(v.monthly)} a month ${LS_DIR_WORDS[lsDir(v)].toLowerCase()} from year ${v.year}${months ? `, for ${months % 12 ? `${months} months` : months === 12 ? 'a year' : `${months / 12} years`}` : ' on'}`); }
     return out; };
   const ages = o => (R.retired ? (o.short == null ? `it lasts to ${o.last}` : `it runs short at ${o.short}`) : o.age == null ? `no stopping age up to ${LC_UNTIL} works` : `work can stop at ${o.age}`);
   return { lead: lead(), sum: R.count > 1 ? `Each event's line is what it adds on top of the ones before it.${R.adds ? ' Added up, they come to this.' : ''}` : null,
+    // A plan that lasts covers its last year too, so 90 less 74 reads one year short of the 17 that are lost.
+    years: R.retired && R.count && R.moved && (R.base.short == null || R.all.short == null) ? `Money that lasts to ${last} covers the year at ${last} too, and that year is counted here.` : null,
     groups: R.groups.map(g => `${g.labels.join(' and ')} together: ${moves(g.moved).toLowerCase()}. Partway through them no stopping age up to ${LC_UNTIL} works, so they have no share of their own.`),
-    rows: R.each.map(e => ({ ...e, text: text(e), parts: partsOf(e) })), basis: lcBasis(last),
-    math: [`${R.retired ? 'How long your money lasts' : 'The first age at which work can stop and the money lasts'} is worked out one year at a time from today, without the events and with them. In today's dollars.`,
+    rows: R.each.map(e => ({ ...e, text: text(e), parts: partsOf(e) })), basis: lcBasis(last, { retired: R.retired, eases: R.eases, top }),
+    math: [`${R.retired ? 'How long your money lasts' : 'The first age at which work can stop and the money lasts'} is worked out one year at a time from today, ${LC_MARKET}, without the events and with them. In today's dollars.`,
       `Without them: ${ages(R.base)}.${R.count ? ` With them: ${ages(R.all)}.` : ''}`,
       'An event\'s own line is what it adds on top of the events before it, in the order they happen. The same event alone, or in another year, can move the age by a different amount. A change under a whole year shows as no change.',
       'A change a month counts as a year\'s worth in each year, and part of a year as that many months of it. What goes out counts for as long as you picked, after work stops too. A change in pay is take-home money and counts only while you work. While you are off work, saving from your paycheck is counted as going on.',

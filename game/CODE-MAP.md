@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 316. Lines: 145,728. Top-level functions: 3674. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 316. Lines: 145,729. Top-level functions: 3674. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -67,7 +67,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 53 | `core/safetynet.js` | 183 | 8 | 1 | 0 | Safety nets: medical leave, a move, a breakup and a new baby as money flows over months, the run of the cash month by month, the tripwires, Plan B, th... |
 | 54 | `core/estate.js` | 182 | 4 | 1 | 0 | The math and the rules of Estate and marriage (run Finish everything partly built, Part 11): who gets what you leave, the step-up in basis, the 10 yea... |
 | 55 | `core/feel.js` | 197 | 4 | 0 | 0 | Game feel (run Finish everything partly built, Part 20): start at the finish line (work back from what you need to what today has to look like), the r... |
-| 56 | `core/firesheet.js` | 191 | 6 | 1 | 0 | The FIRE sheet: one row for each year from today to the last year of the plan, in today's dollars, the way a FIRE spreadsheet works it out (no income ... |
+| 56 | `core/firesheet.js` | 192 | 6 | 1 | 0 | The FIRE sheet: one row for each year from today to the last year of the plan, in today's dollars, the way a FIRE spreadsheet works it out (no income ... |
 | 57 | `core/recalc.js` | 480 | 18 | 0 | 0 | The math of Recalculating: the route (old date, new date), the triage when the bills are more than the income, the emergency fund refill, the safe-to-... |
 | 58 | `core/statuses.js` | 134 | 7 | 1 | 0 | The FIRE statuses: Coast, Lean, Barista, FI, Chubby and Fat as markers on the one path |
 | 59 | `core/paylayers.js` | 323 | 20 | 4 | 0 | What it is / What it could be: the standard FI number and its age, the same number after the things a player counted, and the year-by-year run of the ... |

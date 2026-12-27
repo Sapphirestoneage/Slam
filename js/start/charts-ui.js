@@ -29,7 +29,7 @@ export function growthChart(g, { onPick = null } = {}) {
     s('line', { x1: L, x2: W - R, y1: Y(g.target), y2: Y(g.target), class: 'st-c-target' }),
     s('text', { x: L + 6, y: Y(g.target) - 6, class: 'st-c-label' }, `Your freedom number: ${money(g.target)}`),
     (g.marks || []).map(([v, label]) => [s('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: 'st-c-grid st-c-mark' }), s('text', { x: W - R - 4, y: Y(v) - 4, class: 'st-c-axis', 'text-anchor': 'end' }, `${label}: ${short(v)}`)]),
-    rows.map((r, i) => (i % every === 0 || i === n ? s('text', { x: X(i), y: H - 8, class: 'st-c-axis', 'text-anchor': i === n ? 'end' : 'middle' }, String(r.year)) : null)),
+    rows.map((r, i) => ((i % every === 0 && (n - i) * 2 > every) || i === n ? s('text', { x: X(i), y: H - 8, class: 'st-c-axis', 'text-anchor': i === n ? 'end' : 'middle' }, String(r.year)) : null)),
     mark);
   const slider = h('input', { type: 'range', min: 0, max: n, step: 1, value: String(n), 'aria-label': 'Pick a year', onInput: e => read(Number(e.target.value)) });
   read(n);
@@ -81,7 +81,7 @@ export function timelineChart(t) {
 }
 
 // ---------- whole life: the three kinds of money, stacked, from today to the plan's last year ----------
-export function lifeChart(run, retireAge) {
+export function lifeChart(run, retireAge, mark0 = 'Work optional') {
   const W = 360, H = 250, L = 44, R = 10, T = 14, B = 28, rows = run.years, n = rows.length - 1;
   const top = Math.max(...rows.map(r => r.total), 1) * 1.06;
   const X = i => L + (W - L - R) * (n ? i / n : 0), Y = v => T + (H - T - B) * (1 - v / top);
@@ -95,8 +95,8 @@ export function lifeChart(run, retireAge) {
   const chart = svg(W, H, `Your money from age ${rows[0].age} to ${rows[n].age}`,
     [0.25, 0.5, 0.75, 1].map(t => top / 1.06 * t).map(t => [s('line', { x1: L, x2: W - R, y1: Y(t), y2: Y(t), class: 'st-c-grid' }), s('text', { x: L - 6, y: Y(t) + 4, class: 'st-c-axis', 'text-anchor': 'end' }, short(t))]),
     s('path', { d: area(r => r.taxable + r.pretax + r.roth), class: 'st-c-roth' }), s('path', { d: area(r => r.taxable + r.pretax), class: 'st-c-pretax' }), s('path', { d: area(r => r.taxable), class: 'st-c-taxable' }),
-    at >= 0 ? [s('line', { x1: X(at), x2: X(at), y1: T, y2: H - B, class: 'st-c-target' }), s('text', { x: X(at) + (at > n * 0.7 ? -6 : 6), y: T + 10, class: 'st-c-label', 'text-anchor': at > n * 0.7 ? 'end' : 'start' }, `Work optional: ${retireAge}`)] : null,
-    rows.map((r, i) => (i % every === 0 || i === n ? s('text', { x: X(i), y: H - 8, class: 'st-c-axis', 'text-anchor': i === n ? 'end' : i ? 'middle' : 'start' }, String(r.age)) : null)),
+    at >= 0 ? [s('line', { x1: X(at), x2: X(at), y1: T, y2: H - B, class: 'st-c-target' }), s('text', { x: X(at) + (at > n * 0.7 ? -6 : 6), y: T + 10, class: 'st-c-label', 'text-anchor': at > n * 0.7 ? 'end' : 'start' }, `${mark0}: ${retireAge}`)] : null,
+    rows.map((r, i) => ((i % every === 0 && (n - i) * 2 > every) || i === n ? s('text', { x: X(i), y: H - 8, class: 'st-c-axis', 'text-anchor': i === n ? 'end' : i ? 'middle' : 'start' }, String(r.age)) : null)),
     mark);
   const slider = h('input', { type: 'range', min: 0, max: n, step: 1, value: String(Math.max(0, at)), 'aria-label': 'Pick an age', onInput: e => read(Number(e.target.value)) });
   read(Math.max(0, at));

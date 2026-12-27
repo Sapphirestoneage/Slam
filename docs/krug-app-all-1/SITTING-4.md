@@ -303,3 +303,91 @@ The 12 categories of QA.md. "pass" means I found nothing where I looked. B = blo
 - The FIRE sheet in Excel or Google Sheets. I read the saved file's numbers but did not change a blue one and watch the rows follow.
 - Lifetime plan (start.html) only at 390, and the think-aloud bar only at 390.
 - I opened the made-up people on start.html by placing their file in the browser, not through "Load a backup".
+
+## Fixes (app)
+
+December 27, 2026. Every blocker and major of the SLAM app (B1 to B3, M1 to M12) is fixed. Each has a test in `app/test/sitting4.test.js`. Majors 13 to 18 are the web app's.
+
+| Finding | Before | After | The rule used |
+|---|---|---|---|
+| B1 A spend from an account with no amount | Checking -$65, "Save $1,185 more", step 4 to step 2 | Checking stays "not known yet", the step does not move, and the log says no balance changed there | A blank is never zero |
+| B2 $20,000 with $2,700 in cash | High-interest debt 2 months later, work optional 4 months later; $17,300 in no date | "To borrow or find: $17,300, 2 years 7 months of what is left over". High-interest debt Mar 2030, was Jan 2028; work optional about age 63, was 62 | Money borrowed or found is paid back before anything else. No interest is counted, and the card says so |
+| B3 Six months off | Tuition stays 2027, the debt date stays Jan 2028, $21,804 not counted | Tuition Jan 2028 (wanted Dec 2027). Cards client: high-interest debt Jan 2031, was Jan 2028. The line says about $21,800 has to be found | One walk through the months (`walk` in `forecast.js`) gives the debt, goal, fund and work optional dates |
+| M1 A short month | "You want to keep $200 ... goes to investing" | The gap first ($1,518). Retired on savings: "Your savings cover $400 a month, as your plan counts on". Nothing to keep is asked | Close the gap before saving |
+| M2 Days money moves | All $4,227 to the emergency fund | $2,000 a month to tuition, $2,227 to the fund, read from the plan | One plan decides, every card reads it |
+| M3 A partner's paycheck | Not there | Both paychecks and both transfers, by share of pay (60% and 40%). Tasks asks for both paydays | Pay yourself first, from each paycheck |
+| M4 No fixed payday | Sent to a calendar with nothing to set | "When an amount lands, move 11% of it", after its tax is set aside. No calendar button | Pay changing income by share |
+| M5 Two dates for the trip | Line Nov 2027, calendar $0 until Jan 2028 | One date: starts Jan 2028, in place Dec 2028, in both | Goals wait for the starter fund and high-interest debt |
+| M6 Goals with blanks | $500 a month for a car, before a card at 25% | "It needs 4 amounts first, and high-interest debt is paid before it", no months shown | High-interest debt before wants |
+| M7 HSA question | "Only high-deductible plans do" | Bronze and catastrophic marketplace plans count from January 1, 2026. The move says putting money in stops with Medicare | IRS, read December 27, 2026: Publication 969 (www.irs.gov/publications/p969) and the newsroom page "Treasury, IRS provide guidance on new tax benefits for health savings account participants under the One, Big, Beautiful Bill" |
+| M8 HSA under "For later" | One line | Each line opens with what it means and its limits | |
+| M9 $200 a month | One date 25 years 6 months, another 4 years | Both dates in each row. A step that now comes only with work optional says so | |
+| M10 Cannot pay | "Does not move a date" | "Cannot be paid for as things are", how much is short, how long cash lasts, no dates. Retired: from savings $600 a month, was $400; 2.8% a year, was 1.8% | The withdrawal rate the plan already uses (4%) |
+| M11 Unknown tax | Counted as zero in "With this" | "Not known yet", a button to answer it, no "with this" and no "Use this" until then | A blank is never zero |
+| M12 Milestone picture, retired | "My money in covers my money out" | "What I take from my savings is small enough to last" | |
+
+Minors fixed: 1, 2 (the math no longer calls food a need), 4, 6, 7, 8, 9, 14 to 22, 35. In 10, a gift for a goal still counts from the first month.
+
+Minors left: 3 (Lean FI has no meaning beside it), 5 ("Log it" with nothing filled in says nothing), 10, 11, 12, 13, 34. Minors 23 to 33 are the web app's.
+
+| Screen | Works | Right | One answer | Looks right | Obvious | Findable | Easy | Plain words | Tells you | Fits everywhere | Fast | Coachable |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Money log | pass | pass | pass | pass | pass | pass | pass | pass | minor: m5 | pass | not timed | pass |
+| Four questions, careful month | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | not timed | pass |
+| The days your money moves | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | not timed | pass |
+| Goals and life, time off | pass | minor: m10 | pass | pass | pass | pass | pass | pass | pass | pass | not timed | pass |
+| What one choice costs | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | not timed | pass |
+| Move to another city | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | not timed | pass |
+| Tasks, HSA move, Share | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | not timed | pass |
+
+Looked at by the person who fixed them, at 390 and 1280. A second tester has not looked yet.
+
+## Fixes (web app)
+
+Dec 27 2026. The older web app only. The tester's own people, before and after. The FI card at the top of Goals is as it
+was (question 803 is still open).
+
+| Item | Before | After |
+|---|---|---|
+| 13. Why the top date differs | "It counts none of them, so the two can differ"; "a year sooner", no age | "Work can be optional at 49 on a steady market, a year sooner than with no Social Security." Under it: this spends your money down to age 90; the date at the top (age 56) wants 25 times a year of spending, enough to last for good |
+| 14. One age, single (35) | top 56, Goals 49, Lifetime plan 53, FIRE sheet 65 | top 56, Goals 49 (steady market), Lifetime plan 53 (market history, 49 beside it), FIRE sheet 53 with a note that gives both |
+| 14. One age, couple (42 and 39) | 60, 53, 56, 65 | 60, 53, 56 (53 beside it), 56 (53 in the note) |
+| 15. Retired (69), what is needed | "You would need about $300,000"; Goals $123,000 | both screens about $122,000 (by hand $122,447). The Lifetime plan says "You have $300,000 invested" as its own fact |
+| 16. FIRE sheet, couple | one benefit, $37,751 a year from 67 | yours $36,928 from 67, and your partner's $23,122 from your age 70, each an input. Rent and a pension come in the same way |
+| 17. Blanks on the Lifetime plan | age 55 with no word on the guess | age 55, "This uses a guess, not your own number: what you have invested (about $16,400)", with a button to put it in. Spending the same way (about $4,200 a month) |
+| 18. Undo after Enter | the empty new row went, $6,500 stayed | one Undo gives back $22,000 and no empty row, after Enter or Tab, from the message or the keys |
+| From 65, no Social Security | runs short at 77 | runs short at 78, as by hand |
+
+**The rules used.** What is needed on the day work stops is the least that lasts to the plan's last year (capital
+needs analysis, spending down). The top date is the 4% rule, 25 times, which can last for good. A benefit that is cut is
+shown at the cut amount on the one-line sheet, the careful way. From 65 the extra standard deduction ($2,050 single,
+$1,650 each on a joint return) counts, and through 2028 the added $6,000 each, less 6% of income over $75,000 ($150,000
+joint). It takes both to reach the tester's 78: the first alone falls $162 short at 77. Both are read from
+`data/reference-2026.json`, and `tools/audit/engine2.py` has the rule written again on its own.
+
+**What item 18 really was.** The box sent the same amount a second time when the list was redrawn. That made an undo step
+with nothing in it, and Undo took that one back. The same amount again is now no change, Enter's amount and new row are
+one step, and a row left empty is no step at all.
+
+**Minors fixed:** 23 (the deduction), 24 (an account with no balance is said beside the age on Goals, the Lifetime plan
+and the FIRE sheet), 25 (nobody retired is pointed at the date at the top), 26 (retired: "lasts to age 90", no stopping
+ages offered), 27 (the year at 90 is said to count), 28 (no "Time off work" for someone retired), 29 ("No change in whole
+years" now has the dollars left at 90 beside it), 33 (owing more than a thing is worth is said that way). Seen on the way
+and fixed: a retired person was given made-up pay of $45,219; the drill for a market fall spoke of a stopping age to
+someone retired; two ages printed on top of each other at the end of the money chart.
+
+**Not fixed:** 30 (the Social Security and pension rows are deep in "More"), 31 ("Add invested", "the big e"), 32 (the
+faint range cut off at 390). For a couple the Lifetime plan says "to 90" while its
+chart runs to 93: the plan goes on until the younger one is 90, and the screen gives no reason. The state's own rules for people over 65 are not applied, and the Lifetime plan does not say
+so on the screen.
+
+**Checks.** `test/oneage.test.js` holds the three screens to one age and one amount. `npm test`: 2,812 tests, 2,786 pass, none fail, 7
+skipped, 19 not built yet. `tools/audit/run.mjs`: the two engines agree on all 1,740,159 numbers in 99,527 cases.
+`csp.cjs web`: 147 pages, nothing refused. Goals, the Lifetime plan and the export panel were walked at 390, 1280 and 1440.
+
+| Screen | Works | Right | One answer | Looks right | Obvious | Findable | Easy | Plain words | Tells you | Fits everywhere | Fast | Coachable |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Plan, Goals | pass | pass | minor: the top date is by another rule (question 803), said on the screen | pass | pass | minor: m30 | pass | minor: m31 | pass | pass | pass | pass |
+| Lifetime plan | pass | pass | pass | pass | pass | pass | pass | pass | minor: state rules from 65 not said | pass | pass | pass |
+| FIRE sheet | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| What you have | pass | pass | pass | minor: m32 | pass | pass | pass | minor: m31 | pass | minor: m32 | pass | pass |

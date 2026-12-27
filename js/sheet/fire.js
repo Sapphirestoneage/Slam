@@ -28,11 +28,12 @@ export function fireModel(input) {
   const kind = fireKindOf(input.method?.id);
   return { year: input.year, age: input.age, stopAge: input.stopAge, lastAge: input.lastAge, income: num(input.income) ?? 0, spending: num(input.spending) ?? 0, spendingAfter: input.spendingAfter,
     invested: input.invested, contributions: (input.contributions || []).map(c => num(c.amount) ?? 0), realReturn: num(input.realReturn) ?? 0, safeRate: num(input.safeRate) ?? 0.04,
-    other: num(input.other) ?? 0, otherAge: num(input.otherAge) ?? input.stopAge, kind: kind ?? 'steady', rate: num(input.rate) ?? 0.04, known: kind !== null };
+    other: num(input.other) ?? 0, otherAge: num(input.otherAge) ?? input.stopAge, more: (input.more || []).filter(o => num(o.amount) !== null && num(o.age) !== null).map(o => ({ label: o.label, amount: o.amount, age: o.age })), kind: kind ?? 'steady', rate: num(input.rate) ?? 0.04, known: kind !== null };
 }
 
 // input: { year, age, stopAge, lastAge, income, incomeLabel, spending, spendingAfter, invested,
 //          contributions: [{ label, amount a year }], realReturn, safeRate, other, otherAge, otherLabel,
+//          more: [{ label, amount a year, age }] (each other income after work stops), stopNote (where the stop age is from),
 //          method: { id, name }, rate, app: { from, note, years: [{ age, withdrawal, balance }] } | null,
 //          carried: [{ label, value, fmt, note }], needs: [words], back: words }
 // Out: { sheet, names: [{ name, ref }], model, rows } (model and rows null when the tab only says what it needs).
@@ -53,7 +54,7 @@ export function fireSheet(input) {
   const inputRow = (key, label, v, fmt, note) => { const r = push([{ v: label, s: 'label' }, { v, s: 'input', fmt }, { v: note ?? null, s: 'note' }]); N[key] = `FIRE_${key}`; rowOf[key] = r; names.push({ name: N[key], ref: abs('B', r) }); return r; };
   inputRow('Year', 'Year the sheet starts', x.year, 'day');
   inputRow('Age', 'Your age now', x.age, 'day');
-  inputRow('StopAge', 'Age you stop work', x.stopAge, 'day', 'The row of this age is marked "Stop work".');
+  inputRow('StopAge', 'Age you stop work', x.stopAge, 'day', `${input.stopNote ? `${input.stopNote} ` : ''}The row of this age is marked "Stop work".`);
   inputRow('LastAge', 'Last age of the plan', x.lastAge, 'day', 'The rows are made to this age when the file is made. To plan further, copy the last row down.');
   inputRow('Income', input.incomeLabel || 'Income a year', x.income, 'money');
   inputRow('Spending', 'Spending a year now', x.spending, 'money');
@@ -64,6 +65,7 @@ export function fireSheet(input) {
   inputRow('SafeRate', 'Rate for the FI number', x.safeRate, 'pct', 'FI number = spending after you stop, divided by this rate. 4% gives 25 times spending.');
   inputRow('Other', input.otherLabel || 'Other income a year after you stop (Social Security, a pension)', x.other, 'money');
   inputRow('OtherAge', 'That income starts at age', x.otherAge, 'day');
+  const moreIncome = x.more.map((o, i) => { inputRow(`Other${i + 2}`, o.label, o.amount, 'money'); inputRow(`Other${i + 2}Age`, `${o.label.replace(/ a year.*$/, '')}: starts at your age`, o.age, 'day'); return key => `IF(${key}>=FIRE_Other${i + 2}Age,FIRE_Other${i + 2},0)`; });
   if (x.kind === 'share' || x.kind === 'floor') inputRow('Rate', 'Share of the balance taken each year', x.rate, 'pct');
   const tr = push([{ v: 'Growth on money added through the year', s: 'label' }, { f: `IF(FIRE_Return=0,1,FIRE_Return/(12*((1+FIRE_Return)^(1/12)-1)))`, s: 'formula', fmt: 'number', cached: through }, { v: 'What goes in arrives a twelfth each month, so it grows for part of the year.', s: 'note' }]);
   names.push({ name: 'FIRE_Through', ref: abs('B', tr) });
@@ -102,7 +104,7 @@ export function fireSheet(input) {
       year: one ? 'FIRE_Year' : `${L.year}${p}+1`,
       age: one ? 'FIRE_Age' : `${L.age}${p}+1`,
       stage: `IF(${age}=FIRE_StopAge,"Stop work",IF(${work},"Working","Living on the plan"))`,
-      income: `IF(${work},FIRE_Income,IF(${age}>=FIRE_OtherAge,FIRE_Other,0))`,
+      income: `IF(${work},FIRE_Income,IF(${age}>=FIRE_OtherAge,FIRE_Other,0)${moreIncome.map(f => `+${f(age)}`).join('')})`,
       spending: `IF(${work},FIRE_Spending,${L.withdrawal}${r}+${inc})`,
       savings: x.contributions.length ? `SUM(${L.in0}${r}:${L[`in${x.contributions.length - 1}`]}${r})` : '0',
       savingsRate: `IF(AND(${work},${inc}>0),${L.savings}${r}/${inc},"")`,

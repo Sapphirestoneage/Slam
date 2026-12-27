@@ -3,7 +3,8 @@
 // metrics) into the engine's input, runs it, and returns what the Whole life screen shows. The choices that are about
 // the future (strategy, claim age, conversions, stock share, health cost, scenario blocks) are passed in as settings;
 // the screen keeps them. Pure: no DOM, no storage.
-import { lifetime, earliestFreedom, STRATEGIES, FILLS, needAt, bracketRoom } from '../math/lifetime.js';
+import { lifetime, earliestFreedom, STRATEGIES, FILLS, needAt, bracketRoom, seniorDeduction, worked } from '../math/lifetime.js';
+import { lcNeeded } from '../math/lifechange.js';
 import { replay, shuffle, safeFreedom } from '../math/stress.js';
 import { householdBenefits } from '../math/socialsecurity.js';
 import { pensionOf, pensionBlocks } from '../math/pension.js';
@@ -26,12 +27,22 @@ const BUCKET = { 'Taxed later': 'pretax', 'Never taxed again': 'roth', 'Reachabl
 const EARNED = new Set(['Job', 'Partner job', 'Side hustle', 'Self-employed', 'Platform']);
 const LAST = 130; // "for life": past any plan's last year
 
+// Is this person done with work? No pay from work on file (a typical amount filled in for a blank is not theirs), and
+// either they said so or they are old enough for Social Security. Then the question is how long the money lasts.
+const retiredFrom = (income, p, age, ref) => !(income || []).some(i => !i.r?.prior && EARNED.has(i.r?.type)) && (p.workSituation === 'Retired' || (age ?? 0) >= ref.socialSecurity.earliestAge);
+// Investment accounts with no balance yet: they are left out, and every screen that shows an age says so.
+const blankNote = held => { const b = held.filter(q => q.value == null); return b.length ? `${b.map(q => q.name).join(', ')}: no balance yet, so ${b.length === 1 ? 'it is' : 'they are'} not counted.` : null; };
+const heldOf = x => (x.accounts || []).filter(q => q.group === 'investment');
+
+// Pay today, before tax: null when none is on file, and for someone who has stopped work (a filled-in amount is not pay).
+const grossNow = (plan, doc, ref) => { const i = plan?.m?.inputs?.income?.[0]; return !i || (i.r?.prior && retiredFrom(plan.m.inputs.income, doc.profile || {}, plan.age, ref)) ? null : i.gross ?? null; };
+
 // THE ENGINE'S INPUT for this household: the one place a file becomes js/math/lifetime.js's x. The Lifetime plan
 // (start.html), the FIRE sheet and Plan, Goals (planInputOf below) all use it. notes: what had to be assumed, in words.
 // What it reads of the answers on Plan, Goals: the Social Security pick (Full scheduled, Reduced %, None), the pension,
 // Life expectancy. Social Security is the statement's number when one is typed, else the estimate from pay.
 export function lifeInputOf(plan, doc, ref, settings = {}, { now = new Date() } = {}) {
-  const s = { ...DEFAULTS, ...settings }, m = plan.m, x = m.inputs, a = doc.assumptions || {}, p = doc.profile || {}, notes = [];
+  const s = { ...DEFAULTS, ...settings }, m = plan.m, x = m.inputs, a = doc.assumptions || {}, p = doc.profile || {}, notes = [], retired = retiredFrom(x.income, p, plan.age, ref);
   const start = { taxable: 0, pretax: 0, roth: 0, rothFree: 0 };
   const counted = x.accounts ? new Set(x.accounts.map(q => q.id)) : null; // the rows the plan counts (a row set aside is not one)
   const accounts = (plan.filled?.records || doc.records || []).filter(r => r.kind === 'account' && r.values?.group === 'investment' && (!counted || counted.has(r.id))
@@ -45,8 +56,9 @@ export function lifeInputOf(plan, doc, ref, settings = {}, { now = new Date() } 
   const full = Math.max(0, ((inv.monthly ?? 0) + later) * 12), own = Math.max(0, full - fromPay);
   const roth = Math.min(own, ref.limits?.ira?.base ?? 0);
   const waitMonths = Math.max(inv.before?.months ?? 0, lastChange);
-  const rows = (x.income || []).map(i => ({ who: i.r && ownerOf(i.r, x.mode) === 'Partner' ? 'Partner' : 'Me', type: i.r?.type, gross: i.gross ?? null, yearly: i.gross ?? (i.takeHome?.value == null ? 0 : i.takeHome.value * 12), earned: !i.r || EARNED.has(i.r.type), forLife: !!i.r && i.r.type === 'Benefits' && !isBenefitRow(i.r) && !i.r.values?.benefitEnd }));
-  const work = { income: (x.income || []).reduce((t, i) => t + (i.gross ?? 0), 0), saving: { pretax: fromPay, roth, taxable: own - roth }, wait: { years: Math.round(waitMonths / 12), pretax: Math.max(0, (inv.before?.monthly ?? 0) * 12) } };
+  // Someone who has stopped work has no pay: the typical pay the self-serve plan fills in for a blank is not theirs.
+  const rows = (x.income || []).filter(i => !(retired && i.r?.prior)).map(i => ({ who: i.r && ownerOf(i.r, x.mode) === 'Partner' ? 'Partner' : 'Me', type: i.r?.type, gross: i.gross ?? null, yearly: i.gross ?? (i.takeHome?.value == null ? 0 : i.takeHome.value * 12), earned: !i.r || EARNED.has(i.r.type), forLife: !!i.r && i.r.type === 'Benefits' && !isBenefitRow(i.r) && !i.r.values?.benefitEnd }));
+  const work = { income: (x.income || []).filter(i => !(retired && i.r?.prior)).reduce((t, i) => t + (i.gross ?? 0), 0), saving: { pretax: fromPay, roth, taxable: own - roth }, wait: { years: Math.round(waitMonths / 12), pretax: Math.max(0, (inv.before?.monthly ?? 0) * 12) } };
   const two = s.partnerGap != null, fromFile = two && !!s.partnerFromFile, partnerAge = two ? plan.age + s.partnerGap : null;
 
   // Social Security, each person's own (a year, today's dollars), by the age work stops. A benefit already on the
@@ -83,7 +95,7 @@ export function lifeInputOf(plan, doc, ref, settings = {}, { now = new Date() } 
   const pension = pensionBlocks(pensionOf(a, a.inflation ?? ref.presets?.inflation?.default ?? 0), { age: plan.age, lastAge, defaultAge: ref.defaults?.retireAge ?? 65 });
   if (pension.length) notes.push('Your pension on Plan, Goals is counted from the age it starts, and taxed.');
   const ph = ref.retirementPhases || {}, part = a.partTimeIncome;
-  return { notes, x: {
+  return { notes, retired, x: {
     partner: two ? { age: partnerAge, ss: { claimAge: nowPartner ? partnerAge : claimPartner, yearly: partnerSs } } : null,
     rmdAge: bornAt(p.birthYear, null, plan.age) >= 1960 * 12 ? 75 : 73,
     age: plan.age, planAge, retireAge: s.retireAge ?? plan.age, realReturn: x.realReturn, start, work,
@@ -94,24 +106,23 @@ export function lifeInputOf(plan, doc, ref, settings = {}, { now = new Date() } 
     partTime: part ? { yearly: part * 12, untilAge: 64 } : null,
     blocks: [...(s.blocks || []).filter(q => q.fromAge != null && ((q.spending ?? 0) || (q.income ?? 0) || (q.once ?? 0))), ...goesOn, ...pension],
     strategy: { id: s.strategy, rate: s.rate },
-    tax: { filingStatus: filing, place: placeOf(p), fill: s.fill, health: (s.health ?? 0) * 12, aca: s.aca !== false },
+    tax: { filingStatus: filing, place: placeOf(p), year: thisYear, fill: s.fill, health: (s.health ?? 0) * 12, aca: s.aca !== false },
   } };
 }
 
 // THE SAME INPUT for the web planner (Plan, Goals), from the household as it stands. Nothing is filled in here: a blank
 // stays a blank, so the result says what it needs instead of taking it as zero. m: metrics(doc, ref).
 // Returns { needs: [names S.needLinks knows], notes, x, retired (no pay from work: the question is how long the money
-// lasts, not when work can stop) }.
+// lasts, not when work can stop), left: the accounts with no balance that are not counted, in words, or null }.
 export function planInputOf(doc, ref, m, { now = new Date() } = {}) {
   const x = m.inputs, p = doc.profile || {}, needs = [], notes = [];
-  const working = (x.income || []).some(i => EARNED.has(i.r?.type)), retired = !working && (p.workSituation === 'Retired' || (x.age ?? 0) >= ref.socialSecurity.earliestAge);
+  const retired = retiredFrom(x.income, p, x.age, ref);
   if (x.age == null) needs.push('age');
   if (!((x.retirementSpending ?? x.spending) > 0)) needs.push('spending');
-  const held = (x.accounts || []).filter(q => q.group === 'investment'), blank = held.filter(q => q.value == null);
+  const held = heldOf(x), blank = held.filter(q => q.value == null);
   if (x.invested == null || (held.length && blank.length === held.length)) needs.push('invested');
   if (!retired && x.takeHome == null) needs.push('take-home');
   if (needs.length) return { needs, notes, x: null, retired };
-  if (blank.length) notes.push(`${blank.map(q => q.name).join(', ')}: no balance yet, so ${blank.length === 1 ? 'it is' : 'they are'} not counted.`);
   const s = lifeSettingsOf(doc);
   if (gatesOf(p, doc.client).couple && s.partnerGap == null && !(p.birthYear > 0 && p.partnerBirthYear > 0)) notes.push('This plans for one person. Add both birth years on About you to plan for both of you.');
   const built = lifeInputOf({ m, age: x.age, filled: doc }, doc, ref, { ...s, retireAge: null }, { now });
@@ -119,7 +130,7 @@ export function planInputOf(doc, ref, m, { now = new Date() } = {}) {
   // spent, so it lasts). Held steady, a cost never helps and money in never hurts, so one change is read against another.
   if (built.x.strategy.id !== 'fixed') { built.x.strategy = { ...built.x.strategy, id: 'fixed' }; notes.push('Spending is held steady here, so changes can be compared. The way of taking money out you picked on your Lifetime plan is not used.'); }
   if (s.blocks?.length) notes.push('The scenarios on your Lifetime plan are counted here too.');
-  return { needs, notes: [...notes, ...built.notes], x: built.x, retired };
+  return { needs, notes: [...notes, ...built.notes], x: built.x, retired, left: blankNote(held) };
 }
 
 // The cautious call, said out loud (Eli, Nov 15 2026): the years the plan left the health insurance credit out, and why.
@@ -136,20 +147,43 @@ export function creditNotes(held = []) {
 // The headline: the earliest age work can stop if markets were smooth, the earliest age history would have carried
 // (the one to plan on), the run at the chosen age (the person's own pick, else the history age), and how much is
 // needed then next to 25 times spending.
-export function lifeOf(plan, doc, ref, hist, settings = {}) {
-  const s = { ...DEFAULTS, ...settings }, built = lifeInputOf(plan, doc, ref, s), x = built.x;
+// Someone retired (retired: true) has one age, today's: the run says how long the money lasts from it. guesses: the
+// typical amounts standing in for answers this person has not given, each { key, label, amount, per }.
+export function lifeOf(plan, doc, ref, hist, settings = {}, { now = new Date() } = {}) {
+  const s = { ...DEFAULTS, ...settings }, built = lifeInputOf(plan, doc, ref, s, { now }), x = built.x, retired = built.retired;
+  const guesses = guessesOf(plan, retired), left = guesses.some(g => g.key === 'invested') ? null : blankNote(heldOf(plan.m.inputs)); // one amount guessed for all of them: that is what is said
   let notes = built.notes;
   if (!(x.spendingAfter > 0)) return { ready: false, notes: ['Needs your spending.'] };
-  const smooth = earliestFreedom(x, ref);
-  const safe = smooth.age == null ? { age: null, replay: null } : safeFreedom(x, ref, hist, { stocks: s.stocks, target: s.target, from: smooth.age });
-  const age = s.retireAge ?? safe.age ?? smooth.age;
-  if (age == null) return { ready: true, x, notes, smooth, safe, age: null, run: null };
+  if ((plan.priors || []).some(q => q.key === 'card')) notes = [...notes, 'No card debt or other debt is counted, because that question has no answer yet.'];
+  if (retired) s.retireAge = null;
+  const { smooth, safe } = freedomOf(x, ref, hist, s, retired);
+  const age = retired ? x.age : s.retireAge ?? safe.age ?? smooth.age;
+  if (age == null) return { ready: true, x, notes, smooth, safe, age: null, run: null, retired, guesses, left };
   const at = { ...x, retireAge: age }, run = lifetime(at, ref);
   const first = needAt(age, at);
   const held = creditNotes(run.creditHeld);
   if (held.length) notes = [...notes, ...held];
-  return { ready: true, x: at, notes, smooth, safe, age, run, need: run.atRetire, rule25: x.spendingAfter * 25, multiple: first > 0 ? run.atRetire / first : null, firstYear: first, ssYearly: x.ss.yearly(age), settings: s };
+  return { ready: true, x: at, notes, smooth, safe, age, run, retired, guesses, left, need: run.atRetire, rule25: x.spendingAfter * 25, multiple: first > 0 ? run.atRetire / first : null, firstYear: first, ssYearly: x.ss.yearly(age), settings: s };
 }
+
+// The two ages of one plan: on a steady market, and the first one market history would have carried. For someone
+// retired only today's age is asked: smooth.age is null when the money runs short, safe.age when history held less
+// often than the target. safe.replay is there either way.
+export function freedomOf(x, ref, hist, s, retired) {
+  if (retired) {
+    const run = lifetime({ ...x, retireAge: x.age }, ref), lasts = worked(run, x), r = replay({ ...x, retireAge: x.age }, ref, hist, { stocks: s.stocks });
+    return { smooth: { age: lasts ? x.age : null, run }, safe: { age: lasts && r.success !== null && r.success >= s.target ? x.age : null, replay: r } };
+  }
+  const smooth = earliestFreedom(x, ref);
+  return { smooth, safe: smooth.age == null || !hist ? { age: null, replay: null } : safeFreedom(x, ref, hist, { stocks: s.stocks, target: s.target, from: smooth.age }) };
+}
+// The typical amounts the self-serve plan filled in for blanks, with the number used. Pay is not one for someone who
+// has stopped work, and a typical card balance of $0 is said in the notes instead.
+const GUESS_PER = { income: 'a year before tax', spending: 'a month', cash: null, invested: null, card: null };
+const guessesOf = (plan, retired) => (plan.priors || []).filter(q => q.likely > 0 && !(retired && q.key === 'income')).map(q => ({ key: q.key, label: { income: 'your pay', spending: 'what you spend', cash: 'cash in the bank', invested: 'what you have invested', card: 'card debt' }[q.key] ?? q.label, amount: q.likely, per: GUESS_PER[q.key] ?? null }));
+// What has to be there on the day work stops (retired: today) for the money to last, on a steady market: the least
+// that works, the same figure Plan, Goals gives (lcNeeded). Null with no age.
+export const leastOf = (life, ref) => (life?.age == null ? null : lcNeeded(life.x, ref, life.age));
 
 // History and chance at the chosen age: { replay, shuffle }.
 export function stressOf(life, ref, hist) {
@@ -162,7 +196,7 @@ export function strategiesOf(life, ref, hist) {
   if (!life?.x) return [];
   return STRATEGIES.map(st => {
     const x = { ...life.x, strategy: { id: st.id, rate: life.settings.rate } };
-    const sm = earliestFreedom(x, ref), safe = sm.age == null ? { age: null } : safeFreedom(x, ref, hist, { stocks: life.settings.stocks, target: life.settings.target, from: sm.age });
+    const { safe } = freedomOf(x, ref, hist, life.settings, life.retired);
     const run = safe.age == null ? null : lifetime({ ...x, retireAge: safe.age }, ref);
     const lasted = safe.replay ? safe.replay.cycles.filter(c => c.ranOutAge === null) : []; // the deepest cut among the histories where the money lasted
     const cut = lasted.length ? Math.min(...lasted.map(c => c.lowest)) : null;
@@ -197,16 +231,17 @@ export function cliffsOf(life) {
   return out.sort((a, b) => a.age - b.age);
 }
 // This year, while working: the federal bracket the next dollar lands in, and how many dollars fit before the next one.
-export function taxNowOf(plan, doc, ref) {
-  const m = plan?.m, gross = m?.inputs?.income?.[0]?.gross ?? null; if (gross == null) return null;
+export function taxNowOf(plan, doc, ref, { now = new Date() } = {}) {
+  const m = plan?.m, gross = grossNow(plan, doc, ref); if (gross == null) return null;
   const fs = doc.taxes?.filingStatus ?? defaultFilingStatus(doc.profile || {}), key = fs === 'Married jointly' ? 'joint' : fs === 'Head of household' ? 'head' : 'single';
-  const taxable = Math.max(0, gross - (m.pretaxSaving ?? 0) * 12 - (ref.tax.standardDeduction[key] ?? 0));
+  const income = Math.max(0, gross - (m.pretaxSaving ?? 0) * 12), older = seniorDeduction({ over65: plan.age >= 65 ? 1 : 0, income, year: now.getFullYear() }, fs, ref).total;
+  const taxable = Math.max(0, income - (ref.tax.standardDeduction[key] ?? 0) - older);
   return { taxable, filingStatus: fs, ...bracketRoom(taxable, fs, ref) };
 }
 // Social Security: the same plan claiming at 62, 67 and 70, each with the share of today's pay it replaces (Part 14,
 // raSsReplace, the same function as Ratios).
 export function claimsOf(plan, doc, ref, hist, settings = {}) {
-  const gross = plan?.m?.inputs?.income?.[0]?.gross ?? null;
+  const gross = grossNow(plan, doc, ref);
   return [62, 67, 70].map(claimAge => { const l = lifeOf(plan, doc, ref, hist, { ...settings, claimAge, retireAge: null }); return { claimAge, yearly: l.ssYearly ?? 0, replace: raSsReplace({ ssYear: l.ssYearly ?? null, grossYear: gross, claimAge, levels: ['Guess'] }), age: l.age, need: l.need ?? null }; });
 }
 

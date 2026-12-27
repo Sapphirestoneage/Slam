@@ -2,7 +2,8 @@
 // Plan, Goals on the lifetime engine: what the Social Security answer changes (spec F222), what a pension changes
 // (F209) and the life simulator (F233, F210). The input is planInputOf (the one the Lifetime plan is built from); the
 // comparing is js/math/lifechange.js and js/math/lifesim.js. Each returns { needs } when the file is missing a number
-// (never a zero in its place), else its result with ready: true and notes. Pure: no DOM, no storage.
+// (never a zero in its place), else its result with ready: true and notes, and left: the accounts with no
+// balance that are not counted, to be said beside the age. Pure: no DOM, no storage.
 import { planInputOf } from './inputs.js';
 import { lcSocialSecurity, lcPension, LC_SS } from '../math/lifechange.js';
 import { lsRun } from '../math/lifesim.js';
@@ -15,7 +16,7 @@ const pickOf = doc => LC_SS.find(([c]) => c === doc.assumptions?.socialSecurity)
 export function socialSecurityChange(doc, ref, m, { now = new Date() } = {}) {
   const at = choice => planInputOf(withAnswers(doc, { socialSecurity: choice }), ref, m, { now }), first = at('Full scheduled');
   if (first.needs.length) return { ready: false, needs: first.needs };
-  return { ready: true, needs: [], notes: first.notes, ...lcSocialSecurity({ full: first.x, cut: at('Reduced %').x, none: at('None').x }, ref, { picked: pickOf(doc) ?? 'Full scheduled', retired: first.retired }) };
+  return { ready: true, needs: [], notes: first.notes, left: first.left, ...lcSocialSecurity({ full: first.x, cut: at('Reduced %').x, none: at('None').x }, ref, { picked: pickOf(doc) ?? 'Full scheduled', retired: first.retired }) };
 }
 // The pension left out and in, on the person's own Social Security answer. null: no pension typed.
 export function pensionChange(doc, ref, m, { now = new Date() } = {}) {
@@ -23,11 +24,11 @@ export function pensionChange(doc, ref, m, { now = new Date() } = {}) {
   const on = planInputOf(doc, ref, m, { now });
   if (on.needs.length) return { ready: false, needs: on.needs };
   const off = planInputOf(withAnswers(doc, { pensionMonthly: null }), ref, m, { now });
-  return { ready: true, needs: [], notes: on.notes, ...lcPension(off.x, on.x, ref, { retired: on.retired }) };
+  return { ready: true, needs: [], notes: on.notes, left: on.left, ...lcPension(off.x, on.x, ref, { retired: on.retired }) };
 }
 // The life events the person is trying (settings.lifeSim), on the plan as it is.
 export function lifeSimChange(doc, ref, m, events, { now = new Date() } = {}) {
   const at = planInputOf(doc, ref, m, { now });
   if (at.needs.length) return { ready: false, needs: at.needs };
-  return { ready: true, needs: [], notes: at.notes, ...lsRun(at.x, ref, events, { retired: at.retired }) };
+  return { ready: true, needs: [], notes: at.notes, left: at.left, ...lsRun(at.x, ref, events, { retired: at.retired }) };
 }
