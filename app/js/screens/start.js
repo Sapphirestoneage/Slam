@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The front door: one question, one button.
-import { h, btn, mount } from '../ui.js?v=9178780e';
-import * as store from '../store.js?v=9178780e';
+import { h, btn, mount } from '../ui.js?v=96121fa7';
+import * as store from '../store.js?v=96121fa7';
 
 export function start(root, go, first) {
   mount(

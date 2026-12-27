@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals with a cost and a date, each as a monthly amount: what others cover and cash above the cushion come off first,
 // and a goal waits until the heavy debt is gone. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=9178780e';
-import { ladder } from './flow.js?v=9178780e';
-import { debtPlan } from './moves.js?v=9178780e';
-import { monthYear, addMonths, money } from './fmt.js?v=9178780e';
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=96121fa7';
+import { ladder } from './flow.js?v=96121fa7';
+import { debtPlan } from './moves.js?v=96121fa7';
+import { monthYear, addMonths, money } from './fmt.js?v=96121fa7';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.

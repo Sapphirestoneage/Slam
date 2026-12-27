@@ -2,7 +2,8 @@
 // The card vault's own checks: who a card could fit, and what holds it back.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardFit } from '../js/math/cardfit.js';
+import { readFileSync } from 'node:fs';
+import { cardFit, bestCards } from '../js/math/cardfit.js';
 import { CLIENTS } from './clients.js';
 
 const lib = { units: { cash: { v: 0.01, cash: true } }, scoreBands: { excellent: 740, good: 670 } },
@@ -36,4 +37,47 @@ test('money sent to a parent is not card spending', () => {
   assert.ok(p.a.support_amt > 0);
   const note = cardFit(p, card, lib).checks.find(k => /spending more/.test(k.label)).note;
   assert.ok(note.includes(`$${everyday.toLocaleString('en-US')}.`), note);
+});
+
+test('the best card for each kind of spending: yours, with no fee, and a fee that pays for itself (ML.4)', () => {
+  // A small library made for the hand count. Points at half a cent; a miles card is never named.
+  const offer = (n, fee, unit, base, rates = [], more = {}) => ({
+      bank: 'Bank',
+      n,
+      fee,
+      unit,
+      earn: { base, rates, picks: [], ...more },
+    }),
+    small = {
+      units: { cash: { v: 1, cash: true }, pts: { v: 0.005, cash: true }, miles: { v: 0.02, cash: false } },
+      offers: [
+        offer('Two', 0, 'cash', 2),
+        offer('Food', 0, 'cash', 1, [{ cat: 'groceries', x: 3, cap: 6000, per: 'year', then: 1 }]),
+        offer('Food Plus', 95, 'cash', 1, [{ cat: 'groceries', x: 6, cap: 6000, per: 'year', then: 1 }]),
+        offer('Points', 0, 'pts', 1, [{ cat: 'dining', x: 5 }]),
+        offer('Miles', 0, 'miles', 9),
+        offer('Picker', 0, 'cash', 1, [], { picks: [{ x: 5, count: 1, from: ['dining'] }], words: '5% in one kind' }),
+      ],
+    },
+    p = { a: {}, st: {}, debts: [{ id: 'c', kind: 'card', bal: 0, inst: 'Bank', name: 'Food' }] },
+    b = bestCards(p, small),
+    at = l => b.rows.find(r => r.label === l);
+  // Groceries: 3% up to 6,000 / 12 = $500 a month. The $95 card adds $3 on $100: 95 / 3 x 100 / 12 = $263.89 a month.
+  assert.equal(at('Groceries').own, 'Bank Food: $3 back on $100, up to $500 a month');
+  assert.match(
+    at('Groceries').paid,
+    /^Bank Food Plus: \$6 back.*\$95 yearly fee pays for itself from \$264 a month here\.$/
+  );
+  // Eating out: 5 points at half a cent is $2.50, more than the 2% card.
+  assert.equal(at('Eating out').free, 'Bank Points: $2.50 back on $100');
+  assert.equal(at('Everything else').free, 'Bank Two: $2 back on $100');
+  assert.equal(at('Everything else').paid, null);
+  assert.match(b.pick, /Bank Picker, no yearly fee\. 5% in one kind\./);
+  // High-interest debt first, and a card with no amount yet is not zero.
+  assert.equal(bestCards({ ...p, debts: [{ id: 'c', kind: 'card', bal: 900, rate: 0.24 }] }, small).state, 'debt');
+  assert.equal(bestCards({ ...p, debts: [{ id: 'c', kind: 'card' }] }, small).state, 'blank');
+  // The real library: every kind has an answer with no broken number.
+  const w = {};
+  new Function('window', readFileSync(new URL('../../game/data/cards2026.js', import.meta.url), 'utf8'))(w);
+  assert.doesNotMatch(JSON.stringify(bestCards(p, w.CARDS2026).rows), /NaN|undefined|\?\?/);
 });

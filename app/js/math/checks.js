@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The moves that come from the three quick checks at the start (health coverage, a debt that is past due, how long the
 // bills are covered). "I don't know" is an answer here: it becomes one small thing to find out, never a dead end.
-import { addDays } from './fmt.js?v=9178780e';
+import { addDays } from './fmt.js?v=96121fa7';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */

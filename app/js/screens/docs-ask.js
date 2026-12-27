@@ -3,12 +3,12 @@
 // the kinds), which card, loan or account a statement belongs to (asked before a number is written), and which of
 // two sources is right when they disagree: one question for a whole paper that came in twice, or one for each
 // value. This file only asks and shows; the answers are written by math/docfields.js.
-import { h, btn, chip } from '../ui.js?v=9178780e';
-import * as store from '../store.js?v=9178780e';
-import { terms } from '../terms.js?v=9178780e';
-import { SOURCE, KIND_NAME } from '../math/docread.js?v=9178780e';
-import { confirm } from '../math/docfields.js?v=9178780e';
-import { show } from '../math/doccheck.js?v=9178780e';
+import { h, btn, chip } from '../ui.js?v=96121fa7';
+import * as store from '../store.js?v=96121fa7';
+import { terms } from '../terms.js?v=96121fa7';
+import { SOURCE, KIND_NAME } from '../math/docread.js?v=96121fa7';
+import { confirm } from '../math/docfields.js?v=96121fa7';
+import { show } from '../math/doccheck.js?v=96121fa7';
 
 const paper = k => KIND_NAME[k].replace(/^an? /, '');
 
