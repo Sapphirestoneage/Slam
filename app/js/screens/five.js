@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The five numbers beside the questions (math/five.js). On a wide screen they stand to the right and fill in with
 // each answer, so a coach on a call sees them move. On a phone they are one slim line under the question.
-import { h, btn, isWide, math } from '../ui.js?v=5b3d6728';
-import { five } from '../math/five.js?v=5b3d6728';
-import { openSim } from '../math/scen.js?v=5b3d6728';
-import { statesOf } from './states.js?v=5b3d6728';
+import { h, btn, isWide, math } from '../ui.js?v=49b50cd9';
+import { five } from '../math/five.js?v=49b50cd9';
+import { openSim } from '../math/scen.js?v=49b50cd9';
+import { statesOf } from './states.js?v=49b50cd9';
 
 // The retirement number, once someone asked to see it in a month that comes up short. It rests again on the next visit.
 let shown = false,

@@ -2,15 +2,15 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=5b3d6728';
-import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=5b3d6728';
-import { money, pct, num } from './fmt.js?v=5b3d6728';
-import { moveOut } from './edges.js?v=5b3d6728';
-import { fiSay, healthPile } from './after.js?v=5b3d6728';
-import { afterGoals, goalPile } from './goalplans.js?v=5b3d6728';
+import { RETIRE_SPEND, RULES } from './rules.js?v=49b50cd9';
+import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=49b50cd9';
+import { money, pct, num } from './fmt.js?v=49b50cd9';
+import { moveOut } from './edges.js?v=49b50cd9';
+import { fiSay, healthPile } from './after.js?v=49b50cd9';
+import { afterGoals, goalPile } from './goalplans.js?v=49b50cd9';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=5b3d6728';
-import { gapFirst } from './waits.js?v=5b3d6728';
+import { forecast } from './forecast.js?v=49b50cd9';
+import { gapFirst } from './waits.js?v=49b50cd9';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
