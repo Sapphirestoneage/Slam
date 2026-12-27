@@ -2,9 +2,10 @@
 // Two small things a day (backlog BL.13), and the year in review (Wrapped). Pure. Nothing new is stored: the days
 // the person came by are read from what the plan already dates (answers, skills, moves, the money log, check-ins).
 // The count is a fact with no pressure in it: a day missed is never named, and nothing is ever lost.
-import { askNext } from './coach.js?v=4bfd563f';
-import { progress } from './progress.js?v=4bfd563f';
-import { money, monthYear, localDay } from './fmt.js?v=4bfd563f';
+import { askNext } from './coach.js?v=65040bb3';
+import { quickOnes } from './todo.js?v=65040bb3';
+import { progress } from './progress.js?v=65040bb3';
+import { money, monthYear, localDay } from './fmt.js?v=65040bb3';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const DAILY = 2; // how many a day
@@ -113,5 +114,22 @@ export function wrapped(p, now = new Date()) {
     best: best ? `${month(best.ym)}, ${signed(best.moved)}` : 'no month moved yet',
     nwFrom: money(a.nw),
     nwTo: money(z.nw),
+  };
+}
+
+// A short timed session to do money tasks (body doubling): as many small things as fit in the minutes. First the quick
+// moves of the plan, then the questions that sharpen it most. Two minutes each is SLAM's own guess.
+export const SESSION = [10, 15, 25];
+const EACH = 2;
+/** @param {Plan} p */
+export function timed(p, data, now = new Date(), minutes = SESSION[1]) {
+  const fits = Math.floor(minutes / EACH),
+    moves = quickOnes(p, now).map(m => ({ label: m.title, why: 'On your list of things to do', to: 'tasks' })),
+    asks = askNext(p, data, now, fits).map(x => ({ ...x, to: x.to.replace(/from=\w+/, 'from=daily') }));
+  return {
+    minutes,
+    list: [...moves, ...asks].slice(0, fits),
+    ends: new Date(now.getTime() + minutes * 60000),
+    how: `${minutes} minutes at about ${EACH} minutes each is room for ${fits}. ${EACH} minutes is SLAM\u2019s own guess.`,
   };
 }

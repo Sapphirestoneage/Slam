@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=4bfd563f';
-import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=4bfd563f';
-import { ladder } from './flow.js?v=4bfd563f';
-import { money, num, monthYear, localDay } from './fmt.js?v=4bfd563f';
+import { candidates, setAside, payday } from './moves.js?v=65040bb3';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=65040bb3';
+import { ladder } from './flow.js?v=65040bb3';
+import { money, num, monthYear, localDay } from './fmt.js?v=65040bb3';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -91,6 +91,9 @@ const openMoves = (p, now) => {
     .map(m => sized(m, now));
   return { open, big: open.find(m => !m.quick && !m.waits) };
 };
+// Every open thing that takes about two minutes: what a short timed session starts with (daily.js).
+/** @param {Plan} p */
+export const quickOnes = (p, now = new Date()) => openMoves(p, now).open.filter(m => m.size === 'm2');
 /** @param {Plan} p */
 export function laterList(p, now = new Date()) {
   const shown = thingsToDo(p, now).map(m => m.id);

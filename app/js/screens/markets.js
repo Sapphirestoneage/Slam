@@ -3,10 +3,10 @@
 // take money out, Roth conversions, required withdrawals, and the one change that gets the plan to 90 of 100.
 // Every number comes from math/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=4bfd563f';
-import * as store from '../store.js?v=4bfd563f';
-import { terms } from '../terms.js?v=4bfd563f';
-import { lineChart } from '../chart.js?v=4bfd563f';
+import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=65040bb3';
+import * as store from '../store.js?v=65040bb3';
+import { terms } from '../terms.js?v=65040bb3';
+import { lineChart } from '../chart.js?v=65040bb3';
 import {
   factsOf,
   runPlan,
@@ -16,10 +16,10 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../math/retireplan.js?v=4bfd563f';
-import { stopAges } from '../math/fi.js?v=4bfd563f';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=4bfd563f';
-import { money, short } from '../math/fmt.js?v=4bfd563f';
+} from '../math/retireplan.js?v=65040bb3';
+import { stopAges } from '../math/fi.js?v=65040bb3';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=65040bb3';
+import { money, short } from '../math/fmt.js?v=65040bb3';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.

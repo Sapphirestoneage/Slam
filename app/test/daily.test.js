@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { days, run, two, wrapped, DAILY } from '../js/math/daily.js';
+import { days, run, two, timed, wrapped, DAILY } from '../js/math/daily.js';
 import { deck } from '../js/math/decks.js';
 import { CLIENTS } from './clients.js';
 
@@ -179,4 +179,17 @@ test('N10: on January 3 the year has nothing yet, so the last twelve months are 
   const Y = wrapped(p, new Date(2027, 1, 20, 12));
   assert.equal(Y.span, 'in 2027');
   assert.equal(Y.best, 'Feb 2027, down $1,000', 'minor 17: the month that moved most, up or down');
+});
+
+test('a timed session: as many two-minute things as fit, and when it ends', () => {
+  // 10 minutes at 2 each is 5, 25 is 12. A new plan has questions to fill both.
+  const p = base(),
+    t = timed(p, data, NOW, 10);
+  assert.equal(t.list.length, 5);
+  assert.equal(t.ends.getTime() - NOW.getTime(), 600000);
+  assert.equal(timed(p, data, NOW, 25).list.length, 12);
+  assert.ok(t.list.filter(x => x.to.startsWith('q/')).every(x => x.to.endsWith('from=daily')));
+  for (const c of CLIENTS)
+    for (const x of timed(c.plan, data, NOW, 15).list)
+      assert.ok(x.label && x.to && !/undefined|NaN/.test(x.label), c.id);
 });

@@ -2,18 +2,18 @@
 // Once work stops, as the one-page plan says it: seven slim lines, each a value and its math in words. Every number
 // is read from the math the rest of the app uses (retire.js, later.js, after.js, social.js, tax.js, taxview.js); what
 // is new here is only the amount needed after tax, the conversion ladder and the guardrails in dollars. Pure.
-import { RULES, SIM } from './rules.js?v=4bfd563f';
-import { PAY } from './payref.js?v=4bfd563f';
-import { val, couple, takeHome } from './picture.js?v=4bfd563f';
-import { retirement, basics } from './retire.js?v=4bfd563f';
-import { isRetired } from './income.js?v=4bfd563f';
-import { taxes, taxOn, taxFacts } from './tax.js?v=4bfd563f';
-import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=4bfd563f';
-import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=4bfd563f';
-import { socialSecurity } from './social.js?v=4bfd563f';
-import { premiumCredit } from './taxview.js?v=4bfd563f';
-import { needsOf } from './fi.js?v=4bfd563f';
-import { money, pct, num } from './fmt.js?v=4bfd563f';
+import { RULES, SIM } from './rules.js?v=65040bb3';
+import { PAY } from './payref.js?v=65040bb3';
+import { val, couple, takeHome } from './picture.js?v=65040bb3';
+import { retirement, basics } from './retire.js?v=65040bb3';
+import { isRetired } from './income.js?v=65040bb3';
+import { taxes, taxOn, taxFacts } from './tax.js?v=65040bb3';
+import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=65040bb3';
+import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=65040bb3';
+import { socialSecurity } from './social.js?v=65040bb3';
+import { premiumCredit } from './taxview.js?v=65040bb3';
+import { needsOf } from './fi.js?v=65040bb3';
+import { money, pct, num } from './fmt.js?v=65040bb3';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age retirement accounts open with no extra tax, and the years a converted amount waits (RULES, IRS Pub. 590-B).
