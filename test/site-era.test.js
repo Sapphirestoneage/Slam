@@ -46,7 +46,11 @@ test('the result words and the tool each first move opens', () => {
 });
 
 test('range answers never share an edge and cover every amount', () => {
-  const ctx = vm.createContext({}); vm.runInContext(`${read('game/era/gamecopy.js')}\nglobalThis.OUT = { CB_RNG, cbRng, CB_QS };`, ctx);
+  // gamecopy.js says one sentence that engine-kinds.js keeps (what you spend counts what you pay on debts). The page
+  // loads that file first; here its one line is enough.
+  const page = read(E.page), kinds = read('game/core/engine-kinds.js').match(/^const DEBT_IN_SPEND = .*;$/m)[0];
+  assert.ok(page.indexOf('src="game/core/engine-kinds.js"') > 0 && page.indexOf('src="game/core/engine-kinds.js"') < page.indexOf('src="game/era/gamecopy.js"'), 'the page loads engine-kinds.js before gamecopy.js');
+  const ctx = vm.createContext({}); vm.runInContext(`${kinds}\n${read('game/era/gamecopy.js')}\nglobalThis.OUT = { CB_RNG, cbRng, CB_QS };`, ctx);
   const { CB_RNG, cbRng, CB_QS } = ctx.OUT;
   for (const q of ['spend', 'inv', 'save']) {
     const labels = [...CB_RNG[q]].map((_, i) => rangeLabel(q, i, cbRng(q, i), CB_QS.find(x => x.id === q).zero, money)), seen = new Set();
