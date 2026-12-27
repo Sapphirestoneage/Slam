@@ -3,9 +3,9 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=c5086fc5';
-import { REF } from './ref.js?v=c5086fc5';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=c5086fc5';
+import { RULES } from './rules.js?v=6d815aeb';
+import { REF } from './ref.js?v=6d815aeb';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=6d815aeb';
 import {
   rateOf,
   isHeavy,
@@ -16,26 +16,27 @@ import {
   couple,
   SPEND_KEYS,
   blankDebts,
-} from './picture.js?v=c5086fc5';
-import { drawOf } from './retire.js?v=c5086fc5';
-import { practice, meter } from './spendlearn.js?v=c5086fc5';
-import { taxes } from './tax.js?v=c5086fc5';
-import { kinds } from './later.js?v=c5086fc5';
-import { joy, trueWage } from './joy.js?v=c5086fc5';
-import { ratios } from './ratios.js?v=c5086fc5';
-import { investments } from './keep.js?v=c5086fc5';
-import { MONEY } from './sims-money.js?v=c5086fc5';
-import { money, pct, num } from './fmt.js?v=c5086fc5';
-import { pathView } from './today.js?v=c5086fc5';
-import { currentStep } from './path.js?v=c5086fc5';
-import { BUDGET } from './budget.js?v=c5086fc5';
-import { CHOICES } from './scen.js?v=c5086fc5';
-import { HABITS } from './habits.js?v=c5086fc5';
-import { wrapped } from './daily.js?v=c5086fc5';
-import { twoLines, HEALTH_NUMS } from './after.js?v=c5086fc5';
-import { thisMonth } from './forecast.js?v=c5086fc5';
-import { incomeCovers } from './flow.js?v=c5086fc5';
-import { retireBlank } from './waits.js?v=c5086fc5';
+} from './picture.js?v=6d815aeb';
+import { drawOf } from './retire.js?v=6d815aeb';
+import { practice, meter } from './spendlearn.js?v=6d815aeb';
+import { taxes } from './tax.js?v=6d815aeb';
+import { kinds } from './later.js?v=6d815aeb';
+import { joy, trueWage } from './joy.js?v=6d815aeb';
+import { ratios } from './ratios.js?v=6d815aeb';
+import { investments } from './keep.js?v=6d815aeb';
+import { MONEY } from './sims-money.js?v=6d815aeb';
+import { money, pct, num } from './fmt.js?v=6d815aeb';
+import { pathView } from './today.js?v=6d815aeb';
+import { currentStep } from './path.js?v=6d815aeb';
+import { BUDGET } from './budget.js?v=6d815aeb';
+import { CHOICES } from './scen.js?v=6d815aeb';
+import { HABITS } from './habits.js?v=6d815aeb';
+import { wrapped } from './daily.js?v=6d815aeb';
+import { twoLines, HEALTH_NUMS } from './after.js?v=6d815aeb';
+import { thisMonth } from './forecast.js?v=6d815aeb';
+import { incomeCovers } from './flow.js?v=6d815aeb';
+import { retireBlank } from './waits.js?v=6d815aeb';
+import { isRetired } from './income.js?v=6d815aeb';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -96,7 +97,13 @@ export const CALCS = {
     if (cover) return { state: 'covered', say: cover.say, draw };
     if (!k) return { state: 'none' };
     const rows = k.map(x => [x.name, x.show + (x.to ? '' : `, ${x.undated ?? `about age ${x.age}`}`)]);
-    return { state: 'ok', rows, low: k.find(x => !x.to).show, high: k.at(-1).show, draw };
+    return {
+      state: 'ok',
+      rows,
+      low: k.find(x => !x.to).show.replace(/^nothing, (.*)$/, 'nothing ($1)'),
+      high: k.at(-1).show,
+      draw,
+    };
   },
   // Two plans from the same numbers: the one that costs the least, and the one that keeps what brings joy.
   twoPlans(p, now) {
@@ -154,7 +161,8 @@ export const CALCS = {
       state: a === b ? 'same' : 'apart',
       gap: Math.abs(a - b),
       rows: [
-        mine('Work becomes optional (your plan)', stop),
+        // The age picked, which is not the age the plan gets there. Already stopped: no such row.
+        ...(isRetired(p) ? [] : [mine('The age you picked to stop work', stop)]),
         mine('You can first claim Social Security', 62),
         theirs('Your partner can first claim', 62),
         mine('Your Medicare starts', 65),

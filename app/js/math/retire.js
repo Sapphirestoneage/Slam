@@ -2,15 +2,15 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=c5086fc5';
-import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=c5086fc5';
-import { money, pct, num } from './fmt.js?v=c5086fc5';
-import { moveOut } from './edges.js?v=c5086fc5';
-import { fiSay, healthPile } from './after.js?v=c5086fc5';
-import { afterGoals, goalPile } from './goalplans.js?v=c5086fc5';
+import { RETIRE_SPEND, RULES } from './rules.js?v=6d815aeb';
+import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=6d815aeb';
+import { money, pct, num, listed } from './fmt.js?v=6d815aeb';
+import { moveOut } from './edges.js?v=6d815aeb';
+import { fiSay, healthPile } from './after.js?v=6d815aeb';
+import { afterGoals, goalPile } from './goalplans.js?v=6d815aeb';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=c5086fc5';
-import { gapFirst } from './waits.js?v=c5086fc5';
+import { forecast } from './forecast.js?v=6d815aeb';
+import { gapFirst } from './waits.js?v=6d815aeb';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -145,7 +145,7 @@ export function retirement(p, now = new Date()) {
       (fc.more ? `, with ${money(fc.more)} more for the life changes you saved that last,` : '') +
       ` for everyday life, plus ${money(hp.health)} for health and insurance` +
       `${hp.income > 0 ? `, less ${money(hp.income)} covered by ${hp.incomeName}` : ''}` +
-      (fc.goals ? `, plus ${money(fc.goals)} for ${later.map(x => x.name).join(' and ')} after work stops` : '') +
+      (fc.goals ? `, plus ${money(fc.goals)} for ${listed(later.map(x => x.name))} after work stops` : '') +
       ' = ' +
       `${money(fi)}. ${hp.how}`,
     `At today's pace alone (starting at ${money(invested)}, adding ${money(monthly)} a month, your part plus any ` +

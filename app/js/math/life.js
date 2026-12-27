@@ -2,19 +2,19 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, cap, addMonths, monthYear, months as span } from './fmt.js?v=c5086fc5';
-import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=c5086fc5';
-import { goalPlans, wantMonths } from './goalplans.js?v=c5086fc5';
-import { forecast, worthAt } from './forecast.js?v=c5086fc5';
-import { isRetired } from './income.js?v=c5086fc5';
-import { debtPlan } from './moves.js?v=c5086fc5';
-import { pathView } from './today.js?v=c5086fc5';
-import { breakMonth } from './sims.js?v=c5086fc5';
-import { eventCost } from './map.js?v=c5086fc5';
-import { moveTax } from './homes.js?v=c5086fc5';
-import { guesses } from './sharpen.js?v=c5086fc5';
-import { noDate, DATE_READS } from './waits.js?v=c5086fc5';
-import { drawTax } from './debt.js?v=c5086fc5';
+import { money, cap, addMonths, monthYear, months as span } from './fmt.js?v=6d815aeb';
+import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=6d815aeb';
+import { goalPlans, wantMonths } from './goalplans.js?v=6d815aeb';
+import { forecast, worthAt } from './forecast.js?v=6d815aeb';
+import { isRetired } from './income.js?v=6d815aeb';
+import { debtPlan } from './moves.js?v=6d815aeb';
+import { pathView } from './today.js?v=6d815aeb';
+import { breakMonth } from './sims.js?v=6d815aeb';
+import { eventCost } from './map.js?v=6d815aeb';
+import { moveTax } from './homes.js?v=6d815aeb';
+import { guesses } from './sharpen.js?v=6d815aeb';
+import { noDate, DATE_READS } from './waits.js?v=6d815aeb';
+import { drawTax } from './debt.js?v=6d815aeb';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Steps'];

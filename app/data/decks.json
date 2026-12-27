@@ -2088,6 +2088,7 @@
           "lines": {
             "none": "This needs your age, your pay, your spending, your cash and an amount on every debt.",
             "short": "Nothing is left over right now, so there is nothing to split yet. Closing that gap comes first.",
+            "retired": "You have stopped work, so there is no later date to trade for. Safe to spend, on Today, says what a month can hold.",
             "away": "{said}, so there is nothing to split until then.",
             "wait": "What is left over has a job first: your starter emergency fund, then high-interest debt. The slider opens once both are done.",
             "start": "{left} is left over each month. All of it goes to later now: work optional at {base}. Move the slider to see both lives.",

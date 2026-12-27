@@ -2,17 +2,18 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=c5086fc5';
-import { returnOf, drawOf } from './retire.js?v=c5086fc5';
-import { RULES } from './rules.js?v=c5086fc5';
-import { EFFECTS, once } from './sims.js?v=c5086fc5';
-import { monthOf, forecast, timeOff } from './forecast.js?v=c5086fc5';
-import { milestones } from './life.js?v=c5086fc5';
-import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=c5086fc5';
-import { trueWage } from './joy.js?v=c5086fc5';
-import { GROUPS } from './actual.js?v=c5086fc5';
-import { ladder, retiredDraw } from './flow.js?v=c5086fc5';
-import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=c5086fc5';
+import { whatIf, outlook } from './outlook.js?v=6d815aeb';
+import { returnOf, drawOf } from './retire.js?v=6d815aeb';
+import { RULES } from './rules.js?v=6d815aeb';
+import { EFFECTS, once } from './sims.js?v=6d815aeb';
+import { monthOf, forecast, timeOff } from './forecast.js?v=6d815aeb';
+import { milestones } from './life.js?v=6d815aeb';
+import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=6d815aeb';
+import { trueWage } from './joy.js?v=6d815aeb';
+import { GROUPS } from './actual.js?v=6d815aeb';
+import { ladder, retiredDraw } from './flow.js?v=6d815aeb';
+import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=6d815aeb';
+import { isRetired } from './income.js?v=6d815aeb';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
@@ -357,6 +358,7 @@ export const CHOICES = {
       age = val(p, 'age'),
       base = blankDebts(p).length ? null : forecast(p, now)?.fiAge,
       l = ladder(p);
+    if (isRetired(p)) return { state: 'retired', bare: true }; // work has stopped: no later date to trade for
     if (left <= 0 && left != null) return { state: off ? 'away' : 'short', bare: true, said: off?.say };
     if (left == null || age == null || base == null || l.littlee.done == null) return { state: 'none' };
     if (!l.littlee.done || realDebts(p).some(isHeavy)) return { state: 'wait', bare: true };

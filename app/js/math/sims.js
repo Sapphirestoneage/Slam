@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { GONE, RULES, SIM, levelPayment } from './rules.js?v=c5086fc5';
-import { val, usableCash, bucket, hasPay, takeHome, spending, minimums, couple, payOf } from './picture.js?v=c5086fc5';
-import { realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=c5086fc5';
-import { retirement, returnOf } from './retire.js?v=c5086fc5';
-import { payoff, drawTax, noDebt } from './debt.js?v=c5086fc5';
-import { MONEY } from './sims-money.js?v=c5086fc5';
-import { taxes } from './tax.js?v=c5086fc5';
-import { stopAge } from './goalplans.js?v=c5086fc5';
-import { labelOf } from './flow.js?v=c5086fc5';
-import { typicalHome, moveTax } from './homes.js?v=c5086fc5';
-import { money, pct, num, UNKNOWN } from './fmt.js?v=c5086fc5';
-import { simWaits, whenIn } from './waits.js?v=c5086fc5';
-import { putsIn } from './forecast.js?v=c5086fc5';
+import { GONE, RULES, SIM, levelPayment } from './rules.js?v=6d815aeb';
+import { val, usableCash, bucket, hasPay, takeHome, spending, minimums, couple, payOf } from './picture.js?v=6d815aeb';
+import { realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=6d815aeb';
+import { retirement, returnOf } from './retire.js?v=6d815aeb';
+import { payoff, drawTax, noDebt } from './debt.js?v=6d815aeb';
+import { MONEY } from './sims-money.js?v=6d815aeb';
+import { taxes } from './tax.js?v=6d815aeb';
+import { stopAge } from './goalplans.js?v=6d815aeb';
+import { labelOf } from './flow.js?v=6d815aeb';
+import { typicalHome, moveTax } from './homes.js?v=6d815aeb';
+import { money, pct, num, UNKNOWN } from './fmt.js?v=6d815aeb';
+import { simWaits, whenIn } from './waits.js?v=6d815aeb';
+import { putsIn } from './forecast.js?v=6d815aeb';
+import { isRetired } from './income.js?v=6d815aeb';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -292,7 +293,7 @@ export const RUN = {
   },
   stop(p, x, now = new Date()) {
     const s = stopAge(p),
-      reach = retirement(p, now).planAge,
+      reach = isRetired(p) ? null : retirement(p, now).planAge, // already stopped: no age to get to
       ages = [s - 5, s - 2, s, s + 2, s + 5].filter(a => a > (val(p, 'age') ?? 0));
     const rows = ages.map(a => {
       const q = copy(p);

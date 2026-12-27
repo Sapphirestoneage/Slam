@@ -20,6 +20,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 // 41,500 the same day, on the joined app: beta's fixes after its re-test (months without pay and a month that is short
 // come first on every screen, the map, Steps, the three states and Learning to spend included), and room for the three
 // rows still to come (Eli: every row built). 40,200 lines were in it that day.
+// Dec 27 2026, later: the fixes of round 5 and the page that keeps its place added about 500 lines. They fit, so it stays.
 const BUDGET = 41_500,
   PER_FILE = 400,
   PER_LINE = 140;

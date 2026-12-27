@@ -2,26 +2,26 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=c5086fc5';
-import { savingsRate, business, soFar, usableCash } from './picture.js?v=c5086fc5';
-import { notCounted, retireBlank } from './waits.js?v=c5086fc5';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=c5086fc5';
-import { goalPlans } from './goalplans.js?v=c5086fc5';
-import { retirement, returnOf, drawOf } from './retire.js?v=c5086fc5';
-import { retiredDraw, incomeCovers } from './flow.js?v=c5086fc5';
-import { forecast, timeOff } from './forecast.js?v=c5086fc5';
-import { keyDates, debtDates, safety } from './outlook.js?v=c5086fc5';
-import { ratios } from './ratios.js?v=c5086fc5';
-import { taxes } from './tax.js?v=c5086fc5';
-import { rothLean } from './accounts.js?v=c5086fc5';
-import { candidates, setAside, payday } from './moves.js?v=c5086fc5';
-import { pieces } from './pieces.js?v=c5086fc5';
-import { sized } from './todo.js?v=c5086fc5';
-import { unnamed, cashCovers } from './gaps.js?v=c5086fc5';
-import { afterLines } from './stopwork.js?v=c5086fc5';
-import { isRetired } from './income.js?v=c5086fc5';
-import { DEBT_KINDS } from './rules.js?v=c5086fc5';
-import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap, listed } from './fmt.js?v=c5086fc5';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=6d815aeb';
+import { savingsRate, business, soFar, usableCash } from './picture.js?v=6d815aeb';
+import { notCounted, retireBlank } from './waits.js?v=6d815aeb';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=6d815aeb';
+import { goalPlans } from './goalplans.js?v=6d815aeb';
+import { retirement, returnOf, drawOf } from './retire.js?v=6d815aeb';
+import { retiredDraw, incomeCovers } from './flow.js?v=6d815aeb';
+import { forecast, timeOff } from './forecast.js?v=6d815aeb';
+import { keyDates, debtDates, safety } from './outlook.js?v=6d815aeb';
+import { ratios } from './ratios.js?v=6d815aeb';
+import { taxes } from './tax.js?v=6d815aeb';
+import { rothLean } from './accounts.js?v=6d815aeb';
+import { candidates, setAside, payday } from './moves.js?v=6d815aeb';
+import { pieces } from './pieces.js?v=6d815aeb';
+import { sized } from './todo.js?v=6d815aeb';
+import { unnamed, cashCovers } from './gaps.js?v=6d815aeb';
+import { afterLines } from './stopwork.js?v=6d815aeb';
+import { isRetired } from './income.js?v=6d815aeb';
+import { DEBT_KINDS } from './rules.js?v=6d815aeb';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap, listed } from './fmt.js?v=6d815aeb';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -83,7 +83,7 @@ function bottomLine(p, now) {
     out = [];
   // A debt with no amount: what is left each month waits for its payment, so the page says only what is known.
   if (t != null && nc.needs('left'))
-    return `${money(t)} a month comes in. ${nc.say}, so what is left and the dates wait for them.`;
+    return `${money(t)} a month comes in. ${nc.say}, so what is left and the dates wait for ${nc.n === 1 ? 'it' : 'them'}.`;
   if (left == null) return 'Add what comes in and what goes out, and this page fills in.';
   if (isRetired(p)) {
     const d = retiredDraw(p),
@@ -105,7 +105,7 @@ function bottomLine(p, now) {
         : `${money(-left)} more goes out each month than comes in. Closing that gap comes before everything else.`
     );
   else out.push(`${money(t)} a month comes in and ${money(left)} of it is left over.`);
-  if (nc.n) out.push(`${nc.say}, so the dates wait for them.`);
+  if (nc.n) out.push(`${nc.say}, so the dates wait for ${nc.n === 1 ? 'it' : 'them'}.`);
   else if (left > 0 && heavy.length && dd.heavy != null)
     out.push(`It goes to your high-interest debt first, which is gone by ${when(dd.heavy)}.`);
   else if (left > 0) {

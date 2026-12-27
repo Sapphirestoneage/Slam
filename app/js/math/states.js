@@ -3,16 +3,16 @@
 // once the saved life changes (p.stretches) are in. Could be: with the open Sim (the first of p.scen that holds
 // something) on top. Each state is a copy of the plan handed to the math the screens already show, so a number that
 // waits, waits in all three. All in today's dollars. The retirement number comes from the whole plan run forward. Pure.
-import { takeHome, spending, netWorth } from './picture.js?v=c5086fc5';
-import { timeline, forecast, worthAt, timeOff } from './forecast.js?v=c5086fc5';
-import { simPlan, openSim, what } from './scen.js?v=c5086fc5';
-import { five } from './five.js?v=c5086fc5';
-import { debtDates } from './outlook.js?v=c5086fc5';
-import { debtPlan } from './moves.js?v=c5086fc5';
-import { goalPlans, afterGoals } from './goalplans.js?v=c5086fc5';
-import { isRetired } from './income.js?v=c5086fc5';
-import { money, short, cap, monthYear, addMonths } from './fmt.js?v=c5086fc5';
-import { gapFirst, noDate } from './waits.js?v=c5086fc5';
+import { takeHome, spending, netWorth } from './picture.js?v=6d815aeb';
+import { timeline, forecast, worthAt, timeOff } from './forecast.js?v=6d815aeb';
+import { simPlan, openSim, what } from './scen.js?v=6d815aeb';
+import { five } from './five.js?v=6d815aeb';
+import { debtDates } from './outlook.js?v=6d815aeb';
+import { debtPlan } from './moves.js?v=6d815aeb';
+import { goalPlans, afterGoals } from './goalplans.js?v=6d815aeb';
+import { isRetired } from './income.js?v=6d815aeb';
+import { money, short, cap, monthYear, addMonths } from './fmt.js?v=6d815aeb';
+import { gapFirst, noDate } from './waits.js?v=6d815aeb';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STATE_KEYS = ['gap', 'cushion', 'debt', 'future', 'worth', 'income', 'spending'];
@@ -129,6 +129,9 @@ const TAIL = {
   worth: ' Net worth then is today\u2019s, plus what cash and investments grow by, plus what the debts come down by.',
 };
 
+// Work has stopped: the number is what comes out of savings, not one to get to.
+const DRAWN = ' What comes out of savings in a year is held against what is invested.';
+
 // Now, Planned and Could be for one number (a key of STATE_KEYS, or 'goal:<id>'), each as words, with one sentence
 // that says how. wait: the number still waits for an answer, so no state has a value.
 /** @param {Plan} p */
@@ -173,7 +176,7 @@ export function threeStates(p, key, now = new Date(), t = three(p, now)) {
         ? `Could be: ${t.sim.name} (${what(t.sim.s).join(', ')}) on top, ${when(t.could)}. `
         : 'Could be: no Sim is open. ') +
       'All in today\u2019s dollars.' +
-      (TAIL[key] ?? '');
+      (key === 'future' && isRetired(p) ? DRAWN : (TAIL[key] ?? ''));
   return {
     wait: false,
     now: { say: base },

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=c5086fc5';
-import { edgeLines } from '../math/edges.js?v=c5086fc5';
-import { terms } from '../terms.js?v=c5086fc5';
-import * as store from '../store.js?v=c5086fc5';
-import { answers, debtName, itemName } from '../flow.js?v=c5086fc5';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=c5086fc5';
+import { h, btn, math } from '../ui.js?v=6d815aeb';
+import { edgeLines } from '../math/edges.js?v=6d815aeb';
+import { terms } from '../terms.js?v=6d815aeb';
+import * as store from '../store.js?v=6d815aeb';
+import { answers, debtName, itemName } from '../flow.js?v=6d815aeb';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=6d815aeb';
 import {
   business,
   annualFees,
@@ -18,16 +18,16 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=c5086fc5';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=c5086fc5';
-import { rankGuesses } from '../math/sharpen.js?v=c5086fc5';
-import { shareSay } from '../math/guess.js?v=c5086fc5';
-import { notCounted, gapFirst } from '../math/waits.js?v=c5086fc5';
-import { debtPlan } from '../math/moves.js?v=c5086fc5';
-import { taxes } from '../math/tax.js?v=c5086fc5';
-import { rothLean, nextDollar } from '../math/accounts.js?v=c5086fc5';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=c5086fc5';
-import { timeOff } from '../math/forecast.js?v=c5086fc5';
+} from '../math/picture.js?v=6d815aeb';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=6d815aeb';
+import { rankGuesses } from '../math/sharpen.js?v=6d815aeb';
+import { shareSay } from '../math/guess.js?v=6d815aeb';
+import { notCounted, gapFirst } from '../math/waits.js?v=6d815aeb';
+import { debtPlan } from '../math/moves.js?v=6d815aeb';
+import { taxes } from '../math/tax.js?v=6d815aeb';
+import { rothLean, nextDollar } from '../math/accounts.js?v=6d815aeb';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=6d815aeb';
+import { timeOff } from '../math/forecast.js?v=6d815aeb';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
