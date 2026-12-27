@@ -5,14 +5,16 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/actual.js keeps each
 // month's totals) and spending logged in the money log (math/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from './rules.js?v=5f77c53c';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=5f77c53c';
-import { goalPlans } from './goalplans.js?v=5f77c53c';
-import { keyDates } from './outlook.js?v=5f77c53c';
-import { GROUPS } from './actual.js?v=5f77c53c';
-import { money, pct, monthYear, addMonths, localDay } from './fmt.js?v=5f77c53c';
-import { retiredDraw } from './flow.js?v=5f77c53c';
-import { drawOf } from './retire.js?v=5f77c53c';
+import { RULES } from './rules.js?v=f10261f9';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=f10261f9';
+import { goalPlans, afterGoals, goalPile } from './goalplans.js?v=f10261f9';
+import { keyDates } from './outlook.js?v=f10261f9';
+import { GROUPS } from './actual.js?v=f10261f9';
+import { money, pct, monthYear, addMonths, localDay } from './fmt.js?v=f10261f9';
+import { retiredDraw } from './flow.js?v=f10261f9';
+import { drawOf, returnOf } from './retire.js?v=f10261f9';
+import { taxes, taxOn } from './tax.js?v=f10261f9';
+import { taxPlace, pileMix } from './later.js?v=f10261f9';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.
@@ -22,6 +24,19 @@ const FLEX = 'spend_fun';
 const CAN_GIVE = ['spend_fun', 'spend_food', 'spend_move'];
 const cents = v => Math.round(v * 100) / 100;
 const DAY_WORDS = n => (n <= 0 ? 'last day of the month' : `${n} ${n === 1 ? 'day' : 'days'} to go`);
+
+// Income tax a year on what comes out of savings, on top of what already comes in (income, a year). Zero until filing
+// status and state are answered: the words beside the number say so.
+const drawnTax = (p, out, income, age) => {
+  const t = taxes(p),
+    then = taxPlace(p, t, age),
+    mix = pileMix(p, age);
+  if (!then) return 0;
+  return (
+    taxOn({ ...then, gross: income + mix.pre * out, gains: mix.taxable * out * RULES.gainShare }).total -
+    taxOn({ ...then, gross: income }).total
+  );
+};
 
 // Free to spend in a whole month (Eli, Dec 12 2026): what is left for wants after needs, bills, debt payments and
 // what the plan saves. Needs are home, food and getting around (RULES.needGroups). Bills are bills and
@@ -44,15 +59,25 @@ export function freeToSpend(p) {
   // Work has stopped: savings pay the gap. The one safe amount (Today and the spend deck) is the wants money, less
   // the gap, plus what the plan's draw rate lets savings pay each month.
   if (d) {
-    const draw = (d.invested * drawOf(p)) / 12,
+    // What goals still ahead need is already spoken for, and income tax on the money taken out is not theirs to spend.
+    const rate = drawOf(p),
+      age = Math.round(val(p, 'age') ?? 0),
+      kept = Math.min(d.invested, goalPile(afterGoals(p), age, returnOf(p))),
+      draw = ((d.invested - kept) * rate) / 12,
+      tax = drawnTax(p, draw * 12, t * 12, age) / 12,
       fun = val(p, FLEX),
-      safe = Math.max(0, fun + Math.min(0, left) + draw);
+      safe = Math.max(0, fun + Math.min(0, left) + draw - tax);
     return {
       v: safe,
       how:
         `${money(fun)} your plan has for fun and everything else, less the ${money(d.gap)} a month already coming ` +
-        `from savings, plus ${money(draw)} a month savings can pay at ${pct(drawOf(p), 1)} a year ` +
-        `(${money(d.invested)} invested x ${pct(drawOf(p), 1)} / 12) = ${money(safe)}.`,
+        `from savings, plus ${money(draw)} a month savings can pay at ${pct(rate, 1)} a year ` +
+        (kept > 0
+          ? `((${money(d.invested)} invested - ${money(kept)} for your goals) x ${pct(rate, 1)} / 12)`
+          : `(${money(d.invested)} invested x ${pct(rate, 1)} / 12)`) +
+        (tax > 0 ? `, less ${money(tax)} a month of income tax on it` : '') +
+        ` = ${money(safe)}.` +
+        (p.a?.filing && p.a?.state ? '' : ' Income tax on it is not taken off until filing status and state are in.'),
     };
   }
   return {

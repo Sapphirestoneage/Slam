@@ -3,35 +3,35 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { gather } from '../math/gather.js?v=5f77c53c';
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=5f77c53c';
-import { openBar, roughBar, blanksBar } from './openbars.js?v=5f77c53c';
-import * as store from '../store.js?v=5f77c53c';
-import { terms } from '../terms.js?v=5f77c53c';
-import { answers, stillOpen } from '../flow.js?v=5f77c53c';
-import { guesses } from '../math/sharpen.js?v=5f77c53c';
-import { returnOf, drawOf } from '../math/retire.js?v=5f77c53c';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=5f77c53c';
-import { numberFor } from '../math/moves.js?v=5f77c53c';
-import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=5f77c53c';
-import { focusAll } from '../math/focus.js?v=5f77c53c';
-import { checkinCard } from './recur.js?v=5f77c53c';
-import { audit } from '../math/audit.js?v=5f77c53c';
-import { road } from './road.js?v=5f77c53c';
-import { todoBox, sessionCard } from './setup.js?v=5f77c53c';
-import { upToCard, logSpend } from './keep.js?v=5f77c53c';
-import { calLink, sharpenCard } from './outlook.js?v=5f77c53c';
-import * as auth from '../auth.js?v=5f77c53c';
-import { pct, dayMonth } from '../math/fmt.js?v=5f77c53c';
-import { lead } from '../math/live.js?v=5f77c53c';
-import { checkin } from '../math/outlook.js?v=5f77c53c';
-import { pieces } from '../math/onepage.js?v=5f77c53c';
-import { run } from '../math/daily.js?v=5f77c53c';
-import { gentleHero, bigNumbers } from './livecall.js?v=5f77c53c';
-import { valuesProgress } from '../math/values.js?v=5f77c53c';
-import { learnsToSpend } from '../math/spendlearn.js?v=5f77c53c';
-import { openSim } from '../math/scen.js?v=5f77c53c';
-import { statesOf } from './states.js?v=5f77c53c';
+import { gather } from '../math/gather.js?v=f10261f9';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=f10261f9';
+import { openBar, roughBar, blanksBar } from './openbars.js?v=f10261f9';
+import * as store from '../store.js?v=f10261f9';
+import { terms } from '../terms.js?v=f10261f9';
+import { answers, stillOpen } from '../flow.js?v=f10261f9';
+import { guesses } from '../math/sharpen.js?v=f10261f9';
+import { returnOf, drawOf } from '../math/retire.js?v=f10261f9';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=f10261f9';
+import { numberFor } from '../math/moves.js?v=f10261f9';
+import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=f10261f9';
+import { focusAll } from '../math/focus.js?v=f10261f9';
+import { checkinCard } from './recur.js?v=f10261f9';
+import { audit } from '../math/audit.js?v=f10261f9';
+import { road } from './road.js?v=f10261f9';
+import { todoBox, sessionCard } from './setup.js?v=f10261f9';
+import { upToCard, logSpend } from './keep.js?v=f10261f9';
+import { calLink, sharpenCard } from './outlook.js?v=f10261f9';
+import * as auth from '../auth.js?v=f10261f9';
+import { pct, dayMonth } from '../math/fmt.js?v=f10261f9';
+import { lead } from '../math/live.js?v=f10261f9';
+import { checkin } from '../math/outlook.js?v=f10261f9';
+import { pieces } from '../math/onepage.js?v=f10261f9';
+import { run } from '../math/daily.js?v=f10261f9';
+import { gentleHero, bigNumbers } from './livecall.js?v=f10261f9';
+import { valuesProgress } from '../math/values.js?v=f10261f9';
+import { learnsToSpend } from '../math/spendlearn.js?v=f10261f9';
+import { openSim } from '../math/scen.js?v=f10261f9';
+import { statesOf } from './states.js?v=f10261f9';
 
 export function sureness(p, data) {
   const typed = answers(p, data)
@@ -289,6 +289,8 @@ function coachCard() {
   return box;
 }
 
+const FEW = 3; // the rows that show before More
+let moreOpen = false; // kept over a redraw
 // Small jobs that keep the plan true. Each is one slim row with one button.
 function jobs(p, data, go, now) {
   const need = gather(p),
@@ -301,23 +303,35 @@ function jobs(p, data, go, now) {
       h('div', {}, h('strong', {}, title), sub ? h('small', { class: 'muted' }, sub) : null),
       btn(label, () => go(to), `${kind} small`)
     );
-  return h(
-    'div',
-    { class: 'jobs' },
-    h('h2', {}, 'When you have two minutes'),
-    row('Today\u2019s two', run(p, now).words, 'Open', 'daily'),
-    pageRow(p, row),
-    first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
+  // Most pressing first: what is due, what the headline number rests on, a plan that could be lost.
+  const rows = [
     checkin(p, now).due ? checkinCard(p, go, now) : null,
-    need.got < need.of ? row('What to gather', `${need.got} of ${need.of} in`, 'Open', 'gather') : null,
+    first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
+    auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary'),
+    row('Today\u2019s two', run(p, now).words, 'Open', 'daily'),
+    learnsToSpend(p) ? row('Learning to spend', 'Practice spends from your safe amount', 'Open', 'deck/spend') : null,
+    pageRow(p, row),
     sharpenCard(p, data, go, now, true),
+    need.got < need.of ? row('What to gather', `${need.got} of ${need.of} in`, 'Open', 'gather') : null,
     // What matters to you: offered here until Done, never in the way of anything.
     vp.done
       ? null
       : row('What matters to you', vp.started ? `${vp.line} so far` : 'About two minutes of taps', 'Open', 'values'),
-    // Within five years of work stopping, or past it: the spend deck is one tap from Today.
-    learnsToSpend(p) ? row('Learning to spend', 'Practice spends from your safe amount', 'Open', 'deck/spend') : null,
-    auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary')
+  ].filter(Boolean);
+  const rest = rows.slice(FEW);
+  return h(
+    'div',
+    { class: 'jobs' },
+    h('h2', {}, 'When you have two minutes'),
+    rows.slice(0, FEW),
+    rest.length
+      ? h(
+          'details',
+          { class: 'card fold morejobs', open: moreOpen || null, ontoggle: e => (moreOpen = e.target.open) },
+          h('summary', {}, h('strong', {}, `More: ${rest.length}`)),
+          rest
+        )
+      : null
   );
 }
 

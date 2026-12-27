@@ -227,7 +227,7 @@ The parts you will meet most:
 | `js/screens/start.js` | The front door. |
 | `js/screens/amount.js` | One amount: ranges to tap beside a box to type the exact number. |
 | `js/screens/ask.js` | One question per screen. `askIn` puts the same question inside a box of another screen (the map). |
-| `js/screens/life.js` | The life view in three views (Timeline, List, Road), the taps for a Want date, and ranking the goals by dragging. |
+| `js/screens/life.js` | The life view in three views (Timeline, List, Steps), the taps for a Want date, and ranking the goals by dragging. |
 | `js/screens/road.js` | The top layer of the map: the four sections over the nine steps in a line, with "you are here". Beside it, SPARKS and the giving switch. |
 | `js/screens/map.js` | The map on the Path tab: one layered flow chart that never leaves the page. Sections open to steps, a step to its numbers, then its details, then the question itself, each inside its box. "Recalculating" and what moved after a change, with a short list of it. |
 | `js/screens/stops.js` | The stops on the map: a goal or a saved life change as a box between two steps, a step back with the month you recover, three ways there to tap, and the plus that adds a goal or a life change in place. |

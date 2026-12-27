@@ -2099,6 +2099,17 @@ main.progress .amt small {
 .gprices {
   margin-top: 8px;
 }
+/* A goal closed to one line. */
+.goalrow > summary > span {
+  min-width: 0;
+}
+.list > li:has(> .goalrow) {
+  display: block;
+  padding: 0;
+}
+.goalrow > .btn {
+  margin-top: 8px;
+}
 .gprices .fold {
   margin: 6px 0;
 }

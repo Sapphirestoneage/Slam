@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a goal moves: the age work is optional and the retirement number, with the goal and without it. The whole
 // plan is run twice (math/forecast.js). A number that waits for a blank balance waits here too. Pure.
-import { forecast } from './forecast.js?v=5f77c53c';
-import { everyGoal } from './goalplans.js?v=5f77c53c';
-import { returnOf } from './retire.js?v=5f77c53c';
-import { isRetired } from './income.js?v=5f77c53c';
-import { notCounted } from './waits.js?v=5f77c53c';
-import { agesSay } from './outlook.js?v=5f77c53c';
-import { money, pct, months } from './fmt.js?v=5f77c53c';
+import { forecast } from './forecast.js?v=f10261f9';
+import { everyGoal } from './goalplans.js?v=f10261f9';
+import { returnOf } from './retire.js?v=f10261f9';
+import { isRetired } from './income.js?v=f10261f9';
+import { notCounted } from './waits.js?v=f10261f9';
+import { agesSay } from './outlook.js?v=f10261f9';
+import { money, pct, months } from './fmt.js?v=f10261f9';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // A copy of the plan with one goal taken out ('goal' is the one from the sharpening questions).
@@ -44,6 +44,7 @@ export function goalMoves(p, id, now = new Date()) {
       wait: false,
       age: [null, null],
       fi: [a.fi, b.fi],
+      short: g.side === 'after' ? 'from your savings' : `${money(g.monthly)} a month`,
       say:
         g.side === 'after' ? `Comes out of your savings at ${g.by}: ${money(g.net)}.` : `${money(g.monthly)} a month.`,
       how: 'Work has already stopped, so no age moves. After work stops counts this spend in its year.',
@@ -57,10 +58,22 @@ export function goalMoves(p, id, now = new Date()) {
     moved = m
       ? `${one(b.fiAge)}, ${months(Math.abs(m))} ${m > 0 ? 'later' : 'sooner'}`
       : one(b.fiAge) + (!a.fiAge === !b.fiAge ? '' : ` (${one(a.fiAge)} without it)`);
+  // The same in a few words, for the closed card: the date it moves, else the number, and always when it does not fit.
+  const short = [
+    g.fits === false && 'does not fit yet',
+    m
+      ? `work optional ${months(Math.abs(m))} ${m > 0 ? 'later' : 'sooner'}`
+      : !a.fiAge !== !b.fiAge
+        ? `work optional ${b.fiAge ? 'comes into view' : 'goes out of view'}`
+        : dFi
+          ? `retirement number ${money(Math.abs(dFi))} ${more}`
+          : g.fits !== false && 'moves no date',
+  ];
   return {
     wait: false,
     age: [a.fiAge, b.fiAge],
     fi: [a.fi, b.fi],
+    short: short.filter(Boolean).join(', '),
     say:
       g.fits === false && !dAge
         ? `This would not fit yet: ${g.why}`

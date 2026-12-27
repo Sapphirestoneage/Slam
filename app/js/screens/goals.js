@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=5f77c53c';
-import * as store from '../store.js?v=5f77c53c';
+import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=f10261f9';
+import * as store from '../store.js?v=f10261f9';
 import {
   everyGoal,
   goalMonths,
@@ -11,13 +11,13 @@ import {
   skillPrices,
   GOALS,
   TAGS,
-} from '../math/goalplans.js?v=5f77c53c';
-import { suggest } from '../math/suggest.js?v=5f77c53c';
-import { goalMoves } from '../math/goalmoves.js?v=5f77c53c';
-import { firmSay, orderSay } from '../math/values.js?v=5f77c53c';
-import { money, pct, cap, localDay } from '../math/fmt.js?v=5f77c53c';
-import { loadTree } from './skills.js?v=5f77c53c';
-import { statesOf } from './states.js?v=5f77c53c';
+} from '../math/goalplans.js?v=f10261f9';
+import { suggest } from '../math/suggest.js?v=f10261f9';
+import { goalMoves } from '../math/goalmoves.js?v=f10261f9';
+import { firmSay, orderSay } from '../math/values.js?v=f10261f9';
+import { money, pct, cap, localDay } from '../math/fmt.js?v=f10261f9';
+import { loadTree } from './skills.js?v=f10261f9';
+import { statesOf } from './states.js?v=f10261f9';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),
@@ -33,7 +33,9 @@ export const movesLine = m => [
 // Three prices for a goal and the skills behind them (math/goalplans.js skillPrices; every saving is a guess). The
 // skills are ticked here or on Learn: one list (p.skills). Their names come with the skill tree, fetched when the
 // fold is first opened. open: the goals whose fold is open, kept over a redraw.
-const open = new Set();
+const open = new Set(),
+  shown = new Set(); // the goal cards open now, kept over a redraw the same way
+const keepOpen = (set, id, on) => set[on ? 'add' : 'delete'](id);
 function prices(p, g, go, redraw) {
   const sp = skillPrices(p, g);
   if (!sp.rows.length) return null;
@@ -76,7 +78,7 @@ function prices(p, g, go, redraw) {
         open: open.has(g.id) || null,
         ontoggle: e => {
           if (e.target.open && !open.has(g.id)) fill();
-          open[e.target.open ? 'add' : 'delete'](g.id);
+          keepOpen(open, g.id, e.target.open);
         },
       },
       h('summary', {}, h('span', {}, 'Skills that lower this price '), status('guess')),
@@ -228,6 +230,43 @@ export function goalsCard(p, go, redraw) {
       store.change(pp => void ((pp.life ??= {}).tags = tags), 'What a goal does for you');
       redraw();
     };
+  // One goal, closed to a line: its name, price, date and what it moves. A tap opens the rest.
+  const goalRow = g => {
+    const moves = goalMoves(p, g.id);
+    return h(
+      'li',
+      {},
+      h(
+        'details',
+        { class: 'fold goalrow', open: shown.has(g.id) || null, ontoggle: e => keepOpen(shown, g.id, e.target.open) },
+        h(
+          'summary',
+          {},
+          h(
+            'span',
+            {},
+            h('strong', {}, `${cap(g.name)}: ${money(g.cost)} by ${g.by}`),
+            moves?.short ? h('small', { class: 'muted' }, cap(moves.short)) : null
+          )
+        ),
+        h(
+          'p',
+          { class: 'small' },
+          g.side === 'after'
+            ? `After work stops${g.years > 1 ? `, each year for ${g.years} years` : ''}: from your retirement money`
+            : `${money(g.monthly)} a month, in its own savings account`,
+          firmSay(p, g.id) && ` \u00b7 ${firmSay(p, g.id)}`
+        ),
+        st(`goal:${g.id}`),
+        movesLine(moves),
+        prices(p, g, go, redraw),
+        pickRow('What does it do for you?', g.id, TAGS, tags, tagged),
+        g.id === 'goal'
+          ? btn('Change', () => go('q/goal_kind?from=plan'), 'ghost small')
+          : btn('Remove', () => remove(g.id), 'ghost small')
+      )
+    );
+  };
   if (!named) form.classList.add('hide');
   else setTimeout(() => form.scrollIntoView({ block: 'center' }), 0);
   const remove = id => {
@@ -243,32 +282,7 @@ export function goalsCard(p, go, redraw) {
       ? h(
           'ul',
           { class: 'list' },
-          list.map(g =>
-            h(
-              'li',
-              {},
-              h(
-                'div',
-                {},
-                h('strong', {}, `${cap(g.name)}: ${money(g.cost)} by ${g.by}`),
-                h(
-                  'small',
-                  {},
-                  g.side === 'after'
-                    ? `After work stops${g.years > 1 ? `, each year for ${g.years} years` : ''}: from your retirement money`
-                    : `${money(g.monthly)} a month, in its own savings account`,
-                  firmSay(p, g.id) && ` \u00b7 ${firmSay(p, g.id)}`
-                ),
-                st(`goal:${g.id}`),
-                movesLine(goalMoves(p, g.id)),
-                prices(p, g, go, redraw),
-                pickRow('What does it do for you?', g.id, TAGS, tags, tagged)
-              ),
-              g.id === 'goal'
-                ? btn('Change', () => go('q/goal_kind?from=plan'), 'ghost small')
-                : btn('Remove', () => remove(g.id), 'ghost small')
-            )
-          )
+          list.map(g => goalRow(g))
         )
       : null,
     monthsFold(p),

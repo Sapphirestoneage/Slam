@@ -4,17 +4,17 @@
 // date puts it. A life change that takes cash and investments down is a step back, with the month they are back.
 // A stop has three ways there (RULES WAYS), each with its price and date. `moved` says what moved between two maps.
 // The steps themselves are math/today.js pathView. Pure.
-import { RULES, WAYS } from './rules.js?v=5f77c53c';
-import { pathView } from './today.js?v=5f77c53c';
-import { forecast, monthsUntil } from './forecast.js?v=5f77c53c';
-import { everyGoal, wayOf } from './goalplans.js?v=5f77c53c';
-import { leftOver, bigE, littleE, val } from './picture.js?v=5f77c53c';
-import { retirement } from './retire.js?v=5f77c53c';
-import { EFFECTS } from './sims.js?v=5f77c53c';
-import { notCounted } from './waits.js?v=5f77c53c';
-import { isRetired } from './income.js?v=5f77c53c';
-import { steps as asked, answered, laterLevels } from '../flow.js?v=5f77c53c';
-import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=5f77c53c';
+import { RULES, WAYS } from './rules.js?v=f10261f9';
+import { pathView } from './today.js?v=f10261f9';
+import { forecast, monthsUntil } from './forecast.js?v=f10261f9';
+import { everyGoal, wayOf } from './goalplans.js?v=f10261f9';
+import { leftOver, bigE, littleE, val } from './picture.js?v=f10261f9';
+import { retirement } from './retire.js?v=f10261f9';
+import { EFFECTS } from './sims.js?v=f10261f9';
+import { notCounted } from './waits.js?v=f10261f9';
+import { isRetired } from './income.js?v=f10261f9';
+import { steps as asked, answered, laterLevels } from '../flow.js?v=f10261f9';
+import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=f10261f9';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The four sections of the road, in order, and the steps each one holds.

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
-// age. List: each with Can, Want and the gap, and where the goals are ranked. Road: the nine steps with "you are
+// age. List: each with Can, Want and the gap, and where the goals are ranked. Steps: the nine steps with "you are
 // here". It opens on the view last picked. The math is js/math/life.js.
-import { h, chip, btn, math, status, loadBeats } from '../ui.js?v=5f77c53c';
-import * as store from '../store.js?v=5f77c53c';
-import { milestones, lifeMarks, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=5f77c53c';
-import { realLife, BUMPS } from '../math/heartbeat.js?v=5f77c53c';
-import { pathView } from '../math/today.js?v=5f77c53c';
-import { road } from './road.js?v=5f77c53c';
-import { reorder } from './jobs.js?v=5f77c53c';
+import { h, chip, btn, math, status, loadBeats } from '../ui.js?v=f10261f9';
+import * as store from '../store.js?v=f10261f9';
+import { milestones, lifeMarks, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=f10261f9';
+import { realLife, BUMPS } from '../math/heartbeat.js?v=f10261f9';
+import { pathView } from '../math/today.js?v=f10261f9';
+import { road } from './road.js?v=f10261f9';
+import { reorder } from './jobs.js?v=f10261f9';
 
 const setLife = (change, label) =>
   store.change(pp => {
@@ -39,7 +39,9 @@ const seg = (label, names, on, pick) =>
 export function lifeView(p, go, again) {
   const now = new Date(),
     list = milestones(p, now),
-    view = VIEWS.includes(p.life?.view) ? p.life.view : VIEWS[0];
+    // Plans saved before Dec 27 2026 call the third view Road.
+    was = p.life?.view === 'Road' ? 'Steps' : p.life?.view,
+    view = VIEWS.includes(was) ? was : VIEWS[0];
   const pickView = v => () => {
     setLife(l => (l.view = v), null);
     again();
@@ -77,14 +79,19 @@ export function lifeView(p, go, again) {
   const item = m =>
     m.kind === 'life'
       ? h('li', { class: 'ms' }, h('strong', {}, `${m.canText}: ${m.label}`), h('small', { class: 'muted' }, m.note))
-      : h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), dates(m), gap(m), want(m));
+      : h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), dates(m), leaves(m), gap(m), want(m));
 
   // Smooth: the milestones alone. Real life: also what the smooth line leaves out (math/heartbeat.js). A picture
   // only, until the person asks for the bumps to count: then they are one life change, like any other.
   const real = !!p.life?.real,
     rl = real && bumps ? realLife(p, bumps, now) : null,
     // A saved life change stands on the line in both views (lifeMarks), so its beat is not drawn a second time.
-    beats = (rl?.beats ?? []).filter(b => b.kind !== 'change');
+    // What a goal takes from savings stands on that goal's own line.
+    beats = (rl?.beats ?? []).filter(b => !['change', 'spend'].includes(b.kind)),
+    leaves = m => {
+      const b = rl?.beats.find(x => x.kind === 'spend' && x.id === m.id);
+      return b ? h('p', { class: 'muted small' }, `${b.text}, in ${b.when}`) : null;
+    };
   if (real && !bumps) loadBeats().then(d => ((bumps = d.bumps), again()));
   const count = () => {
     store.change(pp => void (pp.stretches ??= []).push(rl.change), 'Typical bumps count in your plan');
@@ -161,7 +168,7 @@ export function lifeView(p, go, again) {
   const body = {
     Timeline: timeline,
     List: () => [ranking(), h('ul', { class: 'list' }, list.map(item))],
-    Road: () => [
+    Steps: () => [
       road(pathView(p, now), () => go('path')),
       h('ul', { class: 'list' }, list.filter(m => m.kind === 'road').map(item)),
     ],

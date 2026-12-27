@@ -2,8 +2,8 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=5f77c53c';
-import * as store from '../store.js?v=5f77c53c';
+import { h, btn, chip, math } from '../ui.js?v=f10261f9';
+import * as store from '../store.js?v=f10261f9';
 import {
   places,
   spendFrom,
@@ -15,12 +15,12 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=5f77c53c';
-import { tasksBy } from '../math/todo.js?v=5f77c53c';
-import { safeToSpend, coverFrom } from '../math/safe.js?v=5f77c53c';
-import { GROUPS } from '../math/actual.js?v=5f77c53c';
-import { eventsFold } from './events.js?v=5f77c53c';
-import { money, pct, dayMonth, localDay } from '../math/fmt.js?v=5f77c53c';
+} from '../math/keep.js?v=f10261f9';
+import { tasksBy } from '../math/todo.js?v=f10261f9';
+import { safeToSpend, coverFrom } from '../math/safe.js?v=f10261f9';
+import { GROUPS } from '../math/actual.js?v=f10261f9';
+import { eventsFold } from './events.js?v=f10261f9';
+import { money, pct, dayMonth, localDay } from '../math/fmt.js?v=f10261f9';
 
 const WHAT = [
   ['in', 'Money came in'],
