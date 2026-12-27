@@ -155,7 +155,8 @@ export function path(p) {
             ? 'Reach FI'
             : `Reach FI: ${n(ret.fi)} invested`,
       name: 'Financial independence',
-      get: cover?.say ?? 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
+      get:
+        cover?.say ?? 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
       done: cover ? true : ret.fi == null ? null : ret.invested >= ret.fi,
     },
   ];
@@ -197,13 +198,14 @@ export function beside(p, now = new Date()) {
       id: `roth-${year}`,
       topped: p.done?.[`roth-${year}`] === 'done',
       check: retired ? null : `Top up your Roth IRA for ${year}: ${money(roth)}`,
-      line: open && retired
-        ? 'Open. What goes out is covered, so your time can go to what you want to build.'
-        : open
-        ? 'Open. What you have invested gets you to FI without adding more, so your time can go to what you want ' +
-          'to build. One check each year keeps it true.'
-        : `Opens once saving can stop${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
-          'without adding more, so your time can go to what you want to build.',
+      line:
+        open && retired
+          ? 'Open. What goes out is covered, so your time can go to what you want to build.'
+          : open
+            ? 'Open. What you have invested gets you to FI without adding more, so your time can go to what you want ' +
+              'to build. One check each year keeps it true.'
+            : `Opens once saving can stop${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
+              'without adding more, so your time can go to what you want to build.',
     },
     giving: {
       can: done('heavy'),

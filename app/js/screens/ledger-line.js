@@ -200,7 +200,7 @@ export function lineEditor(page) {
                 ? h(
                     'p',
                     { class: 'muted small' },
-                    'Its payment is already in your Home spending, so it is not counted twice.'
+                    'Its payment is part of Home spending, with your other home costs, so it is not counted again here.'
                   )
                 : null,
             ],

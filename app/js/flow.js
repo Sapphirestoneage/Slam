@@ -7,6 +7,7 @@ import { REF } from './math/ref.js?v=0da269b2';
 import { varies } from './math/edges.js?v=0da269b2';
 import { nameIn } from './math/flow.js?v=0da269b2';
 import { isRetired } from './math/income.js?v=0da269b2';
+import { leftOut, leftOutSay } from './math/guess.js?v=0da269b2';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -27,6 +28,7 @@ export function holds(cond, p) {
   if (op === 'whole')
     return typeof p.a.spend_total === 'number' || !SPEND_KEYS.slice(1).some(k => typeof p.a[k] === 'number');
   if (op === 'working') return !isRetired(p); // asked of someone who has not stopped work
+  if (op === 'leftout') return !!leftOut(p); // a mortgage, and Home spending too small to hold its payment
   if (op === 'skipped') return p.st?.[key] === 'skip' && p.a[key] == null;
   const v = p.a[key];
   if (op === 'told') return v !== undefined && v !== null; // only once it has an answer: never asked on the way in
@@ -271,6 +273,7 @@ export function roundMap(p, data, key) {
 // Why a question is showing: the earlier answer that opened it ("Because you picked: Between jobs").
 export function because(step, p, data) {
   const [key, op] = step.q.if ?? [];
+  if (op === 'leftout') return leftOutSay(p);
   if (!['in', 'someone'].includes(op) || key === 'debts' || key === 'accounts') return null;
   const src = data.questions.find(q => q.id === key),
     picked = [].concat(p.a?.[key] ?? []);

@@ -10,6 +10,7 @@ import {
   toPay,
   isHeavy,
   bigE,
+  minimums,
   minimumOf,
   rateOf,
   afterRate,
@@ -99,11 +100,7 @@ export function candidates(p, now = new Date()) {
     add({
       id: 'freeup',
       title: `Close the ${money(-left)} gap`,
-      why: gapWhy(
-        p,
-        x,
-        debts.reduce((s, d) => s + minimumOf(d), 0)
-      ),
+      why: gapWhy(p, x, minimums(p).v), // the debt payments every screen names: a mortgage's is in Home
       date: addDays(now, 30),
     });
   }
@@ -112,12 +109,13 @@ export function candidates(p, now = new Date()) {
     names = namesMove(p, now);
   if (tax) add(tax);
   // Paused student loans have no payment to automate yet.
-  const due = debts.reduce((s, d) => s + (p.a?.loans_paused === 'yes' && d.kind === 'student' ? 0 : minimumOf(d)), 0);
+  const due = debts.reduce((s, d) => s + (p.a?.loans_paused === 'yes' && d.kind === 'student' ? 0 : minimumOf(d)), 0),
+    home = debts.filter(d => d.kind === 'mortgage').reduce((s, d) => s + minimumOf(d), 0); // the part Home already has
   if (due > 0 && p.a?.autopay !== 'yes')
     add({
       id: 'autopay',
       title: 'Put every minimum on autopay',
-      why: `${money(due)} a month. A missed payment costs a fee and hurts your credit.`,
+      why: `${money(due)} a month${home ? `, ${money(home)} of it your mortgage` : ''}. A missed payment costs a fee and hurts your credit.`,
       date: addDays(now, 7),
     });
   const buf = hubBuffer(p);

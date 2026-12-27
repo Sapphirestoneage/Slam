@@ -148,7 +148,7 @@ The parts you will meet most:
 | `js/math/stuff.js` | The lines behind the "your stuff" tabs: money in, money out, what you have, and every main number with its math. |
 | `js/math/edges.js` | The paths that are not the usual one: a student, living with family, supporting a parent, income that varies. |
 | `js/math/flow.js` | Where the money goes each month, by account. The cash ladder (hub buffer, little e, big e: each dollar counted once) and how long cash lasts between jobs. |
-| `js/math/guess.js` | A rough total and its lines: the guess stays the total until the lines fill it; lines over it win. A rough total of what is owed takes the kinds picked (typical balances, the mortgage takes what is left). The spending total split into its groups by typical shares that add up to it. |
+| `js/math/guess.js` | A rough total and its lines: the guess stays the total until the lines fill it; lines over it win. A rough total of what is owed takes the kinds picked (typical balances, the mortgage takes what is left). The spending total split into its groups by typical shares that add up to it. A mortgage payment left out of Home (Home smaller than that payment can be) is asked about once and added there. |
 | `js/math/income.js` | Income as a list of sources: what each brings in a month, which ones stop and when, the main work state. |
 | `js/math/sharpen.js` | Which guesses to make exact first. |
 | `js/math/ratios.js` | Every ratio, with its benchmark and source. |

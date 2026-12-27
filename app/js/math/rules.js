@@ -71,6 +71,9 @@ export const RULES = {
   // Needs, wants and saved as shares of what comes in: the 50/30/20 guide (Elizabeth Warren and Amelia Warren Tyagi,
   // All Your Worth, 2005). The rest is saved. A starting split; the person can set their own on the card.
   split: { needs: 0.5, wants: 0.3 },
+  // The lowest 30-year mortgage rate on record: 2.65%, the week of Jan 7 2021 (Freddie Mac, Primary Mortgage Market
+  // Survey). The least a mortgage payment can be, to see that one was left out of Home (guess.js leftOut).
+  lowestMortgage: 0.0265,
   indexFee: 0.0005, // a broad index fund: about 0.05% a year (the big three fund companies' total-market funds).
 };
 
@@ -80,6 +83,9 @@ export const RULES = {
 // one in data/reference-2026.json (Federal Reserve G.19): a rate nobody typed never makes a car loan high-interest debt.
 // typ: a typical balance, to share out one rough total by the kinds a person picked (guess.js). SLAM's own round
 // numbers, the game's too (game/core/engine-kinds.js). A mortgage has none: it takes what is left.
+// A loan's level payment a month: the amount, the yearly rate, how many months.
+export const levelPayment = (amount, rate, n = 360) =>
+  rate ? (amount * rate) / 12 / (1 - (1 + rate / 12) ** -n) : amount / n;
 export const DEBT_KINDS = {
   card: { name: 'Credit card', rate: 0.24, minPct: null, typ: 6000 },
   student: { name: 'Student loan', rate: 0.065, minPct: 0.011, typ: 28000 },

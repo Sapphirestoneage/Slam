@@ -68,11 +68,11 @@ export function overTime(p, now = new Date()) {
       note(
         g.say ??
           (g.planAge
-          ? `Follow your plan and you cross the FI line around age ${Math.round(g.planAge)}` +
+            ? `Follow your plan and you cross the FI line around age ${Math.round(g.planAge)}` +
               (g.fiAge
                 ? `. At today\u2019s pace: age ${Math.round(g.fiAge)}.`
                 : '. Today\u2019s pace alone does not get there.')
-          : 'The line stays under FI for now. The What if tab shows what moves it.')
+            : 'The line stays under FI for now. The What if tab shows what moves it.')
       ),
       math(g.how),
     ],

@@ -4,8 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
-import { settle, shareSay } from '../js/math/guess.js';
-import { minimums, leftOver, realDebts, isHeavy, minimumOf, rateOf } from '../js/math/picture.js';
+import { readFileSync } from 'node:fs';
+import { settle, shareSay, leftOut } from '../js/math/guess.js';
+import { minimums, leftOver, spending, realDebts, isHeavy, minimumOf, rateOf } from '../js/math/picture.js';
 import { path, currentStep, beside } from '../js/math/path.js';
 import { candidates } from '../js/math/moves.js';
 import * as FL from '../js/math/flow.js';
@@ -17,7 +18,9 @@ import { ratios } from '../js/math/ratios.js';
 import { onePage } from '../js/math/onepage.js';
 import { five } from '../js/math/five.js';
 import { CALCS } from '../js/math/depth.js';
-import { agenda, recap, sheet } from '../js/math/coach.js';
+import { agenda, recap } from '../js/math/coach.js';
+import { steps, answered, because } from '../js/flow.js';
+import { money } from '../js/math/fmt.js';
 
 const NOW = new Date(2026, 11, 27, 12),
   who = id => structuredClone(CLIENTS.find(c => c.id === id).plan),
@@ -74,7 +77,10 @@ test('1: a rough total takes the kinds picked: car loan and mortgage', () => {
     realDebts(p).map(d => d.name),
     ['Car loan (a guess)', 'Mortgage (a guess)']
   );
-  assert.match(shareSay(p), /\$15,000 car loan \(from typical balances\) and what is left, \$354,500 mortgage\. A guess/);
+  assert.match(
+    shareSay(p),
+    /\$15,000 car loan \(from typical balances\) and what is left, \$354,500 mortgage\. A guess/
+  );
   assert.match(minimums(p).how, /^\$300 Car loan = \$300 a month\. Your rough total takes the kinds you picked/);
 });
 
@@ -162,7 +168,10 @@ test('2: income covers a retired couple: every screen says so, and the last step
   assert.ok(!pathView(p, NOW).some(x => /\$0|\$15,000/.test(`${x.act} ${x.figure}`)));
   // The tile, the measures, the five numbers, Show the math, the one-page plan, the chart, the sizes of life.
   const tile = fourNumbers(p, NOW).at(-1);
-  assert.deepEqual([tile.label, tile.value, tile.sub], ['Taken from savings each year', 'Nothing', 'What comes in covers it']);
+  assert.deepEqual(
+    [tile.label, tile.value, tile.sub],
+    ['Taken from savings each year', 'Nothing', 'What comes in covers it']
+  );
   const draw = ratios(p).find(r => r.id === 'draw');
   assert.deepEqual([draw.show, draw.ok], ['Nothing', true]);
   assert.match(draw.how, use);
@@ -187,14 +196,94 @@ test('2: savings that cover the rest, or do not, are said as a share; a blank or
   // 78, 2,100 in, 2,500 out: 400 a month from 260,000 is 1.8% a year.
   const p = who('retired');
   assert.equal(FL.incomeCovers(p), null);
-  assert.match(focus(p, NOW, 'work').line, /^Your savings cover the \$400 a month that income does not\. That is 1\.8%/);
+  assert.match(
+    focus(p, NOW, 'work').line,
+    /^Your savings cover the \$400 a month that income does not\. That is 1\.8%/
+  );
   // The same with 6,000 going out: 3,900 x 12 / 260,000 = 18% a year.
   p.a.spend_fun = (p.a.spend_fun ?? 0) + 3500;
-  assert.match(focus(p, NOW, 'work').line, /\$3,900 a month comes out of savings: 18\.0% of them a year, above the 4\.0%/);
+  assert.match(
+    focus(p, NOW, 'work').line,
+    /\$3,900 a month comes out of savings: 18\.0% of them a year, above the 4\.0%/
+  );
   assert.equal(FL.incomeCovers(who('blanks')), null);
   assert.equal(FL.incomeCovers(who('high-income')), null);
   // Exactly even is covered too, with nothing left over to name.
   const q = who('retired-couple');
   q.a.spend_fun += 1050;
   assert.equal(FL.incomeCovers(q).line, 'What comes in covers what goes out.');
+});
+
+// 3. A mortgage payment belongs in Home, like rent. By hand, $355,000 over 30 years: at 5.75% $2,071.68 a month; at
+// 2.65%, the lowest rate on record, $1,430.52, the least it can be. The couple: 3,400 for Home, so it is in there.
+const DATA = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8')),
+  asks = p => steps(p, DATA).filter(s => s.key === 'home_loan_in');
+test('3: a mortgage payment left out of Home is asked about once, and a "No" puts it in Home', () => {
+  const p = who('couple-kids'),
+    was = { out: spending(p).v, left: leftOver(p).v, mins: minimums(p).v };
+  assert.deepEqual([leftOut(p), asks(p).length], [null, 0], 'Home can hold it: nothing to ask');
+  // Home typed as 900: less than 1,430.52, so it cannot have the payment in it.
+  p.a.spend_home = 900;
+  assert.deepEqual(leftOut(p), { home: 900, all: null, bal: 355000, pay: 2072 });
+  assert.equal(asks(p)[0].round, 'debt');
+  assert.equal(
+    because(asks(p)[0], p, DATA),
+    'You gave $900 a month for Home. A mortgage of $355,000 is about $2,072 a month.'
+  );
+  assert.equal(answered(asks(p)[0], p), false);
+  // "Yes, it is in there": nothing changes, and it is not asked again.
+  const yes = settle({ ...structuredClone(p), a: { ...p.a, home_loan_in: 'yes' } });
+  assert.equal(yes.a.spend_home, 900);
+  assert.equal(answered(asks(yes)[0], yes), true);
+  // "No, I left it out": Home is 900 + 2,072 = 2,972, a guess, and the month follows. Debt minimums stay as they were.
+  p.a.home_loan_in = 'no';
+  settle(p);
+  assert.deepEqual([p.a.spend_home, p.st.spend_home, asks(p).length], [2972, 'guess', 0]);
+  near(spending(p).v, was.out - 3400 + 2972, 0.01);
+  near(leftOver(p).v, was.left + 3400 - 2972, 0.01);
+  assert.equal(minimums(p).v, was.mins);
+  settle(p);
+  assert.equal(p.a.spend_home, 2972, 'settled again, it is not added twice');
+});
+test('3: the same with one rough total, and with a payment that was typed', () => {
+  // $2,700 in all is about 40% Home, 1,080. $300,000 is at least $1,208.89 a month, and about $1,896 at 6.5%.
+  const p = rough(['mortgage'], 300000);
+  assert.equal(leftOut(p), null, '7,400 in all is about 2,960 for Home');
+  p.a.spend_total = 2700;
+  assert.deepEqual(leftOut(p), { home: 1080, all: 2700, bal: 300000, pay: 1896 });
+  assert.match(
+    because(asks(p)[0], p, DATA),
+    /^You gave \$2,700 a month for everything\. A mortgage of \$300,000 is about/
+  );
+  p.a.home_loan_in = 'no';
+  settle(p);
+  // Only Home grows: 1,080 + 1,896 = 2,976, and the other groups still share 1,620.
+  assert.deepEqual([p.a.spend_total, p.a.spend_home, spending(p).v], [4596, 2976, 4596]);
+  assert.equal(p.a.home_loan_in, undefined);
+  const q = who('couple-kids');
+  q.debts.find(d => d.kind === 'mortgage').min = 1400;
+  q.a.spend_home = 1500;
+  assert.equal(leftOut(q), null);
+  q.a.spend_home = 1300;
+  assert.equal(leftOut(q).pay, 1400);
+  // Nothing to compare: no Home number, or no mortgage.
+  delete q.a.spend_home;
+  assert.equal(leftOut(q), null);
+  assert.equal(leftOut(who('cards')), null);
+});
+test('3: every spending question and the mortgage line say one rule', () => {
+  const q = id => DATA.questions.find(x => x.id === id),
+    words = id => `${q(id).sub ?? ''} ${q(id).i}`;
+  for (const id of ['spend_total', 'spend_split', 'spend_home']) assert.match(words(id), /rent or mortgage/i, id);
+  for (const id of ['spend_total', 'spend_split', 'spend_home', 'spend_move', 'spend_bills', 'spend_fun'])
+    assert.match(words(id), /[Cc]ard and loan payments/, id);
+  for (const x of DATA.questions)
+    assert.doesNotMatch(JSON.stringify(x), /Leave out debt payments|Not debt payments|"Car payment/);
+  const line = readFileSync(new URL('../js/screens/ledger-line.js', import.meta.url), 'utf8');
+  assert.match(line, /part of Home spending/);
+  // Put every minimum on autopay: the amount says that the mortgage is in it. 2,071.68 + car loan and cards.
+  const p = who('couple-kids');
+  p.a.autopay = 'no';
+  const m = candidates(p, NOW).find(x => x.id === 'autopay');
+  assert.match(m.why, new RegExp(`^\\${money(minimums(p).v + 2071.68)} a month, \\$2,072 of it your mortgage\\.`));
 });

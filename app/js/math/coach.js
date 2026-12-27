@@ -51,11 +51,7 @@ export function agenda(p, data, now = new Date()) {
     add('short', `Spending is ${money(-left)} a month over what comes in`, 'Find where it goes before anything else.');
   for (const mv of thingsToDo(p, now)) add(`move:${mv.id}`, `Next move: ${mv.title}`, mv.why);
   if (stopAt(p, look))
-    add(
-      'fi',
-      `Work optional at about ${stopAt(p, look)}`,
-      'Is that the age they want? What would move it?'
-    );
+    add('fi', `Work optional at about ${stopAt(p, look)}`, 'Is that the age they want? What would move it?');
   const offers = learned(p)?.offers ?? [];
   if (offers.length)
     add(

@@ -38,7 +38,8 @@ export function standing(p, now = new Date()) {
     at = cur ? steps.indexOf(cur) + 1 : steps.length,
     before = (cur ? steps.slice(0, at - 1) : steps).filter(s => s.state === 'done').pop();
   const line =
-    (before?.id === 'fi' && incomeCovers(p)?.line) || (before ? HAVE[before.id] : cur ? firstLine(p, cur, now) : HAVE.fi);
+    (before?.id === 'fi' && incomeCovers(p)?.line) ||
+    (before ? HAVE[before.id] : cur ? firstLine(p, cur, now) : HAVE.fi);
   return { steps, cur, at, of: steps.length, line, next: cur ? cur.act : 'Every step is done' };
 }
 

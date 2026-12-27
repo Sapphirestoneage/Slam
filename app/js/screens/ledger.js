@@ -315,8 +315,8 @@ export function ledger(step, p, next, at = null, totalQ = null) {
       return h(
         'p',
         { class: 'tip' },
-        'You own your home. Have a mortgage? Add it below. Its payment is already in Home ' +
-          'spending, so it only counts toward what you owe.'
+        'You own your home. Have a mortgage? Add it below. Its payment is part of Home ' +
+          'spending, so here it only counts toward what you owe.'
       );
     if (!isDebt && !items.some(x => x.kind === 'home'))
       return h('p', { class: 'tip' }, 'You own your home. Add its value below so your net worth is real.');

@@ -96,7 +96,11 @@ export function reveal(root, go) {
         : stat(
             'Work optional, if you follow your plan',
             nc.needs('fi') ?? (planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet'),
-            nc.n ? nc.say : planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
+            nc.n
+              ? nc.say
+              : planAge
+                ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.`
+                : 'Your moves bring it into view',
             3
           ),
       (net =>
@@ -116,7 +120,15 @@ export function reveal(root, go) {
       h(
         'div',
         { class: 'rstat', style: 'animation-delay:2.9s' },
-        h('h1', {}, !cur ? 'Every step of the road that applies to you is done.' : done ? `You've already done ${done} of ${steps.length} steps.` : 'Every plan starts at step 1.'),
+        h(
+          'h1',
+          {},
+          !cur
+            ? 'Every step of the road that applies to you is done.'
+            : done
+              ? `You've already done ${done} of ${steps.length} steps.`
+              : 'Every plan starts at step 1.'
+        ),
         cur ? h('p', {}, `Next up: ${cur.act.toLowerCase()}.`) : null,
         btn(
           'See what to do first',

@@ -3,7 +3,9 @@
 // rent $1,400 and food $500 is "$1,900 identified, $600 not yet accounted for". When the lines pass the guess, the
 // lines win and the overage shows. The same rule for money in, money out, what you owe and the cash you have.
 import { money, pct } from './fmt.js?v=0da269b2';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE, RULES } from './rules.js?v=0da269b2';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE, RULES, levelPayment } from './rules.js?v=0da269b2';
+// picture.js reads this file too: each uses the other only inside a function, never while loading.
+import { minimumOf } from './picture.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The answer that holds each rough total, by what it is the total of.
@@ -119,8 +121,42 @@ export function settle(p) {
         : [{ id: 'rest-accounts', kind: 'savings', name: 'Not yet accounted for', bal: f.rest }];
     p[list].push(...parts.map(x => /** @type {any} */ ({ ...x, rough: true, st: { ...x.st, bal: 'guess' } })));
   }
+  // "No, I left it out": the mortgage payment goes into Home once, and into the rough total Home is a part of.
+  if (p.a.home_loan_in === 'no') {
+    const x = leftOut(p);
+    delete p.a.home_loan_in;
+    if (x) {
+      if (typeof p.a.spend_total === 'number') p.a.spend_total += x.pay;
+      p.a.spend_home = x.home + x.pay;
+      (p.st ??= {}).spend_home = 'guess';
+    }
+  }
   return p;
 }
+
+// A mortgage payment belongs in Home spending, like rent: every spending question says so. The plan can see that it was
+// left out when Home is less than the least that payment can be: the one typed, else level payments over 30 years at
+// the lowest rate on record. all: the rough total Home was read from. null: nothing to ask.
+/** @param {Plan} p */
+export function leftOut(p) {
+  const loans = (p.debts || []).filter(
+      d => DEBT_KINDS[d.kind]?.inSpending && !d.biz && !GONE.includes(d.status) && d.bal > 0
+    ),
+    sum = f => loans.reduce((s, d) => s + f(d), 0),
+    pay = Math.round(sum(d => minimumOf(d))),
+    home = p.a?.spend_home ?? splitOf(p)?.rows.find(r => r.k === 'spend_home').v;
+  if (!pay || home == null || home >= sum(d => d.min ?? levelPayment(d.bal, RULES.lowestMortgage))) return null;
+  return { home, all: p.a.spend_home == null ? p.a.spend_total : null, bal: sum(d => d.bal), pay };
+}
+// What the plan sees, above the question that asks about it.
+/** @param {Plan} p */
+export const leftOutSay = p => {
+  const x = leftOut(p);
+  return x
+    ? `You gave ${money(x.all ?? x.home)} a month for ${x.all == null ? 'Home' : 'everything'}. ` +
+        `A mortgage of ${money(x.bal)} is about ${money(x.pay)} a month.`
+    : null;
+};
 
 // The rough total for spending, split into its groups: each group with no number yet gets its typical share of what
 // the others leave, in steps of $5, and together they add up to the total. Gives null with no total to split.

@@ -142,10 +142,10 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
       fc?.fi === 0
         ? `Money that comes for life covers what goes out, so work is a choice now.${next}`
         : fc?.fiAge
-        ? `Follow your plan and work becomes optional around age ${Math.round(fc.fiAge)}, at ${money(fc.fi)} invested.` +
+          ? `Follow your plan and work becomes optional around age ${Math.round(fc.fiAge)}, at ${money(fc.fi)} invested.` +
             paceLine(ret, fc.fiAge) +
             next
-        : `Work optional isn't in view yet. Each step on your path brings it closer.${next}`
+          : `Work optional isn't in view yet. Each step on your path brings it closer.${next}`
     );
   }
   const gp = goalPlan(p, now);

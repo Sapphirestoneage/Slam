@@ -118,7 +118,11 @@ export function incomeCovers(p) {
   if (!d || left < 0) return null;
   const line = `What comes in covers what goes out${Math.round(left) > 0 ? `, with ${money(left)} a month left over` : ''}.`,
     // An account with no amount yet: the savings are named, never as a total that leaves one out.
-    kept = blankAccounts(p).length ? 'Your savings are' : d.invested > 0 ? `The ${money(d.invested)} you have invested is` : '',
+    kept = blankAccounts(p).length
+      ? 'Your savings are'
+      : d.invested > 0
+        ? `The ${money(d.invested)} you have invested is`
+        : '',
     use = kept
       ? `${kept} there for what a monthly income does not cover: health and care later on, a surprise, gifts, and ` +
         'what you leave to others.'
