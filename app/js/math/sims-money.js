@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
-// plans side by side, and refinancing a debt. Each takes the plan
-// (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES, SIM, levelPayment } from './rules.js?v=129fdc0f';
-import { homeHelp } from './goalplans.js?v=129fdc0f';
-import { moveOut } from './edges.js?v=129fdc0f';
-import { REF } from './ref.js?v=129fdc0f';
-import { taxes, taxOn } from './tax.js?v=129fdc0f';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=129fdc0f';
-import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=129fdc0f';
-import { returnOf } from './retire.js?v=129fdc0f';
-import { payoff } from './debt.js?v=129fdc0f';
-import { labelOf } from './flow.js?v=129fdc0f';
-import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=129fdc0f';
+// More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan plans side by
+// side, and refinancing a debt. Each takes the plan (p) and the taps (x) and returns { rows, line, how }, like sims.js. Pure.
+import { RULES, SIM, levelPayment } from './rules.js?v=24316785';
+import { homeHelp } from './goalplans.js?v=24316785';
+import { moveOut } from './edges.js?v=24316785';
+import { REF } from './ref.js?v=24316785';
+import { taxes } from './tax.js?v=24316785';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=24316785';
+import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=24316785';
+import { returnOf } from './retire.js?v=24316785';
+import { payoff } from './debt.js?v=24316785';
+import { labelOf } from './flow.js?v=24316785';
+import { money, pct, num, months } from './fmt.js?v=24316785';
+import { whenIn } from './waits.js?v=24316785';
+import { thisMonth } from './forecast.js?v=24316785';
 
 export { levelPayment };
 
@@ -122,8 +123,7 @@ export const MONEY = {
   },
   // Highest rate first (the avalanche) against smallest balance first (the snowball), with the same extra.
   order(p, x, now = new Date()) {
-    // A 0% offer stays at 0% for the months it has left, the same as the plan's own payoff (moves.js debtPlan).
-    const ds = realDebts(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) }));
+    const ds = realDebts(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) })); // a 0% offer lasts as in moves.js debtPlan
     if (ds.length < 2)
       return {
         rows: [],
@@ -136,7 +136,7 @@ export const MONEY = {
       return { rows: [], line: 'With this extra the debts do not reach $0 in view. Try a bigger extra.', how: '' };
     const first = r => r.debts.reduce((a, b) => (b.doneAt < a.doneAt ? b : a)),
       name = r => labelOf(ds.find(d => d.id === first(r).id)),
-      when = n => monthYear(addMonths(now, n)),
+      when = whenIn(p, now),
       saved = small.interest - rate.interest,
       sooner = first(rate).doneAt - first(small).doneAt;
     return {
@@ -226,7 +226,7 @@ export const MONEY = {
       old = x.first === 'old',
       L = REF.loans,
       // The pay tapped here (what they expect to earn), else what comes in today.
-      income = x.pay || t.gross - t.pretax,
+      income = x.pay || t.pay - t.pretax + t.inn.taxed + t.benefitsTaxed,
       pay = planPayments({
         income,
         family: 1 + (couple(p) ? 1 : 0) + kids,
@@ -237,10 +237,7 @@ export const MONEY = {
       }),
       idr = (old ? L.ibr.oldYears : L.ibr.newYears) * 12,
       // Forgiveness outside public service counts as income. The tax is what it adds to this year's federal tax.
-      taxOf = forgiven =>
-        x.pslf || !L.idrForgivenessTaxed || !forgiven
-          ? 0
-          : taxOn({ ...t.facts, pretax: t.pretax, gross: t.gross + forgiven }).federal - t.federal;
+      taxOf = forgiven => (x.pslf || !L.idrForgivenessTaxed || !forgiven ? 0 : t.federalWith(forgiven) - t.federal);
     const plan = (name, payment, months, rap = false) => {
       const r = repay({
         balance,
@@ -263,7 +260,7 @@ export const MONEY = {
         `${r.name}: ${money(r.payment)} a month`,
         `${money(r.paid)} paid` +
           (r.forgiven ? `, ${money(r.forgiven)} forgiven${r.tax ? `, about ${money(r.tax)} tax on it` : ''}` : '') +
-          `, done ${monthYear(addMonths(now, r.months))}`,
+          `, done ${whenIn(p, now)(r.months)}`,
       ]),
       line:
         (p.a?.work === 'student' && !x.pay
@@ -291,13 +288,13 @@ export const MONEY = {
       n = x.years * 12,
       payment = levelPayment(d.bal, x.rate, n),
       interest = payment * n - d.bal,
-      when = m => (m == null ? 'not in view' : monthYear(addMonths(now, m))),
+      when = whenIn(p, now),
       saved = was.months == null ? null : was.interest - interest;
     return {
       rows: [
         ['Payment a month', `${money(minimumOf(d))} → ${money(payment)}`],
         ['Rate', `${pct(rateOf(d), 1)} → ${pct(x.rate, 1)}`],
-        ['Paid off', `${when(was.months)} → ${when(n)}`],
+        ['Paid off', `${when(was.months, true)} → ${when(n)}`],
         ['Interest from here', `${was.months == null ? 'no end' : money(was.interest)} → ${money(interest)}`],
       ],
       line:
@@ -363,8 +360,8 @@ export const MONEY = {
     };
   },
   // The permission meter: the answer is never a flat no. It is yes, and the trade that comes with it.
-  afford(p, x) {
-    const left = leftOver(p).v ?? 0,
+  afford(p, x, now = new Date()) {
+    const left = leftOver(thisMonth(p, now)).v ?? 0,
       cash = usableCash(p) ?? 0,
       out = spending(p).v || 1,
       spare = Math.max(0, cash - littleE(p)),

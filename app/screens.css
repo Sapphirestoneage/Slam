@@ -78,6 +78,14 @@ details.five {
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
+/* Now, Could be, Planned under one of the five: three rows of one width, so they sit level down the column. */
+.fives .states {
+  flex-direction: column;
+}
+.fives .states .state .label {
+  display: inline;
+  min-height: 0;
+}
 /* One still to come is one quiet line. */
 .fives li.wait {
   display: flex;
@@ -753,17 +761,20 @@ input.count {
   display: grid;
   gap: 8px;
 }
-.step {
+.step,
+.msecbox {
   background: var(--panel);
   border: 1px solid var(--edge);
   border-radius: var(--r);
 }
-.step > summary {
+.step > summary,
+.msecbox > summary {
   padding: 10px 14px;
   min-height: 56px;
   align-items: center;
 }
-.step .mark {
+.step .mark,
+.msecbox > summary > .mark {
   flex: none;
   width: 30px;
   height: 30px;
@@ -775,16 +786,19 @@ input.count {
   font-size: var(--t-s);
   font-weight: 800;
 }
-.step .what {
+.step .what,
+.msecbox .what {
   min-width: 0;
   flex: 1;
 }
-.step .what small {
+.step .what small,
+.msecbox .what small {
   display: block;
   color: var(--muted);
   font-weight: 500;
 }
-.step .when {
+.step .when,
+.msecbox .when {
   flex: none;
   max-width: 34%;
   text-align: right;
@@ -792,10 +806,12 @@ input.count {
   font-weight: 700;
   color: var(--muted);
 }
-.step > summary::after {
+.step > summary::after,
+.msecbox > summary::after {
   margin-left: 0;
 }
-.step.done .mark {
+.step.done .mark,
+.msec.done > .msecbox > summary > .mark {
   background: var(--good);
   border-color: var(--good);
   color: var(--ink);
@@ -804,10 +820,12 @@ input.count {
   color: var(--muted);
   font-weight: 600;
 }
-.step.now {
+.step.now,
+.msec.here > .msecbox {
   border-color: var(--sap);
 }
-.step.now .mark {
+.step.now .mark,
+.msec.here > .msecbox > summary > .mark {
   background: var(--fill);
   border-color: var(--sap2);
   color: var(--on-fill);
@@ -823,15 +841,185 @@ input.count {
 .step.hold > summary {
   opacity: 0.6;
 }
-.step .body {
+.step .body,
+.mstop > .body {
   padding: 0 14px 14px;
   border-top: 1px solid var(--edge);
 }
-.step .body > * {
+.step .body > *,
+.mstop > .body > * {
   margin-top: 12px;
 }
 .step .body > .muted {
   margin-bottom: 0;
+}
+/* ==== The map ====
+   screens/map.js and screens/stops.js: sections, steps, stops and the plus, each a box that opens in place (a
+   section and a stop are drawn like a step, above). A line joins the boxes down the left. Boxes stack at every width. */
+.roadmap {
+  margin: 0 0 14px;
+}
+.roadmap .road {
+  margin: 0;
+}
+.rsecs {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.rsecs span {
+  padding-bottom: 3px;
+  border-bottom: 3px solid var(--line);
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  overflow: hidden;
+}
+.rsecs .done,
+.msec.done > .msecbox {
+  border-color: var(--good);
+}
+.rsecs .here {
+  border-color: var(--sap2);
+  color: var(--text);
+}
+.msecs,
+.msteps,
+.msteps > li,
+.mafter {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.msteps {
+  padding: 4px 12px 14px;
+}
+.mafter {
+  margin-top: 18px;
+}
+.msec {
+  position: relative;
+}
+/* The line between two boxes. */
+.msec + .msec::before,
+.msteps > li + li::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 28px;
+  height: 10px;
+  border-left: 2px solid var(--line);
+}
+.msecbox {
+  border-color: var(--line);
+}
+.msecbox > summary > .mark {
+  border-radius: var(--r-s);
+}
+.msteps .step {
+  background: var(--panel2);
+}
+.msteps .card {
+  background: var(--panel);
+}
+.herepill {
+  display: block;
+  width: max-content;
+  padding: 1px 8px;
+  border-radius: var(--pill);
+  background: var(--sap2);
+  color: var(--ink);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+/* A stop or a life change: a dashed box, so it reads as beside the steps and not one of them. */
+.mstop {
+  border: 1px dashed var(--line);
+  border-radius: var(--r);
+}
+.mstop.back {
+  border-color: var(--warn);
+}
+.mstop .mark {
+  border: 0;
+  color: var(--sap2);
+}
+/* The plus between two steps: a small round button on the line. Open, it is a box. */
+.mplus > summary {
+  list-style: none;
+  gap: 8px;
+  width: max-content;
+  min-height: 44px;
+  margin-left: 14px;
+  color: var(--sap2);
+  font-size: var(--t-s);
+}
+.plusmark {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  font-weight: 800;
+}
+.mplus[open],
+.askspot:not(:empty) {
+  padding: 0 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel);
+}
+.goalform,
+.goalform .btn.wide,
+.askspot > .btn {
+  margin-top: 12px;
+}
+/* Details, and the question itself, inside a step. */
+.mdet {
+  margin-bottom: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--edge);
+}
+.mdet > * + * {
+  margin-top: 12px;
+}
+.askspot:not(:empty) {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-color: var(--sap);
+}
+.ways .chips.three {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 6px 0;
+}
+/* "Recalculating", then what moved. */
+.mapnote {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--sap);
+  border-radius: var(--r-m);
+  background: var(--panel2);
+  font-size: var(--t-s);
+}
+.mapnote ul,
+.mlog ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.mlog {
+  font-size: var(--t-s);
+  color: var(--muted);
 }
 /* ==== Where money flows, and the order of accounts ====
    screens/jobs.js and the flow card. */
@@ -1055,6 +1243,15 @@ input.count {
   align-items: center;
   padding: 8px 0;
   min-height: 44px;
+}
+/* Three short choices in one row, on a phone too: the pace of a price, the order of the values plan. */
+.chips.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.chips.three .chip {
+  padding: 8px 10px;
 }
 .chips.steps4 {
   display: grid;
@@ -1351,6 +1548,30 @@ input.count {
   color: var(--paper-muted);
   font-size: 0.75rem;
 }
+/* "Does this spending match your values?": a row that opens on screen, one line on paper. */
+.valrow {
+  margin: 0 0 14px;
+}
+div.valrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+details.valrow > .btn {
+  margin-top: 8px;
+}
+.valrow > summary::after,
+.valrow .math summary {
+  color: var(--paper-sap);
+}
+.valrow .math p {
+  color: var(--paper-muted);
+}
+.onpaper {
+  display: none;
+}
 @media (min-width: 760px) {
   .sheet {
     padding: 28px;
@@ -1403,8 +1624,9 @@ input.count {
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
   }
-  .sblock {
-    margin-bottom: 8px;
+  /* Two names, so the 18px that .plan gives every section does not win on paper: the page has to stay one sheet. */
+  .sheet .sblock {
+    margin: 0 0 8px;
   }
   .srows li {
     padding: 1.5px 0;
@@ -1415,6 +1637,9 @@ input.count {
     border: 0;
     padding: 0;
     font-size: 7.5pt;
+  }
+  .onpaper {
+    display: block;
   }
   .sblock:has(.smath) h2,
   .srows.smath {
@@ -1893,4 +2118,116 @@ main.progress .amt small {
 }
 .cmp .cmprow.moved strong {
   color: var(--good);
+}
+/* ==== values.js ====
+   What matters to you: four folds, each with how far it is on the right. */
+.values details.card {
+  margin: 10px 0;
+}
+.values details.card > summary {
+  justify-content: space-between;
+  gap: 8px;
+}
+.values .chips .pill {
+  align-self: center;
+}
+/* "Skip this pair" and "Next part" side by side, with room between. */
+.values details.card > .btn {
+  margin: 8px 8px 0 0;
+}
+
+/* ==== charts.js ====
+   What each numbered mark on the growth chart is. */
+.cmarks {
+  margin: 0 0 8px;
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+/* ==== goals.js ====
+   A goal's three prices and the skills behind them. */
+.gprices {
+  margin-top: 8px;
+}
+/* A goal closed to one line. */
+.goalrow > summary > span {
+  min-width: 0;
+}
+.list > li:has(> .goalrow) {
+  display: block;
+  padding: 0;
+}
+.goalrow > .btn {
+  margin-top: 8px;
+}
+.gprices .fold {
+  margin: 6px 0;
+}
+/* ==== turn.js ====
+   The layers, one small chart each: one under the other on a phone, side by side where there is room. */
+.turn .faces {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.turn .stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px 20px;
+}
+
+/* The wrap-up and money found (screens/finish.js), and the stage card of a session (screens/session.js). */
+.card.found .big {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--good);
+}
+.card.found .amt {
+  white-space: nowrap;
+}
+/* On a phone the amount and Remove go under the name. */
+.card.found .skill {
+  flex-wrap: wrap;
+}
+.card.found .skill > div {
+  flex: 1 1 160px;
+}
+main.finish {
+  display: grid;
+  gap: 14px;
+}
+main.finish > * {
+  margin: 0;
+  min-width: 0;
+}
+.menu > .list.card {
+  padding: 4px 14px;
+}
+.foundadd {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+input.amtbox {
+  width: 7em;
+}
+.thennow {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-s);
+}
+.thennow th,
+.thennow td {
+  text-align: right;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--edge);
+}
+.thennow th[scope='row'] {
+  text-align: left;
+  font-weight: 500;
+}
+.card.stage {
+  display: grid;
+  gap: 6px;
 }

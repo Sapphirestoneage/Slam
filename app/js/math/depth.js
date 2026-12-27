@@ -3,37 +3,32 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=129fdc0f';
-import { REF } from './ref.js?v=129fdc0f';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=129fdc0f';
-import {
-  rateOf,
-  isHeavy,
-  littleE,
-  cashInterest,
-  annualFees,
-  both,
-  couple,
-  SPEND_KEYS,
-  blankDebts,
-} from './picture.js?v=129fdc0f';
-import { drawOf } from './retire.js?v=129fdc0f';
-import { taxes } from './tax.js?v=129fdc0f';
-import { kinds } from './later.js?v=129fdc0f';
-import { joy, trueWage } from './joy.js?v=129fdc0f';
-import { ratios } from './ratios.js?v=129fdc0f';
-import { investments } from './keep.js?v=129fdc0f';
-import { MONEY } from './sims-money.js?v=129fdc0f';
-import { money, pct, num } from './fmt.js?v=129fdc0f';
-import { pathView } from './today.js?v=129fdc0f';
-import { currentStep } from './path.js?v=129fdc0f';
-import { BUDGET } from './budget.js?v=129fdc0f';
-import { CHOICES } from './scen.js?v=129fdc0f';
-import { HABITS } from './habits.js?v=129fdc0f';
-import { wrapped } from './daily.js?v=129fdc0f';
-import { twoLines, HEALTH_NUMS } from './after.js?v=129fdc0f';
-import { incomeCovers } from './flow.js?v=129fdc0f';
-import { retireBlank } from './waits.js?v=129fdc0f';
+import { RULES } from './rules.js?v=24316785';
+import { REF } from './ref.js?v=24316785';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=24316785';
+import { rateOf, isHeavy, littleE, annualFees, both, couple, SPEND_KEYS, blankDebts } from './picture.js?v=24316785';
+import { drawOf } from './retire.js?v=24316785';
+import { restingCash } from './debt.js?v=24316785';
+import { practice, meter } from './spendlearn.js?v=24316785';
+import { taxes } from './tax.js?v=24316785';
+import { kinds } from './later.js?v=24316785';
+import { joy, trueWage } from './joy.js?v=24316785';
+import { ratios } from './ratios.js?v=24316785';
+import { investments } from './keep.js?v=24316785';
+import { MONEY } from './sims-money.js?v=24316785';
+import { money, pct, num } from './fmt.js?v=24316785';
+import { pathView } from './today.js?v=24316785';
+import { currentStep } from './path.js?v=24316785';
+import { BUDGET } from './budget.js?v=24316785';
+import { CHOICES } from './scen.js?v=24316785';
+import { HABITS } from './habits.js?v=24316785';
+import { wrapped } from './daily.js?v=24316785';
+import { twoLines, HEALTH_NUMS } from './after.js?v=24316785';
+import { thisMonth } from './forecast.js?v=24316785';
+import { incomeCovers } from './flow.js?v=24316785';
+import { retireBlank } from './waits.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { notCounted } from './waits.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -84,6 +79,8 @@ export const CALCS = {
   ...CHOICES, // what a choice costs elsewhere, and now and later on one slider (scen.js)
   ...HABITS, // the four monthly questions, a careful month, the days money moves (habits.js)
   wrapped, // the year in review (daily.js)
+  practice, // Learning to spend: three practice spends, and the meter (spendlearn.js).
+  meter,
   // Lean to Fat: the sizes of life work could become optional at (later.js works them out).
   fats(p, now) {
     const k = /** @type {any[]} */ (kinds(p, {}, now)),
@@ -91,16 +88,25 @@ export const CALCS = {
       draw = pct1(drawOf(p));
     if (cover) return { state: 'covered', say: cover.say, draw };
     if (!k) return { state: 'none' };
-    const rows = k.map(x => [x.name, x.show + (x.to ? '' : `, ${x.age ? `about age ${x.age}` : 'not in view yet'}`)]);
-    return { state: 'ok', rows, low: k.find(x => !x.to).show, high: k.at(-1).show, draw };
+    const rows = k.map(x => [x.name, x.show + (x.to ? '' : `, ${x.undated ?? `about age ${x.age}`}`)]);
+    return {
+      state: 'ok',
+      rows,
+      low: k.find(x => !x.to).show.replace(/^nothing, (.*)$/, 'nothing ($1)'),
+      high: k.at(-1).show,
+      draw,
+    };
   },
   // Two plans from the same numbers: the one that costs the least, and the one that keeps what brings joy.
   twoPlans(p, now) {
-    const o = MONEY.order(p, { extra: Math.max(0, leftOver(p).v ?? 0) }, now),
+    const o = MONEY.order(p, { extra: Math.max(0, leftOver(thisMonth(p, now)).v ?? 0) }, now),
       j = joy(p),
       keep = j.ready ? [['Joy first keeps', `${j.most.label}, ${money(j.most.amt)} a month`]] : [],
       trim = j.ready && j.least ? [['Joy first trims first', `${j.least.label}, ${money(j.least.amt)} a month`]] : [];
-    return { state: j.ready ? 'joy' : 'plain', rows: [...o.rows.slice(0, 4), ...keep, ...trim], order: o.line };
+    const wait = notCounted(p).needs('paid'); // a line with no amount: what goes to the debts is not known, so no date is
+    const rows = wait ? [['Debt free', wait]] : o.rows.slice(0, 4),
+      order = wait ? `The dates wait: ${notCounted(p).say}.` : o.line;
+    return { state: j.ready ? 'joy' : 'plain', rows: [...rows, ...keep, ...trim], order };
   },
   // The safety net, with help family could give counted by how sure it is.
   safety(p) {
@@ -121,7 +127,7 @@ export const CALCS = {
     const t = taxes(p);
     if (!t) return { state: 'none' };
     const d = t.deduction,
-      taxable = Math.max(0, t.gross - t.pretax - d.amount - (d.loanInterest ?? 0)),
+      taxable = t.parts.ordinary,
       b = REF.tax.brackets[t.filing] ?? REF.tax.brackets.single,
       i = b.findLastIndex(x => taxable >= x[0]),
       room = b[i + 1] ? b[i + 1][0] - taxable : null;
@@ -150,7 +156,8 @@ export const CALCS = {
       state: a === b ? 'same' : 'apart',
       gap: Math.abs(a - b),
       rows: [
-        mine('Work becomes optional (your plan)', stop),
+        // The age picked, which is not the age the plan gets there. Already stopped: no such row.
+        ...(isRetired(p) ? [] : [mine('The age you picked to stop work', stop)]),
         mine('You can first claim Social Security', 62),
         theirs('Your partner can first claim', 62),
         mine('Your Medicare starts', 65),
@@ -214,7 +221,7 @@ export const CALCS = {
       of: steps.length,
       next: at + 1,
       share: cur?.share == null ? null : pct(cur.share),
-      act: (cur?.act ?? '') + (cur?.share == null && cur?.figure ? ` (${cur.figure})` : ''),
+      act: (cur?.said ?? cur?.act ?? '') + (cur?.share == null && cur?.figure ? ` (${cur.figure})` : ''),
       hold: hold.length
         ? 'The rows are the measures holding you at this step.'
         : 'Every measure tied to this step is in its range, so from here it is time and keeping at it.',
@@ -229,7 +236,8 @@ export const CALCS = {
     return { state: 'ok', rows, top: top.name, share: pct(top.share), fee: money(inv.total * 0.01), sum: inv.how };
   },
   // Return on Hassle: what each chore saves a year, for each hour it takes. The best hour comes first.
-  hassle(p) {
+  hassle(p, now) {
+    const rest = restingCash(p, now); // the same figure as the thing to do and its dollar tag
     // Cards charging 8% or more today: a balance still on a 0% offer has nothing to call about or move yet.
     const cards = realDebts(p).filter(d => d.kind === 'card' && isHeavy(d) && rateOf(d) >= RULES.heavyApr),
       owed = cards.reduce((s, d) => s + d.bal, 0),
@@ -238,7 +246,7 @@ export const CALCS = {
       moved = cards.reduce((s, d) => s + d.bal * Math.max(0, rateOf(d) - H.transferFee), 0),
       job = (name, v, hrs) => ({ name, v, hrs, hour: v / hrs }),
       jobs = [
-        job('Move resting cash to a high-yield savings account', cashInterest(p).low * H.yieldGap, 1),
+        job('Move resting cash to a high-yield savings account', rest.year, 1),
         job('Call and ask for a lower card rate', owed * H.rateCut, 0.5),
         job('Move a card balance to a 0% offer', moved, 2),
         job('Downgrade or close a card with a yearly fee', annualFees(p).total, 0.5),
@@ -248,12 +256,13 @@ export const CALCS = {
       time = j => (j.hrs === 1 ? '1 hour' : `${j.hrs} hours`),
       rows = jobs.map(j => [j.name, `${money(j.v)} a year for about ${time(j)}: ${money(j.hour)} an hour`]);
     if (!jobs.length) return { state: 'none' };
-    const rules = each(pct1, { gap: H.yieldGap, cut: H.rateCut, fee: H.transferFee });
+    const rules = each(pct1, { gap: rest.rate, cut: H.rateCut, fee: H.transferFee });
     return { state: 'ok', rows, best: jobs[0].name.toLowerCase(), hour: money(jobs[0].hour), ...rules };
   },
   // A second engine: the main numbers worked out again in the plainest way, next to the plan's own.
-  engine2(p) {
-    const a = p.a ?? {},
+  engine2(plan, now) {
+    const p = thisMonth(plan, now),
+      a = p.a ?? {},
       live = list => (p[list] ?? []).filter(x => !x.biz && !['closed', 'paid'].includes(x.status)),
       sum = (list, k = 'bal') => list.reduce((s, x) => s + (typeof x[k] === 'number' ? x[k] : 0), 0),
       out = sum(SPEND_KEYS.map(k => ({ bal: a[k] }))),

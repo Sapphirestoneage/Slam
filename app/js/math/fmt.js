@@ -14,6 +14,7 @@ export const cents = n =>
   `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const short = v =>
   Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v);
+export const cap = s => s[0].toUpperCase() + s.slice(1); // a capital first letter
 export const pct = (n, d = 0) => (n == null ? UNKNOWN : (n * 100).toFixed(d) + '%');
 export const num = (n, d = 1) => (n == null ? UNKNOWN : Number(n.toFixed(d)).toLocaleString('en-US'));
 
@@ -27,6 +28,9 @@ export const localDay = (d = new Date()) =>
 export const listed = xs => [xs.slice(0, -1).join(', '), ...xs.slice(-1)].filter(Boolean).join(' and ');
 export const monthYear = d => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 export const dayMonth = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+// A saved day ('YYYY-MM-DD') with its year: "Dec 26, 2026".
+export const dayYear = iso =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 // A count of months that may be a part of one: "1 month", "2.5 months".
 export const mo = v => `${num(v)} ${num(v) === '1' ? 'month' : 'months'}`;
@@ -61,3 +65,13 @@ export function typed(text) {
   if (!found.length) return null;
   return found.length >= 2 && /\d\s*(-|to)\s*\$?\d/.test(t) ? (found[0] + found[1]) / 2 : found[0];
 }
+
+// The app's own names in the words of someone who has never opened it: the page is often read by a parent, a partner
+// or another adviser.
+const PLAIN = [
+  [/^Work optional \(FI\)$/, 'Work optional'],
+  [/^High-interest debt \(8% and up\) gone$/, 'High-interest debt gone'],
+  [/^Not yet accounted for paid off$/, 'The rest of what you owe paid off'],
+  [/your retirement number/, 'the amount you need'],
+];
+export const plain = s => PLAIN.reduce((t, [a, b]) => t.replace(a, b), s);

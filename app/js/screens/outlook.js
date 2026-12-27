@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, chip, math } from '../ui.js?v=129fdc0f';
-import * as store from '../store.js?v=129fdc0f';
-import { terms } from '../terms.js?v=129fdc0f';
-import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=129fdc0f';
-import { steps, answered, laterLevels } from '../flow.js?v=129fdc0f';
-import { money, pct, monthYear, addMonths, UNKNOWN } from '../math/fmt.js?v=129fdc0f';
-import { appHome } from '../math/invite.js?v=129fdc0f';
+import { h, btn, math } from '../ui.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { terms } from '../terms.js?v=24316785';
+import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=24316785';
+import { steps, answered, laterLevels } from '../flow.js?v=24316785';
+import { money, monthYear, addMonths, UNKNOWN } from '../math/fmt.js?v=24316785';
+import { appHome } from '../math/invite.js?v=24316785';
+import { isRetired } from '../math/income.js?v=24316785';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -19,7 +20,7 @@ export function compare(base, after, now = new Date()) {
   return h(
     'ul',
     { class: 'list stmt' },
-    row('Left over each month', base.left, after.left, money),
+    row(`Left over each month${base.back ? `, once pay is back in ${base.back}` : ''}`, base.left, after.left, money),
     base.heavyFree != null && base.heavyFree !== base.debtFree
       ? row('High-interest debt (8% and up) gone', base.heavyFree, after.heavyFree, date)
       : null,
@@ -51,7 +52,7 @@ export function compare(base, after, now = new Date()) {
     base.stop === after.stop || base.retired
       ? null
       : h('li', {}, h('span', {}, 'To stop at the age you picked'), h('strong', {}, pickedSay(after))),
-    row(terms('FI number'), base.fi, after.fi, v => (v == null ? UNKNOWN : v ? money(v) : 'none, income covers it')),
+    row('Retirement number', base.fi, after.fi, v => (v == null ? UNKNOWN : v ? money(v) : 'none, income covers it')),
     fiMoved(base, after) ? h('li', {}, h('small', { class: 'muted' }, fiMoved(base, after))) : null
   );
 }
@@ -159,14 +160,14 @@ export function sharpened(p, now = new Date()) {
 }
 
 // Life ahead: the changes saved into the plan (a kid, a break, a move). Each covers its own stretch of months and
-// is counted in the forecast. Added from the What if tab.
-export function lifeCard(p, go) {
+// is counted in the forecast. Added from the What if tab. again: draws the page anew, so Remove leaves you on it.
+export function lifeCard(p, go, again) {
   const list = p.stretches ?? [];
   const remove = s => () => {
     store.change(pp => {
       pp.stretches = (pp.stretches ?? []).filter(x => x.id !== s.id);
     }, `Removed from your plan: ${s.title}`);
-    go('plan');
+    again();
   };
   const starts = s => monthYear(new Date(`${s.start}-15T12:00:00`));
   return h(
@@ -191,7 +192,13 @@ export function lifeCard(p, go) {
             )
           )
         )
-      : h('p', { class: 'muted small' }, 'A kid, a move, time off: try one, then add it so your dates count it.'),
+      : h(
+          'p',
+          { class: 'muted small' },
+          isRetired(p)
+            ? 'A move, a car, a big one-time cost: try one, then add it so your plan counts it.'
+            : 'A kid, a move, time off: try one, then add it so your dates count it.'
+        ),
     btn(list.length ? 'Add another' : 'Try a life change', () => go('sims'), 'ghost small')
   );
 }

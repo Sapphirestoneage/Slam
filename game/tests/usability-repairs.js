@@ -176,11 +176,13 @@
   chk("Next with one unanswered opens that one", W.err === true && /data-i="1" open>/.test(ov()));
   X("navclose");
   X("gadd");
-  X("gkind", "Trip");
+  oneSay("gadd", "k", "Trip");
+  X("oqclose");
   o = ov();
   chk(
     "the optional name and date fold away on the goal screen",
-    o.includes('<details class="math"><summary>Add a name or a date. You can skip this') && o.includes('data-a="gamt"')
+    /<details class="math"><summary[^>]*>Add a name or a date\. You can skip this/.test(o) &&
+      o.includes('data-a="gplace"')
   );
   X("navclose");
   X("l1");

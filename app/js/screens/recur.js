@@ -1,25 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=129fdc0f';
-import { terms } from '../terms.js?v=129fdc0f';
-import * as store from '../store.js?v=129fdc0f';
-import { lineChart } from '../chart.js?v=129fdc0f';
-import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=129fdc0f';
-import { audit, HOW } from '../math/audit.js?v=129fdc0f';
-import { monthOf } from '../math/forecast.js?v=129fdc0f';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=129fdc0f';
-import { realDebts } from '../math/picture.js?v=129fdc0f';
-import { homeAmounts } from '../math/homes.js?v=129fdc0f';
-import { level } from '../math/levels.js?v=129fdc0f';
-import { labelOf } from '../math/flow.js?v=129fdc0f';
-import { GONE } from '../math/rules.js?v=129fdc0f';
-import { money, pct, num, dayMonth, typed, localDay } from '../math/fmt.js?v=129fdc0f';
-import { compare } from './outlook.js?v=129fdc0f';
-import { library, scenCard, tryRow, graph, deckCard } from './decks.js?v=129fdc0f';
-import { stillCard } from './keep.js?v=129fdc0f';
+import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=24316785';
+import { terms } from '../terms.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { lineChart } from '../chart.js?v=24316785';
+import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=24316785';
+import { audit, HOW } from '../math/audit.js?v=24316785';
+import { monthOf } from '../math/forecast.js?v=24316785';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=24316785';
+import { breakWho } from '../math/timeoff.js?v=24316785';
+import { realDebts } from '../math/picture.js?v=24316785';
+import { homeAmounts } from '../math/homes.js?v=24316785';
+import { level } from '../math/levels.js?v=24316785';
+import { labelOf } from '../math/flow.js?v=24316785';
+import { GONE } from '../math/rules.js?v=24316785';
+import { money, pct, num, dayMonth, typed, localDay } from '../math/fmt.js?v=24316785';
+import { compare } from './outlook.js?v=24316785';
+import { library, scenCard, tryRow, graph, deckCard } from './decks.js?v=24316785';
+import { stillCard } from './keep.js?v=24316785';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
+// One change since the check-in before. An amount missing then or now has no change to show.
+const say = (name, v) => (v == null ? `${name} waits for an amount.` : `${name} is ${signed(v)}.`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
 
 // On the plan: one slim line that says when the next check-in is.
@@ -112,7 +115,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
   };
   const m = c.moved,
     L = level(p),
-    hist = c.history,
+    hist = c.history.filter(s => s.nw != null), // a check-in with an amount missing has no point on the line
     au = audit(p, data, now);
   mount(
     root,
@@ -130,8 +133,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
             h(
               'p',
               { class: 'lead' },
-              `Net worth is ${signed(m.nw)}. Debt is ${signed(m.owe)}. Cash is ${signed(m.cash)}. ` +
-                `Invested is ${signed(m.inv)}.`
+              [say('Net worth', m.nw), say('Debt', m.owe), say('Cash', m.cash), say('Invested', m.inv)].join(' ')
             ),
             h(
               'p',
@@ -148,7 +150,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
             lineChart({
               title: 'Net worth at each check-in',
               xs: hist.map((_, i) => i),
-              ys: hist.map(s => s.nw ?? 0),
+              ys: hist.map(s => s.nw),
               xLabel: i => day(hist[i].at),
               yLabel: money,
               tip: i => `${day(hist[i].at)}: ${money(hist[i].nw)}`,
@@ -205,13 +207,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
   );
 }
 
-const WHEN = [
-  [0, 'Now'],
-  [12, 'In a year'],
-  [24, 'In 2 years'],
-  [36, 'In 3 years'],
-  [60, 'In 5 years'],
-];
+const WHEN = [0, 1, 2, 3, 5].map(y => [y * 12, y > 1 ? `In ${y} years` : y ? 'In a year' : 'Now']);
 
 // The simulators. One list, then one screen each: tap the answers, the result redraws.
 const show = (i, v) => ({ money: money(v), pct: pct(v), pct1: pct(v, 1), n: String(v) })[i.f] ?? String(v);
@@ -348,7 +344,8 @@ export async function sims(root, go, id, now = new Date()) {
   if (canSave) paintWhen();
   const input = i => {
     const yours = own[i.k],
-      listed = i.opts === 'debts' ? debts.map(d => [d.id, labelOf(d)]) : i.opts === 'homes' ? homeAmounts(p) : i.opts,
+      LISTS = { debts: () => debts.map(d => [d.id, labelOf(d)]), homes: () => homeAmounts(p), who: () => breakWho(p) },
+      listed = LISTS[i.opts]?.() ?? i.opts,
       // A number from your own plan gets its own chip when it is not one of the usual choices.
       opts =
         yours != null && !listed.some(o => o[0] === yours) ? [[yours, `Yours: ${pct(yours, 1)}`], ...listed] : listed,

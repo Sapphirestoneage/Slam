@@ -172,7 +172,9 @@ test('2: income covers a retired couple: every screen says so, and the last step
   assert.equal(standing(p, NOW).line, say);
   // The road: the last step is done, in words with no amount, and no step names $0 or an amount to save up.
   const fi = path(p).at(-1);
-  assert.deepEqual([fi.state, fi.act], ['done', 'Reach FI: what comes in covers what goes out']);
+  // The joined version says these steps in plain words ("Reach your retirement number", "Work is optional: your savings
+  // cover the gap"), so this one is said the same way. The fact is the one this test was written for.
+  assert.deepEqual([fi.state, fi.act], ['done', 'Work is optional: what comes in covers what goes out']);
   assert.match(fi.get, use);
   assert.equal(currentStep(path(p)), null);
   assert.deepEqual([beside(p, NOW).sparks.open, beside(p, NOW).sparks.check], [true, null]);
@@ -299,8 +301,9 @@ test('3: every spending question and the mortgage line say one rule', () => {
   assert.match(m.why, new RegExp(`^\\${money(minimums(p).v + 2071.68)} a month, \\$2,072 of it your mortgage\\.`));
 });
 
-// 6. The same dollar is never given out twice. The couple keeps $4,226.67 a month; tuition takes 2,000 of it for 12
-// months, a car of $15,120 takes 420 for 36. The full fund is there before month 36, so from then 4,226.67 - 420 = 3,806.67
+// 6. The same dollar is never given out twice. The couple keeps $4,226.67 a month; tuition takes 2,020 of it for 12
+// months, a car of $15,120 is $14,570 in three years (x (1.0125 / 1.0251)^3, math/rises.js) and takes 404.72, so 410, for 36.
+// The full fund is there before month 36, so from then 4,226.67 - 410 = 3,816.67
 // is free to invest, in steps of $25: 3,800.
 test('6: what goals still take comes off before "then invest"', () => {
   const p = who('couple-kids');
@@ -308,9 +311,9 @@ test('6: what goals still take comes off before "then invest"', () => {
   const m = candidates(p, NOW).find(x => x.id === 'invest'),
     at = forecast(p, NOW).bigAt,
     takes = g => g.runs.find(([from, to]) => at >= from && at < to)?.[2] ?? 0;
-  assert.deepEqual(goalPlans(p, NOW).map(takes), [0, 420], `the fund is full in month ${at}`);
+  assert.deepEqual(goalPlans(p, NOW).map(takes), [0, 410], `the fund is full in month ${at}`);
   assert.equal(m.title, 'Then invest $3,800 a month');
-  assert.match(m.why, /that much is free each month, after the \$420 a month your goals still take\./);
+  assert.match(m.why, /that much is free each month, after the \$410 a month your goals still take\./);
   // For every made-up person: what is invested and what goals take that month fit in what is free.
   for (const c of CLIENTS) {
     const q = settle(structuredClone(c.plan)),
@@ -331,7 +334,7 @@ test('6: what goals still take comes off before "then invest"', () => {
 // $500 more a month takes off the difference between the same plan with and without it.
 test('7: how much sooner more a month brings a date is said in years and months', () => {
   const p = who('cards');
-  p.life = { wants: { fi: 'y5' } };
+  p.a.retire_age = p.a.age + 5; // one answer for when work is optional since joined-a-1 (was life.wants.fi)
   const fi = q => milestones(q, NOW).find(x => x.id === 'fi'),
     m = fi(p),
     more = structuredClone(p);
@@ -446,23 +449,25 @@ test('14: short each month: no date on any screen, and no autopay checking canno
   assert.ok(candidates(p, NOW).some(m => m.id === 'autopay'));
 });
 
-// 15. The couple keeps $4,226.67 a month: the tuition takes 2,000 from today, so 2,226.67 is what fills the fund.
+// 15. The couple keeps $4,226.67 a month: the tuition, 24,000 today and 24,180 in a year
+// (x 1.0329 / 1.0252, math/rises.js), takes 2,015, so 2,020 from today, and 2,206.67 is what fills the fund.
 test('15: the one-page plan says where the left-over money goes, goals and fund in their real shares', () => {
   const p = who('couple-kids'),
     line = onePage(p, NOW).line;
   assert.match(
     line,
-    /\$2,000 a month of that goes to the kids’ tuition, and the other \$2,227 fills your emergency fund: /
+    /\$2,020 a month of that goes to the kids’ tuition, and the other \$2,207 fills your emergency fund: /
   );
   assert.doesNotMatch(line, /emergency fund first|is set aside for/);
-  // Three goals at once read as a list: 2,000 + 400 + 500 = 2,900 of the 4,226.67, and 1,327 for the fund.
+  // Three goals at once read as a list: 2,020 + 400 (4,750 / 12) + 500 (5,930 / 12) = 2,920 of the 4,226.67, and
+  // 1,307 for the fund.
   p.goals = [
     { id: 'g1', kind: 'travel', cost: 4800, when: 'y1' },
     { id: 'g2', kind: 'car', cost: 6000, when: 'y1' },
   ];
   assert.match(
     onePage(p, NOW).line,
-    /\$2,900 a month of that goes to the kids’ tuition, the trip and a car, and the other \$1,327 /
+    /\$2,920 a month of that goes to the kids’ tuition, the trip and a car, and the other \$1,307 /
   );
   // No goal takes anything: all of it goes to the fund, and the sentence says so.
   const q = who('three-adults');

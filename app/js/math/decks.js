@@ -2,30 +2,33 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=129fdc0f';
-import { said } from './audit.js?v=129fdc0f';
-import { RULES } from './rules.js?v=129fdc0f';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=129fdc0f';
-import { retirement } from './retire.js?v=129fdc0f';
-import { trueWage } from './joy.js?v=129fdc0f';
-import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=129fdc0f';
-import { totals } from './waits.js?v=129fdc0f';
-import { incomeCovers } from './flow.js?v=129fdc0f';
-import { CALCS, familyHelp } from './depth.js?v=129fdc0f';
+import { holds } from '../flow.js?v=24316785';
+import { said } from './audit.js?v=24316785';
+import { RULES } from './rules.js?v=24316785';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=24316785';
+import { retirement } from './retire.js?v=24316785';
+import { trueWage } from './joy.js?v=24316785';
+import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=24316785';
+import { totals } from './waits.js?v=24316785';
+import { incomeCovers } from './flow.js?v=24316785';
+import { CALCS, familyHelp } from './depth.js?v=24316785';
+import { learnsToSpend } from './spendlearn.js?v=24316785';
+import { rmdAge } from './taxrules.js?v=24316785';
+import { timeOff, thisMonth } from './forecast.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), share: v => pct(v), n: v => num(v, 1) };
 
 // The person's own numbers, by name, for the words of a card: "{cash}" in a card's text becomes "$4,200".
 /** @param {Plan} p */
-export function numbers(p) {
+export function numbers(p, now = new Date()) {
   const out = spending(p).v,
     cash = usableCash(p),
     needs = ['spend_home', 'spend_food', 'spend_move'].reduce((s, k) => s + (val(p, k) ?? 0), 0),
     help = familyHelp(p).counted ?? 0;
   return {
-    left: money(leftOver(p).v),
-    takehome: money(takeHome(p).v),
+    left: money(leftOver(thisMonth(p, now)).v),
+    takehome: money(takeHome(thisMonth(p, now)).v),
     spending: money(out),
     needs: money(needs),
     cash: money(cash),
@@ -39,9 +42,14 @@ export function numbers(p) {
     fi: money(retirement(p).fi),
     fisay: incomeCovers(p) ? 'what comes in covers what goes out' : (retirement(p).fiSay ?? ''),
     age: String(val(p, 'age') ?? UNKNOWN),
+    rmdage: val(p, 'age') == null ? UNKNOWN : String(rmdAge(new Date().getFullYear() - val(p, 'age'))),
     stop: String(val(p, 'retire_age') ?? RULES.retireAge),
   };
 }
+
+// A deck marked "only": "nearStop" (Learning to spend) shows within five years of work stopping, and after.
+/** @param {Plan} p */
+export const shown = (p, d) => d.only !== 'nearStop' || learnsToSpend(p);
 
 // One typical number of a card. A profile rule can move it (a[0]: when, a[1]: by how much, a[2]: why); the
 // person's own number (a real quote, kept in p.quotes) replaces it.
@@ -67,11 +75,13 @@ const typical = (p, key, x) => {
   };
 };
 
+const SHARES = ['split', 'csp'];
 // A deck, filled in. Cards of kind "check" can be ticked (or tick themselves when the plan shows it: auto). A card
 // with "calc" gets its numbers from depth.js: they fill its rows, its math, and the sentence for its state.
 /** @param {Plan} p */
 export function deck(p, d, data, now = new Date(), all = null) {
-  const n = numbers(p);
+  const n = numbers(p, now),
+    off = timeOff(p, now);
   const cards = d.cards
     .filter(c => holds(c.if, p))
     .map(c => {
@@ -90,7 +100,9 @@ export function deck(p, d, data, now = new Date(), all = null) {
           ? answer == null
             ? 'Not answered yet.'
             : `You said: ${said(q, answer)}.`
-          : fill(calc ? c.lines?.[calc.state] : c.text),
+          : // Shares of a month's pay stay on the card while a pay is stopped, named for what they are.
+            (off && SHARES.includes(c.calc) ? `${off.say}. A month with pay looks like this. ` : '') +
+            fill(calc ? c.lines?.[calc.state] : c.text),
         how: calc?.state === 'none' || calc?.bare ? '' : fill(c.how),
         rows: [...own.map(r => [fill(r[0]), fill(r[1])]), ...(calc?.rows ?? [])],
         // A calc can take the card's button away (to: null) or name another place.

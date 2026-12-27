@@ -2,16 +2,16 @@
 // Ways to budget, as deck cards (data/decks.json, deck "budget"): every dollar a job, needs / wants / saved beside
 // your own split, the mid-month check, what each repeating bill costs in days of work, and your money dials. Each
 // reads numbers the plan already has; depth.js adds these to its calculators. Pure.
-import { RULES, isNeed, needKeys } from './rules.js?v=129fdc0f';
-import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=129fdc0f';
-import { GROUPS, repeatsOf } from './actual.js?v=129fdc0f';
-import { candidates } from './moves.js?v=129fdc0f';
-import { safeToSpend } from './safe.js?v=129fdc0f';
-import { forecast } from './forecast.js?v=129fdc0f';
-import { goalPlans } from './goalplans.js?v=129fdc0f';
-import { notCounted } from './waits.js?v=129fdc0f';
-import { joyLines } from './joy.js?v=129fdc0f';
-import { money, pct, num } from './fmt.js?v=129fdc0f';
+import { RULES, isNeed, needKeys, ownNeeds } from './rules.js?v=24316785';
+import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=24316785';
+import { GROUPS, repeatsOf } from './actual.js?v=24316785';
+import { candidates } from './moves.js?v=24316785';
+import { safeToSpend } from './safe.js?v=24316785';
+import { forecast, timeOff, thisMonth } from './forecast.js?v=24316785';
+import { goalPlans } from './goalplans.js?v=24316785';
+import { notCounted } from './waits.js?v=24316785';
+import { joyLines } from './joy.js?v=24316785';
+import { money, pct, num } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Your own split, when you set one on the card (kept in p.quotes), else the 50/30/20 guide.
@@ -44,7 +44,7 @@ export function billDays(p, amount, now = new Date()) {
 export function spendMore(p, now = new Date()) {
   const stop = val(p, 'retire_age') ?? RULES.retireAge,
     at = forecast(p, now)?.fiAge,
-    left = Math.max(0, leftOver(p).v ?? 0),
+    left = Math.max(0, leftOver(thisMonth(p, now)).v ?? 0),
     big = GROUPS.map(g => g[0]).sort((a, b) => (val(p, b) ?? 0) - (val(p, a) ?? 0))[0];
   if (at == null) return null;
   const ok = x => {
@@ -69,6 +69,8 @@ export const BUDGET = {
   // Give every dollar a job (zero-based budgeting, as YNAB teaches it): what comes in, less every job it has, is
   // what has no job yet. The plan then names the job its path gives that money first.
   zero(p, now) {
+    const off = timeOff(p, now); // a pay that stopped this month has no jobs to give
+    p = off?.plan ?? p;
     const t = takeHome(p).v,
       left = leftOver(p).v;
     if (t == null || left == null) return { state: 'none' };
@@ -76,7 +78,8 @@ export const BUDGET = {
       other = Math.round(spending(p).v - named.reduce((s, r) => s + r.v, 0)),
       next = candidates(p, now).find(m => !m.waits)?.title;
     return {
-      state: left < 0 ? 'short' : left < 1 ? 'zero' : 'open',
+      state: left < 0 ? (off ? 'away' : 'short') : left < 1 ? 'zero' : 'open',
+      said: off?.say,
       rows: [
         ...named,
         { name: 'Yearly costs, family, giving', v: other },
@@ -84,11 +87,11 @@ export const BUDGET = {
       ]
         .filter(r => r.v > 0)
         .map(r => [r.name, money(r.v)])
-        .concat([[left < 0 ? 'Short' : 'No job yet', money(Math.abs(left))]]),
+        .concat([[left < 0 ? (off ? 'To cover' : 'Short') : 'No job yet', money(Math.abs(left))]]),
       take: money(t),
       rest:
         left < 0
-          ? 'More goes out than comes in, so no dollar is left to give a job.'
+          ? `${off?.say ?? 'More goes out than comes in'}, so no dollar is left to give a job.`
           : 'What is left after them has no job yet.',
       open: money(Math.abs(left)),
       next: next ?? 'the next step on your path',
@@ -97,7 +100,7 @@ export const BUDGET = {
   // Needs, wants and saved as shares of what comes in, beside a split: 50/30/20 until you set your own. Needs: home,
   // food, getting around, bills and debt payments. Saved: what is left over plus what goes to retirement from pay
   // (added to what comes in too). Wants: the rest of what is spent. In a month that is short they add to over 100%.
-  // A tap moves a whole group from one side to the other (p.needs).
+  // A tap moves a whole group from one side to the other (p.needs); What matters to you sets where it starts.
   split(p) {
     const t = takeHome(p).v,
       left = leftOver(p).v;
@@ -123,7 +126,7 @@ export const BUDGET = {
         row('Saved', saved, 1 - g.needs - g.wants),
       ],
       all: money(all),
-      which: p.needs
+      which: ownNeeds(p)
         ? `the groups you tapped as a need (${needKeys(p).length} of ${GROUPS.length}) and debt payments`
         : 'home, food, getting around, bills and debt payments, as the 50/30/20 guide counts them',
       taps: GROUPS.filter(([k]) => val(p, k) != null).map(([k, name]) => ({
@@ -184,11 +187,13 @@ export const BUDGET = {
   },
   // Room to spend more and still stop on time (ML.2).
   more(p, now) {
-    const left = leftOver(p).v,
+    const off = timeOff(p, now),
+      left = leftOver(off?.plan ?? p).v,
       m = left == null || left < 0 ? null : spendMore(p, now),
       goals = m ? goalPlans(p, now).filter(g => g.monthly && g.fits) : [],
       aside = goals.reduce((s, g) => s + g.monthly, 0);
     if (left == null || !forecast(p, now)) return { state: 'none' };
+    if (off?.short) return { state: 'away', said: off.say };
     if (!m) return { state: left < 0 ? 'short' : 'never' };
     const late = m.at > m.stop,
       at = num(late ? Math.max(Math.round(m.at), m.stop + 1) : Math.round(m.at));

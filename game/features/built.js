@@ -129,9 +129,18 @@ const WB = [
   [
     "in",
     "One small question at a time, each with why we ask and where to look",
-    "p",
-    () => WB_FN("askSheet") && WB_HAS("askyes") && WB_HAS("asknone") && WB_HAS("akskip") && WB_FN("fqSharpOrder"),
-    "Done for setup (count first, then one at a time), pay, spending, cash, investments, what you owe, each debt's details, Key numbers, your job's match and your tax accounts, each with a screen or a line after that says what changed. Make your numbers real asks the rows that could move your money most first, says what each could move, and offers to stop when the rest move little. Goals, the money log and the gig screens still ask several questions on one screen.",
+    "b",
+    () =>
+      WB_FN("askSheet") &&
+      WB_HAS("askyes") &&
+      WB_HAS("asknone") &&
+      WB_HAS("akskip") &&
+      WB_FN("fqSharpOrder") &&
+      WB_FN("oqBody") &&
+      ["flow", "rt", "gadd", "goalq", "cdn", "gxtax", "gxsh", "gxpay", "gxfloor", "gxinv", "gaadd"].every(
+        id => !!OQ[id]
+      ),
+    "Done for setup (count first, then one at a time), pay, spending, cash, investments, what you owe, each debt's details, Key numbers, your job's match and your tax accounts, each with a screen or a line after that says what changed. Make your numbers real asks the rows that could move your money most first, says what each could move, and offers to stop when the rest move little. Since Dec 27 2026 also Log money, a schedule, Add a goal, a goal's price and date, its account, a countdown, and each tab of Working for yourself (taxes first, what one pays, my floor, profit, an invoice, your own split, your apps). A number you have not given says Not known yet, and a number the game put in says SLAM's own guess. The simulators stay what-if tools with their questions side by side.",
     null,
   ],
   [
@@ -368,7 +377,7 @@ const WB = [
     "plan",
     "Tax Command Center: the set-aside, the four dates, safe harbor, what is owed by the next date",
     "b",
-    () => WB_FN("gigSafeHarborOf") && WB_FN("gxHarbor") && WB_FN("gxHarborBody") && WB_HAS("gxsh") && WB_FN("gxBook"),
+    () => WB_FN("gigSafeHarborOf") && WB_FN("gxHarbor") && WB_FN("gxHarborBody") && WB_FN("gxShPut") && WB_FN("gxBook"),
     "Working for yourself > Taxes first. The safe harbor rules are the IRS 2026 Form 1040-ES ones (dated in the reference data). This year's tax is a Guess from your set-aside share. The web app's page setaside.html works the year out on the tax engine.",
     "gig",
   ],
@@ -854,7 +863,7 @@ const WB = [
   [
     "see",
     "What it is / What it could be: your FI number and the layer chart",
-    "p",
+    "b",
     () =>
       WB_FN("lyYears") &&
       WB_FN("lyNumbers") &&
@@ -871,22 +880,24 @@ const WB = [
       WB_HAS("cb") &&
       WB_HAS("cbcount") &&
       WB_HAS("cbrest"),
-    "The first thing a new player sees: four taps (age, spending, invested, saved a month), then the FI number the standard way, its age, and what the rest of your life costs at today's spending. Two numbers stay on top: What it is and What it could be. The chart shows which layer pays for each year to 95 (work, investments, Social Security, other), what is not covered yet, and the two costs the 25 times rule leaves out. Then two ways to shrink it, each with Count this, Already doing it and Not for me: spending that eases with age (the typical shape of the BLS survey) and Social Security (Not counting on it, Count part of it, Count all of it). The last screen has both numbers, the chart, every way of the flow with where it stands, and the ways on to the rest of setup and Next Steps. Menu: What it is / What it could be.",
+    "The first thing a new player sees: four taps (age, spending, invested, saved a month), then the FI number the standard way, its age, and what the rest of your life costs at today's spending. Two numbers stay on top: What it is and What it could be. The chart shows which layer pays for each year to 95 (work, investments, Social Security, other), what is not covered yet, and the two costs the 25 times rule leaves out. Then two ways to shrink it, each with Count this, Already doing it and Not for me: spending that eases with age (the typical shape of the BLS survey) and Social Security (Not counting on it, Count part of it, Count all of it). Three more ways follow: less tax on the way out, spending that bends when markets fall, and money that shows up later (a pension, a loan that ends, the home). The last screen has both numbers, the chart, every way of the flow with where it stands, and the ways on to the rest of setup and Next Steps. Menu: What it is / What it could be.",
     "cb",
   ],
   [
     "see",
     "What it could be, way 3: pay less tax on the way out",
-    "p",
+    "b",
     () =>
       WB_FN("lyTaxPlan") &&
       WB_FN("cbTaxPlan") &&
       WB_FN("cbTaxYears") &&
       WB_FN("cbTaxView") &&
       WB_FN("cbTaxFill") &&
+      WB_FN("cbTaxYear") &&
+      typeof otOut === "function" &&
       WB_HAS("cbtaxdo") &&
       typeof LY_TAX_REF === "object",
-    "Batch B, phase 2a. A way of What it is / What it could be: the tax on traditional money, with a plan for the years after work (bracket filling, Roth conversions, the 0% capital gains zone), year by year, with the account each year draws from. Two taps: how you file and your state. Partly: a player whose money is all in one kind of account sees why there is no drop yet; tax on gains and on Social Security is not counted.",
+    "A way of What it is / What it could be: the tax on the way out, on traditional money, on the gains in what you sell from a taxable account and on the part of Social Security that is taxed, with a plan for the years after work (bracket filling, Roth conversions, the 0% capital gains zone), year by year, with the account each year draws from and what each part of the tax adds up to. Taps: how you file, your state, and how much of your taxable account is growth. A player whose money is all in one kind of account sees why there is no drop.",
     "cb",
   ],
   [
@@ -906,15 +917,19 @@ const WB = [
   [
     "see",
     "What it could be, way 5: money that shows up later",
-    "p",
+    "b",
     () =>
       WB_FN("lyEndsAt") &&
       WB_FN("cbLaterPlan") &&
       WB_FN("cbLaterSet") &&
       WB_FN("cbLaterView") &&
+      WB_FN("lyOnceAt") &&
+      WB_FN("hsSale") &&
+      WB_FN("cbHomeOf") &&
+      WB_HAS("cbhome") &&
       WB_HAS("cblaterdo") &&
       WB_HAS("cblaterset"),
-    "Batch B, phase 2c. A way of What it is / What it could be: a pension, and a home loan that is paid off. Up to four taps ask for them and write the game's own answers. A pension pays part of each year from the age you tap; a payment that ends makes each year cost less from the age it ends. Partly: the value of the home itself (selling, a smaller home) is not counted.",
+    "A way of What it is / What it could be: a pension, a home loan that is paid off, and the home itself. Up to four taps ask for the first two and write the game's own answers. Your home, one day asks one small question at a time: keep it, sell it and rent, or move to one that costs less, and at what age. What is left after the cost to sell, the loan and the next home goes into the plan that year, and a rent goes on top of each year after. One line says what it covers and what it does not. It moves What it could be, not your retirement number.",
     "cb",
   ],
   [
@@ -1380,7 +1395,7 @@ const WB = [
     "Money together as a household",
     "b",
     () => WB_HAS("pmode") && WB_FN("duoSync") && WB_FN("duoNoteLine") && WB_HAS("duouse") && WB_FN("homeTogetherNote"),
-    "A household can look at money together on Home. One plan that two people both change from their own phones: Menu, One plan, two phones. Each part of the plan (pay, spending, each list) is kept on its own, so two people who change two parts never write over each other. For one part the later change stays, the other phone says who changed it, and the earlier value is one tap away. With no connection the changes wait on the phone and go out after. The game side is built. Between accounts it waits on one database file (2026-12-27) that only the owner can run; until then the screen says that it waits.",
+    "A household can look at money together on Home. One plan that two people both change from their own phones: Menu, One plan, two phones. Each part of the plan (pay, spending, each list) is kept on its own, so two people who change two parts never write over each other. For one part the later change stays, the other phone says who changed it, and the earlier value is one tap away. With no connection the changes wait on the phone and go out after. Between accounts it is live since Dec 27 2026. An invite link nobody used yet can be taken back with Cancel this link.",
     "duo",
   ],
   [
@@ -1442,9 +1457,15 @@ const WB = [
   [
     "who",
     "Guilds",
-    "p",
-    () => WB_HAS("guild") && WB_FN("gdMembers") && WB_FN("gdView"),
-    "A private guild of the people in this game (a household, or the people a coach helps): each person joins and picks what the others see, never a money number. No public feed. Between accounts it needs the tables of supabase/migrations/20261126120000_guilds.sql, not applied yet.",
+    "b",
+    () =>
+      WB_HAS("guild") &&
+      WB_FN("gdMembers") &&
+      WB_FN("gdView") &&
+      WB_FN("gnLoad") &&
+      WB_HAS("gfmake") &&
+      WB_HAS("gfenter"),
+    "Menu, Your guild. Signed in: make a guild or join with a code that works one time, pick what the others see (era, steps this month, day streak, latest win; never a money number), one day a month for the money date, and leave. With no account, a guild is the people in this game, on this device. No public feed.",
     "guild",
   ],
   [
@@ -1889,8 +1910,13 @@ const WB = [
     "see",
     "Comparing with peers: you and people like you",
     "p",
-    () => WB_HAS("peers") && WB_FN("peNetWorth") && WB_FN("pePatterns") && typeof PE_PRIORS !== "undefined",
-    "Menu, You and people like you (private): net worth next to the middle household of your age (SCF 2025), savings rate next to the country's (BEA, Sept 2026), household pay next to the middle household's (Census 2025), the next milestone of the journey, and people like you lines (SHED and SCF), each with its source. Not yet: savings rate and income percentiles by age (no dated table reachable). Quest mode's rank reads the same function. Also peers.html on the web.",
+    () =>
+      WB_HAS("peers") &&
+      WB_FN("peNetWorth") &&
+      WB_FN("pePatterns") &&
+      WB_FN("peIncomeAge") &&
+      typeof PE_PRIORS !== "undefined",
+    "Menu, You and people like you (private): net worth next to the middle household of your age (SCF 2025), savings rate next to the country's (BEA, Sept 2026), household pay next to the middle household's (Census 2025) and next to the tax returns of people your age (IRS Publication 1304, Table 1.6, tax year 2023, read Dec 27 2026), the next milestone of the journey, and people like you lines (SHED and SCF), each with its source. Not yet: your savings rate next to people your age. It waits for a dated official table of income and spending by age that can be opened from here (the Consumer Expenditure Survey of bls.gov). Quest mode's rank reads the same function. Also peers.html on the web.",
     "peers",
   ],
   [
@@ -1938,7 +1964,7 @@ const WB = [
     "Each person signs in to their own account",
     "b",
     () => WB_HAS("duo") && WB_FN("duoShare") && WB_FN("duoJoin") && WB_FN("duoGateLine") && WB_FN("profSheetTogether"),
-    "Menu, One plan, two phones (also in the list of people). A person of your game gets their own sign-in by an invite link that works one time: they make their own account on their own phone, and the plan opens there. A game with no account works as before. The game side is built. Between accounts it waits on one database file (2026-12-27) that only the owner can run; until then the screen says that it waits.",
+    "Menu, One plan, two phones (also in the list of people). A person of your game gets their own sign-in by an invite link that works one time: they make their own account on their own phone, and the plan opens there. A game with no account works as before. Between accounts it is live since Dec 27 2026. An invite link nobody used yet can be taken back with Cancel this link.",
     "duo",
   ],
   [
@@ -2024,13 +2050,28 @@ const WB = [
   [
     "biz",
     "A profit engine for a one-person business: leads, capacity, price",
-    "n",
-    null,
-    "Built once as its own tool. Not in the game.",
-    null,
+    "b",
+    () => WB_HAS("profit") && WB_FN("bzBody") && WB_FN("profitOf") && WB_FN("profitMore"),
+    "Menu, Working for yourself, then Profit. Seven small questions, one at a time: how many ask in a month, how many say yes, the room you have, your price, and what one and the month cost you. Then the month's profit, what holds it back, what 10% more of each would add, how many could say no at a higher price, and how many it takes to cover your month. An answer you skip stays Not known yet. It does not change the plan.",
+    "profit",
   ],
   ["biz", "A community cost-of-living planner", "n", null, "Built once as its own tool. Not in the game.", null],
-  ["biz", "A city edition, and a stand-alone lever link with a result to share", "n", null, "Not built.", null],
+  [
+    "biz",
+    "A stand-alone lever link with a result to share",
+    "b",
+    () => WB_FN("lkfUrl") && WB_FN("lkfPeek") && WB_FN("lkfSharePart") && WB_HAS("lkfcopy"),
+    "Menu, Which lever matters most, Share my biggest lever. The link shows the result on the landing with no account, and one button to find your own. No name is in it, and no money number unless you tick Show the amount.",
+    "lever",
+  ],
+  [
+    "biz",
+    "A city edition",
+    "n",
+    null,
+    "Waits for data: rent, transport and pay by city, each with a source and a date. The game has none that it can check.",
+    null,
+  ],
   [
     "see",
     "Lifestyle creep and enough: spending next to income over the years, the few lines, your enough number, Rough numbers",
@@ -2318,14 +2359,15 @@ const WB = [
   [
     "in",
     "For a coach: Pays for itself, one number for the first call",
-    "p",
+    "b",
     () =>
       WB_HAS("pfi") &&
+      WB_HAS("pfisave") &&
       WB_FN("pfiRead") &&
+      WB_FN("pfiFee") &&
       WB_FN("coPaysForItself") &&
-      WB_FN("homePfiRow") &&
-      typeof COACH_OFFER !== "undefined",
-    "Run CC-1, item 21. Only a coach sees it, in the game of a client. The fees the fee X-ray found, the bank and card bonus moves that fit, and the interest the Debt plan saves, added up next to the coach's one fee. A part that was not found says Not found yet and is not counted. Not built: the fee itself. It is one setting that Eli fills, and until then the screen shows no headline number.",
+      WB_FN("homePfiRow"),
+    "Run CC-1, item 21. Only a coach sees it, in the game of a client. The fees the fee X-ray found, the bank and card bonus moves that fit, and the interest the Debt plan saves, added up next to the coach's one fee. A part that was not found says Not found yet and is not counted. The coach types the fee on the screen (Your fee, Save, then Change). It stays on the coach's device: it is not in the client's game, it is not sent, and no price is in the code.",
     null,
   ],
   [

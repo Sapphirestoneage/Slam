@@ -2,18 +2,18 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=129fdc0f';
-import { retirement, returnOf } from './retire.js?v=129fdc0f';
-import { labelOf, withJob } from './flow.js?v=129fdc0f';
-import { val, takeHome, spending, minimums, couple } from './picture.js?v=129fdc0f';
-import { standing } from './today.js?v=129fdc0f';
-import { versus, GROUPS } from './actual.js?v=129fdc0f';
-import { said } from './audit.js?v=129fdc0f';
-import { holds } from '../flow.js?v=129fdc0f';
-import { REF } from './ref.js?v=129fdc0f';
-import { snapshot } from './outlook.js?v=129fdc0f';
-import { timeOff } from './forecast.js?v=129fdc0f';
-import { money, pct, dayMonth, localDay } from './fmt.js?v=129fdc0f';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=24316785';
+import { retirement, returnOf } from './retire.js?v=24316785';
+import { labelOf, withJob } from './flow.js?v=24316785';
+import { val, takeHome, spending, minimums, couple } from './picture.js?v=24316785';
+import { standing } from './today.js?v=24316785';
+import { versus, GROUPS } from './actual.js?v=24316785';
+import { said } from './audit.js?v=24316785';
+import { holds } from '../flow.js?v=24316785';
+import { REF } from './ref.js?v=24316785';
+import { snapshot } from './outlook.js?v=24316785';
+import { timeOff } from './forecast.js?v=24316785';
+import { money, pct, dayMonth, localDay } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -254,23 +254,27 @@ export function calendar(p, at = new Date(), days = 35) {
   if (!hub || comes == null || out == null || hub.bal == null || minimums(p).v == null) return null;
   const end = plus(noon(now), days),
     who = payers(p),
-    dated = who.filter(x => x.day).map(x => ({ ...x, days: paydays(p, now, end, x.pre) })),
-    known = dated.filter(x => x.days.length).reduce((s, x) => s + x.pay * x.per, 0);
+    dated = who.filter(x => x.day).map(x => ({ ...x, days: paydays(p, now, end, x.pre) }));
   const home = val(p, 'spend_home') ?? 0,
-    mins = minimums(p).v ?? 0,
-    daily = (out - home - (comes - known)) / (365.25 / 12);
+    mins = minimums(p).v ?? 0;
   const on = (key, fallback) => ({ day: +(p.a?.[key] ?? fallback), assumed: p.a?.[key] == null });
   const rent = on('rent_day', 1),
     min = on('min_day', 15);
-  // A month of time off has no pay in it: no payday, and nothing coming in a little each day.
+  // In a month of time off the pay that stopped has no payday, and does not come in a little each day either.
   const away = d => timeOff(p, at, d.getUTCMonth() - at.getMonth() + 12 * (d.getUTCFullYear() - at.getFullYear())),
-    fall = d => (away(d) ? (out - home) / (365.25 / 12) : daily);
+    fall = d => {
+      const off = away(d),
+        known = dated.filter(x => x.days.length && !off?.stops(x.pre)).reduce((s, x) => s + x.pay * x.per, 0);
+      return (out - home - ((off ? takeHome(off.plan).v : comes) - known)) / (365.25 / 12);
+    };
   let bal = hub.bal ?? 0,
     low = { date: iso(now), bal };
   const rows = [];
   for (let d = plus(noon(now), 1); iso(d) <= iso(end); d = plus(d, 1)) {
     const items = [
-      ...dated.filter(x => x.days.includes(iso(d)) && !away(d)).map(x => ({ label: x.label, amt: x.pay })),
+      ...dated
+        .filter(x => x.days.includes(iso(d)) && !away(d)?.stops(x.pre))
+        .map(x => ({ label: x.label, amt: x.pay })),
       home > 0 && d.getUTCDate() === rent.day && { label: 'Home', amt: -home, assumed: rent.assumed },
       mins > 0 && d.getUTCDate() === min.day && { label: 'Debt minimums', amt: -mins, assumed: min.assumed },
     ].filter(Boolean);

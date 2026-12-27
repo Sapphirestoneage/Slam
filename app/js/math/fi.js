@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
-import { RULES, needKeys, RETIRE_SPEND } from './rules.js?v=129fdc0f';
-import { val, spending } from './picture.js?v=129fdc0f';
-import { drawOf, returnOf, basics } from './retire.js?v=129fdc0f';
-import { isRetired } from './income.js?v=129fdc0f';
-import { forecast } from './forecast.js?v=129fdc0f';
-import { money, pct } from './fmt.js?v=129fdc0f';
-import { healthPile, healthPlan, fiSay } from './after.js?v=129fdc0f';
-import { moveOut } from './edges.js?v=129fdc0f';
+import { RULES, needKeys, ownNeeds, RETIRE_SPEND } from './rules.js?v=24316785';
+import { val, spending, invested, blankAccounts } from './picture.js?v=24316785';
+import { drawOf, returnOf, basics } from './retire.js?v=24316785';
+import { moveOut } from './edges.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { forecast } from './forecast.js?v=24316785';
+import { noDate, notCounted } from './waits.js?v=24316785';
+import { money, pct } from './fmt.js?v=24316785';
+import { healthPile, healthPlan, fiSay } from './after.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs once work stops: spending never eases below these, and Lean FI is these alone. For someone about to move
@@ -44,6 +45,54 @@ export function stopAges(p, now = new Date()) {
   };
 }
 
+// What both tests need before there is a plan to run, and only that. asks: the questions still open, as [button,
+// question]. A line with no amount has its own button in the bar at the top of the page (math/waits.js notCounted).
+/** @param {Plan} p */
+export function testNeeds(p) {
+  const { n } = notCounted(p),
+    noList = invested(p) == null && !blankAccounts(p, ['retire', 'invest']).length,
+    open = [
+      val(p, 'age') == null && ['your age', 'Add my age', 'age'],
+      spending(p).v == null && ['what goes out each month', 'Add what goes out', 'spend_total'],
+      noList && ['what you have invested', 'Add what I have', 'accounts'],
+    ].filter(Boolean),
+    words = open.map(x => x[0]);
+  if (n) words.push(n === 1 ? 'the amount still blank' : `the ${n} amounts still blank`);
+  const last = words.pop();
+  return last
+    ? {
+        say: `This page needs ${words.length ? `${words.join(', ')} and ` : ''}${last}.`,
+        asks: open.map(x => x.slice(1)),
+      }
+    : { say: 'Nothing is invested yet, so there is no money to test.', asks: [['Add what I have', 'accounts']] };
+}
+
+// THE START OF BOTH TESTS (After work stops and Random markets) in words, for the replay r (math/later.js afterWork).
+// name: what the amount is, the retirement number or the size picked to try. say: what the plan has at that age, when it
+// is not the age the plan gets there, so a test of the number is not read as a test of the plan. less: the plan has less,
+// so the count names the amount it starts with. To the nearest $1,000: it can be decades away.
+/** @param {Plan} p */
+export function startWords(p, r, now = new Date()) {
+  const fc = forecast(p, now),
+    ages = stopAges(p, now),
+    own = r.draw === drawOf(p),
+    name = own
+      ? 'your retirement number for stopping then'
+      : `${Math.round(1 / r.draw)} times a year of spending, plus health costs`;
+  if (!fc || !ages || (own && fc.fiAge != null && r.stop === ages.plan)) return { name, say: '', less: false };
+  const age = Math.round(val(p, 'age') ?? 0),
+    has = Math.round((fc.vals[r.stop - age] ?? 0) / 1000) * 1000,
+    [who, when] = r.stop > age ? ['Your plan has', 'by then'] : ['You have', 'now'],
+    less = has < r.start;
+  return {
+    name,
+    less,
+    say: less
+      ? `${who} ${has ? `about ${money(has)}` : 'nothing invested'} ${when}, so this tests that amount and not yet your plan.`
+      : `${who} more ${when}: about ${money(has)}.`,
+  };
+}
+
 export const FATS = [1.5, 1.75, 2, 2.5, 3].map(v => [v, pct(v)]);
 
 // The health part for one kind of FI, at the age that kind gets there (Eli, answer to 683). Lean FI is reached
@@ -72,18 +121,23 @@ export function ownHealth(p, fc, everyday, cover = true) {
 // covered: "My part-time work would cover my health insurance", so Barista FI leaves out your own cover before 65.
 /** @param {Plan} p */
 export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {}, now = new Date()) {
-  const fc = forecast(p, now),
+  const run = forecast(p, now),
+    gap = noDate(p, 'fi', now),
+    // A month that is short, or a line with no amount: no kind has an age until that is settled.
+    fc = gap && run ? { ...run, vals: [], fiAge: null } : run,
     monthly = spending(p).v;
   if (!fc || monthly == null) return null;
   const draw = drawOf(p),
-    year = (basics(p)?.s ?? monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)) * 12, // with a move out counted
+    // With a move out counted, and what lasting life changes add (the forecast's own count).
+    year = (basics(p)?.s ?? monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)) * 12 + fc.more * draw,
+    after = fc.goals, // goals after work stops: in every kind, as they are in the plan's one number
     big = Math.max(RULES.fatFi, fat);
   // FI is the plan's one total: its health part is for the age the plan really gets there (math/after.js). Lean,
   // Barista and Fat each carry the health part for the age that kind gets there.
-  const lean = (needsOf(p) * 12) / draw,
+  const lean = (needsOf(p) * 12) / draw + fc.more,
     some = Math.max(0, year - part * 12) / draw,
-    barista = ownHealth(p, fc, some, !covered),
-    pays = covered && ownHealth(p, fc, some).health > barista.health,
+    barista = ownHealth(p, fc, some + after, !covered),
+    pays = covered && ownHealth(p, fc, some + after).health > barista.health,
     hp = fc.hp,
     fiAge = fc.fiAge == null ? null : Math.round(fc.fiAge),
     fi = { health: hp.v, gross: hp.health, income: hp.income, name: hp.incomeName, age: fiAge },
@@ -91,12 +145,16 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
   const row = (id, name, everyday, note, h) => ({
     id,
     name,
-    number: Math.max(0, everyday + h.health),
-    show: everyday + h.health > 0 ? money(everyday + h.health) : `nothing, ${h.name ?? 'what comes in'} covers it`,
+    number: Math.max(0, everyday + h.health + after),
+    show:
+      everyday + h.health + after > 0
+        ? money(everyday + h.health + after)
+        : `nothing, ${h.name ?? 'what comes in'} covers it`,
     everyday,
     health: h.gross,
-    note: `${note} ${fiSay(everyday, h.gross, h.income, h.name)}.`,
+    note: `${note} ${fiSay(everyday, h.gross, h.income, h.name, after)}.`,
     age: h.age,
+    undated: h.age == null ? (gap ?? 'not in view yet') : null,
   });
   // Lean FI is the needs alone. A group with no number yet is not zero, so it waits for the split.
   const blank = needKeys(p).some(k => val(p, k) == null);
@@ -110,10 +168,10 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
           'lean',
           'Lean FI',
           lean,
-          p.needs
-            ? 'Your needs only: the groups you tapped as a need on Needs, wants, saved.'
+          ownNeeds(p)
+            ? 'Your needs only: the groups you tapped as a need.'
             : 'Your needs only: home, food, getting around, bills.',
-          side(ownHealth(p, fc, lean), Math.min)
+          side(ownHealth(p, fc, lean + after), Math.min)
         ),
     row(
       'barista',
@@ -128,7 +186,7 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
       'Fat FI',
       (year * big) / draw,
       `${pct(big)} of what you spend now.`,
-      side(ownHealth(p, fc, (year * big) / draw), Math.max)
+      side(ownHealth(p, fc, (year * big) / draw + after), Math.max)
     ),
   ].sort((a, b) => a.number - b.number);
 }

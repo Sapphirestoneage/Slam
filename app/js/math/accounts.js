@@ -2,11 +2,11 @@
 // Which account the next dollar of investing goes to. The order follows the tax: the match first (it is pay), then
 // each account by the tax a dollar skips now less the tax it meets later. So the order changes with the person's
 // own rates. Pure.
-import { REF } from './ref.js?v=129fdc0f';
-import { val, both } from './picture.js?v=129fdc0f';
-import { path } from './path.js?v=129fdc0f';
-import { taxes } from './tax.js?v=129fdc0f';
-import { money, pct } from './fmt.js?v=129fdc0f';
+import { REF } from './ref.js?v=24316785';
+import { val, both } from './picture.js?v=24316785';
+import { path } from './path.js?v=24316785';
+import { taxes } from './tax.js?v=24316785';
+import { money, pct } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Pre-tax or Roth: the rate you save at now against the rate you would pay on the way out.
@@ -30,6 +30,14 @@ export function rothLean(p) {
 
 // The accounts in order, with this year's room in each and what a dollar there saves in tax. Starts once the path
 // reaches investing (little e, heavy debt and big e come first).
+// The most that can go into an HSA this year: the family limit when the plan covers more than one, and more from 55.
+/** @param {Plan} p */
+export function hsaLimit(p) {
+  const L = REF.limits.hsa,
+    family = p.a?.couple === 'yes' || [].concat(p.a?.dependents ?? []).includes('kids');
+  return { family, most: (family ? L.family : L.self) + ((val(p, 'age') ?? 30) >= 55 ? L.catchUp55 : 0) };
+}
+
 /** @param {Plan} p */
 export function nextDollar(p) {
   const t = taxes(p);
@@ -42,8 +50,7 @@ export function nextDollar(p) {
     now = t.marginal,
     later = t.laterMarginal,
     payroll = t.facts.selfEmployed ? 0 : REF.tax.socialSecurityRate + REF.tax.medicareRate;
-  const family = two === 2 || [].concat(a.dependents ?? []).includes('kids'),
-    hsa = (family ? L.hsa.family : L.hsa.self) + (age >= 55 ? L.hsa.catchUp55 : 0),
+  const hsa = hsaLimit(p).most,
     ira = (L.ira.base + (age >= 50 ? L.ira.catchUp50 : 0)) * two,
     k401 = L.k401.base + (age >= 60 && age <= 63 ? L.k401.catchUp60to63 : age >= 50 ? L.k401.catchUp50 : 0),
     put = both(p, 'retire_monthly') * 12,

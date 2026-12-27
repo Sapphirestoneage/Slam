@@ -373,27 +373,10 @@ it? Today each person can only leave by themselves.
 
 ---
 
-## 8. Pick your coach: one database file to run
+## 8. Pick your coach: DONE, the database file ran on Dec 27 2026
 
-Written Dec 27 2026. You asked for this on Dec 13 2026 ("Both": the invite link, and a step in the game). The screens
-are live in the game: **Your account, Pick your coach** for a player, and **Let players pick you** on the coach page.
-Until the file is run, the player's screen says "This step waits for one change to the database. An invite link from
-your coach works now", and yours says that it waits for this file. The invite link works as before.
+`supabase/migrations/20261213160000_pick_your_coach.sql` ran with Eli's yes. No coach is on the list until that coach
+turns it on, and no email address is ever shown. To take it back: `supabase/undo/20261213160000_pick_your_coach.sql`.
 
-The file: `supabase/migrations/20261213160000_pick_your_coach.sql`. It is **not applied** (read from the live database
-on Dec 27 2026). It needs your yes because it touches a table that exists:
-
-- **Two new columns on your list of coaches** (`coaches`): "is this coach on the list" (off for everyone) and "the
-  name to show". No row that exists changes, and nothing is removed.
-- **Four functions.** A coach turns the listing on or off; a signed-in player reads the names on the list, picks one,
-  or leaves one. A visitor can call none of them. No email address is ever shown.
-- The doors are tried in `test/doors.test.js`. To take it back: `supabase/undo/20261213160000_pick_your_coach.sql`.
-
-To run it yourself:
-
-1. Open https://supabase.com/dashboard and pick the SLAM project.
-2. In the left bar, click **SQL Editor**, then the button **New query** (the plus sign).
-3. Open `supabase/migrations/20261213160000_pick_your_coach.sql` on GitHub, click **Raw**, select all, copy.
-4. Paste into the editor and click **Run** (bottom right). It should say "Success. No rows returned".
-5. In the game, open the coach page, then **Let players pick you**, type the name to show, and turn it on. No player
-   sees a coach on the list before that.
+**One step for you:** in the game, open the coach page, then **Let players pick you**, type the name to show, and turn it
+on. Players then find you under **Your account, Pick your coach**.

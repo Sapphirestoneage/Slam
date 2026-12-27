@@ -1,16 +1,43 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What After work stops and Random markets share at the top of the page: what is not counted yet, with the taps
-// that fix it right there (nobody is sent away and left on another page), and the ages work could stop.
-import { h, btn, chip } from '../ui.js?v=129fdc0f';
-import * as store from '../store.js?v=129fdc0f';
-import { facts } from './tax-fields.js?v=129fdc0f';
-import { field } from './ledger-fields.js?v=129fdc0f';
-import { amount } from './amount.js?v=129fdc0f';
-import { money } from '../math/fmt.js?v=129fdc0f';
+// that fix it right there (nobody is sent away and left on another page), and the ages work could stop. Goals and life
+// takes the age the person said from here too: one question, one answer.
+import { h, btn, chip } from '../ui.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { facts } from './tax-fields.js?v=24316785';
+import { field } from './ledger-fields.js?v=24316785';
+import { amount } from './amount.js?v=24316785';
+import { askIn } from './ask.js?v=24316785';
+import { testNeeds } from '../math/fi.js?v=24316785';
+import { money } from '../math/fmt.js?v=24316785';
+import { notCounted as waitsFor } from '../math/waits.js?v=24316785';
 
 let DATA = null,
+  HISTORY = null,
   tapsOpen = false;
-export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=129fdc0f')).json());
+export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=24316785')).json());
+export const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=24316785')).json());
+
+// Someone short each month has no plan to test yet: the gap comes first, with one tap to it (math/waits.js gapNote).
+export const gapCard = (note, go) =>
+  h(
+    'section',
+    { class: 'card big' },
+    h('h2', {}, note.title),
+    h('p', {}, note.line),
+    btn('See where the month goes', () => go('out'), 'primary')
+  );
+
+// Nothing to test yet: only what is missing, each with the tap that answers it (math/fi.js testNeeds).
+export const needsCard = (p, go, page) => {
+  const n = testNeeds(p);
+  return h(
+    'section',
+    { class: 'card' },
+    h('p', {}, n.say),
+    n.asks.map(([label, id]) => btn(label, () => go(`q/${id}?from=${page}`), 'ghost small'))
+  );
+};
 
 // The choices of After work stops are kept in p.later; Random markets reads the stop age from there too.
 export const keep = x =>
@@ -51,6 +78,7 @@ function benefitBox(p, data, redraw, label) {
 // taps add, in words. retired: nothing is missing for someone whose income is what comes in now.
 export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
   const a = p.a ?? {},
+    open = waitsFor(p).why('pay'),
     parts = [],
     guess = [],
     card = (title, list) => (list.length ? h('section', { class: 'card' }, h('h2', {}, title), list) : null);
@@ -59,7 +87,7 @@ export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
       h(
         'div',
         {},
-        h('p', {}, 'Social Security is not counted yet: the plan has no pay and no benefit to go by.'),
+        h('p', {}, `Social Security is not counted yet: ${open || 'the plan has no pay and no benefit to go by'}.`),
         benefitBox(p, data, redraw, 'Add my benefit')
       )
     );
@@ -97,18 +125,31 @@ export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
   return [card('Not counted yet', parts), card('Counted, from an estimate', guess)];
 }
 
-// The ages work could stop, as chips. ages: what math/fi.js stopAges returns. on: the age the page uses.
-export const stopChips = (ages, on, pick) =>
-  ages
-    ? h(
-        'div',
-        { class: 'pre' },
-        h('div', { class: 'label' }, 'The age work stops'),
-        h(
-          'div',
-          { class: 'chips wrap' },
-          ages.list.map(([a, label]) => chip(label, null, a === on, () => pick(a)))
-        ),
-        ages.say ? h('small', { class: 'muted' }, ages.say) : null
-      )
-    : null;
+// The question "When would you like work to be optional?", opened in a box of the page. Its one answer (retire_age) is
+// what Goals and life, these two pages, the road and the one-page plan all read.
+export const askAge = async (box, redraw) =>
+  box.replaceChildren(askIn(await loadQuestions(), 'retire_age', redraw) ?? '');
+
+// The ages work could stop, as chips: a tap tries one. ages: what math/fi.js stopAges returns. on: the age the page
+// uses. redraw: the age the person said was changed, which moves the whole plan.
+export function stopChips(ages, on, pick, redraw) {
+  if (!ages) return null;
+  const box = h('div', {}),
+    open = btn(
+      ages.said == null ? 'Pick the age I want' : 'Change the age I said',
+      () => (open.remove(), askAge(box, redraw)),
+      'ghost small'
+    );
+  return h(
+    'div',
+    { class: 'pre' },
+    h('div', { class: 'label' }, 'The age work stops'),
+    h(
+      'div',
+      { class: 'chips wrap' },
+      ages.list.map(([a, label]) => chip(label, null, a === on, () => pick(a)))
+    ),
+    ages.say ? h('small', { class: 'muted' }, ages.say) : null,
+    h('div', {}, open, box)
+  );
+}

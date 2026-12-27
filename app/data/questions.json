@@ -2289,7 +2289,7 @@
       "askBy": {
         "own": "Once work is optional, what will you spend compared to now? (The mortgage may be paid off by then.)"
       },
-      "i": "Your FI number is built on this. Right now the plan assumes the same as today.",
+      "i": "Your retirement number is built on this. Right now the plan assumes the same as today.",
       "options": [
         [
           "less30",
@@ -3893,5 +3893,51 @@
         ]
       ]
     }
-  ]
+  ],
+  "feeds": {
+    "cover": [
+      "pay_amt",
+      "in_total",
+      "sources",
+      "spend_total",
+      "spend_home",
+      "spend_food",
+      "spend_move",
+      "spend_bills",
+      "spend_fun"
+    ],
+    "littlee": [
+      "accounts",
+      "deductible"
+    ],
+    "match": [
+      "match",
+      "match_amt"
+    ],
+    "heavy": [
+      "debts"
+    ],
+    "bige": [
+      "accounts",
+      "age"
+    ],
+    "invest": [
+      "retire_monthly",
+      "retire_age",
+      "age"
+    ],
+    "quiet": [
+      "retire_age",
+      "accounts"
+    ],
+    "coast": [
+      "accounts",
+      "ret_spend"
+    ],
+    "fi": [
+      "ret_spend",
+      "retire_age",
+      "accounts"
+    ]
+  }
 }

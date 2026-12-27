@@ -74,7 +74,7 @@
     of("fi").a === D.fi && of("coast").a === D.coastNum && V.apart === 0,
     JSON.stringify(V.list.map(x => [x.id, x.a, x.b]))
   );
-  chk("Ben's numbers: $1,074,570 to stop today", Math.round(of("fi").a) === 1074570, of("fi").a);
+  chk("Ben's numbers: $1,029,749 to stop today", Math.round(of("fi").a) === 1029749, of("fi").a);
   {
     /* the fault of blocker 1, put back: the years before each payment filled on their own. The check has to see it */
     const good = fiNeed,
@@ -140,7 +140,15 @@
     /leaves out Social Security/.test(fxPlainNote(ben, D)) && fxPlainNote(ben, D).includes(money(Math.round(D.fi)))
   );
   ben.x.ss = 0;
-  chk("nothing left out: no note", fxPlainNote(ben) === "");
+  chk(
+    "with no Social Security the plain number still leaves out his loan payment, which ends",
+    /leaves out payments that end/.test(fxPlainNote(ben))
+  );
+  {
+    const none = clone(ben);
+    none.debts = [];
+    chk("nothing left out: no note", fxPlainNote(none) === "");
+  }
   delete ben.x.ss;
   X("firedash");
   chk(

@@ -2,20 +2,22 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear, months as span } from './fmt.js?v=129fdc0f';
-import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=129fdc0f';
-import { goalPlans, wantMonths, byRank } from './goalplans.js?v=129fdc0f';
-import { forecast } from './forecast.js?v=129fdc0f';
-import { isRetired } from './income.js?v=129fdc0f';
-import { debtPlan } from './moves.js?v=129fdc0f';
-import { pathView } from './today.js?v=129fdc0f';
-import { moveTax } from './homes.js?v=129fdc0f';
-import { guesses } from './sharpen.js?v=129fdc0f';
-import { gapFirst } from './waits.js?v=129fdc0f';
-import { drawTax } from './debt.js?v=129fdc0f';
+import { money, cap, addMonths, monthYear, months as span } from './fmt.js?v=24316785';
+import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=24316785';
+import { goalPlans, afterGoals, wantMonths } from './goalplans.js?v=24316785';
+import { forecast, worthAt } from './forecast.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { debtPlan } from './moves.js?v=24316785';
+import { pathView } from './today.js?v=24316785';
+import { breakMonth } from './timeoff.js?v=24316785';
+import { eventCost } from './map.js?v=24316785';
+import { moveTax } from './homes.js?v=24316785';
+import { guesses } from './sharpen.js?v=24316785';
+import { noDate, DATE_READS } from './waits.js?v=24316785';
+import { drawTax } from './debt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
-export const VIEWS = ['Timeline', 'List', 'Road'];
+export const VIEWS = ['Timeline', 'List', 'Steps'];
 // The one line under the Can dates (Eli, Dec 12 2026): the rule they follow, said plainly.
 export const CAN_NOTE = 'This assumes your left-over money goes to your goals.';
 // The taps for a Want date. A month can be picked too ("2028-06").
@@ -30,9 +32,14 @@ export const wantTaps = p => {
     ...(by ? [[`age:${by}`, `By age ${by}`]] : []),
   ];
 };
-// The goals in rank order (p.life.rank holds the ids; a goal not in it yet comes after, in the order added).
+// The goals in rank order (p.life.rank holds the ids; a goal not in it yet comes after: what the person said is firm,
+// then what matters most to them, then the order added). The order is goalPlans' own (math/goalplans.js).
 /** @param {Plan} p */
-export const rankedGoals = (p, now = new Date()) => byRank(p, goalPlans(p, now));
+export const rankedGoals = (p, now = new Date()) => goalPlans(p, now).sort((a, b) => a.rank - b.rank);
+// Every goal in the one order each screen lists them in: the ranked ones, then those after work stops (paid at their
+// age from the retirement money, so they wait for no other goal).
+/** @param {Plan} p */
+export const goalsInOrder = (p, now = new Date()) => [...rankedGoals(p, now), ...afterGoals(p)];
 
 // When each milestone can happen, in months from now (null: not in view). The steps of the road that are still
 // ahead; net worth at zero (only when it is below zero now) and at $100,000; halfway to debt-free and debt-free
@@ -48,16 +55,12 @@ function cans(p, now) {
   const until = d => (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth();
   for (const s of pathView(p, now)) {
     const m = s.when ? until(s.when) : s.age != null && age != null ? Math.round((s.age - age) * 12) : null;
-    // An amount that grows with age is named as it stands on its date, with today's beside it.
-    const label =
-      s.then > s.need ? `${s.act.replace(money(s.need), `${money(s.then)} by then`)} (${money(s.need)} today)` : s.act;
-    if (m > 0 || s.gap) out.push({ id: s.id, label, kind: 'road', can: m });
+    const note = s.needs && `You get there ${s.needs}.`;
+    if (m > 0 || s.gap) out.push({ id: s.id, label: s.act, note, kind: 'road', can: m });
   }
   const owed = plan.owed ?? [0];
   if (fc && nw != null) {
-    // Net worth month by month: today's, plus what cash and investments grow by, plus what the debts come down by.
-    const worth = m => nw + fc.liquid[m] - fc.liquid[0] + owed[0] - owed[Math.min(m, owed.length - 1)],
-      first = mark => fc.liquid.findIndex((_, m) => worth(m) >= mark);
+    const first = mark => fc.liquid.findIndex((_, m) => worthAt(nw, fc, owed, m) >= mark);
     for (const [id, mark, label] of [
       ['nw0', 0, 'Net worth reaches zero'],
       ['nw100', 100000, 'Net worth reaches $100,000'],
@@ -65,16 +68,22 @@ function cans(p, now) {
       if (nw < mark && (id !== 'nw0' || nw < 0))
         out.push({ id, label, kind: 'worth', can: first(mark) > 0 ? first(mark) : null });
   }
-  if (toPay(p).length && owed[0] > 0) {
+  if (toPay(p).length && (owed[0] > 0 || plan.waits)) {
     const half = owed.findIndex(v => v <= owed[0] / 2);
     out.push({ id: 'half', label: 'Halfway to debt-free', kind: 'debt', can: half > 0 ? half : null });
     out.push({ id: 'debtfree', label: 'All debt gone', kind: 'debt', can: plan.months });
   }
   for (const g of rankedGoals(p, now))
-    out.push({ id: g.id, label: `Money for ${g.name}: ${money(g.cost)}`, kind: 'goal', can: g.at, when: g.when });
-  // A month that is short closes its gap first, and that is what each line says in place of a date.
-  const gap = gapFirst(p);
-  return gap ? out.map(o => ({ ...o, can: null, canText: gap.replace('once', 'Once') })) : out;
+    out.push({
+      ...{ id: g.id, label: `Money for ${g.name}: ${money(g.price)}` },
+      note: [g.priceSay, g.price !== g.rise.today && g.rise.short].filter(Boolean).join(' ') || null,
+      ...{ kind: 'goal', can: g.at, when: g.when },
+    });
+  // A line it reads has no amount yet, or the month is short: that is what each one says in place of a date.
+  return out.map(o => {
+    const waits = noDate(p, DATE_READS[o.id] ?? 'full', now);
+    return waits ? { ...o, can: null, canText: cap(waits) } : o;
+  });
 }
 
 // A date in words. Resting on guesses it is a rough window ("Around mid 2028"); with numbers that are close or
@@ -103,8 +112,11 @@ export function milestones(p, now = new Date()) {
     }));
   return base
     .map(ms => {
-      const pick = wants[ms.id] ?? ms.when ?? null,
+      // When work is optional is an answer of its own (retire_age), read and changed here as on After work stops.
+      const own = ms.id === 'fi' ? val(p, 'retire_age') : null,
+        pick = ms.id === 'fi' ? (own == null ? null : `age:${own}`) : (wants[ms.id] ?? ms.when ?? null),
         want = wantMonths(p, pick, now),
+        day = want == null ? null : monthYear(addMonths(now, want)),
         gap = want != null && ms.can != null && want < ms.can ? ms.can - want : null;
       let fix = null;
       if (gap) {
@@ -123,7 +135,7 @@ export function milestones(p, now = new Date()) {
         year: ms.can == null ? null : addMonths(now, ms.can).getFullYear(),
         canText: ms.canText ?? dateWords(ms.can, rough, now),
         pick,
-        wantText: pick === 'asap' ? 'As soon as you can' : want == null ? null : monthYear(addMonths(now, want)),
+        wantText: pick === 'asap' ? 'As soon as you can' : own != null ? `At ${own}, ${day}` : day,
         gap,
         gapLine: gap ? `You want this ${span(gap)} sooner than your current pace.` : null,
         fix,
@@ -163,7 +175,7 @@ export const noDates = p =>
 /** @param {Plan} p */
 export function lifeMarks(p, now = new Date()) {
   const age = val(p, 'age'),
-    out = spending(p).v == null || minimums(p).v == null ? null : spending(p).v + minimums(p).v,
+    known = spending(p).v != null && minimums(p).v != null,
     mark = (id, label, note, can) => ({
       ...{ id, label, note, kind: 'life', can },
       age: age == null ? null : Math.round(age + can / 12),
@@ -174,14 +186,20 @@ export function lifeMarks(p, now = new Date()) {
     .flatMap(s => {
       const [y, m] = s.start.split('-').map(Number),
         at = (y - now.getFullYear()) * 12 + m - 1 - now.getMonth(),
-        x = /** @type {any} */ (s.x);
+        x = /** @type {any} */ (s.x),
+        first = eventCost(p, s);
       if (s.sim === 'city' && moveTax(p, x.tax) == null)
         return [mark(s.id, s.title, 'The income tax change is not known yet, so your dates do not count it.', at)];
-      if (s.sim !== 'break') return [mark(s.id, s.title, 'Counted in your dates.', at)];
-      const cost =
-          out == null
-            ? 'What it costs needs your spending and every debt.'
-            : `It costs about ${money(out * x.months)}, with no pay coming in.`,
+      if (s.sim !== 'break') {
+        const note = `${first ? `About ${money(first)} in its first year. ` : ''}Counted in your dates.`;
+        return [mark(s.id, s.title, note, at)];
+      }
+      const { pay: stops, stays, from, out } = breakMonth(p, x);
+      if (known && !stops) return [mark(s.id, s.title, 'No pay from work is coming in, so it has none to stop.', at)];
+      const cost = !known
+          ? 'What it costs needs your spending and every debt.'
+          : `It costs about ${money(out * x.months)}, with ` +
+            (stays > 0 ? `the ${money(stays)} a month of ${from} still coming in.` : 'no pay coming in.'),
         // What it takes past cash and investments, to the nearest $100: this plan next to the same plan without it.
         without = { ...p, stretches: p.stretches.filter(o => o !== s) },
         gap = Math.round(((forecast(p, now)?.missing ?? 0) - (forecast(without, now)?.missing ?? 0)) / 100) * 100,

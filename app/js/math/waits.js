@@ -1,10 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts, soFar, business, leftOver, val } from './picture.js?v=129fdc0f';
-import { nameIn } from './flow.js?v=129fdc0f';
-import { money, listed } from './fmt.js?v=129fdc0f';
-import { isRetired, blankSources, sourceName } from './income.js?v=129fdc0f';
+import {
+  blankDebts,
+  blankAccounts,
+  soFar,
+  business,
+  leftOver,
+  val,
+  usableCash,
+  invested,
+} from './picture.js?v=24316785';
+import { lifeChanges } from './forecast.js?v=24316785'; // each uses the other only inside a function
+import { nameIn } from './flow.js?v=24316785';
+import { money, months, monthYear, addMonths, listed } from './fmt.js?v=24316785';
+import { isRetired, blankSources, sourceName } from './income.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of
@@ -46,7 +56,7 @@ export const untilKnown = (p, rows) => {
           show: 'Needs your balances',
           ok: null,
           bar: null,
-          how: `Waits for ${g.join(' and ')}.${say && ` ${say}.`}`,
+          how: `Waits for ${listed(g)}.${say && ` ${say}.`}`,
         }
       : r;
   });
@@ -73,9 +83,11 @@ export function notCounted(p) {
     on = {
       owed: debts,
       left: [...debts, ...pay],
+      pay,
       have: accts,
       cash,
       starter: cash,
+      cushion: [...debts, ...cash], // how long cash lasts reads what goes out, not what comes in
       paid,
       full: [...debts, ...cash, ...pay],
       invested,
@@ -122,11 +134,64 @@ export function notCounted(p) {
     },
   };
 }
-// A month that is short closes its gap first: until then no debt, fund or goal has a date (the one-page plan's rule). Not
-// for someone retired on savings, or between jobs: there the plan counts what covers the month. null: no gap.
+// The lines a date reads, by its id: a step of the road, a key date, a milestone. One not named here is a debt or a goal.
+export const DATE_READS = {
+  ...{ littlee: 'starter', heavy: 'paid', bige: 'full', invest: 'invested', quiet: 'fi', coast: 'fi', fi: 'fi' },
+  ...{ heavyfree: 'paid', debtfree: 'paid', half: 'paid', nw0: 'fi', nw100: 'fi' },
+};
+// What comes in, in the words of the pages that test the money of someone who has stopped work. A blank is not zero.
 /** @param {Plan} p */
-export const gapFirst = p =>
-  leftOver(p).v < 0 && !isRetired(p) && p.a?.work !== 'between' ? 'once your monthly gap closes' : null;
+export function comesSay(p, year) {
+  const open = notCounted(p).why('pay');
+  return open ? `what comes in not counted yet (${open})` : `${money(year)} a year coming in`;
+}
+// Why a date is not given: a line it reads has no amount yet, or the month is short. null: it can be given.
+/** @param {Plan} p */
+export const noDate = (p, reads, now = new Date()) => notCounted(p).needs(reads) ?? gapFirst(p, now);
+// The age work becomes optional, while a line has no amount: the sentence every screen has in its place, or null.
+/** @param {Plan} p */
+export function ageWaits(p) {
+  const nc = notCounted(p);
+  if (!nc.n) return null;
+  return isRetired(p)
+    ? `${nc.say}, so the line is drawn without ${nc.n === 1 ? 'it' : 'them'}.`
+    : `The age work becomes optional ${nc.needs('fi')}: ${nc.say}.`;
+}
+// A month that is short closes its gap first: until then no debt, fund, goal or age has a date (the one-page plan's rule).
+// The one check: forecast.js, debtDates and goalPlans leave their dates out by it, and these are the words in their place.
+// Not for someone retired on savings, or between jobs: there the plan counts what covers the month. Nor when a saved change
+// that lasts (a raise, a move) closes the gap itself and what they have carries the months until then. null: no gap.
+/** @param {Plan} p */
+export function gapFirst(p, now = new Date()) {
+  const left = leftOver(p).v;
+  if (!(left < 0) || isRetired(p) || p.a?.work === 'between') return null;
+  let month = left,
+    closes = Infinity;
+  for (const e of lifeChanges(p, now)
+    .filter(x => x.to === Infinity && (x.income || x.spend))
+    .sort((a, b) => a.from - b.from)) {
+    month += (e.income ?? 0) - (e.spend ?? 0);
+    closes = month < 0 ? Infinity : Math.min(closes, Math.max(0, e.from));
+  }
+  return (usableCash(p) ?? 0) + (invested(p) ?? 0) >= -left * closes ? null : 'once your monthly gap closes';
+}
+// Someone short each month has no money building up, so After work stops and Random markets have no plan to test yet:
+// what both say in place of a count. null: no gap.
+/** @param {Plan} p */
+export const gapNote = (p, now = new Date()) =>
+  gapFirst(p, now) && {
+    title: `First, close the ${money(-(leftOver(p).v ?? 0))} gap.`,
+    line:
+      'That much more goes out than comes in each month, so no money builds up yet and there is no plan to test. Once ' +
+      'the gap closes, this page shows how long your money would last.',
+  };
+// A month from now, as a date. For someone short each month it is a length, counted from when the gap closes: bare leaves
+// that part to the end of a longer line.
+/** @param {Plan} p */
+export const whenIn = (p, now = new Date()) =>
+  gapFirst(p, now)
+    ? (m, bare = false) => (m == null ? 'not in view' : `${months(m)}${bare ? '' : ' after the gap closes'}`)
+    : m => (m == null ? 'not in view' : monthYear(addMonths(now, m)));
 // A thing to do keeps its place on the list, but a date worked out from the lists waits while an amount is missing.
 /** @param {Plan} p @param {any[]} moves */
 export const undated = (p, moves) => {

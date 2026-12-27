@@ -3,17 +3,20 @@
    PURPOSE     Platform P&L: your apps, side by side (run SLAM-GAME-ALL-1, order item 2). For each app
                that pays the player: what it showed as earned, what it kept, when it pays out, what
                reached the bank, and how much can still be on its way. A third part of "More" on the sheet
-               "Working for yourself".
+               "Working for yourself". Each question comes by itself (oneq.js), with why we ask and where to look.
    INPUT       The profile: c.x.gapps = { days (7 or 30: the stretch the numbers cover), cash (cash tips
                in that stretch), list: [{ id, name, earned, tips, fee, landed, hold, payout }] }. Old
-               saves have none of it. The open sheet (W.kind): gig, with W.more "apps", the fields that
-               the player types (W.o.gaearned, gafee, gatips, galanded, ganame) and W.ga (the app picked
-               for a new row).
-   OUTPUT      Functions: gaGet, gaPut, gaRead, gaNotInBank, gaAddCard, gaBody, gaBook. Actions (ACT): gigapps, gaset, gapick,
-               gaadd, gadel, gaundo, gatime, galand. Menu: "Your apps: fees and payouts".
+               saves have none of it. The open sheet (W.kind): gig, with W.more "apps", W.ga (the app that is
+               being added: { days, app, name, earned, fee, tips, landed }) and W.gaopen (the row whose
+               questions are open).
+   OUTPUT      Functions: gaGet, gaPut, gaRead, gaNotInBank, gaBody, gaBook. Lists of questions (oqAdd): gaadd (a new
+               app), garow (when one app pays, and what reached the bank), gastretch (the stretch, and cash
+               tips). Actions (ACT): gigapps, ganew, gano, gaadd, gadel, gaundo, garow. Menu: "Your apps: fees and
+               payouts".
    DEPENDS ON  core/gigcore.js (gigPayoutsOf, GIG_CYCLE_DAYS, GIG_PLATFORMS: the math and the dated help
                pages of the web app; do not write them here), core/engine.js, screens/ui.js,
-               screens/dash.js, features/kit.js, features/gig.js (gxMoreBody calls gaBody),
+               screens/dash.js, features/kit.js, features/oneq.js, features/smallasks.js (smallMiss),
+               features/gig.js (gxMoreBody calls gaBody),
                features/book.js (BOOK_PARTS).
    RULES       Each number on the screen is a field of gigPayoutsOf, but one: "Not in the bank yet"
                (gaNotInBank) is one field less another, until the engine has a field for it.
@@ -28,6 +31,7 @@ const GA_DAYS = [
 const GA_PAYOUT = { day: "each day", week: "each week", month: "each month" };
 const GA_HOLDS = [0, 1, 2, 3, 5, 7, 10, 14];
 const GA_CASH = [0, 20, 50, 100, 200];
+const GA_OTHER = "Another app";
 const GA_MAX = 12;
 function gaGet(c) {
   const g = (c.x && c.x.gapps) || {};
@@ -35,11 +39,13 @@ function gaGet(c) {
     days: g.days === 30 ? 30 : 7,
     cash: g.cash > 0 ? +g.cash : 0,
     list: Array.isArray(g.list) ? g.list : [],
+    /* what the player said: a stretch or cash tips that nobody gave is a blank, not a week and not $0 */
+    said: { days: g.days || null, cash: g.cash > 0 || (g.cash === 0 && g.cashSaid) ? +g.cash : null },
   };
 }
 function gaPut(c, patch) {
   c.x = c.x || {};
-  c.x.gapps = Object.assign(gaGet(c), patch);
+  c.x.gapps = Object.assign({}, c.x.gapps, patch);
   saveQuiet();
 }
 /* What the screen shows: gigPayoutsOf of the web app, on the player's rows. */
@@ -52,11 +58,6 @@ function gaRead(c) {
    app has no field for it yet (see the question in the run report). null with no app. */
 function gaNotInBank(P) {
   return P && P.ready ? P.expected - (P.landed || 0) : null;
-}
-/* A typed amount: "1,250.50" is 1250.5. Empty, or not a number, is null. */
-function gaNum(v) {
-  const s = String(v == null ? "" : v).replace(/[$,\s]/g, "");
-  return s !== "" && isFinite(+s) && +s >= 0 ? +s : null;
 }
 /* The spreadsheet of the plan: the totals, each with its formula. */
 function gaBook(c) {
@@ -76,9 +77,200 @@ if (typeof BOOK_PARTS !== "undefined" && Array.isArray(BOOK_PARTS) && BOOK_PARTS
   BOOK_PARTS.push(gaBook);
 
 /* ---------- views ---------- */
-/* One small question: a label, its taps, a line of help. */
-function gaQ(label, inner, help) {
-  return `<div class="stack" style="gap:4px"><b class="small">${label}</b>${inner}${help ? `<div class="tiny muted">${help}</div>` : ""}</div>`;
+const gaStretch = d => (d === 30 ? "month" : "week");
+/* The money questions on one app. o: where the answers live (the draft W.ga, or a row of the list). */
+function gaMoneyQs(o, put, days) {
+  const q = (k, x) =>
+    Object.assign(
+      {
+        k,
+        now: o[k] == null ? null : { v: o[k], cf: 3 },
+        plain: true,
+        opts: [],
+        typed: "money",
+        show: v => money(v),
+        put: v => put(k, v),
+        drop: () => put(k, null),
+      },
+      x
+    );
+  return {
+    earned: q("earned", {
+      n: "What the app shows you earned",
+      q: `What does the app show you earned in that ${gaStretch(days)}?`,
+      what: "Tips in.",
+      idk: false,
+      why: "Everything else here is measured against it.",
+      find: `The earnings page of the app. Pick the same ${gaStretch(days)} there.`,
+    }),
+    fee: q("fee", {
+      n: "What the app kept",
+      q: "How much of that did the app keep?",
+      opts: [[0, "Nothing: it already shows my pay after its cut"]],
+      idk: false,
+      why: "Its fee or its cut is the part of your work you never see in the bank.",
+      find: "The payout or the statement in the app: fees, service fee or commission.",
+    }),
+    tips: q("tips", {
+      n: "Tips inside that",
+      q: "How much of that was tips?",
+      opts: [[0, "None"]],
+      opt: true,
+      why: "Tips are yours in full, so it helps to see them apart.",
+      find: "The earnings page of the app lists them on their own line.",
+    }),
+    landed: q("landed", {
+      n: "What reached your bank",
+      q: "How much of it reached your bank?",
+      opts: [[0, "Nothing so far"]],
+      opt: true,
+      why: "It shows what is not in the bank yet, and if payout timing can explain it.",
+      find: `Your bank app: add up the deposits with the app's name in that ${gaStretch(days)}.`,
+    }),
+  };
+}
+/* A new app, in the open sheet until "Add the app". */
+function gaNewQs(c) {
+  const o = W && W.ga;
+  if (!o) return [];
+  const put = (k, v) => {
+      W.ga[k] = v;
+      W.gaErr = "";
+    },
+    said = gaGet(c).said.days,
+    M = gaMoneyQs(o, put, said || o.days);
+  return [
+    said
+      ? null
+      : {
+          k: "days",
+          n: "The stretch",
+          q: "Which stretch will your numbers cover?",
+          what: "The same one for each app, and for the bank.",
+          plain: true,
+          idk: false,
+          opts: GA_DAYS,
+          now: o.days ? { v: o.days, cf: 3 } : null,
+          show: v => (v === 30 ? "A month" : "A week"),
+          put: v => put("days", v),
+          drop: () => {},
+          why: "An app that pays each week looks short in a week and even in a month.",
+          find: "The page in the app you can read most easily. Many show one week at a time.",
+        },
+    {
+      k: "app",
+      n: "The app",
+      q: "Which app?",
+      plain: true,
+      idk: false,
+      opts: Object.keys(GIG_PLATFORMS)
+        .concat([GA_OTHER])
+        .map(n => [n, esc(n)]),
+      now: o.app ? { v: o.app, cf: 3 } : null,
+      show: v => esc(v),
+      put: v => put("app", v),
+      drop: () => {},
+      why: "For the apps by name here, the game knows when they pay, from their own help page.",
+      find: "One app at a time. You can add the next one after this.",
+    },
+    o.app === GA_OTHER
+      ? {
+          k: "name",
+          n: "Its name",
+          q: "What is it called?",
+          plain: true,
+          idk: false,
+          opts: [],
+          typed: "text",
+          max: 24,
+          ph: "A short name",
+          now: o.name ? { v: o.name, cf: 3 } : null,
+          show: v => esc(v),
+          put: v => put("name", v),
+          drop: () => {},
+          why: "It is the name on its row.",
+          find: "The name on your home screen, or on the deposit in your bank app.",
+        }
+      : null,
+    M.earned,
+    M.fee,
+    M.tips,
+    M.landed,
+  ].filter(Boolean);
+}
+/* One app on the list: when it pays, and what reached the bank. */
+function gaRowQs(c) {
+  const g = gaGet(c),
+    a = W && g.list.find(x => x.id === W.gaopen);
+  if (!a) return [];
+  const put = (k, v) =>
+      gaPut(C(), { list: gaGet(C()).list.map(x => (x.id === a.id ? Object.assign({}, x, { [k]: v }) : x)) }),
+    pick = (k, x) =>
+      Object.assign(
+        {
+          k,
+          plain: true,
+          now: a[k] == null ? null : { v: a[k], cf: 3 },
+          put: v => put(k, v),
+          drop: () => put(k, null),
+        },
+        x
+      );
+  return [
+    pick("payout", {
+      n: "When it pays out",
+      q: "How often does " + esc(a.name) + " pay out?",
+      term: "gapayout",
+      opts: Object.keys(GA_PAYOUT).map(k => [k, GA_PAYOUT[k].replace(/^e/, "E")]),
+      show: v => GA_PAYOUT[v].replace(/^e/, "E"),
+      why: "Pay from the last days has not been sent yet. This says how much that can be.",
+      find: "The list of payouts in the app.",
+    }),
+    pick("hold", {
+      n: "Days until it lands",
+      q: "After a payout, how many days until it is in your bank?",
+      opts: GA_HOLDS.map(v => [v, v ? gaDays(v) : "The same day"]),
+      show: v => (v ? gaDays(v) : "The same day"),
+      why: "A payout on its way looks like money that is missing.",
+      find: "Compare one payout in the app with the day of the deposit in your bank app.",
+    }),
+    Object.assign(gaMoneyQs(a, put, g.days).landed, { opt: false, idk: "I don't know yet" }),
+  ];
+}
+/* The stretch and the cash tips. */
+function gaStretchQs(c) {
+  const said = gaGet(c).said,
+    days = gaGet(c).days;
+  return [
+    {
+      k: "days",
+      n: "Your numbers cover",
+      q: "Which stretch do your numbers cover?",
+      what: "The same one for each app, and for the bank.",
+      plain: true,
+      idk: false,
+      opts: GA_DAYS,
+      now: said.days ? { v: said.days, cf: 3 } : null,
+      show: v => (v === 30 ? "A month" : "A week"),
+      put: v => gaPut(C(), { days: v }),
+      drop: () => {},
+      why: "Payout timing hides more of a week than of a month.",
+      find: "The page in the app the numbers came from.",
+    },
+    {
+      k: "cash",
+      n: "Cash tips",
+      q: `How much did you get in cash tips in that ${gaStretch(days)}?`,
+      opts: GA_CASH.map(v => [v, v ? money(v) : "None"]),
+      typed: "money",
+      now: said.cash == null ? null : { v: said.cash, cf: 2 },
+      show: v => (v ? money(v) : "None"),
+      put: v => gaPut(C(), { cash: v, cashSaid: true }),
+      drop: () => gaPut(C(), { cash: 0, cashSaid: false }),
+      why: "No app counts them, and they are part of what you earned.",
+      find: "What you put in your wallet or a jar after work.",
+    },
+  ];
 }
 const gaDays = n => n + (n === 1 ? " day" : " days");
 /* One line on when an app pays, and where that comes from. */
@@ -119,72 +311,32 @@ function gaState(r) {
   );
 }
 function gaRow(r, a) {
-  const open = W && W.gaopen === a.id;
-  return `<div class="tile stack" style="gap:4px" data-fid="ga:row"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${esc(r.name)} · ${money(Math.round(r.earned))}</b><button class="ghost slim" data-a="gadel" data-v="${esc(a.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></div><div class="small">The app kept ${money(Math.round(r.fee))} (${Math.round(r.feeShare * 100)}%). After its cut: ${money(Math.round(r.expected))}.${r.tips > 0 ? " Tips inside: " + money(Math.round(r.tips)) + "." : ""}</div><div class="small">${esc(gaState(r))}</div>${gaTiming(r)}<details class="math"${open ? " open" : ""}><summary>When it pays, and what reached the bank</summary><div class="inner stack" style="gap:6px">${gaQ(
-    "It pays out",
-    `<div class="chips">${Object.keys(GA_PAYOUT)
-      .map(
-        k =>
-          `<button class="chip sm ${a.payout === k ? "on" : ""}" data-a="gatime" data-k="payout" data-f="${esc(a.id)}" data-v="${k}" aria-pressed="${a.payout === k}">${GA_PAYOUT[k].replace(/^e/, "E")}</button>`
-      )
-      .join("")}</div>`
-  )}${gaQ(
-    "Then days until it lands",
-    `<div class="chips">${GA_HOLDS.map(v => `<button class="chip sm ${a.hold === v ? "on" : ""}" data-a="gatime" data-k="hold" data-f="${esc(a.id)}" data-v="${v}" aria-pressed="${a.hold === v}">${v}</button>`).join("")}</div>`,
-    "Your payout list in the app shows both."
-  )}${gaField("galand_" + a.id, "What reached your bank", "", r.landed == null ? "$" : String(r.landed))}<button class="ghost slim" data-a="galand" data-v="${esc(a.id)}" style="align-self:flex-start;min-height:44px">Save what reached the bank</button></div></details></div>`;
+  return `<div class="tile stack" style="gap:4px" data-fid="ga:row"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${esc(r.name)} · ${money(Math.round(r.earned))}</b><button class="ghost slim" data-a="gadel" data-v="${esc(a.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></div><div class="small">The app kept ${money(Math.round(r.fee))} (${Math.round(r.feeShare * 100)}%). After its cut: ${money(Math.round(r.expected))}.${r.tips > 0 ? " Tips inside: " + money(Math.round(r.tips)) + "." : ""}</div><div class="small">${esc(gaState(r))}</div>${gaTiming(r)}<button class="ghost slim" data-a="garow" data-v="${esc(a.id)}" style="align-self:flex-start;min-height:44px">${r.landed == null ? "Add what reached the bank" : "Change when it pays, or the bank"}</button></div>`;
 }
-function gaField(id, label, help, ph) {
-  return `<div class="field" style="margin-bottom:10px"><label class="small" for="${id}">${label}</label><input type="text" inputmode="decimal" id="${id}" data-k="${id}" maxlength="12" placeholder="${ph || "$"}" value="${esc((W.o && W.o[id]) || "")}">${help ? `<div class="tiny muted">${help}</div>` : ""}</div>`;
-}
-/* The form "Add an app". With no app yet it is a card at the end of the page. With apps on the list it is a folded
-   row right under the totals, so it is one tap from the top (top true), and the end of the page has none. */
-function gaAddCard(g, top) {
-  const names = Object.keys(GIG_PLATFORMS),
-    pick = (W && W.ga) || null,
-    full = g.list.length >= GA_MAX,
-    has = g.list.length > 0;
-  if (top !== has) return "";
-  const body = full
-    ? `<div class="small">The list holds ${GA_MAX} apps. Remove one to add another.</div>`
-    : gaQ(
-        "Which app",
-        `<div class="chips">${names
-          .concat(["Another app"])
-          .map(
-            n =>
-              `<button class="chip sm ${pick === n ? "on" : ""}" data-a="gapick" data-v="${esc(n)}" aria-pressed="${pick === n}">${esc(n)}</button>`
-          )
-          .join("")}</div>`
-      ) +
-      (pick === "Another app"
-        ? `<div class="field"><label class="small" for="ganame">Its name</label><input type="text" id="ganame" data-k="ganame" maxlength="24" placeholder="A short name" value="${esc((W.o && W.o.ganame) || "")}"></div>`
-        : "") +
-      gaField("gaearned", "What the app shows you earned", "For the stretch above, tips in.") +
-      gaField(
-        "gafee",
-        "What the app kept",
-        "Its fee or its cut. 0 when the earnings it shows are already after its cut.",
-        "$0"
-      ) +
-      gaField("gatips", "Tips inside that, when you know", "", "$0") +
-      gaField("galanded", "What reached your bank, when you know", "You can add it later on the row.") +
-      `<button class="primary wide" data-a="gaadd">Add the app</button>` +
-      (W && W.gaErr ? `<div class="small" role="status" data-fid="ga:err">${esc(W.gaErr)}</div>` : "");
-  return has
-    ? `<details class="math" data-fid="ga:add"${pick || (W && (W.gaErr || W.gaAddOpen)) ? " open" : ""}><summary>Add an app</summary><div class="inner stack" style="gap:6px">${body}</div></details>`
-    : dkCard("Add an app", body);
+/* A new app: its questions one at a time, then the app as a short list. */
+function gaNew(c) {
+  const o = W.ga,
+    err = W.gaErr ? `<div class="err" role="status" data-fid="ga:err">${esc(W.gaErr)}</div>` : "";
+  return (
+    `<div class="tile stack" style="gap:2px;text-align:center"><div class="tiny muted">${esc((o.app === GA_OTHER ? o.name : o.app) || "A new app")}</div><div class="bignum">${o.earned > 0 ? money(o.earned) : "How much?"}</div></div>` +
+    err +
+    `<div class="stack" style="gap:6px">${oqRows("gaadd", c)}</div>` +
+    askBtn("gaadd", "Add the app", "primary" + (err ? "" : " go")) +
+    askBtn("gano", "Leave it", "ghost")
+  );
 }
 function gaBody(c) {
+  const ask = oqBody("gaadd", c) || oqBody("garow", c) || oqBody("gastretch", c);
+  if (ask) return ask;
+  if (W.ga) return gaNew(c);
   const g = gaGet(c),
-    P = gaRead(c);
+    P = gaRead(c),
+    full = g.list.length >= GA_MAX,
+    add = full
+      ? `<div class="tiny muted">The list holds ${GA_MAX} apps. Remove one to add another.</div>`
+      : askBtn("ganew", "Add an app", P.ready ? "ghost" : "primary");
   return (
     dkCaption("Each app: what it kept, when it pays, and what is not in the bank yet") +
-    gaQ(
-      "These numbers cover",
-      `<div class="chips">${GA_DAYS.map(d => `<button class="chip sm ${g.days === d[0] ? "on" : ""}" data-a="gaset" data-k="days" data-v="${d[0]}" aria-pressed="${g.days === d[0]}">${d[1]}</button>`).join("")}</div>`,
-      "The same stretch for each app, and for the bank."
-    ) +
     (P.ready
       ? dkStatRow([
           dkTile("Earned", money(Math.round(P.all)), { sub: P.cash > 0 ? "cash tips in" : "in the apps" }),
@@ -205,20 +357,17 @@ function gaBody(c) {
               money(Math.round(P.onWayMax)) +
               ": pay from the last days of the stretch that had no time to land. That is a ceiling, not money that is coming."
         }</div>` +
-        gaAddCard(g, true) +
+        add +
         dkCard(
           "Your apps",
           `<div class="stack" style="gap:8px">${P.rows.map(r => gaRow(r, g.list.find(a => a.name === r.name && +a.earned === r.earned) || {})).join("")}</div>`
         )
-      : `<div class="tile small" data-fid="ga:empty">No app yet. Add one below: what it showed as earned, and what it kept.</div>`) +
+      : `<div class="tile small" data-fid="ga:empty">No app yet. Add one: what it showed as earned, and what it kept.</div>` +
+        add) +
     (W && W.gaUndo
       ? `<button class="ghost wide slim" data-a="gaundo">Undo: put back ${esc(W.gaUndo.name)} (${money(Math.round(W.gaUndo.earned))})</button>`
       : "") +
-    gaAddCard(g, false) +
-    gaQ(
-      "Cash tips in that stretch",
-      `<div class="chips">${GA_CASH.map(v => `<button class="chip sm ${g.cash === v ? "on" : ""}" data-a="gaset" data-k="cash" data-v="${v}" aria-pressed="${g.cash === v}">${v ? money(v) : "None"}</button>`).join("")}</div>`
-    ) +
+    (P.ready ? oqAnswers("gastretch", c, "The stretch, and cash tips") : "") +
     mathBox([
       "After the app's cut = what the app shows you earned - what the app kept",
       "Not in the bank yet = after the apps' cut - what reached the bank. An app with no bank number counts in full.",
@@ -231,6 +380,9 @@ function gaBody(c) {
     `<div class="tiny muted">The list stays in your game. It does not change your plan.</div>`
   );
 }
+oqAdd("gaadd", gaNewQs, { draft: true, done: "See this app", back: ["gano", ""] });
+oqAdd("garow", gaRowQs);
+oqAdd("gastretch", gaStretchQs);
 kitTerms({
   gapayout: [
     "Payout",
@@ -242,55 +394,57 @@ Object.assign(ACT, {
     W = { kind: "gig", o: {}, tab: "more", more: "apps" };
     sheet(gxSheet);
   },
-  gaset: t => {
-    gaPut(C(), { [t.dataset.k]: +t.dataset.v });
-    drawSheet();
-  },
-  gapick: t => {
-    W.ga = t.dataset.v;
+  ganew: () => {
+    W.ga = {};
     W.gaErr = "";
+    W.gaUndo = null;
+    ACT.oqopen({ dataset: { v: "gaadd" } });
+  },
+  gano: () => {
+    W.ga = null;
+    W.gaErr = "";
+    W.oq = null;
     drawSheet();
   },
   gaadd: () => {
     const c = C(),
       g = gaGet(c),
-      o = W.o || {},
-      name =
-        W.ga === "Another app"
-          ? String(o.ganame || "")
-              .trim()
-              .slice(0, 24)
-          : W.ga,
-      earned = gaNum(o.gaearned),
-      fee = gaNum(o.gafee) || 0;
+      o = W.ga;
+    if (!o || g.list.length >= GA_MAX) return;
+    const name = o.app === GA_OTHER ? String(o.name || "").slice(0, 24) : o.app;
     W.gaErr = !name
       ? "Tap which app it is first."
-      : !(earned > 0)
+      : !(o.earned > 0)
         ? "Type what the app shows you earned."
-        : fee > earned
-          ? "What the app kept is more than what it shows you earned. Check the two numbers."
-          : g.list.length >= GA_MAX
-            ? "The list is full."
+        : o.fee == null
+          ? "Say what the app kept. Nothing is an answer too."
+          : o.fee > o.earned
+            ? "What the app kept is more than what it shows you earned. Check the two numbers."
             : "";
     if (W.gaErr) return drawSheet();
     gaPut(c, {
+      days: g.said.days || o.days || 7,
       list: g.list.concat([
         {
           id: "a" + Date.now().toString(36) + g.list.length,
           name,
-          earned,
-          fee,
-          tips: gaNum(o.gatips) || 0,
-          landed: gaNum(o.galanded),
+          earned: o.earned,
+          fee: o.fee,
+          tips: o.tips == null ? null : o.tips,
+          landed: o.landed == null ? null : o.landed,
           hold: null,
           payout: null,
         },
       ]),
     });
-    ["gaearned", "gafee", "gatips", "galanded", "ganame"].forEach(k => (W.o[k] = ""));
     W.ga = null;
     W.gaUndo = null;
     drawSheet();
+  },
+  /* the questions of one row: when it pays, and what reached the bank */
+  garow: t => {
+    W.gaopen = t.dataset.v;
+    ACT.oqopen({ dataset: { v: "garow" } });
   },
   gadel: t => {
     const c = C(),
@@ -306,27 +460,6 @@ Object.assign(ACT, {
     const c = C();
     gaPut(c, { list: gaGet(c).list.concat([W.gaUndo]) });
     W.gaUndo = null;
-    drawSheet();
-  },
-  galand: t => {
-    const c = C(),
-      v = gaNum((W.o || {})["galand_" + t.dataset.v]);
-    if (v == null) return drawSheet();
-    gaPut(c, { list: gaGet(c).list.map(a => (a.id === t.dataset.v ? Object.assign({}, a, { landed: v }) : a)) });
-    W.o["galand_" + t.dataset.v] = "";
-    W.gaopen = t.dataset.v;
-    drawSheet();
-  },
-  gatime: t => {
-    const c = C(),
-      g = gaGet(c),
-      k = t.dataset.k;
-    gaPut(c, {
-      list: g.list.map(a =>
-        a.id === t.dataset.f ? Object.assign({}, a, { [k]: k === "hold" ? +t.dataset.v : t.dataset.v }) : a
-      ),
-    });
-    W.gaopen = t.dataset.f;
     drawSheet();
   },
 });

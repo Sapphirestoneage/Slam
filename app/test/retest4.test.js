@@ -19,6 +19,7 @@ import { retirement } from '../js/math/retire.js';
 import { afterWork } from '../js/math/later.js';
 import { runSim } from '../js/math/sims.js';
 import { deck } from '../js/math/decks.js';
+import { money } from '../js/math/fmt.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url))),
   all = read('decks'),
@@ -116,15 +117,16 @@ test('6: extra on a debt or invest: only a month with money over is told to inve
 
 test('7: the amount to invest and its date are the same number', () => {
   const p = who('cards'),
-    fc = forecast(p, NOW);
+    fc = forecast(p, NOW),
+    r = retirement(p, NOW);
   for (const id of ['quiet', 'coast']) {
     const m = milestones(p, NOW).find(x => x.id === id),
-      [then, now] = m.label.match(/\$[\d,]+/g).map(s => +s.replace(/\D/g, '')),
-      i = fc.ages.findIndex(a => a >= p.a.age + m.can / 12 - 0.01);
-    assert.equal(now, Math.round(retirement(p, NOW)[id]), id);
-    assert.ok(then > now, id);
-    // What is invested by that date covers the amount named, and a year before it did not.
-    assert.ok(fc.vals[i] >= then - 1 && fc.vals[i - 1] < then, id);
+      [then, ...more] = m.label.match(/\$[\d,]+/g).map(s => +s.replace(/\D/g, ''));
+    // One amount beside the date. Today's smaller one is in the math (laststeps.test.js has both sums by hand).
+    assert.deepEqual(more, [], id);
+    assert.ok(then > r[id] && r[`${id}How`].includes(money(r[id])), id);
+    // What is invested that month covers the amount named, and the month before it did not.
+    assert.ok(fc.inv[m.can] >= then - 1 && fc.inv[m.can - 1] < then, id);
   }
 });
 
@@ -153,7 +155,17 @@ test('minor 8: a row on a call wraps on a phone, so Change stays on the screen',
 test('minor 10: time off paid from investments names tax and the extra 10%', () => {
   const p = who('couple-kids'),
     says = /tax.*extra 10%.*59½/;
-  assert.match(runSim(p, sims.find(s => s.id === 'break'), { months: 6, back: 0 }, NOW).line, says); // prettier-ignore
+  // The Sim asks whose pay stops (one of the two by default, which their cash covers). This test is about both.
+  const both = { who: 'both', months: 6, back: 0 };
+  assert.match(
+    runSim(
+      p,
+      sims.find(s => s.id === 'break'),
+      both,
+      NOW
+    ).line,
+    says
+  );
   assert.match(lifeMarks(off(p), NOW)[0].note, says);
   const rich = who('couple-kids');
   rich.accounts.find(a => ['checking', 'savings', 'hysa'].includes(a.kind)).bal = 500000;

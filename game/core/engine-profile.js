@@ -59,6 +59,7 @@ function migrate(c) {
       return { k, amt: a, s: was };
     });
   }
+  dbKeep(n); /* engine-life.js: a game saved before Dec 27 2026 has the payment of each open debt too */
   return n;
 }
 function syncDebt(c) {
@@ -68,6 +69,7 @@ function syncDebt(c) {
   c.debts.forEach(x => {
     x.was = Math.max(x.was || 0, x.amt);
   });
+  dbKeep(c); /* engine-life.js: the payment of each open debt, for the day it is gone */
 }
 function syncAll(c) {
   if (!c.led) return;

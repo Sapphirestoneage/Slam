@@ -15,7 +15,3 @@ test('/coaching/ opens Work with Eli, with a button for a browser that does not 
   assert.match(page, /<meta name="robots" content="noindex">/, 'search engines keep the one page, not two');
   assert.doesNotMatch(page, /placeholder|draft/i);
 });
-
-test('no price is written in the offer file (Eli, Dec 18 2026); test/coaching.test.js holds the same for work.html', () => {
-  assert.match(read('game/data/offer.js'), /\bfee: null\b/);
-});

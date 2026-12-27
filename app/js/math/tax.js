@@ -6,14 +6,16 @@
 // functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in js/math/income.js
 // (checked in app/test/tax.test.js). Pure. Not counted: the tax on investment income at very high pay, and the extra
 // deduction for blindness.
-import { REF } from './ref.js?v=129fdc0f';
-import { rulesOf } from './taxrules.js?v=129fdc0f';
-import { PAY } from './payref.js?v=129fdc0f';
-import { stateTax as stateTaxOf } from './statetax.js?v=129fdc0f';
-import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=129fdc0f';
-import { val, both, takeHome, spending, rateOf, perMonth, payOf } from './picture.js?v=129fdc0f';
-import { RETIRE_SPEND } from './rules.js?v=129fdc0f';
-import { money, pct } from './fmt.js?v=129fdc0f';
+import { REF } from './ref.js?v=24316785';
+import { rulesOf } from './taxrules.js?v=24316785';
+import { PAY } from './payref.js?v=24316785';
+import { stateTax as stateTaxOf } from './statetax.js?v=24316785';
+import { byBrackets } from './shared/taxcore.js?v=24316785';
+import { childCredit, earnedCredit, careCredit, educationCredit, saverCredit } from './taxcredits.js?v=24316785';
+import { val, both, takeHome, spending, rateOf, perMonth, payOf } from './picture.js?v=24316785';
+import { moneyIn } from './moneyin.js?v=24316785';
+import { RETIRE_SPEND } from './rules.js?v=24316785';
+import { money, pct } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
@@ -25,47 +27,6 @@ export function benefitsTaxed(benefits, other, filing) {
     provisional = other + benefits / 2,
     first = Math.min(rate1 * benefits, rate1 * Math.max(0, Math.min(provisional, line2) - line1));
   return provisional <= line2 ? first : Math.min(rate2 * benefits, rate2 * (provisional - line2) + first);
-}
-
-// The Child Tax Credit and the earned income credit come from the shared core (shared/taxcore.js): one function each
-// for the web app, the game and this app. These lines only hand them this app's numbers (t: the year's tax rules).
-const shared = t => ({ tax: t, cliff: { eitc: t.eitc } });
-const childCredit = ({ kids, others, income, incomeTax, earned, joint }, t) =>
-  childTaxCredit({ kids, others, magi: income, incomeTax, earned, joint }, shared(t)).total;
-const earnedCredit = ({ kids, earned, income, joint, age }, t) =>
-  eitcOf({ kids, joint, age: age ?? null, state: null, earned, magi: income }, shared(t)).federal;
-
-// The child and dependent care credit: a share of what care costs so you can work, for children under 13. The
-// share starts at 50% and steps down as income rises, in two stretches, to 20%.
-function careCredit({ care, careKids, income, earned, joint }) {
-  const c = REF.tax.care;
-  if (!(care > 0) || !(careKids > 0) || earned <= 0) return 0;
-  const first = Math.min(c.top - c.middle, Math.ceil(Math.max(0, income - c.firstOver) / c.stepSingle) / 100),
-    over = Math.max(0, income - (joint ? c.secondOverJoint : c.secondOverSingle)),
-    second = Math.min(c.middle - c.floor, Math.ceil(over / (joint ? c.stepJoint : c.stepSingle)) / 100);
-  return (c.top - first - second) * Math.min(care, careKids > 1 ? c.expensesTwo : c.expensesOne, earned);
-}
-
-// The education credit for one student. early: one of the first four years of college (the American Opportunity
-// credit, part of it paid back even with no tax owed). Otherwise the Lifetime Learning credit. Both fade over a
-// range of income. Returns the part that can only lower tax (off) and the part that is paid back (back).
-function educationCredit({ tuition, early, income, joint }) {
-  const e = PAY.education,
-    [from, to] = joint ? e.phase.joint : e.phase.single,
-    kept = Math.min(1, Math.max(0, (to - income) / (to - from)));
-  if (!(tuition > 0) || kept <= 0) return { off: 0, back: 0 };
-  if (!early) return { off: e.llc.rate * Math.min(tuition, e.llc.max) * kept, back: 0 };
-  const a = e.aotc,
-    full = (Math.min(tuition, a.full) + a.nextRate * Math.min(Math.max(0, tuition - a.full), a.next)) * kept;
-  return { off: full * (1 - a.refundable), back: full * a.refundable };
-}
-
-// The saver's credit: 50%, 20% or 10% of up to $2,000 a person put in a retirement account, at lower incomes. From
-// 2027 it is for ABLE accounts only (the Saver's Match takes its place): retirement money gets none.
-function saverCredit({ saved, savers, income, filing }, c) {
-  const lines = c[filing] ?? c.single,
-    rate = c.rates[lines.findIndex(top => income <= top)] ?? 0;
-  return c.retirement === false ? 0 : rate * Math.min(saved, c.maxContribution * savers);
 }
 
 // A year's tax. gross: pay before anything comes out. pretax: what goes to a pre-tax 401(k) or HSA. place: 'NY', 'NYC',
@@ -345,10 +306,24 @@ export function taxes(p) {
     pretax = both(p, 'retire_monthly') * 12 * share + hsa;
   const facts = taxFacts(p),
     opts = { ...facts, pretax, ficaFree: hsa };
-  const told = val(p, 'gross'),
+  // Only pay from work is worked back to pay before tax. The rest is taxed by its own kind (math/moneyin.js).
+  const inn = moneyIn(p),
+    told = inn.pay > 0 ? val(p, 'gross') : null,
     // What lands in the bank is after the Roth part too, so that is added back before working out gross.
-    gross = told ?? grossFor(home * 12 + both(p, 'retire_monthly') * 12 * (1 - share), opts),
-    t = taxOn({ ...opts, gross });
+    pay = inn.pay > 0 ? (told ?? grossFor(inn.pay + both(p, 'retire_monthly') * 12 * (1 - share), opts)) : 0,
+    unearned = inn.taxed + inn.drawn,
+    noPay = pay > 0 ? {} : { pretax: 0, ficaFree: 0, selfEmployed: false, wages: false },
+    // more: extra income with no payroll tax on it.
+    run = (more = 0) =>
+      taxOn({
+        ...opts,
+        ...noPay,
+        gross: pay + unearned + more,
+        unearned: pay > 0 ? unearned + more : 0,
+        benefits: inn.benefits,
+      }),
+    t = run(),
+    gross = pay + unearned + inn.benefits;
   // In retirement: the same spending, taken from pre-tax accounts, taxed with no payroll tax and no children at home.
   const laterIncome = (spending(p).v ?? 0) * (RETIRE_SPEND[a.ret_spend] ?? 1) * 12,
     later = taxOn({ gross: laterIncome, filing: a.filing, place: a.state, stateRate: facts.stateRate, wages: false });
@@ -362,19 +337,31 @@ export function taxes(p) {
   return {
     ...t,
     gross,
-    estimated: told == null,
-    pretax,
+    effective: gross > 0 ? t.total / gross : 0,
+    // pay: before tax, from work alone. month: a month of all that comes in, before tax.
+    pay,
+    inn,
+    federalWith: more => run(more).federal,
+    word: pay > 0 && gross === pay ? 'pay' : 'income',
+    month: pay / 12 + inn.month,
+    estimated: pay > 0 && told == null,
+    pretax: pay > 0 ? pretax : 0,
     filing: a.filing,
     facts,
     laterMarginal: later.marginal,
     v: t.total,
     how:
-      `${told == null ? 'Estimated gross pay' : 'Gross pay'} ${money(gross)} a year. ` +
+      (pay > 0 ? `${told == null ? 'Estimated gross pay' : 'Gross pay'} ${money(pay)} a year. ` : '') +
+      (gross > pay
+        ? `Other income ${money(gross - pay)}, with no Social Security or Medicare tax on it` +
+          `${inn.benefits > 0 ? ` (${money(inn.benefits)} counts as Social Security: ${money(t.benefitsTaxed)} of it is taxed)` : ''}. `
+        : '') +
       `${d.itemized ? 'Itemized deductions' : 'The standard deduction'}: ${money(d.amount)}` +
       `${d.loanInterest > 0 ? `, plus ${money(d.loanInterest)} of student loan interest` : ''}. ` +
       `Federal income tax ${money(t.federalBefore)}${credits.length ? `, less ${credits.join(', ')}` : ''}. ` +
       `Social Security and Medicare ${money(t.payroll)}, state and city ${money(t.state)}: ${money(t.total)} in all, ` +
-      `${pct(t.effective)} of pay. The next dollar of pay is taxed at ${pct(t.marginal, 1)} (income tax). ` +
+      `${pct(gross > 0 ? t.total / gross : 0)} of it. ` +
+      (t.parts.taxable > 0 ? `The next dollar is taxed at ${pct(t.marginal, 1)} (income tax). ` : '') +
       `For ${REF.year}.`,
   };
 }
@@ -384,12 +371,13 @@ export function taxes(p) {
 /** @param {Plan} p */
 export function payRows(p) {
   const t = taxes(p);
-  if (!t) return null;
+  if (!t || !(t.pay > 0)) return null;
   const home = takeHome(p).v,
     retire = both(p, 'retire_monthly'),
-    rest = t.gross / 12 - t.total / 12 - retire - home;
+    rest = t.month - t.total / 12 - retire - home;
   return [
-    [t.estimated ? 'Pay before tax (estimated)' : 'Pay before tax', t.gross / 12],
+    [t.estimated ? 'Pay before tax (estimated)' : 'Pay before tax', t.pay / 12],
+    t.inn.month > 0 && ['Other money coming in', t.inn.month],
     ['Income tax, Social Security and Medicare', -t.total / 12],
     retire > 0 && ['Retirement, taken from pay', -retire],
     Math.abs(rest) >= 1 && ['The rest (benefits, insurance, tax differences)', -rest],

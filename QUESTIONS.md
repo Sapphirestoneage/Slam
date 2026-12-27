@@ -30,21 +30,31 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 830. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 835. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (128)
+### December 2026: open (138)
 
 | # | What it is about |
 |---|---|
+| [834](docs/questions/2026-12.md#q834) | Web app, tags and ranked lists (Dec 27 2026, built): what is still yours to choose. |
+| [833](docs/questions/2026-12.md#q833) | The game (Dec 27 2026, built): what is still yours to choose. |
+| [832](docs/questions/2026-12.md#q832) | SLAM app, the client cycle for a coach (Dec 27 2026, built): what is still yours to choose. |
+| [831](docs/questions/2026-12.md#q831) | SLAM app, time off and after work stops (Dec 27 2026, built): what is still yours to choose. |
+| [830](docs/questions/2026-12.md#q830) | SLAM app, goals and rising costs (Dec 27 2026, built): what is still yours to choose. |
 | [829](docs/questions/2026-12.md#q829) | The SLAM app's fixes of Dec 27 2026 (built: one rough total takes the kinds picked, so a mortgage is not high-interest d |
 | [828](docs/questions/2026-12.md#q828) | SLAM-APP-ALL-1, the last web app rows (Dec 27 2026; built: tags on Budget lines, What Matters, "Fund first, remove first |
 | [827](docs/questions/2026-12.md#q827) | SLAM the Game: two calls that are yours (Dec 27 2026). |
 | [826](docs/questions/2026-12.md#q826) | Web app, a person who has stopped work, and pensions: the calls made while building (Dec 27 2026). |
+| [825](docs/questions/2026-12.md#q825) | Goals and high-interest debt (from the app fixes, Dec 27 2026). |
+| [824](docs/questions/2026-12.md#q824) | Money that has to be borrowed or found (from the app fixes, Dec 27 2026). |
+| [823](docs/questions/2026-12.md#q823) | Safe to spend for a retired person who has not said how they file or their state (Dec 27 2026). |
+| [822](docs/questions/2026-12.md#q822) | The rent after a free home (from joining vision-1 and beta, Dec 27 2026): is it for life? |
+| [821](docs/questions/2026-12.md#q821) | SLAM-VISION-1 v2 (Dec 27 2026, branch vision-1): what I chose, for your yes or no. |
 | [820](docs/questions/2026-12.md#q820) | The app's last backlog rows: the calls made while building. |
 | [819](docs/questions/2026-12.md#q819) | SLAM-GAME-ALL-1, sitting 4 of the game (Dec 27 2026): what I chose, for your yes or no. |
 | [818](docs/questions/2026-12.md#q818) | SLAM-GAME-ALL-1, sitting 3 of the game (Dec 27 2026): what I chose, for your yes or no. |

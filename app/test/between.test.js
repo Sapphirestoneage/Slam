@@ -17,7 +17,7 @@ import { paceLine } from '../js/math/retire.js';
 import { rankGuesses } from '../js/math/sharpen.js';
 import { audit, profile } from '../js/math/audit.js';
 import { MENU } from '../js/ui.js';
-import { PLACES, placeOf } from '../js/places.js';
+import { PLACES, placeOf, arrived, back } from '../js/places.js';
 import { steps, answers, laterLevels, weekChipsOf, perOf } from '../js/flow.js';
 
 const NOW = new Date(2026, 11, 12);
@@ -185,6 +185,18 @@ test('5. unemployment by the week is kept as a month', () => {
   );
   assert.equal(chips.at(-1)[0], reference.limits.unemployment.NY.maxWeekly);
   assert.match(reference.limits.unemployment.NY.note, /Department of Labor.*2026/);
+});
+
+// KRUG 1 (older than SLAM-VISION-1): a gig source handed the amount box a week to start from with no switch on
+// screen, so $500 tapped with "A month" lit was kept as 500 x 52 / 12 = $2,167, beside unemployment quick picks.
+test('5b. an amount starts by the week only where the week / month switch shows', () => {
+  const gig = { q: { per: false, perStart: 'week' } }, // what Money in hands over for a gig source
+    unemp = { q: { per: true, perStart: 'week' } };
+  assert.equal(perOf(gig), 'month');
+  assert.equal(perMonth(500, perOf(gig)), 500); // by hand: a month is a month
+  assert.equal(perOf(unemp), 'week');
+  assert.equal(Math.round(perMonth(500, perOf(unemp))), 2167); // by hand: 500 x 52 / 12 = 2,166.67
+  assert.equal(perOf({ q: {} }), 'month');
 });
 
 test('6. free up: the real gap in the title, the rounded aim in the why', () => {
@@ -387,7 +399,9 @@ test('12. the five places are the whole layout: every screen is in exactly one o
   assert.deepEqual(of('results'), [
     'path',
     'progress',
+    'finish',
     'onepage',
+    'valuesplan',
     'tasks',
     'ratios',
     'statements',
@@ -398,7 +412,7 @@ test('12. the five places are the whole layout: every screen is in exactly one o
     'math',
   ]);
   assert.deepEqual(of('try'), ['whatif', 'sims', 'calc', 'cards', 'joy']);
-  assert.deepEqual(of('me'), ['profile', 'share', 'skills', 'quiz', 'export', 'settings', 'glossary']);
+  assert.deepEqual(of('me'), ['profile', 'values', 'share', 'skills', 'quiz', 'export', 'settings', 'glossary']);
   // No screen is in two places, and each one finds its place.
   const all = PLACES.flatMap(x => x.lines.map(l => l[0]));
   assert.equal(new Set(all).size, all.length);
@@ -413,14 +427,41 @@ test('12. the five places are the whole layout: every screen is in exactly one o
   assert.ok(sims.length && sims.every(s => s.group && s.title && s.id));
 });
 
-// KRUG 1 (older than SLAM-VISION-1): a gig source handed the amount box a week to start from with no switch on
-// screen, so $500 tapped with "A month" lit was kept as 500 x 52 / 12 = $2,167, beside unemployment quick picks.
-test('5b. an amount starts by the week only where the week / month switch shows', () => {
-  const gig = { q: { per: false, perStart: 'week' } }, // what Money in hands over for a gig source
-    unemp = { q: { per: true, perStart: 'week' } };
-  assert.equal(perOf(gig), 'month');
-  assert.equal(perMonth(500, perOf(gig)), 500); // by hand: a month is a month
-  assert.equal(perOf(unemp), 'week');
-  assert.equal(Math.round(perMonth(500, perOf(unemp))), 2167); // by hand: 500 x 52 / 12 = 2,166.67
-  assert.equal(perOf({ q: {} }), 'month');
+// The browser in small: the pages opened, one after another, and the one on screen.
+test('Back goes to the screen a page was opened from, never into a question that already handed you back', () => {
+  const pages = [];
+  let at = -1;
+  const open = (...routes) =>
+    routes.forEach(r => {
+      pages.length = at + 1;
+      pages.push(r);
+      at += 1;
+      arrived(r);
+    });
+  globalThis.history = {
+    get length() {
+      return pages.length;
+    },
+    back: () => arrived(pages[(at -= 1)]),
+  };
+  globalThis.location = {
+    set hash(to) {
+      open(to.replace('#/', ''));
+    },
+  };
+  const backTo = () => (back(), pages[at]);
+  try {
+    // The one-page plan from the map; then the same with a question answered there on the way.
+    open('plan', 'path', 'onepage');
+    assert.equal(backTo(), 'path');
+    open('onepage', 'q/filing', 'onepage');
+    assert.equal(backTo(), 'path');
+    // Statements from Goals and life, itself opened from Today: two taps on Back walk the same way out.
+    open('plan', 'life', 'statements', 'q/home', 'statements');
+    assert.equal(backTo(), 'life');
+    assert.equal(backTo(), 'plan');
+  } finally {
+    delete globalThis.history;
+    delete globalThis.location;
+  }
 });

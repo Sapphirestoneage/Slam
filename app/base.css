@@ -207,6 +207,44 @@ a.btn.wide {
   background: var(--panel2);
   box-shadow: inset 0 0 0 1px var(--sap);
 }
+/* Now, Could be, Planned: three small chips under a number (screens/states.js). */
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.state {
+  font: inherit;
+  font-size: var(--t-s);
+  font-weight: 650;
+  text-align: left;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  padding: 4px 10px;
+  min-height: 36px;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  gap: 0 8px;
+  text-decoration: none;
+}
+.state.quiet span + span,
+.state small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-weight: 500;
+}
+.state.quiet span + span {
+  flex-basis: auto;
+}
+.statebox p {
+  margin: 8px 0 0;
+}
 .seg {
   display: flex;
   border: 2px solid var(--line);
@@ -615,6 +653,8 @@ summary small,
 /* A fold: a part that stays closed until asked for. The arrow says it opens. */
 .fold > summary,
 .step > summary,
+.msecbox > summary,
+.mstop > summary,
 .then > summary,
 .came > summary {
   list-style: none;
@@ -622,6 +662,8 @@ summary small,
 }
 .fold > summary::after,
 .step > summary::after,
+.msecbox > summary::after,
+.mstop > summary::after,
 .then > summary::after,
 .came > summary::after {
   content: '\25be';
@@ -631,6 +673,8 @@ summary small,
 }
 .fold[open] > summary::after,
 .step[open] > summary::after,
+.msecbox[open] > summary::after,
+.mstop[open] > summary::after,
 .then[open] > summary::after,
 .came[open] > summary::after {
   transform: rotate(180deg);
@@ -703,6 +747,19 @@ h2.more {
   background: var(--muted);
   opacity: 0.55;
 }
+/* Your month beside what matters (screens/values.js): two bars for one area, each with its name and its share. */
+.matchbar {
+  display: grid;
+  grid-template-columns: 110px 1fr 40px;
+  gap: 8px;
+  align-items: center;
+}
+.fbar.want i {
+  background: var(--muted);
+}
+.chips.two {
+  grid-template-columns: 1fr 1fr;
+}
 .stepfill {
   height: 10px;
   border-radius: 5px;
@@ -760,6 +817,16 @@ h2.more {
   fill: var(--sap2);
   stroke: var(--ink);
   stroke-width: 2;
+}
+.chart .cmark {
+  fill: var(--ink);
+  stroke: var(--good);
+  stroke-width: 1.5;
+}
+.chart .cmarkn {
+  fill: var(--text);
+  font-size: 9px;
+  font-weight: 700;
 }
 .tl {
   list-style: none;

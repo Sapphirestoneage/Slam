@@ -33,6 +33,11 @@ test('the three writes the taint walk found on 2026-12-12 stay escaped', () => {
   const planner = readFileSync(join(ROOT, 'game/screens/planner.js'), 'utf8');
   assert.match(planner, /esc\(c\.payFreq\.toLowerCase\(\)\)/);
   assert.match(planner, /pp\.jobs\.map\(j => esc\(j\.k\.toLowerCase\(\)\)\)/);
-  assert.match(readFileSync(join(ROOT, 'game/screens/ui-livefixes.js'), 'utf8'), /data-v="\$\{esc\(x\[0\]\)\}"/);
+  // Money in and out asks one question at a time since Dec 27 2026: the button holds the answer's place in the list, and
+  // the name of an account or a debt is escaped where the list is made.
+  const asks = readFileSync(join(ROOT, 'game/features/smallasks.js'), 'utf8');
+  assert.match(readFileSync(join(ROOT, 'game/features/oneq.js'), 'utf8'), /data-a="oqset" data-v="\$\{j\}"/);
+  assert.equal(asks.match(/o2 = L => L\.map\(x => \[x\[0\], esc\(x\[1\]\)\]\)/g).length, 2);
+  assert.match(asks, /return r \? esc\(r\.k\) : "";/);
   assert.match(readFileSync(join(ROOT, 'game/screens/ui-sheets.js'), 'utf8'), /data-v="\$\{esc\(x\)\}"><span>\$\{esc\(x\)\}<\/span>/);
 });

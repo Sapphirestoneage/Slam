@@ -2,13 +2,13 @@
 // On a call: one page for a coach and a client talking. The top says where the plan stands. "Ask next" is the short
 // list of what to ask, the most useful first (math/coach.js askNext). Under it, everything they have told you, by
 // area: tap an area, then Change on a line. Every question opened from here comes back here.
-import { h, btn, rail, back, mount, status } from '../ui.js?v=129fdc0f';
-import * as store from '../store.js?v=129fdc0f';
-import { askNext } from '../math/coach.js?v=129fdc0f';
-import { profile } from '../math/audit.js?v=129fdc0f';
-import { standing } from '../math/today.js?v=129fdc0f';
-import { fiveList } from './five.js?v=129fdc0f';
-import { stillOpen } from '../flow.js?v=129fdc0f';
+import { h, btn, rail, back, mount, status } from '../ui.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { askNext } from '../math/coach.js?v=24316785';
+import { profile } from '../math/audit.js?v=24316785';
+import { standing } from '../math/today.js?v=24316785';
+import { fiveList } from './five.js?v=24316785';
+import { stillOpen } from '../flow.js?v=24316785';
 
 const here = to => to.replace(/from=\w+/, 'from=call');
 // One line with one button: the whole row is the target (ui.js).
@@ -38,11 +38,14 @@ export function call(root, go, data, now = new Date()) {
       h('section', { class: 'card five across', 'aria-label': 'The five numbers' }, fiveList(p, go)),
       left.length ? h('p', { class: 'muted' }, left.join(', ') + '.') : null,
       h('h2', {}, 'Ask next'),
+      asks.some(x => x.worth)
+        ? h('p', { class: 'muted small' }, 'The dollars are what changes in the plan if that number is 25% off.')
+        : null,
       asks.length
         ? h(
             'ul',
             { class: 'list' },
-            asks.map(x => row(x.label, x.why, null, 'Ask', x.to, go))
+            asks.map(x => row(x.label, [x.why, x.worth?.line].filter(Boolean).join(' \u00b7 '), null, 'Ask', x.to, go))
           )
         : h('p', { class: 'muted' }, 'Nothing is open. Every answer is in.'),
       h('h2', {}, 'What they told you'),

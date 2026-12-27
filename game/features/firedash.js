@@ -14,7 +14,7 @@
                the plan). Actions (ACT): firedash, fxtab, fxcopy. Menu: "FIRE dashboard and reports".
    DEPENDS ON  core/report.js, core/engine.js, core/firesheet.js (fireSheetRows, sessionRecap, recapText: the
                math of the web app; do not write it here), screens/ui.js, screens/dash.js, features/kit.js,
-               core/engine-life.js (passives, endsOf), features/plan.js (summaryGaps, summaryGuesses), features/cbreveal.js (cbTopMoves),
+               core/engine-life.js (passives, payEnds), features/plan.js (summaryGaps, summaryGuesses), features/cbreveal.js (cbTopMoves),
                features/book.js (BOOK_PARTS).
    RULES       This file does no math of its own: it hands numbers to core/firesheet.js and shows what comes
                back. The rows are the plain spreadsheet way (no income tax, one balance, one return a year).
@@ -73,7 +73,7 @@ function fxLeftOut(c) {
     .concat(p.now > 0 ? ["the retirement income you already get"] : [])
     .concat(p.ss > 0 ? ["Social Security"] : [])
     .concat(p.pen ? ["your pension"] : [])
-    .concat(endsOf(c).length ? ["payments that end"] : []);
+    .concat(payEnds(c).some(e => e.yrs < Infinity) ? ["payments that end"] : []);
 }
 function fxPlainNote(c, d) {
   const L = fxLeftOut(c),
@@ -115,13 +115,13 @@ function fxWhy(c, F) {
   if (F.own.age == null || !(F.fi > 0)) return null;
   const age = F.own.at,
     p = passives(c),
-    ends = endsOf(c),
+    ends = payEnds(c).filter(e => e.yrs > 0 && e.yrs < Infinity),
     counts = [];
   if (p.ss > 0) counts.push("Social Security from 67 (about " + money(Math.round(p.ss)) + " a month)");
   if (p.pen) counts.push("a pension from " + p.pen.age + " (" + money(Math.round(p.pen.amt)) + " a month)");
   if (p.now > 0) counts.push("retirement income that already comes in (" + money(Math.round(p.now)) + " a month)");
   ends.forEach(e =>
-    counts.push("a cost that ends (" + money(Math.round(e.amt)) + " a month, " + e.yrs + " more years)")
+    counts.push("a cost that ends (" + money(Math.round(e.amt)) + " a month, " + knN1(e.yrs) + " more years)")
   );
   return { age, need: F.own.fiAt, row: F.rows.find(r => r.age === age) || null, counts };
 }

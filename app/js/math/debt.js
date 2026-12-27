@@ -2,7 +2,7 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=129fdc0f';
+import { RULES, GONE } from './rules.js?v=24316785';
 import {
   minimumOf,
   rateOf,
@@ -12,14 +12,16 @@ import {
   promoLeft,
   isHeavy,
   blankDebts,
-  blankAccounts,
   leftOver,
+  takeHome,
+  cashInterest,
   val,
-} from './picture.js?v=129fdc0f';
-import { money } from './fmt.js?v=129fdc0f';
-import { ladder, retiredDraw } from './flow.js?v=129fdc0f';
+} from './picture.js?v=24316785';
+import { money } from './fmt.js?v=24316785';
+import { ladder, retiredDraw, hubBuffer } from './flow.js?v=24316785';
 // forecast.js reads this file too: each uses the other only inside a function, never while loading.
-import { walk, lifeChanges } from './forecast.js?v=129fdc0f';
+import { walk, lifeChanges, timeOff } from './forecast.js?v=24316785';
+import { notCounted } from './waits.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // debts: [{ id, bal, rate, min }]. extra: a month (or a list, one amount for each month). delay: months before the
@@ -93,11 +95,11 @@ export function payoff(
 
 // The one debt plan every screen shows. The standard order (the one a planner gives): the hub buffer and the starter
 // emergency fund first, then every dollar left over goes to high-interest debt, highest rate first, minimums on the
-// rest. A debt or a cash line with no amount: the order and every date wait (waits), and nothing is dated.
+// rest. A debt, a cash line or money coming in with no amount: the order and every date wait (waits), and nothing is dated.
 /** @param {Plan} p */
 export function debtPlan(p, now = new Date()) {
   const debts = toPay(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) }));
-  if (blankDebts(p).length || blankAccounts(p, ['cash']).length)
+  if (notCounted(p).needs('paid'))
     return { waits: true, months: null, interest: null, owed: [], debts: debts.map(d => ({ id: d.id, doneAt: null })) };
   // The one walk through the months (forecast.js): a life change saved in the plan, such as time off, moves these dates.
   const { open } = walk(p, { changes: lifeChanges(p, now), heavyGone: Infinity });
@@ -141,6 +143,33 @@ export function cashToDebt(p, first = null, name = '') {
   };
 }
 
+// Cash resting at under 1% that can move to high-yield savings: less what has to stay in checking (the hub's month of
+// bills, or a month of what goes out) and less the cash that goes on high-interest debt first, in hundreds. One figure
+// for the thing to do, its dollar tag (worth.js) and the chores card (depth.js).
+//   rate   the rate typed on their own high-yield account less what the cash earns now, else the usual gap (rules.js)
+//   year   what the move adds in a year. A month that is short draws the cash down, so each month only what is still
+//          there earns. Someone retired who lives on what is invested leaves it where it is.
+/** @param {Plan} p */
+export function restingCash(p, now = new Date()) {
+  const { low, lowRate } = cashInterest(p),
+    left = leftOver(p).v,
+    off = timeOff(p, now),
+    buf = hubBuffer(p),
+    keep = buf.v ?? (left == null ? 0 : takeHome(p).v - left),
+    more = buf.hub ? Math.max(0, keep - (buf.hub.bal ?? 0)) : keep,
+    v = Math.max(0, Math.floor((low - more - (cashToDebt(p)?.v ?? 0)) / 100) * 100),
+    own = (p.accounts ?? []).find(x => x.kind === 'hysa' && !x.biz && !GONE.includes(x.status)) ?? null,
+    rate = own?.apy != null ? own.apy - lowRate : RULES.hassle.yieldGap,
+    drain = m => (off && m < off.months ? off.short : retiredDraw(p)?.ok ? 0 : Math.max(0, -(left ?? 0)));
+  let there = v,
+    sum = 0;
+  for (let m = 0; m < 12; m += 1) {
+    sum += there;
+    there = Math.max(0, there - drain(m));
+  }
+  return { v, low: v ? low : null, keep, own, rate, year: (sum / 12) * rate, drained: there < v };
+}
+
 // What money out of investments can cost on top, said and not counted.
 /** @param {Plan} p */
 export const drawTax = p =>
@@ -150,8 +179,10 @@ export const drawTax = p =>
     : ', and an extra 10% may apply to retirement accounts before 59½. That is not counted here.');
 // No debt to pay extra on: only money that is left over can be invested.
 /** @param {Plan} p */
-export const noDebt = p => {
-  const left = leftOver(p).v;
+export const noDebt = (p, now) => {
+  const left = leftOver(p).v,
+    off = timeOff(p, now);
+  if (off?.short) return `You have no debts. ${off.say}, so there is no spare dollar to invest until then.`;
   return left > 0
     ? 'You have no debts, so every spare dollar can go to investing.'
     : retiredDraw(p)?.ok && left < 0

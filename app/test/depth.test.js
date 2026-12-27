@@ -337,7 +337,9 @@ test('go-go, slow-go, no-go; two ages; the oxygen mask; the spending plan', () =
   assert.equal(mine.rows[4][1], '$2,030 + $1,526 health = $3,556 a month');
   quote(p, 'after.supplement', null);
   const d = cardOf(p, 'retire', 'dual');
-  assert.deepEqual(d.rows[0], ['Work becomes optional (your plan)', 'You 60, your partner 57']);
+  // The row holds the age picked (60). Its old name, "Work becomes optional (your plan)", is the age every other screen
+  // works out from the whole plan, which can be another one (named apart on Dec 27 2026).
+  assert.deepEqual(d.rows[0], ['The age you picked to stop work', 'You 60, your partner 57']);
   assert.deepEqual(d.rows[2], ['Your partner can first claim', 'You 65, your partner 62']);
   assert.match(d.text, /^You are 3 years apart/);
   assert.match(cardOf(plan(), 'retire', 'dual').text, /^This is for two people/);

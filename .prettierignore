@@ -20,6 +20,7 @@ game/core/career.js
 game/core/quick.js
 game/core/trip.js
 game/core/gigcore.js
+game/core/profitcore.js
 game/core/hardcore.js
 game/core/frameworks.js
 game/core/family.js
@@ -40,3 +41,5 @@ game/core/coachfee.js
 game/core/papers.js
 game/core/cliffcore.js
 game/core/citytax.js
+game/core/outtax.js
+game/core/homesale.js

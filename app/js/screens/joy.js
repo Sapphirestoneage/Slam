@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Joy per dollar: tap how much joy each part of your spending brings, and see where the money and the joy line up.
 // The taps are kept with the plan (p.joy). Nothing here changes the plan's numbers.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=129fdc0f';
-import * as store from '../store.js?v=129fdc0f';
-import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=129fdc0f';
-import { money, num, pct } from '../math/fmt.js?v=129fdc0f';
+import { h, btn, chip, rail, mount, math, back } from '../ui.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=24316785';
+import { link } from './sections.js?v=24316785';
+import { matchCard } from './values.js?v=24316785';
+import { stay } from './rises.js?v=24316785';
+import { money, num, pct } from '../math/fmt.js?v=24316785';
 
 export function joyScreen(root, go) {
   const p = store.get(),
     j = joy(p),
-    again = () => joyScreen(root, go);
+    again = () => stay(() => joyScreen(root, go));
   const rate = (id, v) => {
     store.change(pp => void ((pp.joy ??= {})[id] = v), null, true, false);
     again();
@@ -76,7 +79,7 @@ export function joyScreen(root, go) {
                     'ul',
                     { class: 'list stmt' },
                     h('li', {}, h('span', {}, 'Your Enough number'), h('strong', {}, money(e.number))),
-                    h('li', {}, h('span', {}, 'Your FI number today'), h('strong', {}, money(e.fi))),
+                    h('li', {}, h('span', {}, 'Your retirement number today'), h('strong', {}, money(e.fi))),
                     h(
                       'li',
                       {},
@@ -120,7 +123,7 @@ export function joyScreen(root, go) {
     h(
       'main',
       { class: 'plan' },
-      btn('← What if', () => go('try'), 'ghost small'),
+      btn('\u2190 Back', back, 'ghost small'),
       h('h1', {}, 'Joy per dollar'),
       h(
         'p',
@@ -158,6 +161,9 @@ export function joyScreen(root, go) {
           )
         : null,
       h('section', { class: 'card' }, h('h2', {}, 'Your spending'), h('ul', { class: 'list' }, j.groups.map(line))),
+      // What matters to you (screens/values.js): the month beside the weights, or the way in while there are none.
+      matchCard(p) ?? link('What matters to you', 'Ten taps, then your month beside it', 'values', go),
+      link('Your values plan', 'Your spending by what matters most, most joy, or easiest to cut', 'valuesplan', go),
       curve,
       j.bills.length
         ? h(

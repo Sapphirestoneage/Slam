@@ -11,11 +11,11 @@ import {
   SPEND_KEYS,
   rateAssumed,
   rateOf,
-} from './picture.js?v=129fdc0f';
-import { goalPlans } from './goalplans.js?v=129fdc0f';
-import { unnamed } from './gaps.js?v=129fdc0f';
-import { isRetired } from './income.js?v=129fdc0f';
-import { GONE } from './rules.js?v=129fdc0f';
+} from './picture.js?v=24316785';
+import { everyGoal } from './goalplans.js?v=24316785';
+import { unnamed } from './gaps.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { GONE } from './rules.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const counts = p => [].concat(p.a?.dependents ?? []).some(x => !['none', 'pet'].includes(x));
@@ -62,7 +62,7 @@ export function pieces(p) {
     ['Someone to decide for you', told('proxy'), 'proxy'],
     [
       'Big goals ahead',
-      a.goal_kind === 'none' || goalPlans(p).length > 0,
+      a.goal_kind === 'none' || everyGoal(p).length > 0,
       a.goal_kind ? (a.goal_amt == null ? 'goal_amt' : 'goal_when') : 'goal_kind',
     ],
     retired ? null : ['When work is optional', told('retire_age'), 'retire_age'],

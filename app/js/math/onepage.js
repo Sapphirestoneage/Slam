@@ -2,26 +2,28 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=129fdc0f';
-import { savingsRate, business, soFar } from './picture.js?v=129fdc0f';
-import { notCounted, retireBlank } from './waits.js?v=129fdc0f';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=129fdc0f';
-import { goalPlans } from './goalplans.js?v=129fdc0f';
-import { retirement, returnOf, drawOf } from './retire.js?v=129fdc0f';
-import { retiredDraw, incomeCovers } from './flow.js?v=129fdc0f';
-import { forecast, timeOff } from './forecast.js?v=129fdc0f';
-import { keyDates, debtDates, safety } from './outlook.js?v=129fdc0f';
-import { ratios } from './ratios.js?v=129fdc0f';
-import { taxes } from './tax.js?v=129fdc0f';
-import { rothLean } from './accounts.js?v=129fdc0f';
-import { candidates, setAside, payday } from './moves.js?v=129fdc0f';
-import { pieces } from './pieces.js?v=129fdc0f';
-import { sized } from './todo.js?v=129fdc0f';
-import { unnamed } from './gaps.js?v=129fdc0f';
-import { afterLines } from './stopwork.js?v=129fdc0f';
-import { isRetired } from './income.js?v=129fdc0f';
-import { DEBT_KINDS } from './rules.js?v=129fdc0f';
-import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, listed } from './fmt.js?v=129fdc0f';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=24316785';
+import { savingsRate, business, soFar, usableCash } from './picture.js?v=24316785';
+import { notCounted, retireBlank } from './waits.js?v=24316785';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=24316785';
+import { goalPlans } from './goalplans.js?v=24316785';
+import { retirement, returnOf, drawOf } from './retire.js?v=24316785';
+import { retiredDraw, incomeCovers } from './flow.js?v=24316785';
+import { forecast, timeOff } from './forecast.js?v=24316785';
+import { keyDates, debtDates, safety } from './outlook.js?v=24316785';
+import { ratios } from './ratios.js?v=24316785';
+import { taxes } from './tax.js?v=24316785';
+import { rothLean } from './accounts.js?v=24316785';
+import { candidates, setAside, payday } from './moves.js?v=24316785';
+import { pieces } from './pieces.js?v=24316785';
+import { sized } from './todo.js?v=24316785';
+import { unnamed, cashCovers } from './gaps.js?v=24316785';
+import { afterLines } from './stopwork.js?v=24316785';
+import { valuesLine } from './valuesplan.js?v=24316785';
+import { rankedGoals } from './life.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { DEBT_KINDS } from './rules.js?v=24316785';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap, listed, plain } from './fmt.js?v=24316785';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -38,16 +40,6 @@ const HOME = { rent: 'rents', own: 'owns a home', free: 'lives with family' };
 // A cautious return beside the plan's own: two points lower. If the plan holds there too, it is a sturdy one.
 const CAREFUL = 0.02;
 const list = v => [].concat(v ?? []);
-
-// The app's own names in the words of someone who has never opened it: the page is often read by a parent, a partner
-// or another adviser.
-const PLAIN = [
-  [/^Work optional \(FI\)$/, 'Work optional'],
-  [/^High-interest debt \(8% and up\) gone$/, 'High-interest debt gone'],
-  [/^Not yet accounted for paid off$/, 'The rest of what you owe paid off'],
-  [/your FI number/, 'the amount you need'],
-];
-export const plain = s => PLAIN.reduce((t, [a, b]) => t.replace(a, b), s);
 
 // ---- The parts of the page ----
 /** @param {Plan} p */
@@ -69,7 +61,7 @@ function who(p) {
 // Two or three plain sentences: this month, what the spare money does first, and where that leads.
 /** @param {Plan} p */
 function bottomLine(p, now) {
-  const off = timeOff(p, now), // no pay this month: what comes in and is left over now, with the plan's own dates
+  const off = timeOff(p, now), // a pay that stopped: what comes in and is left over now, with the plan's own dates
     t = takeHome(off?.plan ?? p).v,
     left = leftOver(off?.plan ?? p).v,
     heavy = realDebts(p).filter(d => isHeavy(d)),
@@ -77,12 +69,16 @@ function bottomLine(p, now) {
     ret = retirement(p, now),
     be = bigE(p),
     cu = cushion(p).v,
+    cash = usableCash(p),
     when = m => monthYear(addMonths(now, m)),
     nc = notCounted(p),
     out = [];
   // A debt with no amount: what is left each month waits for its payment, so the page says only what is known.
-  if (t != null && nc.needs('left'))
-    return `${money(t)} a month comes in. ${nc.say}, so what is left and the dates wait for them.`;
+  if (nc.needs('left') && (t != null || (nc.needs('pay') && spending(p).v != null)))
+    return (
+      `${t == null ? '' : `${money(t)} a month comes in. `}${nc.say}, so what is left and the dates ` +
+      `wait for ${nc.n === 1 ? 'it' : 'them'}.`
+    );
   if (left == null) return 'Add what comes in and what goes out, and this page fills in.';
   if (isRetired(p)) {
     const d = retiredDraw(p),
@@ -93,10 +89,9 @@ function bottomLine(p, now) {
       : `${money(t)} a month comes in, and it covers the ${money(t - left)} that goes out` +
           `${Math.round(left) > 0 ? `, with ${money(left)} left over` : ''}. ${cover.use}`.trim();
   }
-  if (off)
-    out.push(
-      `${off.say}, and ${money(-left)} a month goes out.${cu == null ? '' : ` Your cash covers about ${mo(cu)} of it.`}`
-    );
+  if (off?.short)
+    out.push(`${off.say}, and ${money(off.out)} a month goes out.${cash == null ? '' : ` ${cashCovers(off, cash)}`}`);
+  else if (off) out.push(`${off.say}, and it covers what goes out, with ${money(left)} left over.`);
   else if (left < 0)
     out.push(
       p.a?.work === 'between'
@@ -105,7 +100,7 @@ function bottomLine(p, now) {
         : `${money(-left)} more goes out each month than comes in. Closing that gap comes before everything else.`
     );
   else out.push(`${money(t)} a month comes in and ${money(left)} of it is left over.`);
-  if (nc.n) out.push(`${nc.say}, so the dates wait for them.`);
+  if (nc.n) out.push(`${nc.say}, so the dates wait for ${nc.n === 1 ? 'it' : 'them'}.`);
   else if (left > 0 && heavy.length && dd.heavy != null)
     out.push(`It goes to your high-interest debt first, which is gone by ${when(dd.heavy)}.`);
   else if (left > 0) {
@@ -181,10 +176,11 @@ function worth(p) {
 // The emergency fund is not here: it has its own target (Rule of 5) at the top, and one page has one target for it.
 const ROWS = ['save', 'housing', 'back', 'retrate', 'retire', 'util', 'draw', 'debt'];
 /** @param {Plan} p */
-function health(p) {
+function health(p, off) {
   const all = ratios(p),
     retired = isRetired(p);
-  return ROWS.map(id => all.find(r => r.id === id))
+  return ROWS.filter(id => !off || id !== 'save') // on hold during time off: the top of the page says so
+    .map(id => all.find(r => r.id === id))
     .filter(r => r && r.v != null && (r.id !== 'debt' || (retired && r.v > 0)))
     .slice(0, 6)
     .map(r => ({ label: r.label, show: r.show, target: r.target, ok: r.ok }));
@@ -233,8 +229,8 @@ function tax(p) {
     lean = rothLean(p);
   if (!t) return null;
   return (
-    `About ${money(t.total)} a year, ${pct(t.effective)} of ${money(t.gross)}${t.estimated ? ' (estimated pay)' : ''}. ` +
-    `The next dollar is taxed at ${pct(t.marginal)}.` +
+    `About ${money(t.total)} a year, ${pct(t.effective)} of ${money(t.gross)}${t.estimated ? ` (estimated ${t.word})` : ''}. ` +
+    (t.parts.taxable > 0 ? `The next dollar is taxed at ${pct(t.marginal)}.` : '') +
     (lean && !isRetired(p) ? ` ${lean.line}` : '')
   );
 }
@@ -243,9 +239,8 @@ function tax(p) {
 function dates(p, now) {
   /** @type {any[]} */
   const out = [];
-  const short = (leftOver(p).v ?? 0) < 0;
   // A month that is short has no honest dates yet, and a mortgage with no payment typed has no date of its own.
-  if (short) return [];
+  if ((leftOver(p).v ?? 0) < 0) return [];
   const loose = new Set(
       realDebts(p)
         .filter(d => DEBT_KINDS[d.kind]?.inSpending && typeof d.min !== 'number')
@@ -282,9 +277,11 @@ export function onePage(p, now = new Date()) {
     then = open.filter(m => m.waits && (m.date || m.needs)).slice(0, 2),
     got = pieces(p),
     net = safety(p),
-    sr = savingsRate(p),
-    off = timeOff(p, now),
-    left = leftOver(off?.plan ?? p).v,
+    away = timeOff(p, now),
+    sr = savingsRate(away?.plan ?? p),
+    off = away?.short ? away : null, // with a pay stopped and nothing left over: what has to be covered until it is back
+    left = leftOver(away?.plan ?? p).v,
+    comes = takeHome(away?.plan ?? p).v,
     dd = debtDates(p, now),
     debts = realDebts(p).filter(d => !d.pif && !DEBT_KINDS[d.kind]?.inSpending),
     be = bigE(p),
@@ -310,11 +307,11 @@ export function onePage(p, now = new Date()) {
               : 'Short each month'
             : 'Left each month',
         value: nc.needs('left') ?? money(left == null ? null : Math.abs(left)),
-        sub: `of ${money(takeHome(off?.plan ?? p).v)} coming in${off ? ` until ${off.back}` : ''}`,
+        sub: comes == null ? nc.why('left') : `of ${money(comes)} coming in${away ? ` until ${away.back}` : ''}`,
       },
       {
         label: 'Emergency fund',
-        value: nc.needs('full') ?? (cu == null ? UNKNOWN : mo(cu)),
+        value: nc.needs('cushion') ?? (cu == null ? UNKNOWN : mo(cu)),
         sub: be.v == null ? '' : `Goal: ${num(be.monthsOf)} months, ${money(be.v)}`,
       },
       draw
@@ -357,18 +354,19 @@ export function onePage(p, now = new Date()) {
     steps: (start.length || then.length ? start : [sized(payday(now), now)]).map(m => ({
       title: plain(m.title),
       when: m.when,
-      why: plain(m.why),
+      // The small print says a goal is priced at its date, so a step leaves today's price out: it keeps to one line.
+      why: plain(m.why).replace(/ \(\$[\d,]+ today\)/, ''),
     })),
     then: then.map(m => ({ title: plain(m.title).replace(/^Then (.)/, (_, c) => c.toUpperCase()), when: m.when })),
-    month: month(off?.plan ?? p, !!off),
+    month: month(away?.plan ?? p, !!off),
     worth: worth(p),
-    health: health(p),
-    goals: goalPlans(p, now).map(g => ({
+    health: health(p, off),
+    goals: rankedGoals(p, now).map(g => ({
       name: g.name.replace(/^(a|the|your) /, '').replace(/^./, c => c.toUpperCase()),
-      cost: money(g.cost),
-      by: g.by,
-      month: g.at == null ? 'Not in view yet' : g.monthly ? `${money(g.put)} a month` : 'Covered',
-      fits: g.fits,
+      cost: money(g.price),
+      by: g.at == null ? null : g.by,
+      month: g.at == null ? cap(g.undated) : g.monthly ? g.each : 'Covered',
+      note: [g.priceSay, !g.fits && `Wanted by ${g.want}.`].filter(Boolean).join(' '),
     })),
     protect: net.items.map(i => ({
       label: plain(i.label),
@@ -381,12 +379,18 @@ export function onePage(p, now = new Date()) {
     // guardrails. Each a slim line with its math (math/stopwork.js). null until the plan has its number.
     after: afterLines(p, now),
     tax: tax(p),
+    // "Does this spending match your values?": two lines, or the one tap to start. No piece of the plan waits for it.
+    values: valuesLine(p),
     dates: dates(p, now).slice(0, 7),
     pieces: got,
     have: got.filter(x => x.ok).length,
     of: got.length,
     fine:
-      `In today’s dollars. Investments are assumed to grow ${pct(returnOf(p))} a year after inflation, and ${pct(drawOf(p), 1)} ` +
+      'In today\u2019s dollars. ' +
+      (goalPlans(p, now).some(g => g.price !== g.rise.today)
+        ? 'A goal is priced at its date, by how such prices have moved. '
+        : '') +
+      `Investments are assumed to grow ${pct(returnOf(p))} a year after inflation, and ${pct(drawOf(p), 1)} ` +
       'a year is taken out once work stops. Real returns will differ. Education and coaching, not investment, tax or legal advice.',
   };
 }

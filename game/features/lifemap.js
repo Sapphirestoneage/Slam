@@ -159,6 +159,8 @@ function ltEra(c, d, i) {
   d = d || derive(c);
   const M = ltMap(c, d),
     e = M.eras[i],
+    /* the amount the date of the era waits for (stGame in coast.js), not the number for today */
+    then = (k, v) => (stGame(c, d).list.find(s => s.key === k) || {}).then || v,
     gap = [
       null,
       Math.max(0, 1000 - d.cash),
@@ -167,8 +169,8 @@ function ltEra(c, d, i) {
       Math.max(0, (d.target - (c.months || 0)) * (c.spend || 0)),
       null,
       null,
-      Math.max(0, d.coastNum - (c.inv || 0)),
-      Math.max(0, d.fi - (c.inv || 0)),
+      Math.max(0, then("Coast", d.coastNum) - (c.inv || 0)),
+      Math.max(0, then("FI", d.fi) - (c.inv || 0)),
       null,
     ][i],
     first = e.steps.find(x => !x.done) || null,

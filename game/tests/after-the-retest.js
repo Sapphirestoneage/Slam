@@ -164,7 +164,7 @@
 
   /* ---- major 2: ANA'S 75 ----
      Her own plan had no age until Dec 27 2026: the run left out the $190 a month she pays on the card, which is a part
-     of her spending. With it the card is gone in month 31 and $390 a month is left from then on: age 63 (the hand sums
+     of her spending. With it the card is gone in month 31 and $390 a month is left from then on: age 62 (the hand sums
      are in debt-payment-in-spending.js). The line "no age yet" is for a plan that has none: the same person with
      $20,000 on the card. Its interest is 20,000 x 26% / 12 = $433 a month, and her $190 with the $200 left is $390. */
   play(ana);
@@ -172,7 +172,7 @@
     why = t =>
       /Your own plan has no age yet/.test(t) &&
       /pays your costly debt \(\$20,000\) first, and today's payment with all the money left does not end it/.test(t);
-  chk("Ana: the plain way has an age, and her plan has its own", isAge === 75 && workOptional(ana).at === 63, isAge);
+  chk("Ana: the plain way has an age, and her plan has its own", isAge === 75 && workOptional(ana).at === 62, isAge);
   chk("a plan with an age gets no line about a missing one", fxNoAge(ana, null, isAge) === "");
   const stuck = make(
     Object.assign({}, ana, {

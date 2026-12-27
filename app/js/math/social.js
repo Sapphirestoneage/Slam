@@ -4,7 +4,7 @@
 // the trustees project, or nothing). The rules are the shared core's own functions (shared/socialsecurity.js).
 // Also what one of a couple keeps when the other dies, and the limit on pay while a benefit has started before
 // full retirement age. Pure.
-import { REF } from './ref.js?v=129fdc0f';
+import { REF } from './ref.js?v=24316785';
 import {
   fullRetirementMonths,
   piaOf,
@@ -12,11 +12,11 @@ import {
   spousalExcess,
   spousalFactor,
   aimeFromPay,
-} from './shared/socialsecurity.js?v=129fdc0f';
-import { val, couple, payOf } from './picture.js?v=129fdc0f';
-import { isRetired } from './income.js?v=129fdc0f';
-import { taxes } from './tax.js?v=129fdc0f';
-import { money, pct } from './fmt.js?v=129fdc0f';
+} from './shared/socialsecurity.js?v=24316785';
+import { val, couple, payOf } from './picture.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { taxes } from './tax.js?v=24316785';
+import { money, pct } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CLAIMS = [
@@ -80,7 +80,8 @@ export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = ne
   const { t: known, guessed } = payFacts(p),
     age = val(p, 'age'),
     told = ['', 'p_'].some(pre => val(p, `${pre}ss_pia`) != null),
-    t = known ?? { gross: 0 };
+    // With no pay from work today, what comes in stands in for it.
+    yearPay = known ? known.pay || known.month * 12 : 0;
   if ((!known && !told) || age == null || scene === 'none' || isRetired(p)) return null;
   const two = couple(p),
     mine = payOf(p, '').v ?? 0,
@@ -94,7 +95,7 @@ export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = ne
       // Both stop at the same time: a partner of another age stops at their own age then.
       // A partner who keeps working after you stop adds those years to their record.
       more = pre ? ({ y5: 5, y10: 10 }[p.a?.p_stop] ?? 0) : 0,
-      full = told ?? fullBenefit(t.gross * part(pre), stop + theirAge - age + more);
+      full = told ?? fullBenefit(yearPay * part(pre), stop + theirAge - age + more);
     return {
       who: pre ? 'Your partner' : 'You',
       told: told != null,
@@ -102,7 +103,7 @@ export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = ne
       own: full * claimShare(claim, birthYear),
       factor: claimShare(claim, birthYear),
       // This person's pay for a year before tax, and your age when they reach full retirement age.
-      gross: t.gross * part(pre),
+      gross: yearPay * part(pre),
       fullFrom: fullAge(birthYear) / 12 + age - theirAge,
       birthYear,
       // Your age when this person reaches the claim age.

@@ -46,6 +46,15 @@ test('a pick inside a popover opened from a panel keeps the panel', () => {
   assert.equal(pop.closed, 0);
 });
 
+test('a tap in the side panel keeps the open row behind it; a tap on the page closes both', () => {
+  closeAll();
+  const group = panel({ group: 'more:budget' }), side = panel({ side: true, anchor: node(group.el) });
+  clickedAt(node(side.el)); clickedAt(node(side.el));
+  assert.deepEqual([group.closed, side.closed], [0, 0]);
+  clickedAt(node(page));
+  assert.deepEqual([group.closed, side.closed], [1, 1]);
+});
+
 test('never closes while you are typing inside it; the next click away does', () => {
   closeAll();
   const p = panel();

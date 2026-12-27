@@ -169,10 +169,14 @@ test('side income: the same pay is not "more", and with no job there is no hourl
 });
 
 test('take a break: what cash does not cover comes from investments only as far as there are any', () => {
-  const st = runSim(who('student'), sim('break'), { months: 6, back: 0 }, NOW),
+  // The student's $1,100 is from family, so time off stops none of it (timeoff.test.js). Here a job pays her the $1,100:
+  // $1,020 goes out x 6 = $6,120, less $1,200 of cash = $4,920.
+  const p = who('student');
+  p.sources[0].kind = 'job';
+  const st = runSim(p, sim('break'), { months: 6, back: 0 }, NOW),
     row = st.rows.find(x => x[0] === 'Where it comes from')[1];
   assert.doesNotMatch(row, /from investments/); // she has none
-  assert.match(row, /^\$1,200 from cash, \$[\d,]+ still to find$/);
+  assert.equal(row, '$1,200 from cash, $4,920 still to find');
   const some = runSim(base(), sim('break'), { months: 6, back: 0 }, NOW).rows[1][1];
   assert.match(some, /^\$9,000 from cash, \$[\d,]+ from investments$/);
 });

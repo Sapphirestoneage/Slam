@@ -80,6 +80,20 @@
     I.ready && I.where === "above" && ov().includes("above the middle"),
     I
   );
+  const A = peIncomeAge({ gross: pgNums(C()).gross, age: C().age, filing: pgFiling(C()), table: PE_INCOME_AGE }, money);
+  chk(
+    "pay at your age: a band and two shares from the IRS table, with its limits and its source",
+    A.ready &&
+      ov().includes(esc(A.line)) &&
+      /Between \d+% and \d+% had less/.test(ov()) &&
+      ov().includes("Publication 1304, Table 1.6") &&
+      ov().includes("reads a little high"),
+    A
+  );
+  chk(
+    "pay at your age: how they file is used only when it is known",
+    pgFiling({ x: {}, rel: "" }) === null && pgFiling({ x: {}, rel: "Married" }) === "joint"
+  );
   const J = tpgJourney(c).J,
     Nx = peNext(J);
   chk(

@@ -2,10 +2,10 @@
 // Two small things a day (backlog BL.13), and the year in review (Wrapped). Pure. Nothing new is stored: the days
 // the person came by are read from what the plan already dates (answers, skills, moves, the money log, check-ins).
 // The count is a fact with no pressure in it: a day missed is never named, and nothing is ever lost.
-import { askNext } from './coach.js?v=129fdc0f';
-import { quickOnes } from './todo.js?v=129fdc0f';
-import { progress } from './progress.js?v=129fdc0f';
-import { money, monthYear, localDay } from './fmt.js?v=129fdc0f';
+import { askNext } from './coach.js?v=24316785';
+import { quickOnes } from './todo.js?v=24316785';
+import { progress } from './progress.js?v=24316785';
+import { money, monthYear, localDay } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const DAILY = 2; // how many a day

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=129fdc0f';
-import * as store from '../store.js?v=129fdc0f';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=24316785';
+import * as store from '../store.js?v=24316785';
 import {
   steps,
   nextOpen,
@@ -13,17 +13,27 @@ import {
   levelOf,
   answered,
   holds,
-} from '../flow.js?v=129fdc0f';
-import { ledger } from './ledger.js?v=129fdc0f';
-import { sharpened } from './outlook.js?v=129fdc0f';
-import { amount } from './amount.js?v=129fdc0f';
-import { totalLink } from './total.js?v=129fdc0f';
-import { sourceList } from './sources.js?v=129fdc0f';
-import { group, split, pad } from './roads.js?v=129fdc0f';
-import { fiveBeside } from './five.js?v=129fdc0f';
-import { PARTS, partGraph } from '../math/five.js?v=129fdc0f';
-import { typicalOf } from '../math/rough.js?v=129fdc0f';
-import { terms } from '../terms.js?v=129fdc0f';
+} from '../flow.js?v=24316785';
+import { ledger } from './ledger.js?v=24316785';
+import { sharpened } from './outlook.js?v=24316785';
+import { amount } from './amount.js?v=24316785';
+import { totalLink } from './total.js?v=24316785';
+import { sourceList } from './sources.js?v=24316785';
+import { group, split, pad } from './roads.js?v=24316785';
+import { fiveBeside } from './five.js?v=24316785';
+import { PARTS, partGraph } from '../math/five.js?v=24316785';
+import { typicalOf } from '../math/rough.js?v=24316785';
+import { terms } from '../terms.js?v=24316785';
+
+// After "I did this": the line that asks for the new number, so the plan stays true.
+export const CATCH = {
+  littlee: 'Nice. You moved money into savings. Update the balance so the plan can see it.',
+  bige: 'Nice. Your emergency fund grew. Update the balance so the plan can see it.',
+  heavy: 'Noted. Every spare dollar goes to this debt. Update what is left when it changes, so the dates move.',
+  invest: 'Nice. Update how much goes to retirement each month.',
+  freeup: 'Nice. Update your Fun and everything else number to what it is now.',
+  any: 'Nice. Update this answer so your plan stays true.',
+};
 
 // What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown). Kept in
 // this browser too (two counts and the question's key, nothing of the plan), so a reload keeps the count.
@@ -100,44 +110,11 @@ export function ask(root, data, key, go, from, catchLine, at = null, homeName = 
       if (partGraph(now, step.round)) return go(`see/${step.round}`);
     go(n ? `q/${n.key}${from === 'open' ? '?from=open' : ''}` : store.get().revealed ? 'plan' : 'reveal');
   };
-  const done = (v, st) => {
-    store.answer(
-      step.q.into ?? step.key,
-      v,
-      st,
-      `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`
-    );
-    // A rough total stands in for its parts: they wait in the sharpen list, not in the way.
-    if (step.q.skips && holds(step.q.skipsIf, store.get()))
-      store.change(pp => step.q.skips.forEach(k => pp.a[k] == null && (pp.st[k] = 'skip')), null, true, false);
-    next();
-  };
-  // A list page has no one answer to leave empty: the page itself is marked as set aside.
-  const setAside = () => {
-    if (!step.of && !['ledger', 'sources'].includes(step.q.type)) return done(null, 'skip');
-    // A shared screen: each of its questions with no answer yet is set aside.
-    const keys = step.of?.map(m => m.id).filter(k => store.get().a[k] == null) ?? [step.key];
-    store.change(pp => keys.forEach(k => (pp.st[k] = 'skip')), null, true);
-    next();
-  };
+  const done = (v, st) => (save(step, v, st), next());
+  const setAside = aside(step, done, next);
   // The question that holds the rough total this one is a part of, if it has one (math/guess.js).
   const tq = step.q.total ? data.questions.find(q => q.id === step.q.total) : null;
-
-  // A typical value for this question, if there is one: shown in grey, the person's own only once tapped.
-  if (level === 1 && step.q.type === 'amount') step.typical = step.q.typical ?? typicalOf(p, step.key);
-  const body =
-    step.q.type === 'ledger'
-      ? ledger(step, p, next, at, tq)
-      : step.q.type === 'sources'
-        ? sourceList(step, p, next, at)
-        : { pick, multi, amount, rate: amount, group, split, pad }[step.q.type](
-            step,
-            p,
-            done,
-            next,
-            from === 'plan',
-            data
-          );
+  const body = answers(step, p, data, done, next, at, from === 'plan');
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
   const tray = subtabs(subMap(p, data, key), go),
     left = level === 1 && from !== 'plan' && seen.left > 1 ? ` \u00b7 about ${seen.left} left` : '',
@@ -213,6 +190,53 @@ export function ask(root, data, key, go, from, catchLine, at = null, homeName = 
   );
   // Opened on one line of a list (from Profile or the audit): bring that line into view.
   if (at) root.querySelector('.ihead[aria-expanded="true"]')?.scrollIntoView({ block: 'center' });
+}
+
+// "Skip for now". A list page has no one answer to leave empty: the page itself is marked as set aside.
+const aside = (step, done, next) => () => {
+  if (!step.of && !['ledger', 'sources'].includes(step.q.type)) return done(null, 'skip');
+  // A shared screen: each of its questions with no answer yet is set aside.
+  const keys = step.of?.map(m => m.id).filter(k => store.get().a[k] == null) ?? [step.key];
+  store.change(pp => keys.forEach(k => (pp.st[k] = 'skip')), null, true);
+  next();
+};
+// Save the answer to one question. A rough total stands in for its parts: they wait in the sharpen list.
+function save(step, v, st) {
+  const ask = step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask;
+  store.answer(step.q.into ?? step.key, v, st, `answer to "${ask}"`);
+  if (step.q.skips && holds(step.q.skipsIf, store.get()))
+    store.change(pp => step.q.skips.forEach(k => pp.a[k] == null && (pp.st[k] = 'skip')), null, true, false);
+}
+// The part of a question that takes the answer: taps, an amount, or a list. at: one line of a list to open.
+function answers(step, p, data, done, next, at, sharpening) {
+  const tq = step.q.total ? data.questions.find(q => q.id === step.q.total) : null;
+  // A typical value for this question, if there is one: shown in grey, the person's own only once tapped.
+  if (levelOf(data, step.key) === 1 && step.q.type === 'amount')
+    step.typical = step.q.typical ?? typicalOf(p, step.key);
+  return step.q.type === 'ledger'
+    ? ledger(step, p, next, at, tq)
+    : step.q.type === 'sources'
+      ? sourceList(step, p, next, at)
+      : { pick, multi, amount, rate: amount, group, split, pad }[step.q.type](step, p, done, next, sharpening, data);
+}
+// One question inside a box of another screen (the map): the same parts as the screen above, with no bar and no
+// way on. after(): what the box does once the answer is saved. null when this person is not asked the question.
+export function askIn(data, key, after, at = null) {
+  const p = store.get(),
+    list = steps(p, data, levelOf(data, key)),
+    home = data.questions.find(x => x.id === key)?.in, // a question that lives on a shared screen opens that screen
+    step = list.find(s => s.key === key) ?? list.find(s => s.key === home);
+  if (!step) return null;
+  const done = (v, st) => (save(step, v, st), after());
+  return h(
+    'div',
+    { class: 'askin' },
+    h('h3', {}, terms(step.ask)),
+    step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
+    step.q.i ? h('p', { class: 'iline' }, terms(step.q.i)) : null,
+    answers(step, p, data, done, after, at, true),
+    btn('Skip for now', aside(step, done, after), 'link')
+  );
 }
 
 function pick(step, p, done) {

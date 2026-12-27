@@ -1,0 +1,56 @@
+{
+  "about": "Typical bumps by age, for the Real life view of the life line (js/math/heartbeat.js). Every row is SLAM's own guess until it is checked against the public table it names: no number here was read from that table. from and to are ages; every is how many years apart; cost is today's dollars.",
+  "date": "2026-12-26",
+  "bumps": [
+    {
+      "id": "car",
+      "name": "A car repair",
+      "from": 18,
+      "to": 84,
+      "every": 2,
+      "cost": 1200,
+      "guess": true,
+      "source": "SLAM's own guess, to be checked against the US Bureau of Labor Statistics Consumer Expenditure Survey, Table 1300 (age of reference person), the line \"Maintenance and repairs\" under vehicle expenses"
+    },
+    {
+      "id": "medical",
+      "name": "A medical bill",
+      "from": 18,
+      "to": 49,
+      "every": 3,
+      "cost": 1000,
+      "guess": true,
+      "source": "SLAM's own guess, to be checked against the US Bureau of Labor Statistics Consumer Expenditure Survey, Table 1300 (age of reference person), the lines \"Medical services\" and \"Drugs\" under healthcare"
+    },
+    {
+      "id": "medical50",
+      "name": "A medical bill",
+      "from": 50,
+      "to": 95,
+      "every": 2,
+      "cost": 1500,
+      "guess": true,
+      "source": "SLAM's own guess, to be checked against the US Bureau of Labor Statistics Consumer Expenditure Survey, Table 1300 (age of reference person), the lines \"Medical services\" and \"Drugs\" under healthcare"
+    },
+    {
+      "id": "move",
+      "name": "A move",
+      "from": 18,
+      "to": 34,
+      "every": 4,
+      "cost": 2000,
+      "guess": true,
+      "source": "SLAM's own guess. How often, to be checked against the US Census Bureau, Current Population Survey Annual Social and Economic Supplement, Geographical Mobility tables (movers by age). What a move costs has no public table SLAM can name"
+    },
+    {
+      "id": "move35",
+      "name": "A move",
+      "from": 35,
+      "to": 95,
+      "every": 10,
+      "cost": 2000,
+      "guess": true,
+      "source": "SLAM's own guess. How often, to be checked against the US Census Bureau, Current Population Survey Annual Social and Economic Supplement, Geographical Mobility tables (movers by age). What a move costs has no public table SLAM can name"
+    }
+  ]
+}

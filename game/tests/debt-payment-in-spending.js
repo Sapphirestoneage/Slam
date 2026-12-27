@@ -49,8 +49,10 @@
      then 190 + 200 = $390 a month: -ln(1 - 7,690.4 x 0.0216667 / 390) / ln(1.0216667) = 0.557297 / 0.0214353 = 26.0,
        so the card is gone in month 31 (her debt plan at $190 alone: 103)
      the fund: 5.2 months x 2,900 = 15,080, less the 1,000 there is: 14,080 / 390 = 36.1, so month 68
-     then 390 a month is invested. At month 440 that is 372 months: 390 x (1.07^31 - 1) / 0.00565415 = 492,800, and her
-       number at 62.7 is 870,000 less Social Security, 446,900 / 1.04^4.33 = 377,000: 493,000. Age 26 + 440 / 12 = 62.7.
+     then 390 a month is invested. Once the card is gone its 190 is not needed (the owner's yes, Dec 27 2026), so her
+       number is 2,710 x 12 / 4% = 813,000 less Social Security: 1,489.50 a month from 67. At month 427 that is 359 months:
+       390 x (1.07^(359 / 12) - 1) / 0.00565415 = 453,100, and at 61.58 she needs 813,000 - 446,850 / 1.04^5.42 = 451,700.
+       A month before: 450,200 of 452,900. Age 26 + 427 / 12 = 61.6. (With the 190 counted for life: month 440.)
      Before the rule the run paid the card from the $200 alone: month 137, the fund in month 208, and no age at all. */
   const ana = play(
       make({
@@ -73,14 +75,14 @@
   chk("Ana by hand: the card is gone in month 31", A.debtAt === 31 && A.eraAt[3] === 31, [A.debtAt, A.eraAt[3]]);
   chk("Ana by hand: her emergency fund is full in month 68", A.eraAt[4] === 68, A.eraAt[4]);
   chk(
-    "Ana by hand: work is optional in month 440, age 62.7",
-    A.eraAt[8] === 440 && workOptional(ana).at === 63 && Math.abs(workOptional(ana).age - 62.67) < 0.01,
+    "Ana by hand: work is optional in month 427, age 61.6",
+    A.eraAt[8] === 427 && workOptional(ana).at === 62 && Math.abs(workOptional(ana).age - 61.58) < 0.01,
     workOptional(ana)
   );
   chk(
-    "Ana by hand: 372 months of $390 are her number at that age, within half a percent",
-    Math.abs(put(390, 372) / fiNeed(ana, 26 + 440 / 12) - 1) < 0.005,
-    [Math.round(put(390, 372)), Math.round(fiNeed(ana, 26 + 440 / 12))]
+    "Ana by hand: 359 months of $390 are her number at that age, within half a percent",
+    Math.abs(put(390, 359) / workOptional(ana).need - 1) < 0.005,
+    [Math.round(put(390, 359)), Math.round(workOptional(ana).need)]
   );
   chk("Ana: her debt plan keeps its own date at $190 a month, 103 months", dbMine(ana).months === 103);
 
@@ -91,8 +93,10 @@
      from month 3 there is 1,800 + 200 = $2,000 a month. The fund: 7 x 6,400 = 44,800, less 22,000 + 1,446.73 = 21,353.27:
        10.7 months more, month 13
      the car loan ends after -ln(1 - 60 / 320) / ln(1.005) = 41.6 months: from month 43 there is $320 a month more
-     at month 243: 90,000 x 1.07^20.25 = 354,200; 2,000 a month for 230 months = 939,900; 320 a month for 201 months =
-       119,200: 1,413,300. Their number at 55.25: 1,920,000 less Social Security, 810,200 / 1.04^11.75 = 511,100: 1,408,900.
+     at month 229: 90,000 x 1.07^19.08 = 327,328; 2,000 a month for 216 months = 841,836; 320 a month for 187 months
+       = 105,840: 1,275,004. Neither payment is needed by then (the owner's yes, Dec 27 2026), so their number at 54.08 is
+       5,880 x 12 / 4% = 1,764,000 less Social Security (2,700.75 a month from 67), 810,200 / 1.04^12.92 = 488,200: 1,275,800.
+       (With both payments counted for life: month 243.)
      Before the rule: the fund in month 15 and work optional at 57.0. */
   const duo = play(
       make({
@@ -111,24 +115,91 @@
       })
     ),
     B = goalSim(duo),
-    sum = 90000 * Math.pow(1.07, 243 / 12) + put(2000, 230) + put(320, 201);
+    sum = 90000 * Math.pow(1.07, 229 / 12) + put(2000, 216) + put(320, 187);
   chk("the couple by hand: the card is gone in month 2", B.debtAt === 2 && B.eraAt[3] === 2, B.debtAt);
   chk("the couple by hand: the emergency fund is full in month 13", B.eraAt[4] === 13, B.eraAt[4]);
   chk(
-    "the couple by hand: work is optional in month 243, age 55.25",
-    B.eraAt[8] === 243 && workOptional(duo).at === 55,
+    "the couple by hand: work is optional in month 229, age 54.1",
+    B.eraAt[8] === 229 && workOptional(duo).at === 54,
     [B.eraAt[8], workOptional(duo).age]
   );
   chk(
     "the couple by hand: the three piles make their number, within half a percent",
-    Math.abs(sum / fiNeed(duo, 35 + 243 / 12) - 1) < 0.005,
-    [Math.round(sum), Math.round(fiNeed(duo, 35 + 243 / 12))]
+    Math.abs(sum / workOptional(duo).need - 1) < 0.005,
+    [Math.round(sum), Math.round(workOptional(duo).need)]
   );
   chk(
     "the car loan at 6% gets its own payment only, and frees it when it ends: with no such payment the age is later",
     goalSim(make(Object.assign(clone(duo), { debts: [duo.debts[0], row("Car loan", 12000, { rate: 6, pay: 0 })] })))
-      .eraAt[8] > 243
+      .eraAt[8] > 229
   );
+
+  /* ---- 2b. THE NUMBER ITSELF (the owner's yes, Dec 27 2026): a debt payment counts until its debt is gone. With no
+     Social Security, 2,000 a month of spending and a car loan of $2,400 at no interest, 200 a month: 12 months. By hand:
+     1,800 x 12 / 4% = 540,000, and one year of 2,400 at 4%: 2,400 / 1.04 = 2,307.69. So 542,307.69; it was 600,000. */
+  const carl = o =>
+      make(
+        Object.assign(
+          {
+            name: "Carl",
+            age: 40,
+            ret: 60,
+            take: 2500,
+            spends: [row("Getting around", 200), row("Home", 1800)],
+            cashes: [row("Savings", 30000)],
+            invs: [],
+            debts: [row("Car loan", 2400, { rate: 0, pay: 200 })],
+            x: { ss: 0 },
+          },
+          o
+        )
+      ),
+    numb = o => derive(carl(o)).fi;
+  chk("Carl by hand: $542,307.69", Math.abs(numb({}) - 542307.69) < 0.01, numb({}));
+  chk(
+    "a debt that is paid off with its payment still in the spending: $540,000",
+    (() => {
+      const c = carl({});
+      dbKeep(c);
+      c.debts[0].amt = 0;
+      syncAll(c);
+      return Math.abs(derive(c).fi - 540000) < 0.01;
+    })()
+  );
+  const stays = { debts: [row("Credit card", 20000, { rate: 26, high: true, pay: 190 })] };
+  chk(
+    "a payment that does not end its debt counts for good, and the words say so",
+    Math.abs(numb(stays) - 600000) < 0.01 &&
+      /for good, because today's payment does not end/.test(runDebtWords(carl(stays))),
+    [numb(stays), runDebtWords(carl(stays))]
+  );
+  chk(
+    "needs only: a card payment sits in the fun, which is out already, so it does not come off twice",
+    Math.abs(
+      fiNeed(carl({ debts: [row("Credit card", 500, { rate: 20, high: true, pay: 100 })] }), 40, {
+        passive: 200,
+        lean: true,
+      }) - 540000
+    ) < 0.01
+  );
+  {
+    /* found by the second engine: a costly debt with no payment of its own takes the payments of the ones that are gone,
+       so all of it is gone later. No interest: 1,200 at 100 a month and 600 at 0 a month: the first ends in month 12, the
+       100 clears the second in 6 more, and both ways the 100 a month ends when its own debt does, in month 12 */
+    const two = carl({
+        debts: [
+          row("Medical bills", 600, { rate: 0, high: true, pay: 0 }),
+          row("Card", 1200, { rate: 0, high: true, pay: 100 }),
+        ],
+      }),
+      E = debtEnds(two);
+    chk(
+      "a debt with a $0 payment is stepped with the rest",
+      E.length === 1 && E[0].amt === 100 && E[0].yrs === 1,
+      JSON.stringify(E)
+    );
+  }
+  chk("Show the math says it", /only until each debt is gone/.test(runDebtWords(carl({}))));
 
   /* ---- 3. ONLY A TOTAL: $9,000 at the guess of 20%. The smallest card payment: 150 of interest + 90 = $240, inside
      "Fun and everything else" (15% of 3,600 = 540). By hand: 600 left + 240 = 840 a month:
@@ -219,7 +290,8 @@
         slower.push([i, e, S.eraAt[e], N.eraAt[e]]);
     if (mo > 0 && two && two.mo != null) {
       both++;
-      if (Math.abs(mo - two.mo) > 1) apart.push([i, mo, two.mo]);
+      /* two: a debt ends on a whole month in the run, and inside a month in the formulas; now it moves the number too */
+      if (Math.abs(mo - two.mo) > 2) apart.push([i, mo, two.mo]);
     } else if (mo > 0 !== !!(two && two.mo != null) && two) apart.push([i, mo, two && two.mo]);
   }
   chk(
@@ -229,7 +301,7 @@
   );
   chk("a payment only brings a date closer: no era comes later with it", !slower.length, slower.slice(0, 5));
   chk(
-    "the second way, by formulas, gives the same month within one (" + both + " plans)",
+    "the second way, by formulas, gives the same month within two (" + both + " plans)",
     both > 200 && !apart.length,
     apart.slice(0, 5)
   );

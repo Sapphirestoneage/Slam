@@ -151,7 +151,7 @@ function stGame(c, d, opt) {
     st = knSt(RW.sp, c.invs || []),
     need = rsum(RW.needs),
     wants = Math.max(0, (c.spend || 0) - need),
-    lean = RW.needs.length && need > 0 && wants > 0 ? fiNeed(c, c.age, { passive: wants }) : null,
+    lean = RW.needs.length && need > 0 && wants > 0 ? fiNeed(c, c.age, { passive: wants, lean: true }) : null,
     X = (c.x && c.x.coast) || {},
     pct = Math.round(SWR * 100) + "%",
     coastOn = d.coastNum > 0 && d.toRet > 0;
@@ -159,11 +159,19 @@ function stGame(c, d, opt) {
     leanM = null;
   try {
     fiM = freeAt(c, opt);
-    leanM = lean == null ? null : freeAt(c, Object.assign({}, opt, { passive: wants }));
+    leanM = lean == null ? null : freeAt(c, Object.assign({}, opt, { passive: wants, lean: true }));
   } catch (e) {
     report(e, "coast.js: stGame");
   }
+  /* THE AMOUNT THAT GOES WITH THE DATE (Dec 27 2026). s.value is the number for today. By the month of the date the
+     player is older, so work needs less (or Coast needs more): then is the amount that date really waits for. A screen
+     that writes an amount beside the date writes this one. */
   const K = coastOn ? cstDate(c, d, opt) : null,
+    then = {
+      Coast: K && K.months > 0 ? d.coastNum * Math.pow(1 + R, K.months / 12) : null,
+      Lean: leanM > 0 ? fiNeedRun(c, leanM, Object.assign({}, opt, { passive: wants, lean: true })) : null,
+      FI: fiM > 0 ? fiNeedRun(c, fiM, opt) : null,
+    },
     off = ["The game does not work this number out yet"],
     items = [
       {
@@ -207,7 +215,9 @@ function stGame(c, d, opt) {
         months: fiM,
         needs: ["Your spending"],
         math: [
-          "Your freedom number: " + money(Math.round(d.fi)) + ". The date is your plan run month by month.",
+          "Your freedom number, to stop work today: " +
+            money(Math.round(d.fi)) +
+            ". The date is your plan run month by month.",
           runDebtWords(c),
         ].filter(Boolean),
       },
@@ -223,6 +233,29 @@ function stGame(c, d, opt) {
       options: ST_OPTIONS.statuses,
       money: v => money(Math.round(v)),
       seen: Object.assign({}, X.st || {}, X.seen ? { Coast: X.seen } : {}),
+    }).map(s => {
+      const t = s.value == null || s.reached || !(s.months > 0) ? null : then[s.key];
+      if (t == null) return Object.assign(s, { then: null });
+      const it = items.find(i => i.key === s.key);
+      return Object.assign(s, {
+        then: t,
+        math: it.math.concat([
+          "The date waits for " +
+            money(Math.round(t)) +
+            " invested: what " +
+            (s.key === "Coast"
+              ? "Coast needs that month"
+              : "work optional needs at age " + Math.round(c.age + s.months / 12)) +
+            ". That is " +
+            s.months +
+            (s.months === 1 ? " month" : " months") +
+            " from now: " +
+            s.when +
+            ". Invested today: " +
+            money(inv) +
+            ".",
+        ]),
+      });
     }),
     month = rcYm(todayISO());
   return {
@@ -298,7 +331,7 @@ function stSheet() {
     `<div class="tile stack" style="gap:6px"><div class="small"><span class="muted">What</span> ${esc(s.what)}</div>` +
     (s.value == null
       ? `<div class="small muted">${esc(s.needs.join(". "))}.</div>`
-      : `<div class="small"><span class="muted">The number</span> <b class="${K.st === "Guess" ? "guess" : ""}">${money(Math.round(s.value))}</b></div><div class="small"><span class="muted">The date</span> <b>${esc(K.st === "Guess" && !s.reached ? "After your own numbers are in" : s.when)}</b></div>${mathBox(s.math)}`) +
+      : `<div class="small"><span class="muted">The number today</span> <b class="${K.st === "Guess" ? "guess" : ""}">${money(Math.round(s.value))}</b></div>${s.then ? `<div class="small"><span class="muted">Needed on the date</span> <b class="${K.st === "Guess" ? "guess" : ""}">${money(Math.round(s.then))}</b></div>` : ""}<div class="small"><span class="muted">The date</span> <b>${esc(K.st === "Guess" && !s.reached ? "After your own numbers are in" : s.when)}</b></div>${mathBox(s.math)}`) +
     `</div>` +
     `<div class="dklabel">${esc(ST_HEADING)}</div><div class="tiny muted">${s.reached ? esc(ST_STAY) : "These open when you reach this status. You can look now. Your next step stays the same."}</div>` +
     `<div class="stack" style="gap:6px">${stOptionsHtml(s.options)}</div>` +

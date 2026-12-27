@@ -303,7 +303,7 @@
     },
     "fi": {
       "step": "fi",
-      "fed": "what is invested, against the FI number",
+      "fed": "what is invested, against the retirement number",
       "feeds": "the age work becomes optional",
       "lever": "the savings rate"
     },
@@ -1477,6 +1477,89 @@
       ]
     },
     {
+      "id": "spend",
+      "group": "Retirement",
+      "only": "nearStop",
+      "title": "Learning to spend",
+      "sub": "Practice spends, a first withdrawal, and a meter",
+      "cards": [
+        {
+          "id": "why",
+          "title": "Spending is a skill too",
+          "text": "Saving took years of practice. Spending from what you saved is new, and it gets easier the same way: small amounts first. This deck explains and counts. It moves no money and touches no account."
+        },
+        {
+          "id": "practice",
+          "kind": "check",
+          "title": "I made one practice spend",
+          "calc": "practice",
+          "lines": {
+            "none": "This needs your pay and all five spending groups.",
+            "zero": "Nothing is free for wants this month, so there is no practice spend to size yet.",
+            "ok": "Three sizes, from your safe amount of {safe} a month. Spend one of them on something you enjoy, then log it. Your plan already counts this money as spent, so no date moves."
+          },
+          "how": "{math}",
+          "to": "log",
+          "go": "Open the money log",
+          "by": "SLAM's own guess, Dec 26 2026: the three shares, and no practice spend over 10% of a month's spending"
+        },
+        {
+          "id": "meter",
+          "title": "The meter: how much of the safe amount is spent",
+          "calc": "meter",
+          "lines": {
+            "none": "This needs your pay and all five spending groups.",
+            "zero": "Nothing is free for wants this month, so there is nothing to measure against yet.",
+            "log": "Your safe amount is {safe} a month. The meter needs this month's spending: log one spend in the money log, or bring in a bank file, and it starts.",
+            "ok": "{share} of this month's safe amount is spent: {spent} of {safe}. {left} is still there to enjoy."
+          },
+          "how": "{math}",
+          "to": "log",
+          "go": "Open the money log"
+        },
+        {
+          "id": "which",
+          "layer": "Taking money out for the first time",
+          "title": "1. Pick the account",
+          "text": "A common order: cash first, then a regular investing account, then a traditional 401(k) or IRA, and a Roth last. Your own tax picture can change the order.",
+          "to": "deck/tax",
+          "go": "See the tax cards"
+        },
+        {
+          "id": "sell",
+          "layer": "Taking money out for the first time",
+          "title": "2. Sell, then wait a day",
+          "text": "Selling part of a fund turns it into cash inside the account. Most sales of stocks and funds settle the next business day. Source: the SEC settlement rule (T+1), since May 28 2024."
+        },
+        {
+          "id": "tax",
+          "layer": "Taking money out for the first time",
+          "title": "3. Choose the tax held back",
+          "text": "From a traditional IRA, 10% is held back for federal tax unless you pick another amount. From a 401(k), a payment that could have been rolled over has 20% held back. What you owe in the end is worked out on your tax return. Source: IRS Form W-4R and IRS Topic 413."
+        },
+        {
+          "id": "move",
+          "layer": "Taking money out for the first time",
+          "title": "4. Move it to your checking",
+          "text": "A transfer to your bank usually takes a few business days. Many people set one transfer a month, so it lands like a paycheck."
+        },
+        {
+          "id": "ages",
+          "layer": "Taking money out for the first time",
+          "title": "5. Two ages that change the rules",
+          "text": "You are {age}. Before 59 and a half, money out of a retirement account usually carries a 10% extra tax. Later, a traditional account has an amount that must come out each year. The age that starts depends on the year you were born: 72 for people born before 1951, 73 for people born 1951 to 1959, 75 for people born 1960 or later. For you that is age {rmdage}. Source: IRS Topic 557 (IRAs) and Topic 558 (other retirement plans) for the extra tax; IRS Notice 2023-54 and the IRS page \"Retirement plan and IRA required minimum distributions FAQs\" (irs.gov) for the age, set by the SECURE 2.0 Act."
+        },
+        {
+          "id": "log",
+          "layer": "Taking money out for the first time",
+          "title": "6. Log it when it lands",
+          "text": "Log the transfer in the money log as a move from that account to your checking. The meter above counts what you then spend.",
+          "to": "log",
+          "go": "Open the money log"
+        }
+      ]
+    },
+    {
       "id": "debtways",
       "group": "Debt",
       "title": "Debt methods and the card plan",
@@ -1505,7 +1588,7 @@
             "none": "Nothing here pays for its hassle on your numbers today.",
             "ok": "Your best hour: {best}. About {hour} for each hour it takes."
           },
-          "how": "Cash earning under 1% x {gap} more; card balances x {cut} off the rate; a transfer saves the rate less a {fee} fee for a year. The hours are typical.",
+          "how": "Cash earning under 1%, less what has to stay in checking, x {gap} more; card balances x {cut} off the rate; a transfer saves the rate less a {fee} fee for a year. The hours are typical.",
           "to": "../hassle.html",
           "go": "More chores, in the older SLAM"
         },
@@ -1532,7 +1615,7 @@
             "none": "Nothing here pays for its hassle on your numbers today.",
             "ok": "Your best hour: {best}. About {hour} for each hour it takes."
           },
-          "how": "Cash earning under 1% x {gap} more; card balances x {cut} off the rate; a transfer saves the rate less a {fee} fee for a year. The hours are typical."
+          "how": "Cash earning under 1%, less what has to stay in checking, x {gap} more; card balances x {cut} off the rate; a transfer saves the rate less a {fee} fee for a year. The hours are typical."
         }
       ]
     },
@@ -1788,7 +1871,7 @@
         {
           "id": "cross",
           "title": "The crossover point",
-          "text": "The month your investments earn more than you spend. Yours is the FI number: {fi} ({fisay}).",
+          "text": "The month your investments earn more than you spend. Yours is your retirement number: {fi} ({fisay}).",
           "by": "Your Money or Your Life",
           "to": "charts",
           "go": "See it on a chart"
@@ -1808,6 +1891,7 @@
           "lines": {
             "none": "This needs your pay, your spending and an amount on every debt.",
             "short": "{open} more goes out than the {take} that comes in. Closing that gap is the first job.",
+            "away": "{said}. That leaves {open} a month to cover until then.",
             "zero": "Every dollar of your {take} has a job.",
             "open": "{open} of your {take} has no job yet. Your plan gives it one: {next}."
           },
@@ -1877,6 +1961,7 @@
             "tight": "Your plan reaches work optional around age {at}. Nothing is left over each month right now, so there is no room to spend more yet.",
             "ok": "You could spend about {v} more a month and work would still be optional by {stop}. Your plan gets there around age {at} as it is.",
             "short": "No room: more goes out than comes in each month. Closing that gap comes first.",
+            "away": "{said}, so there is no room to spend more until then.",
             "never": "Your plan does not reach work optional yet, so there is no room to spend more and still get there.",
             "goal": "You could spend about {v} more a month and work would still be optional by {stop}. But {aside} of that is money your plan sets aside each month for {goal}: spend it and that date or cost has to move."
           },
@@ -1908,7 +1993,7 @@
               "short": "In a usual month {left} more goes out than comes in. Closing that gap comes before putting money away, so one answer is yours to tap.",
               "shortdone": "Next month the one thing is: {better}. What it frees goes to closing your {left} gap first.",
               "draw": "Your savings cover {left} a month, as your plan counts on, so there is nothing more to put away. One answer is yours to tap.",
-              "away": "No pay comes in until {back}, so there is nothing to put away now. One answer is yours to tap.",
+              "away": "{said}, so there is nothing to put away now. One answer is yours to tap.",
               "awaydone": "Next month the one thing is: {better}. What it frees makes your savings last longer.",
               "drawdone": "Next month the one thing is: {better}. What it frees stays in your savings.",
             "done": "Next month you want to keep {save}, and the one thing is: {better}. What you keep goes to {place}."
@@ -2003,6 +2088,8 @@
           "lines": {
             "none": "This needs your age, your pay, your spending, your cash and an amount on every debt.",
             "short": "Nothing is left over right now, so there is nothing to split yet. Closing that gap comes first.",
+            "retired": "You have stopped work, so there is no later date to trade for. Safe to spend, on Today, says what a month can hold.",
+            "away": "{said}, so there is nothing to split until then.",
             "wait": "What is left over has a job first: your starter emergency fund, then high-interest debt. The slider opens once both are done.",
             "start": "{left} is left over each month. All of it goes to later now: work optional at {base}. Move the slider to see both lives.",
             "ok": "{amt} a month for you now, {invest} for you later. Neither end is the right one: it is yours to pick."

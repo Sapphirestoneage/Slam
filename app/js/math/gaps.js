@@ -9,18 +9,18 @@ import {
   spending,
   couple,
   SPEND_KEYS,
-  payOf,
   netWorth,
   blankDebts,
   usableCash,
-} from './picture.js?v=129fdc0f';
-import { RULES, GONE } from './rules.js?v=129fdc0f';
-import { REF } from './ref.js?v=129fdc0f';
-import { TOTAL, fill } from './guess.js?v=129fdc0f';
-import { afterMove } from './edges.js?v=129fdc0f';
-import { isRetired } from './income.js?v=129fdc0f';
-import { taxes, setAside } from './tax.js?v=129fdc0f';
-import { money, pct, addDays, addMonths, mo } from './fmt.js?v=129fdc0f';
+} from './picture.js?v=24316785';
+import { RULES, GONE } from './rules.js?v=24316785';
+import { hsaLimit } from './accounts.js?v=24316785';
+import { REF } from './ref.js?v=24316785';
+import { TOTAL, fill } from './guess.js?v=24316785';
+import { afterMove } from './edges.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { taxes, setAside } from './tax.js?v=24316785';
+import { money, pct, addDays, addMonths, mo } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -40,7 +40,7 @@ export function unnamed(p) {
 // the words say so.
 /** @param {Plan} p */
 export const lifePay = p => {
-  const gross = taxes(p)?.gross;
+  const gross = taxes(p)?.pay || undefined;
   return { year: gross ?? (takeHome(p).v ?? 0) * 12, name: gross ? 'pay' : 'take-home pay' };
 };
 // Life insurance: ten times a year of pay (RULES.lifeTimes) when someone counts on it.
@@ -251,7 +251,10 @@ export function goalMove(g, now = new Date()) {
           ? `Set aside ${money(g.put)} a month for ${g.name}`
           : `Keep ${money(g.mine)} aside for ${g.name}`,
     why:
-      `${money(g.cost)} by ${g.want}: that's ${g.months} ${g.months === 1 ? 'month' : 'months'}.` +
+      `${money(g.price)} by ${g.want}` +
+      // Priced at its date (math/rises.js), so the price today stands beside it.
+      (g.price !== g.rise.today ? ` (${money(g.rise.today)} today)` : '') +
+      `: that's ${g.months} ${g.months === 1 ? 'month' : 'months'}.` +
       `${got ? ` Counted already: ${got}.` : ''} ${g.say} Keep it in its own savings account so it doesn't get spent.`,
     date: g.at == null ? null : g.starts ? addMonths(now, g.starts) : addDays(now, 14),
     waits: g.starts !== 0,
@@ -323,9 +326,7 @@ export function hsaMove(p, waits, now = new Date()) {
   const a = p.a ?? {},
     age = val(p, 'age');
   if (a.hsa_ok !== 'yes' || age == null || age >= 65 || isRetired(p) || blankDebts(p).length) return null;
-  const family = a.couple === 'yes' || [].concat(a.dependents ?? []).includes('kids'),
-    L = REF.limits.hsa,
-    most = (family ? L.family : L.self) + (age >= 55 ? L.catchUp55 : 0),
+  const { family, most } = hsaLimit(p),
     put = val(p, 'hsa_put'),
     ded = val(p, 'deductible');
   return {
@@ -345,12 +346,14 @@ export function hsaMove(p, waits, now = new Date()) {
 }
 
 // Time off with no pay, saved in the plan (forecast.js timeOff): what carries the months until pay is back.
-export const timeOffMove = (off, out, cash, now) => ({
+export const cashCovers = (off, cash) =>
+  `Your cash covers about ${mo(cash / off.short)} of ${off.short < off.out ? 'what is missing' : 'it'}.`;
+export const timeOffMove = (off, cash, now) => ({
   id: 'timeoff',
   title: `Cover the months until pay is back in ${off.back}`,
   why:
-    `${off.say}, and ${money(out)} a month goes out. Your cash covers about ${mo(cash / Math.max(1, out))} of it. ` +
-    (cash < out * off.months ? 'The rest comes from investments, or has to be borrowed or found. ' : '') +
+    `${off.say}, and ${money(off.out)} a month goes out. ${cashCovers(off, cash)} ` +
+    (cash < off.short * off.months ? 'The rest comes from investments, or has to be borrowed or found. ' : '') +
     'Saving and extra debt payments start again once pay is back.',
   date: addDays(now, 7),
 });

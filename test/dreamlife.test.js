@@ -32,11 +32,25 @@ test('a best case that costs more, by hand: the age, the amount at the same age,
   assert.deepEqual([D.plan.age, D.dream.age, D.at, D.later], [63, 64, 63, true]);
   near(D.plan.needed, 140000, 100); near(D.dream.needed, 210000, 100); near(D.gap, 2500 - 20000 / 12, .01); near(D.keep, 50000 / 36, 1.01);
   const W = lcDreamWords(D, money);
-  assert.equal(W.lead, 'At $2,500 a month, work can be optional at 64 on a steady market, a year later than on the $1,667 a month your plan counts now. Stopping at the same age takes about $70,000 more.');
+  assert.equal(W.lead, 'At $2,500 a month, work can be optional at 64 on a steady market, a year later than on the $1,667 a month your plan counts now. Stopping at 63 takes about $210,000. Your plan has about $160,000 by then, about $50,000 short of that.');
   assert.equal(W.gap, 'That is $833 a month more than your plan counts once work stops.');
   assert.equal(W.keep, 'To live it from 63, the age your plan has now: save about $1,390 a month more from today until then.');
   assert.match(W.basis, /to age 69\./);
   assert.ok(W.math.some(t => t === 'As your plan is: work can stop at 63.') && W.math.some(t => t === 'Your best case: work can stop at 64.'));
+});
+test('what more to save says where the month stands: short, counted already, or left over', () => {
+  const D = lcDream(plain, ref, { cost: 2500 }), keep = month => lcDreamWords(D, money, { month }).keep; // $1,390 a month more, by hand above
+  assert.match(keep({ left: -343, counted: true }), /then\. Your month is \$343 short now, so that is about \$1,733 a month to find in all\.$/, '1,390 + 343');
+  assert.match(keep({ left: 5675, counted: true }), /then\. Your plan already counts the \$5,675 left in your month, so this is on top of that: more coming in or less going out\.$/);
+  assert.match(keep({ left: 400, counted: false }), /\$400 left that your plan does not count as saved, so about \$990 is still to find\.$/);
+  assert.match(keep({ left: 2000, counted: false }), /\$2,000 left that your plan does not count as saved: that covers it\.$/);
+  assert.match(keep({ left: 0, counted: true }), /Nothing is left in your month now, so all of it is still to find\.$/);
+  assert.match(keep(null), /from today until then\.$/, 'not known: nothing is said');
+});
+test('someone retired with enough: what it takes next to what they have, never "more" on its own', () => {
+  const D = lcDream({ ...plain, start: { ...plain.start, taxable: 420000, basis: 420000 } }, ref, { cost: 2500, retired: true }); // 30,000 a year for ten years
+  assert.equal(D.have, 420000); near(D.dream.needed, 300000, 100);
+  assert.equal(lcDreamWords(D, money).lead, 'At $2,500 a month, your money lasts to 69, the same as on the $1,667 a month your plan counts now. Lasting that long takes about $300,000. You have about $420,000.');
 });
 test('one that costs less, one that costs the same, and one no saving reaches', () => {
   // $1,000 a month is 12,000 a year: 60 has 100,000 against 120,000, short; 61 has 120,000 against 108,000. So 61, two years sooner.
@@ -58,7 +72,7 @@ test('work optional today, and someone retired', () => {
   assert.match(lcDreamWords(D, money).keep, /^Work is optional today on what your plan counts now/);
   const done = lcDream({ ...plain, start: { ...plain.start, taxable: 120000, basis: 120000 } }, ref, { cost: 2500, retired: true }); // 60 to 65 are paid on 20,000; 60 to 63 on 30,000
   assert.deepEqual([done.plan.short, done.dream.short], [66, 64]);
-  assert.match(lcDreamWords(done, money).lead, /^At \$2,500 a month, your money runs short at 64, 2 years sooner than on the \$1,667 a month your plan counts now\. Lasting that long takes about \$100,000 more\.$/);
+  assert.match(lcDreamWords(done, money).lead, /^At \$2,500 a month, your money runs short at 64, 2 years sooner than on the \$1,667 a month your plan counts now\. Lasting that long takes about \$300,000\. You have about \$120,000, about \$180,000 short of that\.$/);
 });
 test('amounts to tap: a quarter more, half more and double, to the nearest $100', () => {
   assert.deepEqual(lcDreamPicks(1737.35), [2200, 2600, 3500]);

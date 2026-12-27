@@ -129,7 +129,7 @@ test('living with family and about to move out: the place of their own is in the
   assert.ok(forecast(ends, NOW).fiAge > forecast(lasts, NOW).fiAge);
 });
 
-test('more goes out than comes in: the debt date says what it counts on, and no "keep a month in checking"', () => {
+test('more goes out than comes in: no debt date until the gap closes, and no "keep a month in checking"', () => {
   const p = P(
     { age: 33, retire_age: 65, ...job(3200), ...spend(1700, 600, 400, 300, 500) },
     [{ id: 'c', kind: 'checking', bal: 300, role: 'hub' }],
@@ -138,6 +138,8 @@ test('more goes out than comes in: the debt date says what it counts on, and no 
       { id: 'c2', kind: 'card', bal: 4000, rate: 0.22 },
     ]
   );
+  // Changed Dec 27 2026: the tile showed a date with "That counts on closing the gap first" under it. A payoff date counts
+  // on every payment being made, and this month cannot make them, so no screen shows one (waits.js gapFirst).
   assert.equal(tile(p, 'Debt-free date').value, 'Not yet');
   assert.match(tile(p, 'Debt-free date').sub, /^The date comes once the \$[\d,]+ monthly gap closes$/);
   assert.match(
@@ -184,7 +186,10 @@ test('the invest move never asks for more than is left over', () => {
     m = candidates(p, NOW).find(x => x.id === 'invest');
   assert.ok(r.gap > 3100); // by 62 would take more than the $3,100 left over
   assert.equal(m.title, 'Invest $3,100 more a month');
-  assert.match(m.why, /^That is what is left over each month, and it gets you to your FI number around age \d+\./);
+  assert.match(
+    m.why,
+    /^That is what is left over each month, and it gets you to your retirement number around age \d+\./
+  );
 });
 
 test('the road stays in order, and one FI age on every screen', () => {

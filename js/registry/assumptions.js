@@ -903,6 +903,10 @@ export const REFERENCE_FILES = [
   { id: 'library.employers', file: 'data/library/employers.json', label: 'The employer benefits library: large employers with their 401(k) match, vesting, ESPP discount and HSA contribution where a dated source has them',
     source: 'Each row names its own: the employer\'s benefits page or its SEC filing (Form 11-K or 10-K), read through a web search on 2026-11-26 (sec.gov and the employer sites do not open from the build); a field not found is left empty, and the employers not reached are on QUESTIONS',
     date: '2026-11-26', readBy: 'About you > Benefits at work (js/ui/benefits-ui.js) and the game\'s Benefits and health, through js/math/benefitsplan.js (bpEmployer)' },
+  // The game's built list, row 7 (Dec 27 2026): income by age, as counts of tax returns in bands of income.
+  { id: 'incomeByAge2023', file: 'data/income-by-age-2023.json', label: 'Tax returns by age, filing status and size of adjusted gross income, tax year 2023',
+    source: 'IRS, Statistics of Income Division, Publication 1304, Table 1.6 (irs.gov/pub/irs-soi/23in16ag.xls, March 2026), read on Dec 27 2026; the bands from $200,000 up are added together',
+    date: '2026-12-27', readBy: 'peers.html and the game\'s You and people like you, through js/math/peers.js (peIncomeAge)' },
   // Batch 31 (Phase 4, Track 1): typical at your age, only the rows docs/engines/priors-sources.md marks Primary.
   { id: 'priors', file: 'data/priors-2026.json', label: 'Typical at your age: net worth by age, cash, card balances, student loans and retirement (SCF 2025), spending by age and for one person (CE 2024), rent (ACS 2020 to 2024), place price parities (BEA 2024), emergency savings by age (SHED 2025)',
     source: 'Federal Reserve SCF 2025 report (scf26.pdf, Tables 2 to 4), Federal Reserve SHED data tables (survey of October 2025), BLS Consumer Expenditure Survey 2024 by age on FRED; only the Primary rows of docs/engines/priors-sources.md',

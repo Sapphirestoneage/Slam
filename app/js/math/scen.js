@@ -2,21 +2,26 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=129fdc0f';
-import { returnOf, drawOf } from './retire.js?v=129fdc0f';
-import { RULES, ACCOUNT_KINDS, GONE } from './rules.js?v=129fdc0f';
-import { EFFECTS } from './sims.js?v=129fdc0f';
-import { monthOf, forecast } from './forecast.js?v=129fdc0f';
-import { milestones } from './life.js?v=129fdc0f';
-import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=129fdc0f';
-import { trueWage } from './joy.js?v=129fdc0f';
-import { GROUPS } from './actual.js?v=129fdc0f';
-import { ladder, retiredDraw } from './flow.js?v=129fdc0f';
-import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=129fdc0f';
+import { whatIf, outlook } from './outlook.js?v=24316785';
+import { returnOf, drawOf } from './retire.js?v=24316785';
+import { RULES } from './rules.js?v=24316785';
+import { EFFECTS, once } from './sims.js?v=24316785';
+import { monthOf, forecast, timeOff } from './forecast.js?v=24316785';
+import { milestones } from './life.js?v=24316785';
+import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=24316785';
+import { trueWage } from './joy.js?v=24316785';
+import { GROUPS } from './actual.js?v=24316785';
+import { ladder, retiredDraw } from './flow.js?v=24316785';
+import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
 const empty = s => !s || (!Object.keys(s.w ?? {}).length && !(s.stretches ?? []).length);
+
+// The open Sim: the first of Sim 1, 2 and 3 that holds something. null: nothing is being tried on.
+/** @param {Plan} p */
+export const openSim = p => SLOTS.map((name, i) => ({ name, i, s: p.scen?.[i] })).find(x => !empty(x.s)) ?? null;
 
 // The plan a sim stands for: Main with the sim's life changes and slider choices on top.
 /** @param {Plan} p */
@@ -41,10 +46,10 @@ const atOnce = (p, s, now) =>
     .reduce((t, e) => t + (e.after ? 0 : (e.income ?? 0) - (e.spend ?? 0)), 0);
 
 // What a sim holds, in words.
-const what = s =>
+export const what = s =>
   [
     s.w.spend ? `Spend ${money(s.w.spend)} less a month` : null,
-    s.w.earn ? `Earn ${money(s.w.earn)} more a month` : null,
+    s.w.earn ? `Earn ${money(Math.abs(s.w.earn))} ${s.w.earn < 0 ? 'less' : 'more'} a month` : null,
     s.w.stop != null ? `Work optional at ${s.w.stop}` : null,
     s.w.realReturn != null ? `${pct(s.w.realReturn)} return` : null,
     s.w.withdrawal != null ? `${pct(s.w.withdrawal, 1)} withdrawal` : null,
@@ -185,9 +190,8 @@ export function levers(p, list, goal, now = new Date()) {
 
 // The levers turned round: what one choice costs elsewhere (Afford anything, not everything). The same plan with the money
 // gone, once out of cash or every month, and how much later each milestone and work optional come. What is more than the
-// cash there is has to be borrowed or found (short): the walk through the months pays it back before anything else, so
-// every date counts it. A choice nothing can pay for has no dates (cannot): a monthly one over what is left over, or money
-// to pay back with nothing left over to do it from.
+// cash there is has to be borrowed or found (short): the walk pays it back before anything else, so every date counts it.
+// A choice nothing can pay for has no dates (cannot): a monthly one over what is left over, or money to pay back with none.
 /** @param {Plan} p @param {{amt: number, how: string}} x @returns {any} */
 export function elsewhere(p, { amt, how }, now = new Date()) {
   const every = how === 'monthly',
@@ -200,8 +204,7 @@ export function elsewhere(p, { amt, how }, now = new Date()) {
     w = trueWage(p),
     base = { short, cash, left, hours: w?.real > 0 ? amt / w.real : null, moved: [], fi: 0, wait: null };
   if (short > 0 && (every || left <= 0)) return { ...base, cannot: true };
-  if (!every) takeCash(q, amt - short);
-  if (short) q.a.adj_owed = (q.a.adj_owed ?? 0) + short;
+  if (!every) once(amt, q, true); // out of cash, and what is more than the cash there is has to be found
   const was = milestones(p, now),
     then = milestones(q, now),
     at = [forecast(p, now)?.fiAge, forecast(q, now)?.fiAge],
@@ -245,17 +248,6 @@ export function elsewhere(p, { amt, how }, now = new Date()) {
     fi,
     fiSay: fi == null ? 'out of view' : pair(Math.round((at[0] - age) * 12), Math.round(fiAt)),
   };
-}
-// A one-time amount out of the cash that can be reached, on a copy of the plan.
-function takeCash(q, amt) {
-  let owed = amt;
-  for (const x of (q.accounts ?? []).filter(
-    x => ACCOUNT_KINDS[x.kind]?.bucket === 'cash' && !x.biz && x.status !== 'locked' && !GONE.includes(x.status)
-  )) {
-    const take = Math.min(owed, x.bal ?? 0);
-    x.bal = (x.bal ?? 0) - take;
-    owed -= take;
-  }
 }
 // A choice when a month already takes more than comes in: what it does to the money that covers the month. Retired and
 // living on savings, it is the share taken from savings a year; otherwise, how many months the cash lasts.
@@ -361,11 +353,13 @@ export const CHOICES = {
   // Now and later on one slider: how much of what is left over is enjoyed now, and both lives beside it. Enjoying more now
   // raises what a month costs, so work optional needs more and gets less: the same rule as the spend-more number.
   selves(p, now, all, x = {}) {
-    const left = leftOver(p).v,
+    const off = timeOff(p, now),
+      left = leftOver(off?.plan ?? p).v,
       age = val(p, 'age'),
       base = blankDebts(p).length ? null : forecast(p, now)?.fiAge,
       l = ladder(p);
-    if (left <= 0 && left != null) return { state: 'short', bare: true };
+    if (isRetired(p)) return { state: 'retired', bare: true }; // work has stopped: no later date to trade for
+    if (left <= 0 && left != null) return { state: off ? 'away' : 'short', bare: true, said: off?.say };
     if (left == null || age == null || base == null || l.littlee.done == null) return { state: 'none' };
     if (!l.littlee.done || realDebts(p).some(isHeavy)) return { state: 'wait', bare: true };
     const share = x.share ?? 0,

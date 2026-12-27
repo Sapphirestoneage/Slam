@@ -260,10 +260,12 @@
       /* by hand, year by year (Dec 27 2026: the idea now counts Social Security, as the full number next to it does).
          Spending 3,400 less 1,000 earned leaves 2,400 a month. For the 37 years from 30 to 67 all of it comes from
          savings: 28,800 a year x 19.1426 (37 years at 4%) = 551,307. From 67 Social Security pays its part, and what
-         is left, if any, is paid for good: that gap x 12 / 4%, brought back 37 years (x 0.234297). */
+         is left, if any, is paid for good: that gap x 12 / 4%, brought back 37 years (x 0.234297).
+         The store card of $120 is paid at the smallest payment, $25 a month, so it is gone in month 6, and from then on
+         the 25 is not needed (Dec 27 2026): 300 a year x (19.1426 - 0.4855) less now, and 25 less a month from 67. */
       const ss = passives(c).ss,
-        late = Math.max(0, 2400 - ss),
-        hand = 28800 * 19.142579 + ((late * 12) / 0.04) * 0.234297;
+        late = Math.max(0, 2375 - ss),
+        hand = 28800 * 19.142579 - 300 * (19.142579 - 0.4855) + ((late * 12) / 0.04) * 0.234297;
       chk(
         "work optional, by hand: 37 years of 28,800, then what Social Security leaves",
         c.age === 30 && S === 40800 && ss > 0 && B("hester", null, { part: 1000 }).big.indexOf(igM(hand)) === 0,

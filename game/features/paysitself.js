@@ -2,13 +2,17 @@
    SLAM the Game: features/paysitself.js
    PURPOSE     "Pays for itself", for a coach only (run CC-1, item 21, Nov 28 2026). One headline
                number for a first call: the fees the fee X-ray found, the bonuses open to this client,
-               and the interest the debt plan saves, added up next to the one fee of the coach.
+               and the interest the debt plan saves, added up next to the fee of the coach. The coach
+               types the fee on this sheet (Dec 27 2026: no price is in the code or on the site).
    INPUT       The profile of the open game. mixCalc (features/mix.js: the fee X-ray), stgRank
                (features/strat.js: the moves "bank" and "welcome"), dbLive and dbPlan (core/engine-life.js),
-               c.x.dplan (the extra a month and the order of the debt plan). COACH_OFFER.fee
-               (data/offer.js: null until the owner sets it). The open sheet (W.kind): pfi.
-   OUTPUT      Math: pfiCan, pfiParts, pfiRead. Views: pfiSheet. Parts of functions in other files:
-               homePfiRow (home in ui.js). Actions (ACT): pfi. Menu (coach only): "Pays for itself".
+               c.x.dplan (the extra a month and the order of the debt plan). The storage of this
+               browser: slam_coach_fee (the fee the coach typed). The open sheet (W.kind): pfi, with
+               W.o.pfiIn (the text in the box), W.edit (Change was tapped), W.no (what was typed is not a fee).
+   OUTPUT      Math: pfiCan, pfiParts, pfiRead, pfiNum (a typed amount as a fee, or null), pfiWords. Device:
+               pfiFee, pfiKeep. Views: pfiSheet, pfiHead, pfiFeeRow. Parts of functions in other files:
+               homePfiRow (home in ui.js). Actions (ACT): pfi, pfisave, pfichange, pfioff. Menu (coach
+               only): "Pays for itself".
    DEPENDS ON  core/coachfee.js (coFeesAbove, coPaysForItself), core/report.js, core/engine.js,
                screens/ui.js (head, mathBox, esc, money, sheet), screens/dash.js (dkCaption, dkCard,
                dkPill), features/kit.js (kitTerms, kitScreen, kitMenu, kitInfo), features/cofill.js
@@ -16,10 +20,14 @@
    RULES       A player never sees this: the row, the menu line and the action each test pfiCan(). Each
                part comes from the engine that already works it out. This file adds nothing by itself:
                the sum and the comparison are coPaysForItself of core/coachfee.js. A part that was not
-               found is "Not found yet" and is not counted as $0. With no fee set there is no headline
-               number. The words do not promise a result: each part is what the game found on the
-               numbers it has, and a Guess is marked.
+               found is "Not found yet" and is not counted as $0. With no fee there is no headline
+               number: a blank is not a fee, and $0 is not a fee. The fee is never written to a game (G or
+               a profile) and never sent. The words do not promise a result: each part is what the game
+               found on the numbers it has, and a Guess is marked.
+   STATE       PFI (fee: the fee of this visit, for a browser that keeps nothing).
    ========================================================================= */
+const PFI_KEY = "slam_coach_fee";
+const PFI = { fee: null };
 kitTerms({
   pfifees: [
     "Fees found",
@@ -35,7 +43,7 @@ kitTerms({
   ],
   pfifee: [
     "Your fee",
-    "The one price of the coaching offer. It is a setting the owner fills in one place (data/offer.js). Until then there is no headline number.",
+    "What you charge for your coaching, as you typed it on this screen. It stays on this device: it is not in your client's game, and it is not sent. With no fee there is no headline number.",
   ],
 });
 kitScreen(
@@ -140,28 +148,78 @@ function pfiParts(c) {
   });
   return out;
 }
+/* THE FEE OF THE COACH. A typed amount as a fee: a number above 0, or null ("3,000" and "$3,000" count). */
+function pfiNum(v) {
+  const s = String(v == null ? "" : v).replace(/[$,\s]/g, ""),
+    n = s === "" ? NaN : Number(s);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+/* The fee as words: whole dollars, with the cents only when there are some. */
+function pfiWords(n) {
+  const c = Math.round(n * 100),
+    left = c % 100;
+  return money(Math.floor(c / 100)) + (left && !roughOn() ? "." + String(left).padStart(2, "0") : "");
+}
+/* The fee that this browser keeps, or null. */
+function pfiFee() {
+  try {
+    const kept = pfiNum(localStorage.getItem(PFI_KEY));
+    if (kept !== null) return kept;
+  } catch (e) {
+    report(e, "paysitself.js: pfiFee");
+  }
+  return PFI.fee;
+}
+/* Keep the fee in this browser. n: a number above 0, or null to take it away. */
+function pfiKeep(n) {
+  PFI.fee = n;
+  try {
+    if (n === null) localStorage.removeItem(PFI_KEY);
+    else localStorage.setItem(PFI_KEY, String(n));
+  } catch (e) {
+    report(e, "paysitself.js: pfiKeep");
+  }
+}
 /* Everything the sheet shows: the parts, and the sum next to the fee (core/coachfee.js). */
 function pfiRead(c) {
-  const parts = pfiParts(c),
-    fee = typeof COACH_OFFER !== "undefined" && COACH_OFFER ? COACH_OFFER.fee : null;
-  return { parts, R: coPaysForItself({ parts, fee }) };
+  const parts = pfiParts(c);
+  return { parts, R: coPaysForItself({ parts, fee: pfiFee() }) };
+}
+/* The fee on the sheet: the box while there is no fee or Change was tapped, else the fee with Change beside it. */
+function pfiFeeRow(fee) {
+  if (fee !== null && !W.edit)
+    return `<div class="stack" style="gap:2px" data-fid="pfi:fee"><div class="row between" style="gap:8px;align-items:center"><span class="small">Your fee: <b>${pfiWords(fee)}</b></span><button class="ghost slim" style="min-height:44px" data-a="pfichange" aria-label="Change your fee">Change</button></div><div class="tiny muted">It stays on this device.</div></div>`;
+  return (
+    `<div class="amknow row" style="gap:8px;align-items:flex-end" data-fid="pfi:box"><div class="field" style="flex:1;margin:0"><label class="small" for="pfiIn">Your fee, in dollars</label><input type="text" id="pfiIn" inputmode="decimal" data-k="pfiIn" maxlength="12" value="${esc(W.o.pfiIn != null ? W.o.pfiIn : fee === null ? "" : String(fee))}" autocomplete="off"></div><button class="primary" data-a="pfisave">Save</button></div>` +
+    (W.no ? `<div class="tiny cbwarn" role="status">Type a number above 0.</div>` : "") +
+    (fee === null
+      ? ""
+      : `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="ghost slim" style="min-height:44px" data-a="pfichange">Keep ${pfiWords(fee)}</button><button class="ghost slim" style="min-height:44px" data-a="pfioff">Take it off this device</button></div>`)
+  );
+}
+/* The headline: the sum next to the fee, or what is needed to see it. */
+function pfiHead(R) {
+  const least = R.missing.length ? "At least " : "",
+    one = v => String(Math.round(v * 10) / 10);
+  if (R.ready)
+    return `<div class="stack" style="gap:4px" data-fid="pfi:head"><b class="bignum" data-pfi="total">${least}${money(Math.round(R.total))}</b><div class="small">found so far, next to your fee of <b>${pfiWords(R.fee)}</b>: ${R.net >= 0 ? money(Math.round(R.net)) + " more than the fee" : money(Math.round(-R.net)) + " less than the fee"}, or ${one(R.times)} times the fee.</div>${R.missing.length ? `<div class="tiny muted">${R.missing.length} ${R.missing.length === 1 ? "part is" : "parts are"} not found yet and not counted: ${esc(R.missing.join(", "))}.</div>` : ""}</div>`;
+  return `<div class="stack" style="gap:4px" data-fid="pfi:wait">${
+    R.total !== null
+      ? `<div class="small">Found so far: <b data-pfi="total">${least}${money(Math.round(R.total))}</b>.</div>`
+      : `<div class="small">Nothing was found yet. Open one part below and give it one real answer.</div>`
+  }${R.fee === null ? `<div class="small">Type your fee to see it next to what was found. It stays on this device.</div>` : ""}</div>`;
 }
 function pfiSheet() {
   const c = C(),
     X1 = pfiRead(c),
     R = X1.R,
-    least = R.missing.length ? "At least " : "",
-    one = v => String(Math.round(v * 10) / 10);
+    ask = R.fee === null || W.edit;
   return (
     head("Coach", "Pays for itself") +
     dkCaption("For your first call: what the game found for this client, next to your fee.") +
-    dkCard(
-      "The headline",
-      R.ready
-        ? `<div class="stack" style="gap:4px" data-fid="pfi:head"><b class="bignum" data-pfi="total">${least ? "At least " : ""}${money(Math.round(R.total))}</b><div class="small">found so far, next to your fee of <b>${money(R.fee)}</b>: ${R.net >= 0 ? money(Math.round(R.net)) + " more than the fee" : money(Math.round(-R.net)) + " less than the fee"}, or ${one(R.times)} times the fee.</div>${R.missing.length ? `<div class="tiny muted">${R.missing.length} ${R.missing.length === 1 ? "part is" : "parts are"} not found yet and not counted: ${esc(R.missing.join(", "))}.</div>` : ""}</div>`
-        : `<div class="stack" style="gap:4px" data-fid="pfi:wait"><b>No headline number yet.</b><div class="small">It needs ${esc(R.needs.join(" and "))}.${R.fee === null ? " The fee is a placeholder until Eli sets it (one setting, data/offer.js)." : ""}</div>${R.total !== null ? `<div class="small">Found so far: <b data-pfi="total">${least}${money(Math.round(R.total))}</b>.</div>` : ""}</div>`,
-      { right: kitInfo("pfifee") }
-    ) +
+    dkCard("The headline", `<div class="stack" style="gap:10px">${pfiHead(R)}${pfiFeeRow(R.fee)}</div>`, {
+      right: kitInfo("pfifee"),
+    }) +
     `<div class="stack" style="gap:8px" data-fid="pfi:parts">${X1.parts
       .map(
         p =>
@@ -176,7 +234,7 @@ function pfiSheet() {
       "Each part is what the game found on the numbers it has today. It is not a promise of a result.",
     ]) +
     `<div class="tiny muted">Only a coach sees this screen. The client does not.</div>` +
-    `<button class="primary wide" data-a="close">Done</button>`
+    `<button class="${ask ? "ghost" : "primary"} wide" data-a="close">Done</button>`
   );
 }
 /* Part of home() in ui.js. For a coach in the game of a client: one row that opens the screen. */
@@ -195,8 +253,36 @@ function homePfiRow(h) {
 Object.assign(ACT, {
   pfi: () => {
     if (!pfiCan()) return;
-    W = { kind: "pfi" };
+    W = { kind: "pfi", o: {}, edit: false, no: false };
     sheet(pfiSheet);
+  },
+  /* Save the typed fee on this device. A blank, $0 or a word is not a fee: nothing is kept, and the box says so. */
+  pfisave: () => {
+    if (!W || W.kind !== "pfi" || !pfiCan()) return;
+    const n = pfiNum(W.o.pfiIn != null ? W.o.pfiIn : pfiFee());
+    W.no = n === null;
+    if (n !== null) {
+      pfiKeep(n);
+      W.edit = false;
+      W.o = {};
+    }
+    drawSheet();
+  },
+  /* Change: open the box, or close it with the fee as it was. */
+  pfichange: () => {
+    if (!W || W.kind !== "pfi" || !pfiCan()) return;
+    W.edit = !W.edit;
+    W.no = false;
+    W.o = {};
+    drawSheet();
+  },
+  pfioff: () => {
+    if (!W || W.kind !== "pfi" || !pfiCan()) return;
+    pfiKeep(null);
+    W.edit = false;
+    W.no = false;
+    W.o = {};
+    drawSheet();
   },
 });
 if (typeof MENU_GROUPS !== "undefined") {

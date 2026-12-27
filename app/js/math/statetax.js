@@ -5,8 +5,8 @@
 // care, the city school tax credits). Any other state: one rate the person picks. Pure.
 // Not counted: the household credits (small, at low income), the limits on itemized deductions over about
 // $300,000, and a second state.
-import { rulesOf } from './taxrules.js?v=129fdc0f';
-import { byBrackets, takenBack } from './shared/taxcore.js?v=129fdc0f';
+import { rulesOf } from './taxrules.js?v=24316785';
+import { byBrackets, takenBack } from './shared/taxcore.js?v=24316785';
 
 // income: income for the year before the state's deductions (Social Security left out: New York does not tax it).
 // pension: the part of income that is a pension or money from an IRA. federalCare, federalEarned: the federal

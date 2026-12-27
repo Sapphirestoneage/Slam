@@ -62,6 +62,8 @@ All money is in today's dollars, a month, unless the line says a year. `c` is on
 | Free of costly debt | the month the last debt at 8% or more ends, in the order of the player's debt plan (highest rate first when none is kept), at today's payments | `lkHome()` in `features/look.js`, `dbMine()` in `core/engine-life.js` |
 | The plan run | month by month for up to 50 years. What is paid on debts now is a part of spending, so each debt gets its interest and its payment every month. Of the money left (take-home less spending, and the payments of the debts that are gone): goals on the path take their share, then the first $1,000, the debts at 8% or more, the full emergency fund, then it is invested. A plan with one total for what is owed counts the smallest card payment on it: the interest plus 1%, at least $25, never more than fun and everything else | `goalSim()`, `runDebts()`, `dbStep()` in `core/engine-life.js` |
 | Work optional | the first month of the plan run in which the emergency fund is full, no debt at 8% or more is left, and the money invested reaches the FI number of that age | `workOptional()` in `core/engine-life.js` |
+| Tax on the way out (way 3 of What it could be; only when it is counted) | each year after work: the federal tax on the traditional money taken out and moved to Roth plus the taxed part of Social Security, with 15% or 20% on the gains over the 0% line, and the state's tax on the first two without Social Security. A single person at 67 with $30,000 traditional, $24,000 of Social Security and $5,000 of gains: $15,550 of the benefit is taxed, $45,550 less $18,150 is $27,400, and 1,240 + 12% x 15,000 = $3,040 | `cbTaxYear()` in `features/couldbe.js`, `core/outtax.js` |
+| The home that is sold one day (way 5 of What it could be; only when it is counted) | worth today, less 6% to sell, less the loan that is left at that age, less tax on a gain over $250,000 ($500,000 joint), less the next home with 3% to buy it. It goes into the taxable account at the end of that year; a rent goes on top of each year after. The number is never under what the years before the sale need. Worth $400,000 with $120,000 owed and a next home of $200,000: 400,000 - 24,000 - 120,000 - 206,000 = $50,000 | `cbHomeOf()` in `features/cbhome.js`, `core/homesale.js` |
 | Era | the last gate passed in order: little e, the match, no heavy debt, big e, the tax step, Quiet Quitting FI, Coast FI, FI | `d.g`, `d.era` |
 
 ## The worked example
@@ -104,6 +106,6 @@ These are known and listed so that nobody reads more into a number than it holds
 - The game counts one person's Social Security from their own take-home; a spouse's own record is not modelled
   (`KNOWN-WEAK.md`, C14).
 - The simulators about loans count in future dollars; the rest of the game in today's dollars (`KNOWN-WEAK.md`, C9).
-- The second engine at seed 7 (`node tools/audit/run.mjs 2000 7`) finds 12 of 10,723 era months of `goalSim` that
-  differ by about 15 months, and one rounding case of `cmYearsAtRate`. Both were there before Nov 29 2026. The short
-  run inside `node --test` passes.
+- The second engine at seed 7 (`node tools/audit/run.mjs 2000 7`, run Dec 27 2026) finds one rounding case of
+  `cmYearsAtRate` (one month of 2,000 cases), which was there before Nov 29 2026. The 12 era months of `goalSim` that
+  differed before are gone. The short run inside `node --test` passes.

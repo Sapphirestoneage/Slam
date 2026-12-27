@@ -37,7 +37,9 @@ export const PLACES = [
     lines: [
       ['path', 'The road', 'The nine steps in order, and the one you are on.'],
       ['progress', 'How far you\u2019ve come', 'What has changed since your first month.'],
+      ['finish', 'Wrap-up', 'Then and now, the money found, and what comes next.'],
       ['onepage', 'One-page plan', 'Everything on one sheet, to print or send.'],
+      ['valuesplan', 'Values plan', 'Your spending by what matters most, most joy, or easiest to cut.'],
       ['tasks', 'Tasks', 'What to do, and by when.'],
       ['ratios', 'My ratios', 'Your numbers next to common rules of thumb.'],
       ['statements', 'Statements', 'Net worth, cash flow, investments and key dates.'],
@@ -76,6 +78,7 @@ export const PLACES = [
     says: '',
     lines: [
       ['profile', 'Profile', 'Every answer you gave, each with Change.'],
+      ['values', 'What matters to you', 'About two minutes of taps: what matters more, and what could give.'],
       ['share', 'Share', 'Who can see your plan, and a page to show someone.'],
       ['skills', 'Learn', 'Small things to do, by topic. Tick them off as you go.'],
       ['quiz', 'Quizzes', 'A few taps each, for fun.'],
@@ -88,3 +91,21 @@ export const PLACES = [
 
 // The place a screen belongs to (its id), or null for a screen outside the five (a question, the front door).
 export const placeOf = route => PLACES.find(x => x.id === route || x.lines.some(([to]) => to === route))?.id ?? null;
+
+// Back goes to the screen this one was opened from. trail: the screens on the way here, each once (arrived is called as
+// each one is drawn). A question opened from a screen hands you back to it; from then on the browser's own last page is
+// that question, so Back names the screen (asked). Today, when there is nowhere to go back to.
+const trail = [];
+export function arrived(route) {
+  const here = trail.at(-1),
+    at = trail.findIndex(x => x.route === route);
+  if (/^(q|see)\//.test(route)) return void (here && (here.asked = true));
+  if (at < 0) trail.push({ route, asked: false });
+  else trail.length = at + 1;
+}
+export function back() {
+  const from = trail.at(-2);
+  if (!trail.at(-1)?.asked && history.length > 1) return history.back();
+  if (from) from.asked = true; // the browser's own last page is now the one just left
+  location.hash = `#/${from?.route ?? 'plan'}`;
+}

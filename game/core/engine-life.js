@@ -3,9 +3,9 @@
    PURPOSE     Version 14, the whole life: Social Security, income that does not need work,
                the FI need, the debts and the debt plan, the plan run month by month (goalSim),
                the dates of the eras, survival, the outlook of the debts, and what a goal needs.
-   OUTPUT      26 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, fiYears, fiNeed,
-               dbRate, dbEst, dbPay, dbLive, dbRows, dbStep, dbPlan, dbMine, runDebts,
-               runDebtWords, hiRate, goalSim, debtDates, eraDates, workOptional, workOptionalIn,
+   OUTPUT      37 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, debtEnds, payEnds, payEndsRun, fiYears, fiNeed, fiNeedRun,
+               dbRate, dbEst, dbPay, dbLive, dbSpread, dbHold, dbKeep, dbWatch, dbDrop, dbGone, dbRows, dbStep, dbPlan, dbMine, runDebts,
+               debtNumberWords, runDebtWords, hiRate, goalSim, debtDates, eraDates, workOptional, workOptionalIn,
                survival, debtOutlook, monthsUntil, goalNeed.
    DEPENDS ON  core/engine.js and the files before it. This file was a part of
                core/engine.js until 2026-12-11: the browser loads it right after, in the old
@@ -52,19 +52,54 @@ function endsOf(c) {
   if (X.home && X.home.pmt > 0 && X.home.yrs > 0) o.push({ k: "Mortgage", amt: X.home.pmt, yrs: X.home.yrs });
   return o;
 }
+/* THE PAYMENT OF A DEBT ENDS TOO (the owner's yes, Dec 27 2026). What a player pays on debts is a part of what they spend
+   (runDebts), so a payment counts toward the retirement number until its debt is gone, the same as a mortgage. Until then
+   it counted for life. When each one ends: every debt at the payment it has today, with no extra, in the plan run's own
+   step (dbStep). yrs Infinity: today's payment does not end it, so it counts for good. A debt that is gone: yrs 0.
+   All payments together are never more than the spending they are a part of. */
+function debtEnds(c) {
+  /* a debt with no payment of its own stays in the list: the payments of the others go to it while it is a costly one */
+  const L = runDebts(c),
+    all = L.reduce((a, x) => a + x.pay, 0);
+  if (!(all > 0)) return [];
+  const room = Math.max(0, (c.spend || 0) - endsOf(c).reduce((a, e) => a + e.amt, 0)),
+    part = Math.min(1, room / all);
+  for (let m = 1; m <= 1200 && L.some(x => x.off === null); m++) {
+    dbStep(L, 0, true);
+    for (const x of L) if (x.off === null && x.left <= 0.005) x.off = m;
+  }
+  return L.map(x => ({
+    k: x.name,
+    amt: x.pay * part,
+    yrs: x.off === null ? Infinity : x.off / 12,
+    debt: true,
+    high: x.high,
+    need: /^car/i.test(x.k || "") /* it sits in Getting around, which is a need; each other debt is in Fun (dbHold) */,
+  })).filter(e => e.amt > 0);
+}
+/* Every payment that ends: the ones of endsOf, and the debts. The plan run keeps endsOf apart: it pays the debts itself. */
+function payEnds(c) {
+  return endsOf(c).concat(debtEnds(c));
+}
+/* The same list for a month of the plan run in which the debts at 8% or more are paid: the run puts the money left there,
+   so they are gone sooner than at today's payments alone. */
+function payEndsRun(c) {
+  return payEnds(c).map(e => (e.high ? Object.assign({}, e, { yrs: 0 }) : e));
+}
 /* THE YEARS OF LIFE AFTER WORK, from `age` on, cut where a payment starts or ends: [{ n0, n1 (years after `age`; n1 is
    Infinity for the last one), spend, pays (what comes in with no work), gap }], a month, in today's dollars. gap is
    spending less what is paid IN THOSE YEARS, never below zero: a dollar is counted one time, however many payments
-   there are. opt: monthly (more spending), passive (more income that comes in with no work). */
+   there are. opt: monthly (more spending), passive (more income that comes in with no work), ends (the payments that end;
+   left out: payEnds), lean (passive takes the fun out of the spending, so a debt payment inside the fun is out already). */
 function fiYears(c, age, opt) {
   /* plain loops: goalSim asks this for every month of the plan, and many screens run goalSim */
   opt = opt || {};
   const p = passives(c),
     y = Math.max(0, age - c.age),
-    ends = endsOf(c),
+    ends = (opt.ends || payEnds(c)).filter(e => !opt.lean || !e.debt || e.need),
     cuts = [0],
     cut = n => {
-      if (n > 0 && !cuts.includes(n)) cuts.push(n);
+      if (n > 0 && n < Infinity && !cuts.includes(n)) cuts.push(n);
     },
     ssAt = 67 - age,
     penAt = p.pen ? p.pen.age - age : 0;
@@ -105,6 +140,10 @@ function fiNeed(c, age, opt) {
   }
   return need;
 }
+/* The number at a month of the plan run, when work is optional then: the debts at 8% or more are paid by that month. */
+function fiNeedRun(c, mo, opt) {
+  return fiNeed(c, c.age + mo / 12, mo > 0 ? Object.assign({}, opt, { ends: payEndsRun(c) }) : opt);
+}
 /* ---------- THE DEBTS: what each one charges, what is paid on it, and when it is gone ----------
    These functions were in features/debts.js until Dec 27 2026. They are here because the plan run below pays the same
    debts, and a page that loads the core alone (session.html, the era pages) has to give the same dates. */
@@ -138,6 +177,87 @@ function dbPay(x) {
 function dbLive(c) {
   return (c.debts || []).map((x, i) => ({ x, i })).filter(o => o.x.amt > 0);
 }
+/* ONE PAYMENT GIVEN FOR ALL DEBTS TOGETHER ("Card and loan payments" in setup, "All your debt payments" in Key numbers).
+   It goes to the debts that have no payment of their own yet. One such debt: the whole amount, as sure as the answer.
+   More than one: shared the way the smallest payments are (dbEst), and each share is SLAM's own guess (x.payfrom "all",
+   paycf 1), so the plan pays the player's total and still asks for each one. car: the answer includes the car loan. */
+function dbSpread(c, total, cf, car) {
+  if (!(total > 0)) return;
+  const L = dbLive(c)
+      .map(o => o.x)
+      .filter(x => car || !/^car/i.test(x.k || "")),
+    own = x => x.pay != null && x.payfrom !== "all",
+    open = L.filter(x => !own(x)),
+    rest = total - L.filter(own).reduce((a, x) => a + +x.pay, 0),
+    all = open.reduce((a, x) => a + dbEst(x), 0);
+  if (!(rest > 0) || !open.length) return;
+  open.forEach(x => {
+    x.pay = Math.round((rest * dbEst(x) * 100) / all) / 100;
+    x.payfrom = "all";
+    x.paycf = open.length === 1 ? cf || 2 : 1;
+  });
+}
+/* THE PAYMENT OF A DEBT THAT IS GONE (Dec 27 2026). What a player pays on debts is a part of what they spend, so the day
+   a debt is paid off its payment is still inside the spending they gave: from then on it is money left. While a debt is
+   open the row keeps x.last: p the payment and cf how sure it is, k the line of spending that holds it ("" is the total),
+   f what that line was, s whether the balance is the player's own.
+   dbKeep(c): writes it down for each open debt. dbHold(c, x): the line that holds the payment, and its amount now.
+   dbWatch(c): on each save of a player's own game. When that line was changed after the debt was gone, the payment can be
+   inside it or not, and the game cannot know: x.last.ask, one question with two taps (features/debts.js).
+   dbDrop(c, i): a debt taken off the list. Its payment stays in c.x.gone with the same question.
+   dbGone(c): [{ x, id, name, p, cf, line, f, ask }] for each debt that is gone, without the ones the player said no to. */
+function dbHold(c, x) {
+  const k = /^car/i.test(x.k || "") ? "Getting around" : "Fun and everything else",
+    r = (c.spends || []).find(z => z.k === k);
+  return r ? { k, f: +r.amt || 0 } : { k: "", f: +c.spend || 0 };
+}
+function dbKeep(c) {
+  if (!c.led) return;
+  (c.debts || []).forEach(x => {
+    if (!(x.amt > 0)) return;
+    const p = dbPay(x),
+      h = dbHold(c, x);
+    x.last = { p: p.v, cf: p.cf, k: h.k, f: h.f, s: !!x.s };
+  });
+}
+function dbWatch(c) {
+  if (!c || !c.led) return;
+  dbKeep(c);
+  dbGone(c).forEach(o => {
+    if (o.x.last && !o.ask && Math.abs(dbHold(c, o.x).f - o.x.last.f) > 0.5) o.x.last.ask = true;
+  });
+}
+function dbDrop(c, i) {
+  const x = c.debts[i];
+  c.debts.splice(i, 1);
+  if (!x || !x.last || x.last.no || !(x.last.p > 0)) return;
+  c.x = c.x || {};
+  if (x.amt > 0) x.last.ask = true;
+  (c.x.gone = c.x.gone || []).push({ k: x.k, nick: x.nick, card: x.card, amt: 0, was: x.was, last: x.last });
+}
+function dbGone(c) {
+  if (!c.led) return [];
+  const one = (x, id) => {
+    /* a debt that was paid off before the game wrote the payment down: only a payment the player gave is asked about */
+    const l = x.last || (x.was > 0 && x.pay > 0 ? { p: +x.pay, cf: x.paycf || 2, ask: true } : null);
+    if (x.amt > 0 || !l || l.no || !(l.p > 0)) return null;
+    const h = dbHold(c, x);
+    return {
+      x,
+      id,
+      name: typeof debtName === "function" ? debtName(x, c) : x.k,
+      p: l.p,
+      cf: l.cf || 0,
+      line: h.k,
+      f: h.f,
+      ask: !!l.ask || (l.s === false && !l.yes),
+    };
+  };
+  return (c.debts || [])
+    .map((x, i) => one(x, "d" + i))
+    .concat(((c.x && c.x.gone) || []).map((x, i) => one(x, "g" + i)))
+    .filter(Boolean);
+}
 /* The debts still owed, each with its rate and its payment, in an order of the debt plan (avalanche: the highest rate
    first; snowball: the smallest first; hassle: the most annoying first). high: it charges 8% or more. */
 function dbRows(c, order) {
@@ -145,6 +265,7 @@ function dbRows(c, order) {
     const x = o.x;
     return {
       i: o.i,
+      k: x.k,
       name: typeof debtName === "function" ? debtName(x, c) : x.k /* mycards.js: each card by its name */,
       end: typeof cardEndOf === "function" ? cardEndOf(x) : 999999 /* mycards.js: when a 0% ends */,
       bal: x.amt,
@@ -229,23 +350,73 @@ function dbMine(c, more) {
    payment (the interest plus 1%, at least $25), never more than the part of spending that can hold it, which is
    "Fun and everything else" in the game's own split of a total. */
 function runDebts(c) {
-  if (c.led) return dbRows(c, (c.x && c.x.dplan && c.x.dplan.order) || "avalanche");
+  if (c.led)
+    return dbRows(c, (c.x && c.x.dplan && c.x.dplan.order) || "avalanche").concat(
+      /* a debt that is gone: its payment is money left from the first month on */
+      dbGone(c)
+        .filter(o => !o.ask)
+        .map(o => ({
+          i: null,
+          name: o.name,
+          end: 999999,
+          bal: 0,
+          apr: 0,
+          pay: o.p,
+          high: false,
+          left: 0,
+          interest: 0,
+          off: 0,
+        }))
+    );
   const x = { k: "Credit card", amt: hiDebt(c), high: true },
     sp = c.home === "With family" ? SPLIT_FAM : SPLIT;
   x.pay = Math.min(dbEst(x), Math.max(0, c.spend || 0) * sp[sp.length - 1]);
   return dbRows({ debts: [x] }, "avalanche");
 }
+/* What the retirement number does with the payments, in words. "" with no payment on a debt. */
+function debtNumberWords(c) {
+  const L = debtEnds(c).filter(e => e.yrs > 0),
+    sum = l => l.reduce((a, e) => a + e.amt, 0),
+    ends = L.filter(e => e.yrs < Infinity),
+    stay = L.filter(e => e.yrs === Infinity);
+  return []
+    .concat(
+      ends.length
+        ? [
+            "Your retirement number counts the " +
+              m$(sum(ends)) +
+              " a month you pay on debts only until each debt is gone.",
+          ]
+        : []
+    )
+    .concat(
+      stay.length
+        ? ["It counts " + m$(sum(stay)) + " a month for good, because today's payment does not end that debt."]
+        : []
+    )
+    .join(" ");
+}
 /* That rule in words, for Show the math of a date that comes from the plan run. "" when nothing is owed. */
 function runDebtWords(c) {
-  const L = runDebts(c);
+  const L = runDebts(c),
+    gone = L.filter(x => x.off === 0).reduce((a, x) => a + x.pay, 0);
   if (!L.length) return "";
+  if (L.every(x => x.off === 0))
+    return (
+      "The " +
+      m$(gone) +
+      " a month you paid on debts that are gone is still inside what you spend, so your plan counts it as money left each month."
+    );
   return (
     "What you pay on debts now is part of what you spend. So each debt gets its payment every month, and when it is gone, its payment is money left." +
+    (gone > 0 ? " That is so now for the " + m$(gone) + " a month of the debts that are gone." : "") +
     (c.led
       ? ""
       : " You gave one total for what you owe, so the game counts the smallest card payment on it, " +
         m$(L[0].pay) +
-        " a month: the interest plus 1%, at least $25, and never more than your fun and everything else. That is SLAM's own guess.")
+        " a month: the interest plus 1%, at least $25, and never more than your fun and everything else. That is SLAM's own guess.") +
+    " " +
+    debtNumberWords(c)
   );
 }
 function hiRate(c) {
@@ -304,7 +475,13 @@ function goalSim(c, opt) {
     target = Math.min(d.target * spend0, lim),
     first = Math.min(1000, lim),
     toRet = d.toRet,
-    needRet = fiNeed(c, Math.max(c.age, c.ret), opt),
+    /* the payments that end, worked out once: many months ask for the need. While a debt at 8% or more is open they end
+       at today's payments; when it is paid, it does not count toward the number any more */
+    asIs = Object.assign({ ends: payEnds(c) }, opt),
+    paid = Object.assign({ ends: payEndsRun(c) }, opt),
+    stopAt = Math.max(c.age, c.ret),
+    needOpen = fiNeed(c, stopAt, asIs),
+    needPaid = fiNeed(c, stopAt, paid),
     retd = c.work === "Retired";
   gs.forEach(g => {
     if (g.need <= 0) goalAt[g.id] = 0;
@@ -318,18 +495,19 @@ function goalSim(c, opt) {
     const left = Math.max(0, toRet - m / 12),
       /* past the age the player picked to stop, the need is the one of the age they are by then: the years since that
          age do not have to be paid for any more */
-      now = left > 0 ? null : fiNeed(c, c.age + m / 12, opt),
-      ret = now == null ? needRet : Math.min(needRet, now);
+      now = left > 0 ? null : fiNeed(c, c.age + m / 12, paid),
+      ret = now == null ? needPaid : Math.min(needPaid, now);
     if (!(grow(inv, Math.round(left), ROTH, r) >= ret)) return 5;
     if (!(inv >= ret / Math.pow(1 + r, left))) return 6;
-    return inv >= (now == null ? fiNeed(c, c.age + m / 12, opt) : now) ? 8 : 7;
+    return inv >= (now == null ? fiNeed(c, c.age + m / 12, paid) : now) ? 8 : 7;
   };
   /* THE ONE COAST DATE: the first month the money invested reaches the Coast number of that month. No gate stands in
      front of it. After the age the player picked to stop there is no Coast date. */
   let coastAt = null;
   const coasts = m => {
     const left = toRet - m / 12;
-    if (coastAt == null && left > 0 && inv > 0 && inv >= needRet / Math.pow(1 + r, left)) coastAt = m;
+    if (coastAt == null && left > 0 && inv > 0 && inv >= (hi > 0.5 ? needOpen : needPaid) / Math.pow(1 + r, left))
+      coastAt = m;
   };
   coasts(0);
   const e0 = chain(0);
@@ -457,7 +635,7 @@ function workOptional(c, opt) {
   const mo = derive(c).era >= 8 ? 0 : goalSim(c, opt).eraAt[8];
   if (mo == null) return { mo: null, yrs: null, age: null, at: null, need: null };
   const age = c.age + mo / 12;
-  return { mo, yrs: mo / 12, age, at: Math.round(age), need: fiNeed(c, age, opt) };
+  return { mo, yrs: mo / 12, age, at: Math.round(age), need: fiNeedRun(c, mo, opt) };
 }
 /* The time until work is optional, in words: "Now", "34.4 years", "7 months", or "Not on the calendar yet". */
 function workOptionalIn(mo) {

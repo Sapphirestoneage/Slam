@@ -9,9 +9,10 @@
                c.spend, c.x.countdown (the answers, with the key "<goal id>:<question>"). The open sheet
                (W.kind): cdn.
    OUTPUT      Functions: cdnCover, cdnMonthsTo, cdnMonthlyNeeded, cdnKind, cdnInputs, cdnTarget, cdnCalc, cdnLine,
-               cdnList, cdnSheet, cdnBook, goalViewCountdown, goalsTabCountdown. Actions (ACT): cdn. Parts of functions in
+               cdnList, cdnQs, cdnSheet, cdnBook, goalViewCountdown, goalsTabCountdown. Actions (ACT): cdn. Parts of functions in
                other files: goalViewCountdown (goalView in ui.js), goalsTabCountdown (goalsTab in ux.js). Menu: "Countdowns".
-   DEPENDS ON  data/health2026.js, core/engine.js, screens/ui.js, features/sim.js (simLoanPayment), features/kit.js.
+   DEPENDS ON  data/health2026.js, core/engine.js, screens/ui.js, features/sim.js (simLoanPayment), features/kit.js,
+               features/oneq.js (the small questions, list "cdn").
    RULES       The math is the one countdown of the older tool (engines/countdown.js): the money grows
                each month at the twelfth root of the yearly rate, then the monthly amount goes in. Cash
                for a goal earns 0% unless the player picks a rate. All amounts are in today's dollars.
@@ -189,6 +190,140 @@ function cdnBook(c) {
   });
   return { title: "Countdowns", rows };
 }
+/* The small questions of one countdown (oneq.js). The kind decides which ones there are. */
+function cdnQs(c) {
+  const g = W && W.kind === "cdn" && (c.goals || []).find(x => x.id === W.id);
+  if (!g) return [];
+  const I = cdnInputs(c, g),
+    HC = cdnCover(),
+    kind = I.kind.v,
+    $ = list => list.map(v => [v, money(v)]),
+    /* key: the answer in c.x.countdown. blank: a number that nobody can guess for the player stays blank. */
+    Q = (k, x, blank) => oqKit(c, "countdown", g.id + ":" + k, blank ? null : I[k].v, x),
+    out = [
+      Q("kind", {
+        n: "The kind of countdown",
+        term: "cdnkind",
+        q: "What kind of countdown is this?",
+        opts: CDN_KINDS.map(x => [x[0], x[1]]),
+        sure: 3,
+        plain: true,
+        show: v => (CDN_KINDS.find(x => x[0] === v) || CDN_KINDS[0])[1],
+        why: "A down payment and a quit fund work out their own target. The others use the price of the goal.",
+        find: "Pick the one closest to what the money is for.",
+      }),
+    ];
+  if (kind === "home")
+    out.push(
+      Q("price", {
+        n: "The price of the home",
+        term: "cdnprice",
+        q: "What does the home cost?",
+        opts: $([200000, 300000, 400000, 500000, 650000, 800000]),
+        typed: "money",
+        show: v => money(v),
+        why: "The down payment, the closing costs and the loan are all shares of this price.",
+        find: "Look up three homes you would buy, on a listing site. Take the one in the middle.",
+      }),
+      Q("down", {
+        n: "How much down",
+        term: "cdndown",
+        q: "How much of the price do you want to pay up front?",
+        what: "Under 20% down, the loan has mortgage insurance each month.",
+        opts: CDN_DOWN.map(x => [x[0], x[1]]),
+        show: v => (CDN_DOWN.find(x => x[0] === v) || ["", kitPct(v)])[1],
+        why: "It is the largest part of the target.",
+        find: "Ask one lender what the least is for you.",
+      }),
+      Q("apr", {
+        n: "The mortgage rate",
+        term: "cdnapr",
+        q: "What rate would the loan have?",
+        opts: [5.5, 6, 6.5, 7, 7.5].map(v => [v, v + "%"]),
+        show: v => v + "%",
+        why: "The rate sets the payment, and the target holds two months of payments in reserve.",
+        find: "A lender's website shows today's rate for a 30-year loan.",
+      })
+    );
+  if (kind === "quit")
+    out.push(
+      Q("off", {
+        n: "The months to cover",
+        term: "cdnoff",
+        q: "How many months do you want covered?",
+        opts: [3, 6, 9, 12, 18, 24].map(v => [v, v + " months"]),
+        show: v => v + " months",
+        why: "The fund pays for this many months of your spending.",
+        find: "How long the trip, the search or the rest would take, and a little more.",
+      }),
+      Q("cover", {
+        n: "Health cover a month",
+        term: "cdncover",
+        q: "What would health cover cost you a month while you are away from work?",
+        what: "National averages for " + HEALTH_2026.year + ". Your price can be far from these.",
+        opts: [
+          [0, "Covered already"],
+          [HC.market, money(HC.market) + " (a marketplace plan)"],
+          [HC.one, money(HC.one) + " (COBRA, one person)"],
+          [HC.family, money(HC.family) + " (COBRA, a family)"],
+        ],
+        typed: "money",
+        show: v => (v ? money(v) + " a month" : "Covered already"),
+        why: "A job often pays most of this. Without one, it is yours to pay.",
+        find: "Your workplace benefits page has the COBRA price. healthcare.gov has the others.",
+      })
+    );
+  out.push(
+    Q("monthly", {
+      n: "What you save for it each month",
+      term: "cdnmonthly",
+      q: "How much can you put toward it each month?",
+      opts: $([50, 100, 250, 500, 750, 1000, 1500, 2000]),
+      typed: "money",
+      show: v => money(v) + " a month",
+      why: "The months to go come from this.",
+      find: "What was left over last month, before you moved any of it.",
+    }),
+    Q(
+      "months",
+      {
+        n: "The date",
+        term: "cdnneed",
+        q: "Do you have a date?",
+        opts: [
+          [0, "No date"],
+          [6, "6 months"],
+          [12, "1 year"],
+          [24, "2 years"],
+          [36, "3 years"],
+          [60, "5 years"],
+        ],
+        sure: 3,
+        plain: true,
+        show: v => (v ? "In " + v + " months" : "No date"),
+        why: "With a date, the game works out the amount a month that makes it.",
+        find: "An invitation, a lease that ends, a school calendar.",
+      },
+      true
+    ),
+    Q("rate", {
+      n: "What the money earns while it waits",
+      term: "cdnrate",
+      q: "What does the money earn while it waits?",
+      what: "After inflation, cash earns about 0%. That is the careful choice.",
+      opts: [
+        [0, "0% (cash)"],
+        [0.02, "2%"],
+        [0.04, "4% (high-yield savings)"],
+      ],
+      show: v => kitPct(v),
+      why: "Interest brings the date a little closer.",
+      find: "The rate on the savings account where the money would wait.",
+    })
+  );
+  return out;
+}
+oqAdd("cdn", cdnQs);
 function cdnSheet() {
   const c = C(),
     g = (c.goals || []).find(x => x.id === (W && W.id));
@@ -203,11 +338,13 @@ function cdnSheet() {
       `<button class="${L.length ? "ghost" : "primary"} wide" data-a="gadd">Add a goal</button>`
     );
   }
-  const HC = cdnCover();
-  const K = cdnCalc(c, g),
+  /* oneq.js: one small question at a time. The result shows first, and a tap opens the questions. */
+  const ask = oqBody("cdn", c);
+  if (ask) return head("My Goals", "Countdown: " + esc(g.n)) + ask;
+  const HC = cdnCover(),
+    K = cdnCalc(c, g),
     I = K.I,
-    A = (k, label, opts, o) => kitAsk(c, "countdown", g.id + ":" + k, label, opts, I[k].v, o),
-    $ = list => list.map(v => [v, money(v)]);
+    Q = oqKnown("cdn", c);
   let h =
     head("My Goals", "Countdown: " + esc(g.n)) +
     kitTile(
@@ -242,79 +379,17 @@ function cdnSheet() {
       .map(l => [esc(l[0]), money(Math.round(l[1]))])
       .concat([["<b>The target</b>", "<b>" + money(K.target) + "</b>"]])
   );
-  h += A("kind", "What kind of countdown is this?", CDN_KINDS, { term: "cdnkind" });
-  if (K.kind === "home") {
-    h += A("price", "The price of the home", $([200000, 300000, 400000, 500000, 650000, 800000]), {
-      term: "cdnprice",
-      typed: true,
-    });
-    h += A("down", "How much down", CDN_DOWN, {
-      term: "cdndown",
-      help: "Under 20% down, the loan has mortgage insurance each month.",
-    });
-    h += A(
-      "apr",
-      "The mortgage rate",
-      [5.5, 6, 6.5, 7, 7.5].map(v => [v, v + "%"]),
-      { term: "cdnapr" }
-    );
+  if (K.kind === "home")
     h += `<div class="small">The payment would be about <b>${money(Math.round(K.T.pay))}</b> a month, with property tax and insurance.</div>`;
-  } else if (K.kind === "quit") {
-    h += A(
-      "off",
-      "Months you want covered",
-      [3, 6, 9, 12, 18, 24].map(v => [v, v + " months"]),
-      { term: "cdnoff" }
-    );
-    h += A(
-      "cover",
-      "Health cover a month while you are away from work",
-      [
-        [0, "Covered already"],
-        [HC.market, money(HC.market) + " (a marketplace plan)"],
-        [HC.one, money(HC.one) + " (COBRA, one person)"],
-        [HC.family, money(HC.family) + " (COBRA, a family)"],
-      ],
-      {
-        term: "cdncover",
-        typed: true,
-        help:
-          "National averages for " +
-          HEALTH_2026.year +
-          ". Your price can be far from these. Your spending comes from your numbers: " +
-          money(c.spend || 0) +
-          " a month.",
-      }
-    );
-  } else
-    h += `<div class="row between small"><span>The price comes from the goal ${kitInfo("cdntarget")}</span><button class="ghost slim" data-a="goal" data-v="${g.id}">Open the goal</button></div>`;
-  h += A("monthly", "What you save for it each month", $([50, 100, 250, 500, 750, 1000, 1500, 2000]), {
-    term: "cdnmonthly",
-    typed: true,
-  });
-  h += A(
-    "months",
-    "Do you have a date?",
-    [
-      [0, "No date"],
-      [6, "6 months"],
-      [12, "1 year"],
-      [24, "2 years"],
-      [36, "3 years"],
-      [60, "5 years"],
-    ],
-    { term: "cdnneed" }
-  );
-  h += A(
-    "rate",
-    "What the money earns while it waits",
-    [
-      [0, "0% (cash)"],
-      [0.02, "2%"],
-      [0.04, "4% (high-yield savings)"],
-    ],
-    { term: "cdnrate", help: "After inflation, cash earns about 0%. That is the careful choice." }
-  );
+  h +=
+    (Q.k < Q.n
+      ? askBtn(
+          "oqopen",
+          Q.k ? "Answer the next small question" : "Make it yours: " + Q.n + " small questions",
+          "primary",
+          "cdn"
+        )
+      : "") + oqAnswers("cdn", c);
   h += mathBox([
     "Target: " +
       money(K.target) +

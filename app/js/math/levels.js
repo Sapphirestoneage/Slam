@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Levels and skills, from the game, on the app's plan. Your level is your place on the path; the skills offered are
 // the ones from the skill tree (game/data/skills.js, the one copy) that fit the step you are on. Pure.
-import { path, currentStep } from './path.js?v=129fdc0f';
-import { usableCash, realDebts, isHeavy, bucket } from './picture.js?v=129fdc0f';
+import { path, currentStep } from './path.js?v=24316785';
+import { learnsToSpend } from './spendlearn.js?v=24316785';
+import { usableCash, realDebts, isHeavy, bucket } from './picture.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Which skill groups fit each step of the path.
@@ -89,6 +90,7 @@ const TOOLS_FOR = {
 export function toolsFor(p, n = 4) {
   const debts = realDebts(p),
     own = [
+      learnsToSpend(p) ? 'deck/spend' : null,
       p.a?.goal_kind === 'home' || (p.goals ?? []).some(g => g.kind === 'home') ? 'sims/rentbuy' : null,
       p.a?.goal_kind === 'car' || (p.goals ?? []).some(g => g.kind === 'car') ? 'sims/car' : null,
       debts.filter(isHeavy).length > 1 ? 'sims/order' : null,

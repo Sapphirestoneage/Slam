@@ -305,7 +305,9 @@ async function cpNote(kind, client, body) {
 async function cpListing() {
   try {
     const r = await CP.sb.from("coaches").select("listed,display").eq("user_id", CP.session.user.id).limit(1);
-    CP.listing = r.error ? { wait: true } : Object.assign({ listed: false, display: "" }, (r.data || [])[0] || {});
+    CP.listing = r.error
+      ? { wait: true, missing: roMissing(r.error) }
+      : Object.assign({ listed: false, display: "" }, (r.data || [])[0] || {});
   } catch (e) {
     report(e, "coachpage.js: cpListing");
     CP.listing = { wait: true };
@@ -541,7 +543,7 @@ async function cpClick(t) {
     }
     const r = await CP.sb.rpc("coach_listing", { show: a === "liston", name: nm || null });
     CP.msg = r.error
-      ? "That did not save. It waits for the database file of 2026-12-13."
+      ? "That did not save. Try again."
       : a === "liston"
         ? "You are on the list as " + nm + "."
         : "You are off the list.";

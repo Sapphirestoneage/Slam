@@ -6,8 +6,23 @@
   15 app rows, the web app rows and the four game sittings of the two lists below. Checked on that exact version: the full
   suite (2,811 pass, 0 fail), the game tests (8,463 checks, 0 failed), nine walks, the policy walk (158 pages, nothing
   refused) and the layout walk (0 findings at 390, 1280 and 1440, light and dark). The release script ran both suites again.
-- **Next:** `everything-1` (the joined `vision-1`), with the fixes of its use test, the values layer, and the branches
-  `app-fix-5`, `web-rows-1` and `game-rows-1`.
+- **Dec 27 2026, 09:01 UTC: beta 5b355942 is live** (main and `release` hold it): tags and ranked lists, the nine chart tools,
+  side income as typed, one debt total split by kind, debt payments inside spending in the game, New York tax by the 2026
+  form. Checked on that version: 0 failures in the walks, the game tests and the full suite (one web test and one game file
+  ran out of time on a loaded machine and passed alone); the layout walk ran on c58ba81d and again on the changed screens.
+- **Database, Dec 27 2026, with Eli's yes:** the two files of the shared plan and the "Pick your coach" file ran on the live
+  database. `ELI-TODO.md` parts 5, 7 and 8.
+- **Dec 27 2026, 09:42 UTC: beta 642578f6 is live, the big launch.** It carries SLAM-VISION-1, the values layer, the client
+  cycle, the last game rows, and tax by kind of income. Checked: the full suite and the game tests (8,798 checks, 0 failed)
+  on that version; the four app walks and the policy walk on e0d6f14f (the same app code); the layout walk (0 findings at
+  390, 1280 and 1440, light and dark) on 4cff3dbc; the independent proof, 626 of 630. The app's limit is 43,200 lines.
+- **Dec 27 2026: a debt payment ends in the game's retirement number (the owner's yes).** It counts until its debt is gone, as
+  a mortgage did already: `debtEnds` and `payEnds` in `game/core/engine-life.js`. A payment that does not end its debt still
+  counts for good. Hand sums: `game/tests/debt-payment-in-spending.js`. What it could be does not count these payments: it
+  counts only what the player taps. The release step of the big launch stopped on a test file whose name ended with
+  `-test.js`; it has a new name (`money-numbers-by-hand.js`).
+- **Next:** nothing is started. What testers left is in `docs/vision-1/JOINED-TRY.md` and questions 830 to 834. SLAM-GAME-ALL-1
+  has these rows left: the community cost-of-living planner, 11 strategies that wait for a source, and savings rate by age.
 
 ## SLAM-APP-ALL-1 checklist (started Dec 27 2026)
 
@@ -32,10 +47,10 @@ Could trim / Could drop, each goal firm or flexible on price and date, the ideal
 
 - [x] An "ideal life right now" step (app): on vision-1 (`valuelist.js` picks, `screens/values.js`); nothing to build
 - [x] How flexible each goal and each enjoyed thing is (app): on vision-1 (Fixed / Could trim / Could drop; firm or flexible)
-- [ ] How fast each goal's cost rises (app): waits for vision-1. Done: a dated, sourced yearly rise for each kind of goal (`GOALS` in `goalplans.js`) in a data file, and the goal's cost at its date shown with it
-- [ ] How fast the cost of each thing the person enjoys rises (app): waits for vision-1. Done: the same for each spending group and joy line, shown beside its flexibility
-- [ ] The values plan after the money plan (app): waits for vision-1. Done: one ranked list of the spending, three orders to tap (most important, most joy, most flexible to cut), from `values.js` weights, `joy.js` and the trim marks
-- [ ] "Does this spending match your values?" on the one-page plan (app): waits for vision-1. Done: a slim block on `onepage.js` from `match(p)`, with Show the math
+- [x] How fast each goal's cost rises (app): built Dec 27 (`math/rises.js`, `test/rises.test.js`). Asked for: a dated, sourced yearly rise for each kind of goal (`GOALS` in `goalplans.js`) in a data file, and the goal's cost at its date shown with it
+- [x] How fast the cost of each thing the person enjoys rises (app): built Dec 27 (`math/rises.js`). Asked for: the same for each spending group and joy line, shown beside its flexibility
+- [x] The values plan after the money plan (app): built Dec 27 (`#/valuesplan`, `math/valuesplan.js`, `test/valuesplan.test.js`). Asked for: one ranked list of the spending, three orders to tap (most important, most joy, most flexible to cut), from `values.js` weights, `joy.js` and the trim marks
+- [x] "Does this spending match your values?" on the one-page plan (app): built Dec 27 (`screens/onepage.js`). Asked for: a slim block on `onepage.js` from `match(p)`, with Show the math
 
 ### Part 2: SPEC-DRIFT.md (web app; each also gets its spec row updated)
 
@@ -101,7 +116,7 @@ Budgeting rows (in this order):
 The rest (phase 4):
 
 - [x] Joy per dollar (app and web app): the app's Joy screen shows each place as hours of work and "joy per $100, per hour of work" (`app/js/math/joy.js`, `app/test/joy.test.js`); the web app has `enJoy` with the wage (`test/joy.enough.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
-- [ ] What Matters (app): waits for vision-1 (it is the values layer)
+- [x] What Matters (app): built Dec 27 ("What matters to you" and the Values plan)
 - [x] YMOYL Step 8 Crossover point (app): deck `ymoyl`, card `cross`, with the person's own FI number and a button to the chart (`app/data/decks.json`; `app/test/depth.test.js` "every deck fills in for a thin plan and a full one"). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] Fulfillment curve and 'enough' / Enough meter (web app and app): Plan, Goals, "Fulfillment curve and the Enough meter" (each category placed Survival / Comforts / Luxuries / Past enough, Show the math; `enCurve`, `test/joy.enough.test.js`); the app's deck card sends to Joy. Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] Car and commute cost check (web app): built Dec 27 (sitting 3). Had `car.html`, `how-much-car.html`. New: `commute.html`, "What does my drive to work cost in a year?": miles and minutes one way and days a week give the hours at the wheel, the miles at the IRS mileage rate (72.5 cents, `mileage.rate` in the reference data, IRS Notice 2026-10), the hours of work that pays for (the real hourly wage on file, or one typed), and what one mile closer is worth. A chart, Show the math, Mr. Money Mustache named. 48 weeks of driving a year is SLAM's own guess (to be checked against the Bureau of Labor Statistics' paid leave figures). `lnCommute` in `js/math/lenses.js`, the page in `js/solo/lenses.js`, on the hub shelf "More ways to look at it". Test: `test/lenses.test.js`. Seen at 390, 1280, 1440
@@ -204,6 +219,10 @@ minors: the cut word in the sheet header at 390, the count of a Menu group, Home
 sign-up screen, the cut invite link in its box, a year column in the FIRE table, "x 29.8 years" in the math line of
 Pays back, the title of the sheet "Working for yourself".
 
+### The seven wrong money numbers of the play test (Dec 27 2026): fixed
+
+- [x] A paid-off debt is money left (with one question when the game cannot know), the payment for all cards and loans is used, a move's result follows each answer at once, the 10% extra tax before 59 and a half is counted and said, each date has the amount it waits for, selling and renting waits for what the home costs, and setup names the home loan and does not add the quick total again. Hand sums: `game/tests/money-numbers-by-hand.js`.
+
 ### 1. Own accounts, then one plan two people edit from their own phones
 
 - [x] Each person signs in to their own account (was n, now b): an invite link that works one time gives a person of the game their own sign-in; a game with no account works as before. `account/duo.js`, `features/twophones.js`, `tests/one-plan-two-phones.js`. Waits for the owner or the lead: the database file `supabase/migrations/20261227100000_together_plans.sql` (ELI-TODO.md, section 5); until then the screen says that it waits.
@@ -217,11 +236,11 @@ Pays back, the title of the sheet "Working for yourself".
 - [x] Platform P&L: fees and payout timing by app (status now: b, Dec 26 2026): the gig screens list each app with its fee, its payout timing and the money on its way, from the web app's math.
 - [x] Start from one worry (was n, now b, Dec 26 2026, sitting 2): Menu, Start from one worry. The 26 worries and their first steps are the web app's own words (`tools/game_worries_build.mjs` copies `js/worries.js` into `game/data/worries.js`); each one leads to the one screen of the game that answers it (`WR_GO` in `features/worry.js`; the test fails when a worry has no screen). `tests/start-from-one-worry.js` (27 checks). Seen at 390 and 1280.
 - [x] Three career paths side by side (status now: b, Dec 26 2026): three paths next to each other on the career engine the game already shares with the web app.
-- [ ] A profit engine for a one-person business: leads, capacity, price (status now: n): leads, capacity and price give the profit, on math that lives in `js/math`.
+- [x] A profit engine for a one-person business: leads, capacity, price (was n, now b, Dec 27 2026): Menu, Working for yourself, Profit (or Profit of your business). Seven small questions, then the month's profit, what holds it back, what 10% more of each lever adds, how many could say no at a higher price, how many it takes to cover the month. Math `js/math/profit.js` (`test/profit.test.js` by hand, M8G, the second engine), copied by `tools/game_profit_build.mjs`; `features/profit.js`, `features/oneq.js`; `tests/profit-engine.js`.
 - [ ] A community cost-of-living planner (status now: n): the planner is in the game on math that lives in `js/math`, with a dated source for each figure.
 - [x] Benefits cliff map (was p, now b, Dec 26 2026, sitting 2): Benefits and health, the tab A raise (Menu: A raise and your benefits). Food help, the EITC, child care help and the children's coverage at your pay, and what a raise keeps after tax and after the benefits you tapped as yours. The math is cut word for word from `js/math/cliff.js` by `tools/game_cliff_build.mjs` into `core/cliffcore.js` (with `--check`); one seam: the tax on a raise is the game's own tax engine, and the Child Tax Credit is not counted (the tab says so). Child care help and the children's coverage are New York's; food help has New York's and New Jersey's lines and the federal ones elsewhere. `features/cliffmap.js`, `game/tests/benefits-cliff-map.js` (24 checks).
 - [x] If the pay stopped: what to use first (was p, now b, Dec 26 2026, sitting 2): Fire drills, If the pay stopped. Under the ladder, a card with unemployment pay and help from family counted (the player's own numbers: the amount differs by state, so the game guesses none), the gap, how long the cash lasts, and the three tripwires with the plan B. The answers and the math are the ones of Break in case of emergency (`trCalc`, `trTrips` in `features/transit.js`), so the two sheets agree. `game/tests/if-the-pay-stopped.js` (17 checks).
-- [ ] Comparing with peers: you and people like you (status now: p): savings rate and income percentiles by age, when a dated table can be opened; otherwise the row says what it waits for.
+- [ ] Comparing with peers: income by age is in (Dec 27 2026: IRS Publication 1304, Table 1.6, tax year 2023; `peIncomeAge` in `js/math/peers.js`). Savings rate by age waits for a dated table that can be opened (bls.gov); the row says so and stays p.
 
 ### 3. Plan rows
 
@@ -234,9 +253,9 @@ Pays back, the title of the sheet "Working for yourself".
 - [x] Tax-path chains: one move that opens the next (was n, now b, Dec 27 2026, sitting 4): Menu, Tax chains (right after Your tax view). Five chains of federal rules for 2027: pre-tax pay first, a low-income year, birthdays that open room, a child on the return, working for yourself. Each link has the rule to know, how to follow it, the paper to keep, what it opens, and the source of each figure with the day it was checked. The player's income from Your tax view sits next to each income line (under, between, over, with the dollars); pay that is not known shows no number. No figure is typed in the game: `tools/game_rules27_build.mjs` copies the rows of `rules2027` and `limits2027` of `data/reference-2026.json` into `game/data/rules2027.js` (with `--check`), each with its document, its address on irs.gov, its section and its day. Notice 2026-66 and Rev. Proc. 2026-35 were opened on www.irs.gov on Dec 27 2026 and the figures of `limits2027` were read off the notice (the tool keeps what was seen and stops when the reference differs). `features/chains.js`, `tests/tax-path-chains.js` (50 checks). Seen at 390, 1280 and 1440.
 - [x] Investments scored 1 to 5 on safety, access and taxes (was n, now b, Dec 27 2026, sitting 4): Menu, Safety, access and taxes. Each place the player's money sits, with its three numbers, the reason for each and what the account suits. The numbers describe the account, not the player; no total. `game/features/placescore.js`, `tests/safety-access-taxes.js`.
 - [x] A second engine checking the math inside the game (was n, now b, Dec 27 2026, sitting 4): Menu, Check the math twice. Up to five big numbers worked out a second way with the player's own numbers, side by side, with what it cannot check named. `game/features/mathcheck.js`, `tests/math-checked-twice.js`.
-- [ ] What it could be, way 3: pay less tax on the way out (status now: p): tax on gains and on Social Security is counted.
-- [ ] What it could be, way 5: money that shows up later (status now: p): the pension starts at the age the player taps (done Dec 27 2026, sitting 4). Left: the home's value can be counted.
-- [ ] What it is / What it could be: your FI number and the layer chart (status now: p): every way of the flow is whole, so the row is built.
+- [x] What it could be, way 3: pay less tax on the way out (was p, now b, Dec 27 2026): the tax of each year after work is on traditional money, on the gains in what is sold (one tap: how much of the taxable account is growth, else SLAM's own guess) and on the taxed part of Social Security; the taxed part uses the fill line too. The rule is the web app's (`outTax`, `roomUnderLine` in `js/math/lifetime.js`), copied by `tools/game_outtax_build.mjs`; the tables stay the game's one tax engine; `tests/tax-on-gains-and-social-security.js` (by hand, and against the retirement engine's own year).
+- [x] What it could be, way 5: money that shows up later (was p, now b, Dec 27 2026): the home's value can be counted. Your home, one day asks one small question at a time (keep it, sell it and rent, move to one that costs less; the age; the numbers), and one line says what it covers and what it does not. The sale is `js/math/homesale.js` (copied by `tools/game_homesale_build.mjs`), the one-time money and the rent are in the year-by-year run of `js/math/paylayers.js`; until the sale the money must last without it. `tests/home-value-later.js`, `test/homesale.test.js` (by hand).
+- [x] What it is / What it could be: your FI number and the layer chart (was p, now b, Dec 27 2026): every way of the flow is whole (way 3 and way 5 of the same day).
 
 ### 4. See and feel rows
 
@@ -252,7 +271,7 @@ Pays back, the title of the sheet "Working for yourself".
 - [x] A coach's session agenda and checklist (was n, now b, Dec 27 2026, sitting 4): Coach view, Open agenda next to each person, or Menu, Session agenda (group Coach). An agenda of five parts in the usual order of a coaching session (check in, look back, make one number real, one focus, one next step), each line read from that person's game (Money weather, the numbers still guesses, the step of the plan and the next-dollar line, the person's own Next Steps). A checklist of six lines to tick, the one agreed step by a tap, the next session in 1, 2 or 4 weeks; Close this session keeps it (12 kept) and starts a clean checklist. How money felt shows only when the player turned on Show diary to coach. It is in the game of the client (`c.x.ag`), so it works for the people in one game and for a client's game a coach opens; the roster page `coach.html` is not changed. `features/agenda.js`, one line in `screens/ui-sheets.js`, `tests/session-agenda.js` (38 checks). Seen at 390, 1280 and 1440.
 - [x] A board of cards with a limit on how many are in play (was n, now b, Dec 27 2026, sitting 4): Menu, The card board, or the row on Next Steps. The steps of Next Steps as cards in columns (In play, To do, Waiting on someone, Done); the player sets how many can be in play (1 to 4, 3 to start); at the limit a card moves in only after one is finished or put back. One list, not a copy. `game/features/wipboard.js`, `tests/card-board.js`.
 - [ ] Done-for-you setup: your coach fills in from a CSV file, and you confirm each line (status now: p): statement files that are not CSV wait for Eli; the row says so.
-- [ ] For a coach: Pays for itself, one number for the first call (status now: p): waits for the one fee that Eli fills; the row says so.
+- [x] For a coach: Pays for itself, one number for the first call (was p, now b, Dec 27 2026): the coach types the fee on the sheet (Your fee, Save, then Change); it stays in that browser, is in no game and is not sent. A blank and $0 are not a fee. `data/offer.js` is gone: no price is in the code. `features/paysitself.js`, `tests/pays-for-itself.js`.
 - [ ] Graduate: a CPA, an estate attorney, a fee-only CFP, and when you need each one (status now: p): waits for the names from Eli; the row says so.
 
 ### 6. Skill trees
@@ -265,10 +284,11 @@ Pays back, the title of the sheet "Working for yourself".
 
 ### 8. Rows of the list that the order does not name (after item 7)
 
-- [ ] Guilds (status now: p): the guild works between accounts on the tables of the guilds migration; the tables are applied (Dec 26); the game does not write to them yet.
+- [x] Guilds (was p, now b, Dec 27 2026): Menu, Your guild. Signed in: make a guild, join with a one-time code, four switches (never a money number), leave, the monthly money date; with no account the guild of one device works as before. `account/guildnet.js`, `features/guildfar.js`; `tests/guilds-between-phones.js` (a stand-in database).
 - [x] 60-second find-your-era demo (was n, now b, Dec 27 2026, sitting 4): the demo was already in `game/era/`; the row has its probe and its status.
-- [ ] One small question at a time, each with why we ask and where to look (status now: p): Goals, the money log and the gig screens ask one question at a time.
-- [ ] A city edition, and a stand-alone lever link with a result to share (status now: n): the lever as a link with a result to share; the city edition waits for the atlas data.
+- [x] One small question at a time, each with why we ask and where to look (was p, now b, Dec 27 2026): Log money, a schedule, Add a goal, a goal's price, date and account, a countdown and each tab of Working for yourself ask one question at a time; a blank says Not known yet. `features/oneq.js`, `features/smallasks.js`, `features/gigasks.js`; `tests/one-question-at-a-time.js`.
+- [x] A stand-alone lever link with a result to share (was n, now b, Dec 27 2026): Menu, Which lever matters most, Share my biggest lever; no name, and no amount unless ticked. `account/leverlink.js`; `tests/lever-link.js`.
+- [ ] A city edition (status now: n): waits for data by city (rent, transport, pay) with a source and a date.
 - [x] Report a bug or idea, from any screen (was p, now b, Dec 27 2026): the table `reports` is live (read Dec 27 2026), so a report sends itself; with no connection it stays on the device until the next visit with one. The words on the sheet, on Me and in the row say that. Founding Testers: the same check (`account_setup.founding_no` is live), its row no longer waits.
 - [ ] Sign in with your fingerprint or face (passkeys) (status now: p): stays off until the owner turns passkeys on; not touched in this batch.
 - [ ] Live Session Mode: a coaching call that fills in your profile while you talk (status now: p): stays as it is; not touched in this batch.

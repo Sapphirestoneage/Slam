@@ -18,7 +18,8 @@ test('a shared core file has no imports, so every part of SLAM can read it as it
 
 test('the app reads the shared rules and keeps no second copy of them', () => {
   const uses = {
-    'tax.js': ['byBrackets', 'childTaxCredit', 'eitcOf'],
+    'tax.js': ['byBrackets'],
+    'taxcredits.js': ['childTaxCredit', 'eitcOf'],
     'social.js': ['fullRetirementMonths', 'piaOf', 'claimFactor', 'spousalExcess', 'spousalFactor', 'aimeFromPay'],
     'joy.js': ['enJoy', 'enCurve', 'enEnough'],
   };

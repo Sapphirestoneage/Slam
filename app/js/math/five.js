@@ -17,24 +17,27 @@ import {
   rateOf,
   promoLeft,
   listed,
-} from './picture.js?v=129fdc0f';
-import { RULES } from './rules.js?v=129fdc0f';
-import { typicalFill } from './rough.js?v=129fdc0f';
-import { retirement } from './retire.js?v=129fdc0f';
-import { debtDates, debtCurve, growth } from './outlook.js?v=129fdc0f';
-import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=129fdc0f';
-import { waiting, notCounted } from './waits.js?v=129fdc0f';
-import { isRetired } from './income.js?v=129fdc0f';
-import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=129fdc0f';
+} from './picture.js?v=24316785';
+import { RULES } from './rules.js?v=24316785';
+import { typicalFill } from './rough.js?v=24316785';
+import { retirement } from './retire.js?v=24316785';
+import { debtDates, debtCurve, growth } from './outlook.js?v=24316785';
+import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=24316785';
+import { waiting, notCounted, gapFirst } from './waits.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=24316785';
+import { timeOff, thisMonth } from './forecast.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const about = v => `About ${money(v)}`;
 const gapSay = v => (v < 0 ? `${money(-v)} short` : money(v));
 const EARNS = ['job', 'gigs', 'self'];
 
-// What is left each month. Before the debts are in it stands without their payments, and says so.
+// What is left each month. Before the debts are in it stands without their payments, and says so. off: a pay that stopped
+// this month (forecast.js timeOff), so the month is read without it.
 /** @param {Plan} p */
-export function gap(p) {
+export function gap(p, off = null) {
+  p = off?.plan ?? p;
   const t = takeHome(p).v,
     s = spending(p).v,
     owes = waiting(p).includes('debt');
@@ -44,7 +47,7 @@ export function gap(p) {
       : {
           v: leftOver(p).v,
           state: 'solid',
-          sub: leftOver(p).v < 0 ? 'More goes out than comes in' : 'After spending and debt minimums',
+          sub: off?.say ?? (leftOver(p).v < 0 ? 'More goes out than comes in' : 'After spending and debt minimums'),
           how: leftOver(p).how,
         };
   // Pay or spending still to come: a typical month for someone earning at this age, in grey. For anyone else (between
@@ -58,11 +61,14 @@ export function gap(p) {
 /** @param {Plan} p */
 export function five(p, now = new Date()) {
   const wait = waiting(p),
-    g = gap(p),
+    off = timeOff(p, now),
+    g = gap(p, off),
     s = spending(p).v,
     retired = isRetired(p),
     owes = wait.includes('debt');
-  const nd = notCounted(p).needs('left'); // a debt with no amount: nothing that reads its payment is shown as rough
+  // A line with no amount: nothing that reads it is shown as rough. How long cash lasts does not read what comes in.
+  const nd = notCounted(p).needs('left'),
+    owing = notCounted(p).needs('cushion');
   const out = [
     g.v == null || nd
       ? { id: 'gap', state: 'wait', value: '', sub: nd ?? 'After pay and spending' }
@@ -73,12 +79,12 @@ export function five(p, now = new Date()) {
     outgo = s == null ? null : s + (owes ? 0 : (minimums(p).v ?? 0)),
     aim = val(p, 'age') == null ? null : val(p, 'age') / RULES.bigEDivisor;
   out.push(
-    cash == null || !outgo || nd
+    cash == null || !outgo || owing
       ? {
           id: 'cushion',
           state: 'wait',
           value: '',
-          sub: notCounted(p).needs('full') ?? (cash == null ? 'After your balances' : 'After your spending'),
+          sub: owing ?? (cash == null ? 'After your balances' : 'After your spending'),
         }
       : {
           id: 'cushion',
@@ -96,9 +102,10 @@ export function five(p, now = new Date()) {
   // High-interest debt: a month of its interest. A 0% promo costs nothing while it runs.
   const heavy = [...realDebts(p), ...mineToPay(p)].filter(isHeavy),
     cost = heavy.reduce((t, d) => t + (promoLeft(d, now) ? 0 : (d.bal * rateOf(d)) / 12), 0),
-    short = g.v != null && g.state !== 'typical' && g.v < 0,
-    // While the month comes up short there is no honest end date: a payoff date assumes every minimum gets paid.
-    gone = heavy.length && !owes && s != null && !short ? debtDates(p, now).heavy : null;
+    paid = notCounted(p).needs('paid'),
+    noEnd = gapFirst(p, now) ? 'until the month balances' : 'at these numbers yet',
+    // While the month comes up short there is no honest end date: a payoff date assumes every minimum gets paid (waits.js).
+    gone = heavy.length && !owes && s != null ? debtDates(p, now).heavy : null;
   out.push(
     owes
       ? {
@@ -115,13 +122,14 @@ export function five(p, now = new Date()) {
             value: `${money(cost)}/mo`,
             sub:
               gone == null
-                ? `In interest. No end date ${short ? 'until the month balances' : 'at these numbers yet'}`
+                ? `In interest. ${paid ? `Its end date ${paid}` : `No end date ${noEnd}`}`
                 : `In interest. Gone around ${monthYear(addMonths(now, gone))}`,
             how: heavy.map(d => `${money(d.bal)} at ${pct(rateOf(d), 1)}`).join(' + '),
           }
   );
 
-  out.push(future(p, now, { wait, g, s, retired }));
+  // The usual month, not a month of time off, says whether the retirement number rests.
+  out.push(future(p, now, { wait, g: off ? gap(p) : g, s, retired }));
 
   const nw = wait.length ? null : netWorth(p);
   out.push(
@@ -137,6 +145,19 @@ export function five(p, now = new Date()) {
     worth: 'Net worth',
   };
   return out.map(x => ({ label: NAMES[x.id], ...x }));
+}
+
+// The five in one line, under a question on a phone: how many are in (shown, and really theirs: a typical number does not
+// count), and how many wait for an amount. A debt with no amount takes back "left each month", so the line says why.
+/** @param {Plan} p */
+export function soFar(p, now = new Date()) {
+  const xs = five(p, now),
+    needs = notCounted(p).needs('nw'),
+    held = needs ? xs.filter(x => x.state === 'wait' && /^needs/i.test(x.sub)).length : 0;
+  return (
+    `Your numbers so far: ${xs.filter(x => ['solid', 'rough'].includes(x.state)).length} of ${xs.length}` +
+    (held ? `. ${held} more ${held === 1 ? needs : needs.replace('needs', 'need')}` : '')
+  );
 }
 
 // The retirement number: what it takes (once age and spending are in), then how far along (once the balances are),
@@ -200,10 +221,11 @@ export function cushionCurve(p) {
 export const PARTS = ['spend', 'have', 'debt', 'future'];
 /** @param {Plan} p */
 export function partGraph(p, part, now = new Date()) {
-  const g = gap(p),
+  const month = thisMonth(p, now),
+    g = gap(part === 'spend' ? month : p),
     known = g.v != null && g.state !== 'typical';
   if (part === 'spend') {
-    const flow = known ? moneyFlow(p) : null;
+    const flow = known ? moneyFlow(month) : null;
     return flow && flow.inflow > 0
       ? {
           part,
@@ -262,9 +284,13 @@ export function partGraph(p, part, now = new Date()) {
         growth: gr,
         rest: known && g.v < 0,
         title: 'Growing over time',
-        line: gr.planAge
-          ? `Following the plan, work is optional around age ${Math.round(gr.planAge)}.`
-          : 'The line stays under the retirement number for now.',
+        line:
+          gr.say ??
+          (gr.planAge
+            ? `Following the plan, work is optional around age ${Math.round(gr.planAge)}.`
+            : gapFirst(p, now)
+              ? `The age work becomes optional shows ${gapFirst(p, now)}.`
+              : 'The line stays under the retirement number for now.'),
       }
     : null;
 }

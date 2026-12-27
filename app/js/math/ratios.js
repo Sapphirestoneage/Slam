@@ -15,15 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=129fdc0f';
-import { untilKnown, retireBlank } from './waits.js?v=129fdc0f';
-import { DEBT_KINDS, wantKeys } from './rules.js?v=129fdc0f';
-import { isRetired } from './income.js?v=129fdc0f';
-import { retiredRows } from './retired.js?v=129fdc0f';
-import { unnamed } from './gaps.js?v=129fdc0f';
-import { retirement } from './retire.js?v=129fdc0f';
-import { taxes } from './tax.js?v=129fdc0f';
-import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=129fdc0f';
+} from './picture.js?v=24316785';
+import { untilKnown, retireBlank } from './waits.js?v=24316785';
+import { DEBT_KINDS, wantKeys, ownNeeds } from './rules.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { retiredRows } from './retired.js?v=24316785';
+import { unnamed } from './gaps.js?v=24316785';
+import { retirement } from './retire.js?v=24316785';
+import { taxes } from './tax.js?v=24316785';
+import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -98,7 +98,7 @@ function allRatios(p, mode) {
     roof = home == null ? null : home + (debtPay ?? 0);
   // Lenders and HUD measure on pay before tax. Once the tax questions are answered these two rows do too.
   const tx = next == null && taxes(p),
-    pay = next ?? (tx ? tx.gross / 12 : t),
+    pay = next ?? (tx ? tx.month : t),
     payName = next != null ? 'the next job\u2019s take-home' : tx ? 'pay before tax' : 'take-home',
     onGross = tx ? '' : ` (on gross pay; this uses ${payName})`,
     // The two for-your-age rows are on a year of pay before tax too (Fidelity; The Millionaire Next Door).
@@ -180,9 +180,9 @@ function allRatios(p, mode) {
         of(ret.invested, ret.coast),
         pct(of(ret.invested, ret.coast)),
         ret.coastDone,
-        ret.coast == null ? 'Not counted yet' : `100% = ${money(ret.coast)} invested`,
-        'SLAM road, step 8',
-        ret.how,
+        ret.coast == null ? 'Not counted yet' : `100% = ${money(ret.coast)} invested today`,
+        'SLAM road, \u201cSaving can stop\u201d',
+        ret.coastHow ?? ret.how,
         1
       ),
       row(
@@ -192,12 +192,12 @@ function allRatios(p, mode) {
         pct(qq),
         ret.quietDone,
         ret.quiet
-          ? `100% = ${money(ret.quiet)} invested`
+          ? `100% = ${money(ret.quiet)} invested today`
           : ret.quiet === 0
             ? 'A full Roth IRA each year already gets you there'
             : 'Not counted yet',
-        'SLAM road, step 7',
-        ret.how,
+        'SLAM road, \u201cAny job will do\u201d',
+        ret.quietHow ?? ret.how,
         1
       ),
       row(
@@ -233,7 +233,7 @@ function allRatios(p, mode) {
   const s = spending(p).v,
     wants = wantKeys(p).map(k => val(p, k)),
     fun = wants.includes(null) ? null : wants.reduce((x, v) => x + v, 0),
-    own = !!p.needs, // some groups were moved by tap (rules.js)
+    own = ownNeeds(p), // some groups were moved by tap (rules.js)
     // Part of a rough total has no name yet: it cannot be called a need or a want.
     needs = s == null || fun == null || unnamed(p) > s * 0.05 ? null : s - fun + (debtPay ?? 0),
     cash = usableCash(p),

@@ -15,6 +15,9 @@ from what the game says on screen and from the sources, not copied from the game
 - what is paid on debts now is a part of the spending: in the plan run each debt gets its payment every month, and the
   payment of a debt that is gone goes to the next one while a debt at 8% or more is open, then it is money left (Dec 27
   2026: until then the run left the payments out and the debt was paid from the money left alone);
+- the payment of a debt counts toward the FI number until that debt is gone, as a mortgage does (Dec 27 2026: until then
+  it counted for life). It is gone when today's payments alone clear it; a payment that never clears it counts for good.
+  When work is optional in the plan run, the debts at 8% or more are paid already, so they are not asked about then;
 - a level payment is the amount whose discounted sum is the balance (a sum, where the game uses the closed form);
 - years to FI are found from the closed formula with logarithms, where the game steps year by year.
 """
@@ -83,22 +86,40 @@ class Player:
             self.ends.append((h['pmt'], h['yrs']))
         self.needs = {}
         self.high_debts = [d for d in x['debts'] if d['high'] and d['amt'] > 0]
+        self.loans = self.loan_ends()
 
-    def fi_need(self, at, monthly=0, passive=0):
+    def loan_ends(self):
+        """[(a month's payment, the years until its debt is gone or None, heavy)]. All payments together fit in what is spent."""
+        owing = Owing(self, self.x)
+        paid = [None] * len(owing.debts)
+        for month in range(1, 1201):
+            owing.month()
+            for i, d in enumerate(owing.debts):
+                if paid[i] is None and d[0] <= 0.005:
+                    paid[i] = month / 12
+        total = sum(d[2] for d in owing.debts)
+        room = max(0, self.spend - sum(a for a, _ in self.ends))
+        fits = min(1, room / total) if total > 0 else 0
+        return [(d[2] * fits, paid[i], d[3]) for i, d in enumerate(owing.debts) if d[2] * fits > 0]
+
+    def fi_need(self, at, monthly=0, passive=0, cleared=False):
         """Invested money that makes work optional at age `at`: every year of life is asked the same question, what does
         it cost less what is paid that year, never below zero. Each year's answer is taken from the money at that year's
-        end and brought back at the 4% draw; once nothing starts or ends any more, the last answer is paid for good."""
-        key = (at, monthly, passive)
+        end and brought back at the 4% draw; once nothing starts or ends any more, the last answer is paid for good.
+        cleared: the debts at 8% or more are paid by then."""
+        key = (at, monthly, passive, cleared)
         if key in self.needs:
             return self.needs[key]
         gone = max(0, at - self.age)
         base = self.spend + monthly + self.move_out
         incomes = ([(67, self.ss)] if self.ss > 0 else []) + ([(self.pen[1], self.pen[0])] if self.pen else [])
-        whens = [a - at for a, _ in incomes] + [yrs - gone for _, yrs in self.ends]
+        # what still has to be paid, and until when: a loan with no end stays in the bills
+        ends = self.ends + [(a, 0 if cleared and heavy else yrs) for a, yrs, heavy in self.loans if yrs is not None or (cleared and heavy)]
+        whens = [a - at for a, _ in incomes] + [yrs - gone for _, yrs in ends]
 
         def short(t):
             """A month's shortfall t years after `at`."""
-            bills = max(0, base - sum(a for a, _ in self.ends)) + sum(a for a, yrs in self.ends if t < yrs - gone)
+            bills = max(0, base - sum(a for a, _ in ends)) + sum(a for a, yrs in ends if t < yrs - gone)
             paid = self.now + passive + sum(amt for start, amt in incomes if at + t >= start)
             return max(0, bills - paid)
 
@@ -283,7 +304,7 @@ def goal_sim(p, x, opt):
     target = min(max(1, p.age / 5) * spend0, lim)
     first = min(1000, lim)
     to_ret = max(0, p.ret_age - p.age)
-    need_ret = p.fi_need(max(p.age, p.ret_age), opt.get('monthly') or 0, opt.get('passive') or 0)
+    need_ret = p.fi_need(max(p.age, p.ret_age), opt.get('monthly') or 0, opt.get('passive') or 0, True)
     for g in gs:
         if g['need'] <= 0:
             goal_at[g['id']] = 0
@@ -291,11 +312,11 @@ def goal_sim(p, x, opt):
     def chain(m):
         left = max(0, to_ret - m / 12)
         # still working past the age picked to stop: the need is the one of the age reached by then
-        stop_need = need_ret if left > 0 else p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0)
+        stop_need = need_ret if left > 0 else p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0, True)
         gates = [cash >= first, True, debts.heavy() <= 0.5, cash >= target - 0.5, True,
                  fv(inv, p.law.ira, jsround(left)) >= stop_need,
                  inv >= stop_need / (1 + GROW) ** left,
-                 inv >= p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0)]
+                 inv >= p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0, True)]
         e = 0
         for k, ok in enumerate(gates, start=1):
             if not ok:

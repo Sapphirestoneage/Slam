@@ -16,6 +16,8 @@
                chk(name, ok, info)     Record one check.
                clean(html)             False if the HTML shows undefined, NaN or null.
                junk(html)              The text near the first such defect.
+               oneSay(list, k, v)      Answer one small question (features/oneq.js) as a player does: open it, then tap
+                                       the option with this value, or type it. No v: "I don't know yet".
                skip(why)               Say that this file cannot run here. The runner shows the reason.
                GAME_DIR                The path of the folder game/.
    PRIVATE     The add-on content is not in this repository. To test it, set the environment
@@ -107,6 +109,25 @@ const chk = (name, cond, info) => {
     console.log('FAIL', name, info === undefined ? '' : info);
     fails++;
   } else oks++;
+};
+
+/* oneSay(list, k, v): answer the small question k of a list, in the open sheet. true when the question was there. */
+const oneSay = (list, k, v) => {
+  X('oqopen', list, k);
+  const Q = oqNow();
+  if (!Q || Q.x.k !== k) return false;
+  const i = v === undefined ? -1 : Q.x.opts.findIndex(o => o[0] === v);
+  if (v === undefined) X('oqidk');
+  else if (i >= 0) X('oqset', String(i));
+  else if (Q.x.typed === 'text') {
+    W.o.oqt = v;
+    X('oqsay');
+  } else {
+    if (!oqTyping(Q.x)) X('oqtype');
+    W.o.oq = v;
+    X('oqput');
+  }
+  return true;
 };
 
 /* skip(why): say that this file cannot run here. The runner shows the reason. */

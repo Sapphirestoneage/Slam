@@ -146,6 +146,7 @@ export const PAY = {
   },
   rmd: {
     startAge: 73,
+    startAge1960: 75,
     uniform: {
       from: 72,
       factors: [

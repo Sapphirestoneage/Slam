@@ -180,3 +180,5 @@ Kept by `tools/backlog.py` when it rebuilds this file. Add each to the spec's Fe
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: A short timed session to do money tasks, on Today's two (`timed` in `app/js/math/daily.js`).
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: A shareable picture of one milestone with no balances (`app/js/screens/milecard.js`).
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Google Sheets buttons in the app, behind the switch that is off (`app/js/screens/gsheet.js`).
+- What Matters (Phase 4, above): built Dec 27 2026 in the SLAM app as "What matters to you" and the Values plan (`#/values`, `#/valuesplan`), with "Does this spending match your values?" on the one-page plan.
+- BL.22, BL.23 and BL.24 New York tax (Beta, above): built Dec 27 2026 for 2026 rules in the web app, the SLAM app and the game: the state's own brackets, the recapture at higher income, and self-employed deductions. The cuts of 2027 and later wait for the state's published tables.

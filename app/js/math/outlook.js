@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
-// money-feeling check-in. Pure: screens only lay these out.
+// Looking ahead: key dates, the curves for the charts, What if, the safety net score and the money-feeling check-in.
 import {
   val,
   bucket,
@@ -16,20 +15,23 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=129fdc0f';
-import { retirement, returnOf, drawOf } from './retire.js?v=129fdc0f';
-import { debtPlan } from './moves.js?v=129fdc0f';
-import { ladder, nameIn, incomeCovers } from './flow.js?v=129fdc0f';
-import { forecast } from './forecast.js?v=129fdc0f';
-import { lifePay } from './gaps.js?v=129fdc0f';
-import { isRetired } from './income.js?v=129fdc0f';
-import { notCounted, gapFirst } from './waits.js?v=129fdc0f';
-import { RULES, DEBT_KINDS } from './rules.js?v=129fdc0f';
-import { money, pct, months as span, localDay } from './fmt.js?v=129fdc0f';
+} from './picture.js?v=24316785';
+import { retirement, returnOf } from './retire.js?v=24316785';
+import { debtPlan } from './moves.js?v=24316785';
+import { ladder, nameIn, incomeCovers } from './flow.js?v=24316785';
+import { forecast, thisMonth, timeOff } from './forecast.js?v=24316785';
+import { afterWork } from './later.js?v=24316785';
+import { goalPlans, afterGoals } from './goalplans.js?v=24316785';
+import { lifePay } from './gaps.js?v=24316785';
+import { isRetired } from './income.js?v=24316785';
+import { notCounted, gapFirst, DATE_READS, ageWaits } from './waits.js?v=24316785';
+import { RULES, DEBT_KINDS } from './rules.js?v=24316785';
+import { money, pct, short, months as span, localDay } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
-// pushes for the first. `two` is true when they are different dates worth showing apart.
+// pushes for the first. `two` is true when they are different dates worth showing apart. None is a date while a month is
+// short (waits.js gapFirst): a payoff date counts on every payment being made.
 /** @param {Plan} p */
 export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
   const ids = new Set(
@@ -43,7 +45,8 @@ export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
     // Everything but a mortgage, which has its own long date.
     rm = plan.debts.filter(d => !DEBT_KINDS[toPay(p).find(x => x.id === d.id)?.kind]?.inSpending).map(d => d.doneAt),
     rest = !rm.length ? null : rm.every(m => m != null) ? Math.max(...rm) : null;
-  return { heavy, all, rest, two: heavy != null && (rest == null || heavy < rest) };
+  const two = heavy != null && (rest == null || heavy < rest);
+  return gapFirst(p, now) ? { heavy: null, all: null, rest: null, two } : { heavy, all, rest, two };
 }
 export const HEAVY_GONE = `High-interest debt (${pct(RULES.heavyApr)} and up) gone`;
 
@@ -54,11 +57,12 @@ export function keyDates(p, now = new Date()) {
   const plan = debtPlan(p, now),
     debts = toPay(p).filter(d => !d.pif),
     ret = retirement(p, now),
+    ld = ladder(p),
+    gap = gapFirst(p, now),
     nc = notCounted(p);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
   const dd = debtDates(p, now, plan),
     allAt = (q, n) => debtPlan(q, n).months;
-  const fiAt = (q, n) => forecast(q, n)?.fiAt ?? null;
   return [
     ...debts.map(d => ({
       id: d.id,
@@ -78,57 +82,101 @@ export function keyDates(p, now = new Date()) {
     ...[
       ['littlee', 'Starter emergency fund saved', 'littleAt'],
       ['bige', 'Full emergency fund saved', 'bigAt'],
+      ['fi', 'Work optional (FI)', 'fiAt'],
     ]
       .map(([id, label, key]) => {
         const metric = (q, n) => forecast(q, n)?.[key] ?? null;
         return { id, label, m: metric(p, now), metric };
       })
-      .filter(d => d.m || nc.n),
-    (ret.fi != null || nc.n) && !isRetired(p)
-      ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt }
-      : null,
+      .filter(d =>
+        d.id === 'fi' ? (ret.fi != null || nc.n) && !isRetired(p) : d.m || ((nc.n || gap) && !ld[d.id].done)
+      ),
   ]
     .filter(Boolean)
     .map(d => {
       // A date that reads a line with no amount yet is not a date: it says what it needs (math/waits.js).
-      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'paid') ?? gapFirst(p);
+      const waits = nc.needs(DATE_READS[d.id] ?? 'paid') ?? gap;
       return waits ? { ...d, m: null, waits } : { ...d, waits: null };
     });
 }
 
-// Invested money by year, two ways: at today's pace (vals) and following the whole plan (plan). To a little past
-// FI (or the age you want work optional), at most age 90.
+// Invested money by year for the whole life, two ways: at today's pace (vals, until work stops) and following the
+// whole plan (plan). Until work stops the plan line is the forecast. From then to the plan's last age it is the same
+// year-by-year count as the test against history (math/later.js), on one even return: the money pays for spending,
+// health and the goals after work stops, less what comes in. marks: each goal at its age, in order.
 /** @param {Plan} p */
-export function growth(p, now = new Date()) {
+export function growth(p, now = new Date(), stopAt = null) {
   const ret = retirement(p, now),
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
-  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop), Math.ceil(ret.planAge ?? 0)) + 5),
-    G = (1 + returnOf(p)) ** (1 / 12);
+  const fc = forecast(p, now),
+    waits = ageWaits(p), // a line with no amount: no age is read off the plan
+    R = returnOf(p),
+    G = (1 + R) ** (1 / 12),
+    first = Math.floor(age),
+    // stopAt: the age work stops, held from another version of the plan so two are compared like with like.
+    stop =
+      stopAt ?? Math.min(90, Math.round(Math.max(age, isRetired(p) ? age : ((waits ? null : fc.fiAge) ?? ret.stop)))),
+    n = RULES.planToAge - stop,
+    flat = { first: now.getFullYear(), stocks: Array(n).fill(R), bonds: Array(n).fill(R) },
+    start = fc.vals[stop - first],
+    down = start > 0 ? afterWork(p, flat, { stop, start }, now) : null,
+    end = down ? RULES.planToAge : Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop), stop) + 5);
+  // Today's pace is drawn until it crosses the FI line (or, when it does not, until work stops on the plan).
   const ages = [],
-    vals = [];
+    vals = [],
+    paceEnd = Math.max(stop, Math.ceil(ret.fiAge ?? stop) + 1);
   let b = ret.invested;
-  for (let a = Math.floor(age); a <= end; a += 1) {
+  for (let a = first; a <= end; a += 1) {
     ages.push(a);
-    vals.push(Math.round(b));
+    vals.push(down && a > paceEnd ? null : Math.round(b));
     for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly;
   }
-  const fc = forecast(p, now),
-    cover = incomeCovers(p); // nothing to reach: no line to cross, and no age
+  const cover = incomeCovers(p), // retired, and nothing to reach: no line to cross, and no age
+    plan = ages.map((a, i) => (down && a > stop ? Math.round(down.median[a - stop]) : (fc.vals[i] ?? null))),
+    marks = [
+      ...goalPlans(p, now).map(g => ({ age: Math.round(age + (g.at ?? Infinity) / 12), name: g.name, cost: g.price })),
+      ...afterGoals(p).map(g => ({ age: Math.max(g.age, stop), name: g.name, cost: g.net })),
+    ]
+      .filter(m => m.age <= end)
+      .sort((x, y) => x.age - y.age)
+      .map((m, i) => ({ ...m, n: i + 1, v: plan[m.age - first] ?? 0 }));
   const how =
-    `Starts with ${money(ret.invested)} invested. Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds ` +
-    `what is left over once each step before investing is done. Both grow ${pct(returnOf(p))} a year after inflation. ` +
-    (cover?.say ??
-      `The FI line is ${money(fc.fi)}: a year of everyday spending after work stops divided by ${pct(drawOf(p))}, plus ` +
-        `${money(ret.fiHealth)} for health and insurance.`);
+    `Starts with ${money(ret.invested)} invested. ` +
+    (isRetired(p)
+      ? (cover?.say ?? '')
+      : `Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds what is left over once each step ` +
+        `before investing is done. Both grow ${pct(R)} a year after inflation. ` +
+        `The dashed line is your retirement number, ${money(fc.fi)}: ${ret.fiSay}.`) +
+    (down
+      ? ` From ${stop}${isRetired(p) ? '' : ', when work stops on this plan,'} the money pays each year for ` +
+        `everyday spending, health and any goal in that year, less what comes in, and what is left ` +
+        `keeps growing ${pct(R)}, to age ${end}. ` +
+        'Real markets move up and down: After work stops tests that.'
+      : '');
+  // cap: the top of the chart. On one even return the money left late in life can dwarf the FI line, so the line
+  // runs along the top past twice the larger of the FI number and the money when work stops.
+  const cap = Math.max(fc.fi, start ?? 0) * 2;
+  // retired: work has stopped, so there is one line (the savings paying for life) and no FI line to cross.
   return {
     ages,
     vals,
-    plan: ages.map((_, i) => fc.vals[i] ?? null),
+    plan,
+    marks,
+    stop,
+    end,
+    cap,
+    // The chart never cuts a line without saying so: the words go on the chart and under it.
+    capSay:
+      Math.max(...plan) > cap
+        ? `The chart is cut at ${short(cap)} so the years before work stops can be read. Past that the line runs ` +
+          `along the top: it goes on up to ${money(Math.max(...plan))}.`
+        : '',
+    retired: isRetired(p),
     fi: cover ? null : fc.fi,
-    fiAge: cover ? null : ret.fiAge,
-    planAge: cover ? null : fc.fiAge,
-    say: cover?.say ?? null,
+    fiAge: cover || waits ? null : ret.fiAge,
+    planAge: cover || waits ? null : fc.fiAge,
+    say: cover?.say ?? waits,
     how,
   };
 }
@@ -178,24 +226,21 @@ export function whatIf(p, { spend = 0, earn = 0, stop = null, realReturn = null,
 /** @param {Plan} p */
 export function outlook(p, now = new Date()) {
   const ret = retirement(p, now),
-    plan = debtPlan(p, now);
-  const dd = debtDates(p, now, plan),
+    dd = debtDates(p, now),
     fc = forecast(p, now);
   return {
     // In a What if, money that earning more or spending less frees up is left over first; the plan then sends it to
     // investing (adj_invest), so it shows here and is counted once.
     left: leftOver(p).v == null ? null : leftOver(p).v + (p.a?.adj_invest ?? 0),
+    back: timeOff(p, now)?.back ?? null, // time off this month: left is a usual month, once pay is back
     fiAge: ret.fiAge,
     planAge: fc?.fiAge ?? null,
     // The age you could stop if your partner works on (forecast.js), when that is sooner than stopping together.
     solo: fc?.solo?.age != null && (fc.fiAge == null || fc.solo.age < Math.floor(fc.fiAge)) ? fc.solo : null,
     fi: fc?.fi ?? ret.fi,
     fiEveryday: ret.fiEveryday ?? null,
-    stop: ret.stop ?? null,
-    need: ret.need ?? null,
-    debtFree: dd.all,
-    onTrack: ret.onTrack,
-    heavyFree: dd.heavy,
+    ...{ stop: ret.stop ?? null, need: ret.need ?? null, onTrack: ret.onTrack },
+    ...{ debtFree: dd.all, heavyFree: dd.heavy },
     retired: isRetired(p), // work has stopped: no age to compare
   };
 }
@@ -226,7 +271,7 @@ export const fiMoved = (base, after) =>
   after.fi != null &&
   Math.round(base.fi) !== Math.round(after.fi) &&
   Math.round(base.fiEveryday ?? 0) === Math.round(after.fiEveryday ?? 0)
-    ? 'The FI number moves with the age work stops: health and insurance are counted from that age.'
+    ? 'The retirement number moves with the age work stops: health and insurance are counted from that age.'
     : null;
 
 // Assumption presets Eli uses to show how much they matter (Nov 2026).
@@ -317,7 +362,7 @@ export function snapshot(p, now = new Date()) {
     inv: invested(p),
     owe: owed(p),
     // What came in and went out a month, as the plan had it then: the month-by-month page shows how they moved.
-    in: takeHome(p).v ?? null,
+    in: takeHome(thisMonth(p, now)).v ?? null,
     out: spending(p).v ?? null,
   };
 }
@@ -339,16 +384,9 @@ export function checkin(p, now = new Date()) {
     last = h[h.length - 1],
     prev = h[h.length - 2],
     days = last ? Math.floor((now.getTime() - new Date(last.at).getTime()) / 864e5) : null;
-  const moved =
-    last && prev
-      ? {
-          since: prev.at,
-          nw: last.nw - prev.nw,
-          owe: last.owe - prev.owe,
-          cash: last.cash - prev.cash,
-          inv: last.inv - prev.inv,
-        }
-      : null;
+  // An amount missing at either check-in has no change (null): a blank is never a zero to count from.
+  const by = k => (last[k] == null || prev[k] == null ? null : last[k] - prev[k]),
+    moved = last && prev ? { since: prev.at, nw: by('nw'), owe: by('owe'), cash: by('cash'), inv: by('inv') } : null;
   return { count: h.length, days, due: days == null || days >= 30, moved, history: h };
 }
 // The snapshots after a check-in. The first one also keeps the numbers as they stood before it (was), so "what

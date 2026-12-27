@@ -103,33 +103,9 @@ OPT_DESC["No, leave it out"] = "Your dates will look later. Many early-retiremen
       drawSheet();
     },
     safelog: () => {
-      const a = W.o.amt;
-      openFlow("out");
-      W.o.amt = a;
-      W.t = { amt: true };
-      drawSheet();
+      openFlow("out", W.o.amt);
     },
     gadd: () => openGoalAdd(),
-    gkind: t => {
-      const o = W.o;
-      o.k = t.dataset.v;
-      o.cost = goalTypical(C(), o.k);
-      o.s = false;
-      W.t = {};
-      W.step = 1;
-      drawSheet();
-    },
-    gamt: t => {
-      W.o.cost = +t.dataset.v;
-      W.o.s = true;
-      W.pad = null;
-      drawSheet();
-    },
-    gstep: t => {
-      W.step = Math.max(0, W.step + +t.dataset.v);
-      W.pad = null;
-      drawSheet();
-    },
     gplace: t => {
       const o = W.o,
         c = C(),
@@ -153,18 +129,6 @@ OPT_DESC["No, leave it out"] = "Your dates will look later. Many early-retiremen
     goal: t => goalSheet(t.dataset.v),
     ged: t => {
       W.ed = W.ed === t.dataset.v ? null : t.dataset.v;
-      W.pad = null;
-      if (W.ed === "cost") W.o.cost = curGoal().cost;
-      drawSheet();
-    },
-    gcost: t => {
-      const g = curGoal();
-      g.cost = Math.max(1, t.dataset.v ? +t.dataset.v : W.o.cost);
-      g.s = true;
-      W.ed = null;
-      W.pad = null;
-      save();
-      render();
       drawSheet();
     },
     gblk: t => {

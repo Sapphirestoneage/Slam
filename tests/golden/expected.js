@@ -249,12 +249,22 @@ export function order(h, now, way) {
 }
 
 // Return on Hassle: what each chore saves a year, for each hour it takes. The best hour wins.
+// The rule for resting cash changed on Dec 27 2026: a month of what goes out stays in checking, and only the rest (in
+// whole hundreds) moves, at the rate of their own high-yield account when they typed one. In a short month what is missing
+// comes out of it, so each month only what is still there earns. Card debt that charges now takes the cash first.
 export function hassle(h) {
   const lowCash = sum(h.accounts, x => CASH.includes(x.kind) && (x.apy ?? (x.kind === 'hysa' ? 1 : 0)) < 0.01);
   const charging = live(h).filter(d => d.kind === 'card' && !(d.promo && d.rate === 0) && d.rate >= RULE.heavyApr);
+  const left = leftOver(h);
+  const goesOut = takeHome(h) - left;
+  const own = h.accounts.find(x => x.kind === 'hysa' && x.apy != null);
+  const moves = charging.length ? 0 : Math.max(0, Math.floor((lowCash - goesOut) / 100) * 100);
+  let resting = 0;
+  for (let m = 0; m < 12; m += 1)
+    resting += (Math.max(0, moves + Math.min(0, left) * m) * (own ? own.apy : RULE.hassleYield)) / 12;
   const owed = charging.reduce((s, d) => s + d.bal, 0); // card balances charging 8% or more today
   const jobs = [
-    [lowCash * RULE.hassleYield, 1], // move resting cash to high-yield savings: 1 hour
+    [resting, 1], // move resting cash to high-yield savings: 1 hour
     [owed * RULE.hassleCut, 0.5], // call for a lower card rate: half an hour
     [charging.reduce((s, d) => s + d.bal * (d.rate - RULE.hassleFee), 0), 2], // move balances to 0%: 2 hours
   ].filter(([v]) => v > 0);

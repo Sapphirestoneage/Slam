@@ -2,35 +2,17 @@
 // The list of what comes in besides the main paycheck (math/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { h, btn, chip } from '../ui.js?v=129fdc0f';
-import * as store from '../store.js?v=129fdc0f';
-import { money } from '../math/fmt.js?v=129fdc0f';
-import {
-  SOURCE_KINDS,
-  SCHOOL,
-  SCHOOL_PER,
-  schoolPer,
-  PER,
-  MONTHS_FOR,
-  monthly,
-  sourceName,
-  whoseTaps,
-} from '../math/income.js?v=129fdc0f';
-import { takeHome } from '../math/picture.js?v=129fdc0f';
-import { amount } from './amount.js?v=129fdc0f';
+import { h, btn, chip } from '../ui.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { money } from '../math/fmt.js?v=24316785';
+import { SOURCE_KINDS, SCHOOL, SCHOOL_PER, schoolPer, PER, monthly, sourceName } from '../math/income.js?v=24316785';
+import { whoseTaps, GOES, MONTHS_FOR, tempLeft } from '../math/income.js?v=24316785';
+import { monthYear, addMonths } from '../math/fmt.js?v=24316785';
+import { takeHome } from '../math/picture.js?v=24316785';
+import { amount } from './amount.js?v=24316785';
 
-const CHIPS = [
-  [500, ''],
-  [1000, ''],
-  [2000, ''],
-  [3000, ''],
-  [4500, ''],
-];
-const WEEK = [
-  [300, ''],
-  [500, ''],
-  [700, ''],
-];
+const CHIPS = [500, 1000, 2000, 3000, 4500].map(v => [v, '']),
+  WEEK = [300, 500, 700].map(v => [v, '']);
 const LASTS = [
   ['m1', 'About 1 month'],
   ['m3', 'About 3 months'],
@@ -74,6 +56,21 @@ export function sourceList(step, p, next, at = null) {
       edit(s.id, x => (x[f] = v), sourceName(s));
       draw();
     });
+    // "How long": an end also keeps its date, so the months left count down.
+    const ends = kept(v => {
+      const to = MONTHS_FOR[v] ? addMonths(new Date(), MONTHS_FOR[v]) : null;
+      edit(
+        s.id,
+        x =>
+          Object.assign(x, {
+            ends: v,
+            until: to ? `${to.getFullYear()}-${String(to.getMonth() + 1).padStart(2, '0')}` : undefined,
+          }),
+        sourceName(s)
+      );
+      draw();
+    });
+    const until = MONTHS_FOR[s.ends] ? monthYear(addMonths(new Date(), tempLeft(s))) : null;
     const head = h(
       'button',
       {
@@ -172,8 +169,12 @@ export function sourceList(step, p, next, at = null) {
               'How long will that keep coming in?',
               LASTS.filter(([k]) => k !== 'on'),
               s.ends,
-              v => set('ends', v)
+              ends
             )
+          : null,
+        until ? pick(`It ends around ${until}. Where does this money go?`, GOES, s.goes, v => set('goes', v)) : null,
+        until
+          ? h('p', { class: 'muted small' }, 'Money that ends never raises the spending your plan is built on.')
           : null,
         h(
           'details',
@@ -182,7 +183,7 @@ export function sourceList(step, p, next, at = null) {
           h(
             'div',
             { class: 'fields' },
-            kind.ends ? null : pick('How long will it keep coming in?', LASTS, s.ends ?? 'on', v => set('ends', v)),
+            kind.ends ? null : pick('How long will it keep coming in?', LASTS, s.ends ?? 'on', ends),
             pick(
               'Steady, or does it change?',
               [

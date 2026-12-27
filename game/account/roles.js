@@ -115,7 +115,13 @@ function menuSheetHats(h) {
    coach gave, and ties themselves to one of them, or leaves one. The database functions are coach_directory,
    pick_coach and leave_coach (supabase/migrations/20261213160000_pick_your_coach.sql). An invite link from a coach
    still works as before. */
-const CPK = { list: null, wait: false, msg: "" };
+const CPK = { list: null, wait: false, missing: false, msg: "" };
+/* True only when the answer says that the function or the column is not there. A lost connection is not that. */
+function roMissing(e) {
+  return /PGRST20[245]|42883|42703|42P01|does not exist|could not find/i.test(
+    ((e && e.code) || "") + " " + ((e && e.message) || "")
+  );
+}
 /* The list in two parts: the coaches of this player, then the other coaches of the list. */
 function cpkParts(list) {
   const L = (list || []).map(x => ({ coach: x.coach, name: x.name || "Your coach", mine: !!x.mine }));
@@ -133,7 +139,8 @@ function cpkSheet() {
     head("Your account", "Pick your coach") +
     `<div class="small muted">A coach you pick sees your game only while "Share with my coach" is on. You can leave a coach at any time.</div>` +
     (CPK.wait
-      ? `<div class="tile small">This step waits for one change to the database. An invite link from your coach works now.</div>`
+      ? `<div class="tile small">${CPK.missing ? "Picking a coach from a list isn't on yet. An invite link from your coach works now." : "The list of coaches did not load."}</div>` +
+        (CPK.missing ? "" : `<button class="ghost" data-a="coachpick">Try again</button>`)
       : CPK.list === null
         ? `<div class="small muted">Looking for coaches…</div>`
         : (P.mine.length ? P.mine.map(x => row(x, true)).join("") : "") +
@@ -147,10 +154,12 @@ async function cpkLoad() {
   try {
     const r = await SUPA.sb.rpc("coach_directory");
     CPK.wait = !!r.error;
+    CPK.missing = roMissing(r.error);
     CPK.list = r.error ? [] : r.data || [];
   } catch (e) {
     report(e, "roles.js: cpkLoad");
     CPK.wait = true;
+    CPK.missing = roMissing(e);
     CPK.list = [];
   }
   if (typeof W !== "undefined" && W && W.kind === "coachpick") drawSheet();
@@ -165,11 +174,14 @@ async function cpkDo(fn, id, msg) {
   }
   await cpkLoad();
 }
-/* On the coach page: the switch "Let players pick you", with the name that players see. */
+/* On the coach page: the switch "Let players pick you", with the name that players see. RO_LIST_OFF: what the coach
+   reads only when the answer says that the list is not there; RO_LIST_LOST: when it did not answer. */
+const RO_LIST_OFF = "Picking a coach from a list isn't on yet. Your invite link works now.";
+const RO_LIST_LOST = "Your place on the list did not load. Open this page again to try once more.";
 /* NO CALLER IN THIS REPOSITORY. Keep this function: account/coachpage.js calls it on coach.html, which the map does not read. */
 function roListingHTML(L) {
   if (!L || L.wait)
-    return `<details class="card"><summary>Let players pick you</summary><div class="inner"><p class="muted">This part waits for the database file of 2026-12-13 (supabase/migrations).</p></div></details>`;
+    return `<details class="card"><summary>Let players pick you</summary><div class="inner"><p class="muted">${L && L.missing ? RO_LIST_OFF : RO_LIST_LOST}</p></div></details>`;
   return `<details class="card"${L.open ? " open" : ""}><summary>Let players pick you${L.listed ? ` <span class="pill">On</span>` : ""}</summary><div class="inner"><p class="muted">Off by default. When it is on, a player sees this name in the game under My account, then Pick your coach. Players never see your email.</p><label for="lname">The name players see</label><input id="lname" type="text" maxlength="60" value="${String(L.display || "").replace(/[&<>"]/g, "")}"><div class="row"><button class="${L.listed ? "" : "primary"}" data-a="liston">${L.listed ? "Save the name" : "Show me on the list"}</button>${L.listed ? `<button data-a="listoff">Take me off the list</button>` : ""}</div></div></details>`;
 }
 if (typeof kitScreen === "function")
@@ -197,6 +209,7 @@ if (typeof ACT !== "undefined")
       else {
         CPK.list = [];
         CPK.wait = true;
+        CPK.missing = false;
         drawSheet();
       }
     },

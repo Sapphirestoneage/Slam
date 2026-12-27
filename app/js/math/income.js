@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=129fdc0f';
-import { PAYS_A_MONTH } from './rules.js?v=129fdc0f';
+import { money } from './fmt.js?v=24316785';
+import { PAYS_A_MONTH } from './rules.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
@@ -62,6 +62,26 @@ export const isRetired = p =>
 /** @param {Plan} p */
 export const soloWork = p => ['gigs', 'self'].includes(p.a?.work) && !p.a?.match;
 
+// Temporary money (part 5): a source with an end (how long, or an end date). Income that ends is never part of the
+// baseline, the planner's usual rule: it never raises typical or planned spending (math/rough.js) and the plan stops
+// counting it the month it ends (forecast.js). Where it goes is only asked: with no answer it covers the month
+// while it lasts. A plan saved before the question existed reads the same way.
+export const GOES = [
+  ['debt', 'To debt'],
+  ['efund', 'To my emergency fund'],
+  ['goal', 'To a goal'],
+  ['invest', 'To investing'],
+  ['spend', 'I spend it while it lasts'],
+];
+export const isExtra = s => !!MONTHS_FOR[s.ends] || !!s.until;
+/** @param {Plan} p */
+export const withoutExtra = p => ({ ...p, sources: (p.sources ?? []).filter(s => !isExtra(s)) });
+// The months a source that ends still comes: from its end date (until, '2027-06') when it has one.
+export function tempLeft(s, now = new Date()) {
+  const [y, m] = (s.until ?? '').split('-').map(Number);
+  return m ? Math.max(0, (y - now.getFullYear()) * 12 + m - 1 - now.getMonth()) : (MONTHS_FOR[s.ends] ?? null);
+}
+
 /** One source's amount a month, or null when it has no amount yet. Money that pays tuition directly is not cash. */
 export const monthly = s =>
   typeof s.amt !== 'number' ? null : s.direct ? 0 : s.amt * (PER_MONTH[s.per ?? 'month'] ?? 1);
@@ -101,13 +121,13 @@ export function sourceIncome(p, who = 'me') {
 export function stops(p) {
   const live = sources(p).filter(s => (monthly(s) ?? 0) > 0);
   return {
-    ends: live.filter(s => MONTHS_FOR[s.ends]).map(s => [monthly(s), MONTHS_FOR[s.ends]]),
+    ends: live.filter(isExtra).map(s => [monthly(s), tempLeft(s)]),
     open: live.filter(s => s.kind === 'unemp' && !MONTHS_FOR[s.ends]),
   };
 }
 
-// Keeps the plan in step after each change (the store runs this): the main work state from the picks, and a plan
-// saved with between_in moved to a real source.
+// Keeps the plan in step after each change (the store runs this): the main work state from the picks, a plan saved
+// with between_in moved to a real source, and a date picked for work optional moved to its one home.
 /** @param {Plan} p */
 export function settleIncome(p) {
   if (!p.a) return p;
@@ -126,6 +146,18 @@ export function settleIncome(p) {
     }
     p.a.sources_done = true;
   }
+  // When work is optional is the answer retire_age. Goals and life kept a date of its own for it before Dec 27 2026: an
+  // age already said stands, and with none said that date becomes the age.
+  const want = p.life?.wants?.fi;
+  if (want == null) return p;
+  const [, kind, n] = /^(age:|y|)(\d+)/.exec(want) ?? [],
+    years = kind === 'y' ? Number(n) : Number(n) - new Date().getFullYear(), // 'y5', or a month like '2031-12'
+    age = kind === 'age:' ? Number(n) : n && p.a.age != null ? p.a.age + years : null;
+  if (p.a.retire_age == null && age != null) {
+    p.a.retire_age = age;
+    (p.st ??= {}).retire_age = 'guess';
+  }
+  delete p.life.wants.fi;
   return p;
 }
 

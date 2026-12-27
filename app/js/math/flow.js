@@ -2,7 +2,7 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=129fdc0f';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=24316785';
 import {
   spending,
   SPEND_KEYS,
@@ -16,9 +16,9 @@ import {
   bucket,
   blankAccounts,
   MONTHS_TO_JOB,
-} from './picture.js?v=129fdc0f';
-import { MONTHS_FOR, stops as sourceStops, isRetired, blankSources } from './income.js?v=129fdc0f';
-import { money, addDays } from './fmt.js?v=129fdc0f';
+} from './picture.js?v=24316785';
+import { MONTHS_FOR, stops as sourceStops, isRetired, blankSources } from './income.js?v=24316785';
+import { money, addDays } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -87,7 +87,7 @@ export function moneyFlow(p) {
       via: hubName,
     },
     {
-      label: left >= 0 ? 'Left to save' : 'Short each month',
+      label: left >= 0 ? 'Left to save' : p.a.adj_say ? 'To cover' : 'Short each month', // adj_say: time off (forecast.js)
       amt: Math.abs(left),
       via: left >= 0 ? (save ? labelOf(save) : 'savings') : 'from your cash',
     },

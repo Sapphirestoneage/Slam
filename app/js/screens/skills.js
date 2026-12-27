@@ -1,12 +1,62 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { localDay } from '../math/fmt.js?v=129fdc0f';
-import { h, btn, rail, back, mount, loadGlobal, loading } from '../ui.js?v=129fdc0f';
-import * as store from '../store.js?v=129fdc0f';
-import { level, skillsFor } from '../math/levels.js?v=129fdc0f';
-import { terms } from '../terms.js?v=129fdc0f';
+import { localDay } from '../math/fmt.js?v=24316785';
+import { h, btn, rail, back, mount, math, loadGlobal, loading } from '../ui.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { level, skillsFor } from '../math/levels.js?v=24316785';
+import { terms } from '../terms.js?v=24316785';
+import { readings } from '../math/advice.js?v=24316785';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
+// The advice translator: the famous rules of the game's list, each read for this plan (math/advice.js). The game's
+// file is a classic script, so its names are globals once it is in. Fetched when the fold is first opened.
+/* global FW_UNLEARN, FW_ORDER, FW_STEP_HEAD, fwTranslate */
+let adviceOpen = false; // kept, so the way back from the one answer a rule needs lands on the open list
+function adviceFold(p, go) {
+  const body = h('div', {});
+  const fill = async () => {
+    const get = f => fetch(f).then(r => r.json()),
+      [who, hist] = await Promise.all([
+        get('data/advice.json'),
+        get('data/history.json'),
+        loadGlobal('../game/core/frameworks.js', 'FW_ORDER'),
+      ]),
+      fw = { order: FW_ORDER, heads: FW_STEP_HEAD, translate: fwTranslate },
+      t = readings(p, FW_UNLEARN, who.rules, fw, new Date(), hist);
+    const rule = r =>
+      h(
+        'li',
+        { class: 'vs' },
+        h('strong', {}, `\u201c${r.advice}\u201d`),
+        h('small', {}, r.from ? `Often heard from ${r.from}. ` : '', r.who),
+        h('p', { class: 'small' }, r.why),
+        r.to ? btn(`Answer: ${r.ask}`, () => go(r.to), 'ghost small') : null
+      );
+    const group = ([kind, name]) => {
+      const mine = t.rows.filter(r => r.kind === kind);
+      return mine.length
+        ? [h('div', { class: 'label' }, `${name} (${mine.length})`), h('ul', { class: 'list' }, mine.map(rule))]
+        : [];
+    };
+    body.replaceChildren(
+      h('p', {}, t.wait ?? `Where this plan is: ${t.head}.`),
+      ...Object.entries(who.readings).flatMap(group),
+      math(t.how)
+    );
+  };
+  const toggled = e => {
+    if (e.target !== e.currentTarget) return;
+    adviceOpen = e.target.open;
+    if (adviceOpen && !body.firstChild) fill();
+  };
+  return h(
+    'details',
+    { class: 'card fold', open: adviceOpen || null, ontoggle: toggled },
+    h('summary', {}, 'Famous money rules, read for your plan'),
+    h('p', { class: 'muted small' }, 'Most money advice fits one stage of life and not another.'),
+    body
+  );
+}
 
 // What stays over a redraw: which groups are open, where the page was, and the skill just ticked (to take it back).
 const open = new Set(),
@@ -90,6 +140,7 @@ export async function skills(root, go) {
           skillsFor(store.get(), S).map(s => row(s, again))
         )
       ),
+      adviceFold(store.get(), go),
       // The whole tree waits behind one tap, so the page is the three that matter now.
       h(
         'details',

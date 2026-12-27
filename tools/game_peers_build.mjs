@@ -4,7 +4,7 @@
 // with one global scope, so this tool writes the same code as a plain script: game/core/peers.js. It removes the word
 // "export", puts the game's file header on top, and adds PE_PRIORS: the rows of data/priors-2026.json the peers
 // screen reads (net worth by age, the savings rate, income, the shares) with their sources, so both apps read the
-// same dated rows. Quest mode's rank (core/quest.js, qsRank) calls peNetWorth from this copy.
+// same dated rows, and PE_INCOME_AGE (data/income-by-age-2023.json, the IRS table of returns by age and income). Quest mode's rank (core/quest.js, qsRank) calls peNetWorth from this copy.
 // Usage: node tools/game_peers_build.mjs          write the copy
 //        node tools/game_peers_build.mjs --check  change nothing; exit 1 when the copy is stale
 // Both test suites run the check (test/peers.test.js, game/tests/people-like-you.js).
@@ -21,8 +21,9 @@ const HEAD = `/* ===============================================================
                milestone of the journey. The sheet "You and people like you" (features/peers.js) and
                Quest mode's rank (core/quest.js, qsRank) use it.
    INPUT       Numbers only. No profile, no screen.
-   OUTPUT      Constants: PE_RULES, PE_WORDS, PE_QUARTERS, PE_NOT_YET, PE_PRIORS. Functions: peRow,
-               peSource, peWhere, peNetWorth, peSaving, peIncome, pePatterns, peNext.
+   OUTPUT      Constants: PE_RULES, PE_WORDS, PE_QUARTERS, PE_NOT_YET, PE_RETURNS,
+               PE_RETURNS_NOTE, PE_PRIORS, PE_INCOME_AGE. Functions: peRow, peSource, peWhere, peNetWorth,
+               peSaving, peIncome, peIncomeAge, pePatterns, peNext.
    DEPENDS ON  Nothing.
    RULES       GENERATED FILE. Do not edit it. The source is js/math/peers.js of the main SLAM app, with
                the rows of data/priors-2026.json. To change a rule or a row, change the source, then run:
@@ -42,6 +43,8 @@ export function built() {
   if (/^\s*import /m.test(body) || /\bexport\b/.test(body.replace(/\/\/.*$/gm, ''))) throw new Error('js/math/peers.js must stay free of imports, and export only at the start of a line.');
   return `${HEAD}${body}// The rows of data/priors-2026.json the peers screen reads, with their sources.
 const PE_PRIORS = ${JSON.stringify(peerRows())};
+// Tax returns by age and size of income, 2023 (data/income-by-age-2023.json: IRS Publication 1304, Table 1.6).
+const PE_INCOME_AGE = ${JSON.stringify(JSON.parse(readFileSync(at('data/income-by-age-2023.json'), 'utf8')))};
 `;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

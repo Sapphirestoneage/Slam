@@ -5,8 +5,8 @@
                dbPlan, dbMine) is in core/engine-life.js since Dec 27 2026: the plan run pays the same debts.
    INPUT       The profile: c.x.dplan. The open sheet (W.kind): dbone, dbplan. The taps of the player
                (the actions in OUTPUT).
-   OUTPUT      14 functions. Parts of functions in other files: moneyTabDebtPlan. Actions (ACT):
-               debtplan, dbone, dbset, dbextra, dborder, dbpick.
+   OUTPUT      18 functions. Parts of functions in other files: moneyTabDebtPlan, homeGoneAsk. Actions (ACT):
+               debtplan, dbone, dbset, dbgone, dbextra, dborder, dbpick.
    DEPENDS ON  core/engine.js, core/engine-life.js, screens/ui.js, screens/planner.js, core/metrics.js.
    USES LATER  Names from files that the browser loads later. Behind a typeof test, thus safe while the
                page loads: features/ask2.js, features/owed.js, features/sim.js.
@@ -86,14 +86,16 @@ function dbStatus(c) {
   if (!L.length) return "Exact";
   const cf = Math.min.apply(
     null,
-    L.map(o => Math.min(dbRate(o.x).cf, dbPay(o.x).cf, o.x.s ? o.x.cf || 2 : 0))
+    L.map(o => Math.min(dbRate(o.x).cf, dbShared(o.x) ? 0 : dbPay(o.x).cf, o.x.s ? o.x.cf || 2 : 0))
   );
   return cf <= 0 ? "Guess" : cf >= 3 ? "Exact" : "Close";
 }
+/* The payment of this debt is only its share of one total the player gave (dbSpread in engine-life.js). */
+const dbShared = x => x.payfrom === "all" && x.paycf === 1;
 function dbMissing(x) {
   const m = [];
   if (dbRate(x).cf === 0) m.push("rate");
-  if (x.pay == null) m.push("payment");
+  if (x.pay == null || dbShared(x)) m.push("payment");
   if (/card/i.test(x.k) && x.lim == null) m.push("limit");
   return m;
 }
@@ -159,9 +161,36 @@ function dbOneBodyBase(c, i) {
     `<button class="primary wide" data-a="debtplan">${dbMissing(x).length ? "Back to the plan" : "Done"}</button>`
   );
 }
+/* THE PAYMENT OF A DEBT THAT IS GONE (dbGone in engine-life.js). Under the debt plan: what the plan does with it, and one
+   tap when that is not so. When the spending changed after the debt was gone, one question with two taps; until it is
+   answered the payment is not counted. */
+function dbGoneAsk(o, home) {
+  const amt = (o.cf ? "$" : "about $") + Math.round(o.p).toLocaleString();
+  return `<div class="${home ? "card homerow rskeep" : "tile"} stack dbgone" style="gap:8px"><b class="small">Is the ${amt} a month you paid on ${esc(o.name)} still inside the ${money(o.f)} a month of ${o.line ? esc(o.line) : "what you spend"}?</b><div class="tiny muted">Why we ask: if it is, that money is yours to use now and your dates come closer. Until you answer, it is not counted.${o.cf ? "" : " The payment is SLAM's own guess."}</div><div class="row wrap" style="gap:8px"><button class="ghost slim" style="flex:1 1 130px;min-width:0" data-a="dbgone" data-v="yes" data-k="${o.id}">Yes, still in there</button><button class="ghost slim" style="flex:1 1 130px;min-width:0" data-a="dbgone" data-v="no" data-k="${o.id}">No, it is not</button></div></div>`;
+}
+function dbGonePart(c) {
+  return dbGone(c)
+    .map(o =>
+      o.ask
+        ? dbGoneAsk(o)
+        : `<div class="tile stack dbgone" style="gap:6px"><div class="small">${esc(o.name)} is gone, so the <b>${o.cf ? "" : "about "}${money(o.p)} a month</b> you paid on it is money left in your plan.${o.cf ? "" : " That payment is SLAM's own guess."}</div><button class="ghost slim" data-a="dbgone" data-v="no" data-k="${o.id}">That money is not in what I spend</button></div>`
+    )
+    .join("");
+}
+/* Part of home() in ui-home.js: the same question, one at a time, only while one waits. */
+function homeGoneAsk(h) {
+  try {
+    const c = C(),
+      o = c && c.placed && !G.demo ? dbGone(c).find(x => x.ask) : null;
+    return o && typeof homeRowAdd === "function" ? homeRowAdd(h, dbGoneAsk(o, true)) : h;
+  } catch (e) {
+    report(e, "debts.js: homeGoneAsk");
+    return h;
+  }
+}
 /* dbSheet() makes the full sheet of the debt plan. dbSheetBase() is the part from this file. */
 function dbSheet() {
-  let h = dbSheetBase();
+  let h = dbSheetBase() + dbGonePart(C());
   if (typeof dbSheetLook === "function") h = dbSheetLook(h); /* look.js: the stat row, the order, the Time-Money dial */
   if (typeof dbSheetOwed === "function") h = dbSheetOwed(h); /* owed.js: the button "What each debt costs you" */
   if (typeof dbSheetSim === "function") h = dbSheetSim(h); /* sim.js: the simulators about debt */
@@ -272,6 +301,7 @@ Object.assign(ACT, {
       if (k === "pay") {
         x.pay = v;
         x.paycf = typed ? 3 : 2;
+        delete x.payfrom;
       } else if (k === "lim") {
         x.lim = v;
         x.limcf = typed ? 3 : 2;
@@ -282,6 +312,17 @@ Object.assign(ACT, {
     save();
     render();
     drawSheet();
+  },
+  dbgone: t => {
+    const c = C(),
+      o = dbGone(c).find(x => x.id === t.dataset.k);
+    if (!o) return;
+    const h = dbHold(c, o.x),
+      yes = t.dataset.v === "yes";
+    o.x.last = Object.assign({}, o.x.last || { p: o.p, cf: o.cf }, { k: h.k, f: h.f, ask: false, yes, no: !yes });
+    save();
+    render();
+    if (W) drawSheet();
   },
   dbextra: t => {
     if (W) {

@@ -7,6 +7,9 @@ import { changes, recapText, lead, sideBySide, suggestedSteps, netWorthPath } fr
 import { whatIf, pickedSay } from '../js/math/outlook.js';
 import { forecast } from '../js/math/forecast.js';
 import { simPlan, keepSays, tryIn, promote } from '../js/math/scen.js';
+import { leftOver } from '../js/math/picture.js';
+import { threeStates } from '../js/math/states.js';
+import { CLIENTS } from './clients.js';
 
 const NOW = new Date(2026, 11, 15, 12);
 const house = id =>
@@ -64,6 +67,23 @@ test('the what-if side by side: the same plan shows the same, spending less move
   assert.notEqual(fi.real, fi.what);
   assert.equal(rows.find(r => r.label === 'Left each month').what, '$4,600');
   assert.equal(netWorthPath(p, NOW)[0].v, 156000); // today: the net worth itself
+});
+
+// 'negative' takes in less than goes out. Its net worth in 5, 10 and 20 years has no honest line until that gap closes, the
+// same words as the three states. A what-if that closes the gap has one.
+test('someone short each month: net worth ahead waits for the gap to close, on each side of the what-if', () => {
+  const p = structuredClone(CLIENTS.find(c => c.id === 'negative').plan),
+    short = -leftOver(p).v,
+    rows = sideBySide(p, whatIf(p, { spend: Math.ceil(short) + 200 }), NOW),
+    at = label => rows.find(r => r.label === label);
+  assert.ok(short > 0);
+  for (const y of [5, 10, 20]) {
+    assert.equal(at(`Net worth in ${y} years`).real, 'Once your monthly gap closes');
+    assert.match(at(`Net worth in ${y} years`).what, /^-?\$[\d,]+$/);
+  }
+  assert.match(at('Net worth today').real, /^-?\$[\d,]+$/); // today's is known
+  assert.equal(at('Work optional, following your plan').real, 'Once your monthly gap closes');
+  assert.equal(threeStates(p, 'worth', NOW).now.say, at('Net worth today').real);
 });
 
 test('the what-if rounds the age like every other screen, and the age picked has a row of its own', () => {

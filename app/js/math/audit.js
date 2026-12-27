@@ -2,15 +2,12 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group. Pure.
-import { steps, answers, answered, laterLevels, shortOf } from '../flow.js?v=129fdc0f';
-import { labelOf, MONTHS_FOR } from './flow.js?v=129fdc0f';
-import { sourceChecks, sourceName, monthly } from './income.js?v=129fdc0f';
-import { GONE, DEBT_KINDS } from './rules.js?v=129fdc0f';
-import { REF } from './ref.js?v=129fdc0f';
+import { steps, answers, answered, laterLevels, shortOf } from '../flow.js?v=24316785';
+import { labelOf, MONTHS_FOR } from './flow.js?v=24316785';
+import { sourceChecks, sourceName, monthly } from './income.js?v=24316785';
+import { GONE, DEBT_KINDS } from './rules.js?v=24316785';
+import { REF } from './ref.js?v=24316785';
 import {
-  val,
-  realDebts,
-  isHeavy,
   spending,
   afterRate,
   rateOf,
@@ -19,10 +16,10 @@ import {
   promoLeft,
   takeHome,
   business,
-} from './picture.js?v=129fdc0f';
-import { GOALS } from './goalplans.js?v=129fdc0f';
-import { totals } from './waits.js?v=129fdc0f';
-import { money, pct, num } from './fmt.js?v=129fdc0f';
+} from './picture.js?v=24316785';
+import { GOALS } from './goalplans.js?v=24316785';
+import { totals } from './waits.js?v=24316785';
+import { money, pct, num } from './fmt.js?v=24316785';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -326,7 +323,7 @@ export function profile(p, data, now = new Date()) {
   rows.owe.sort((x, y) => Number(/open=/.test(y.to)) - Number(/open=/.test(x.to)));
   for (const g of p.goals ?? [])
     rows.goals.push({
-      label: `Saving for ${GOALS[g.kind] ?? GOALS.other}`,
+      label: `Saving for ${g.name ?? GOALS[g.kind] ?? GOALS.other}`,
       value: money(g.cost),
       sure: null,
       help: null,

@@ -1,22 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=129fdc0f';
-import * as store from '../store.js?v=129fdc0f';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=129fdc0f';
-import { retirement } from '../math/retire.js?v=129fdc0f';
-import { candidates } from '../math/moves.js?v=129fdc0f';
-import { path, currentStep } from '../math/path.js?v=129fdc0f';
-import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=129fdc0f';
-import { notCounted } from '../math/waits.js?v=129fdc0f';
-import { drawTile } from '../math/retired.js?v=129fdc0f';
-import { blanksBar } from './openbars.js?v=129fdc0f';
-import { focusAll } from '../math/focus.js?v=129fdc0f';
-import * as auth from '../auth.js?v=129fdc0f';
-import { money, pct } from '../math/fmt.js?v=129fdc0f';
+import { h, btn, mount } from '../ui.js?v=24316785';
+import * as store from '../store.js?v=24316785';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=24316785';
+import { retirement } from '../math/retire.js?v=24316785';
+import { candidates } from '../math/moves.js?v=24316785';
+import { path, currentStep } from '../math/path.js?v=24316785';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=24316785';
+import { notCounted } from '../math/waits.js?v=24316785';
+import { drawTile } from '../math/retired.js?v=24316785';
+import { blanksBar } from './openbars.js?v=24316785';
+import { focusAll } from '../math/focus.js?v=24316785';
+import * as auth from '../auth.js?v=24316785';
+import { money } from '../math/fmt.js?v=24316785';
+import { timeOff } from '../math/forecast.js?v=24316785';
 
 export function reveal(root, go) {
   const p = store.get(),
-    left = leftOver(p).v,
+    off = timeOff(p),
+    left = leftOver(off?.plan ?? p).v,
     nw = netWorth(p).v,
     sr = savingsRate(p),
     ret = retirement(p),
@@ -28,6 +30,7 @@ export function reveal(root, go) {
     rw = candidates(p).find(m => m.id === 'runway');
   const steps = path(p),
     cur = currentStep(steps),
+    next = cur ? (cur.said ?? cur.act) : null,
     done = steps.filter(s => s.state === 'done').length;
   const stat = (label, value, sub, i) =>
     h(
@@ -63,11 +66,13 @@ export function reveal(root, go) {
         nc.total('left', left),
         nc.needs('left')
           ? nc.why('left')
-          : left > 0
-            ? 'Yours to put to work'
-            : rw
-              ? 'Paid from your cash until income is back'
-              : 'The first thing to fix, and it is fixable',
+          : off
+            ? off.say
+            : left > 0
+              ? 'Yours to put to work'
+              : rw
+                ? 'Paid from your cash until income is back'
+                : 'The first thing to fix, and it is fixable',
         0
       ),
       rw
@@ -129,7 +134,7 @@ export function reveal(root, go) {
               ? `You've already done ${done} of ${steps.length} steps.`
               : 'Every plan starts at step 1.'
         ),
-        cur ? h('p', {}, `Next up: ${cur.act[0].toLowerCase()}${cur.act.slice(1)}.`) : null,
+        cur ? h('p', {}, `Next up: ${next[0].toLowerCase()}${next.slice(1)}.`) : null,
         btn(
           'See what to do first',
           () => {

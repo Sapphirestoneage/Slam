@@ -30,6 +30,7 @@
         { id: "g3", n: "Quit my job", k: "Sabbatical", cost: 10000, fund: 0, s: false },
       ],
     });
+  const text = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   G.demo = false;
   G.tourSeen = true;
   G.chars.push(a);
@@ -119,13 +120,16 @@
   S["g3:kind"] = { v: "quit", cf: 2 };
   X("cdn", "g3");
   chk(
-    "the quit fund sheet offers those numbers and names the source and the year",
-    ov().includes('data-v="' + HC.market + '"') &&
-      ov().includes('data-v="' + HC.one + '"') &&
-      ov().includes('data-v="' + HC.family + '"') &&
+    "the quit fund sheet names the source and the year in its math",
+    ov().includes("KFF 2026 Employer Health Benefits Survey") && clean(ov()),
+    junk(ov())
+  );
+  X("oqopen", "cdn", "g3:cover");
+  chk(
+    "the question on health cover offers those numbers, with the year",
+    [HC.market, HC.one, HC.family].every(v => ov().includes(money(v) + " (")) &&
       ov().includes("National averages for 2026") &&
-      ov().includes("KFF 2026 Employer Health Benefits Survey") &&
-      !ov().includes("$475") &&
+      ov().includes("Your answer · Close") &&
       clean(ov()),
     junk(ov())
   );
@@ -138,37 +142,51 @@
   );
   X("cdn", "g1");
   chk(
-    "the sheet of one countdown: the result, the date line, the questions, the math",
+    "the sheet of one countdown: the result, the date line, the answers in one folded line, the math",
     W.kind === "cdn" &&
       ov().includes("24 months to go at $750 a month") &&
       ov().includes("$1,500 a month") &&
-      ov().includes("Do you have a date?") &&
+      ov().includes("Your answers (2 of 4 known)") &&
+      !ov().includes("Do you have a date?") &&
       ov().includes("Show the math") &&
       clean(ov()),
     junk(ov())
   );
   chk(
-    "each question has an i",
-    (ov().match(/class="field kitask"/g) || []).every(() => true) &&
-      ov()
-        .split('class="field kitask"')
-        .slice(1)
-        .every(p => p.slice(0, 600).includes("term:"))
+    "a number the player never gave says so on its row",
+    /What the money earns while it waits<div class="tiny muted">SLAM's own guess</.test(ov())
   );
-  X("kitset", "36", "countdown|g1:months", { t: "n" });
+  X("oqopen", "cdn", "g1:months");
   chk(
-    "a tap on a chip keeps the answer as Close",
-    S["g1:months"].v === 36 && S["g1:months"].cf === 2 && cdnCalc(c, g(0)).need === 500
-  );
-  X("cdn", "g2");
-  chk(
-    "the down payment sheet asks the price, the amount down and the rate",
-    ov().includes("The price of the home") &&
-      ov().includes("How much down") &&
-      ov().includes("The mortgage rate") &&
+    "one question by itself: why we ask, where to look, and an i",
+    ov().includes("Do you have a date?") &&
+      (ov().match(/Why we ask:/g) || []).length === 1 &&
+      (ov().match(/Where to look:/g) || []).length === 1 &&
+      ov().includes("term:cdnneed") &&
+      !ov().includes("How much can you put toward it each month?") &&
       clean(ov()),
     junk(ov())
   );
+  X("oqset", "4");
+  chk(
+    "a tap keeps the answer and the sheet goes back to the result",
+    S["g1:months"].v === 36 && !W.oq && cdnCalc(c, g(0)).need === 500 && ov().includes("$500 a month")
+  );
+  X("cdn", "g2");
+  X("oqopen", "cdn");
+  chk(
+    "the down payment walk starts at the first open question",
+    ov().includes("Question 1 of 7") && ov().includes("What kind of countdown is this?") && clean(ov()),
+    junk(ov())
+  );
+  X("oqkeep");
+  chk(
+    "the price was answered before, so the walk goes on to the next open one: the rate",
+    ov().includes("What rate would the loan have?") && S["g2:kind"].v === "home" && S["g2:kind"].cf === 1,
+    text(ov()).slice(0, 200)
+  );
+  X("oqidk");
+  X("oqclose");
   X("cdn", "g3");
   chk("the sheet is clean for each kind", clean(ov()), junk(ov()));
   X("cdn", "");

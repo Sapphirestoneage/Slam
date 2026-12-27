@@ -8,7 +8,7 @@
    OUTPUT      Functions: vfyReplay, vfyFv, vfyEnds, vfyPhases, vfyDebtMonths, vfyOf, vfySheet. Action (ACT):
                mathcheck. Menu: "Check the math twice".
    DEPENDS ON  core/engine.js (R, RM, SWR), core/engine-derive.js (derive), core/engine-life.js (fiNeed,
-               passives, endsOf, runDebts, dbLive, dbRate, dbPay, dbMine), features/debts.js (dbPace),
+               passives, endsOf, payEnds, fiNeedRun, runDebts, dbLive, dbRate, dbPay, dbMine), features/debts.js (dbPace),
                core/report.js, features/kit.js.
    RULES       The second way never calls the function that it checks. Where the game steps month by month or
                year by year, the second way uses one closed formula. Where the game uses a formula, the second
@@ -18,35 +18,47 @@
                The simple count of years (yrs of derive()) is not here: one screen, one date for work optional.
                Two answers that are apart are shown as they are, and go into the log.
    ========================================================================= */
-/* The retirement number the other way: one calendar year at a time. Each year is asked on its own: what is spent, what
+/* The retirement number the other way: one year at a time, or one month at a time when a
+   payment ends inside a year (a debt). Each one is asked on its own: what is spent, what
    comes in by then, and what is missing (never below zero, so a dollar is counted one time). age: the age work stops
-   (left out: today). Returns { years (until every payment has started or ended), needs (the number this way finds: the
+   (left out: today). Returns { years (until every payment has started or ended), each ("year" or "month"), needs (the number this way finds: the
    last year paid for good, then each year before it brought back at 4%), left (what is left when a person starts with
    `need` and lives on it for those years), want (what must be left to pay the rest for good), whole (every payment
-   starts or ends on a whole year; else this way cannot check it) }. */
+   starts or ends on a whole month; else this way cannot check it) }. */
 function vfyReplay(c, need, age) {
   const p = passives(c),
     at = age == null ? c.age : age,
-    list = endsOf(c).map(e => [e.yrs - (at - c.age), e.amt]),
+    list = payEnds(c).map(e => [e.yrs - (at - c.age), e.amt]),
     home = c.home === "With family" ? c.moveOut || 0 : 0,
     rest = Math.max(0, c.spend + home - list.reduce((a, e) => a + e[1], 0)),
+    even = (x, k) => Math.abs(x[0] * k - Math.round(x[0] * k)) < 1e-6,
     comes = [[67 - at, p.ss]].concat(p.pen ? [[p.pen.age - at, p.pen.amt]] : []),
-    dates = list.concat(comes.filter(x => x[1] > 0)).filter(x => x[0] > 0),
-    Y = Math.max(0, ...dates.map(x => Math.ceil(x[0]))),
-    /* what is missing in year y: 1 is the first year without work */
+    dates = list.concat(comes.filter(x => x[1] > 0)).filter(x => x[0] > 0 && x[0] < Infinity),
+    /* k steps a year, and the rate of a step that makes 4% in a year */
+    k = dates.every(x => even(x, 1)) ? 1 : 12,
+    step = Math.pow(1 + SWR, 1 / k) - 1,
+    Y = Math.max(0, ...dates.map(x => Math.round(x[0] * k))),
+    /* what is missing in step y: 1 is the first one without work */
     miss = y => {
       let out = rest,
         inn = p.now;
-      for (const [n, amt] of list) if (y <= n) out += amt;
-      for (const [n, amt] of comes) if (y > n) inn += amt;
-      return out > inn ? (out - inn) * 12 : 0;
+      for (const [n, amt] of list) if (y <= n * k + 1e-6) out += amt;
+      for (const [n, amt] of comes) if (y > n * k + 1e-6) inn += amt;
+      return out > inn ? ((out - inn) * 12 * step) / SWR : 0;
     },
-    want = miss(Y + 1) / SWR;
+    want = miss(Y + 1) / step;
   let needs = want,
     left = need;
-  for (let y = Y; y >= 1; y--) needs = (needs + miss(y)) / (1 + SWR);
-  for (let y = 1; y <= Y; y++) left = left * (1 + SWR) - miss(y);
-  return { years: Y, needs, left, want, whole: dates.every(x => x[0] === Math.round(x[0])) };
+  for (let y = Y; y >= 1; y--) needs = (needs + miss(y)) / (1 + step);
+  for (let y = 1; y <= Y; y++) left = left * (1 + step) - miss(y);
+  return {
+    years: Math.ceil(Y / k),
+    each: k === 1 ? "year" : "month",
+    needs,
+    left,
+    want,
+    whole: dates.every(x => even(x, k)),
+  };
 }
 /* What money grows to: one formula in place of a loop. rate is for one period. */
 function vfyFv(start, add, rate, n) {
@@ -72,7 +84,7 @@ function vfyPhases(c) {
   const lim = X.limit > 0 ? X.limit * 0.9 : Infinity,
     first = Math.min(1000, lim),
     target = Math.min(d.target * c.spend, lim),
-    need = m => fiNeed(c, c.age + m / 12);
+    need = m => fiNeedRun(c, m);
   let rows = runDebts(c).map(x => ({ left: x.left, r: x.apr / 12, p: x.pay, high: x.high })),
     free = 0 /* the payments of the debts that are gone */,
     cash = d.cash,
@@ -179,7 +191,7 @@ function vfyOf(c) {
     const at = Math.max(c.age, c.ret),
       P = vfyReplay(c, d.fi),
       Q = vfyReplay(c, d.fiRet, at),
-      why = "A payment starts or ends inside a year, and the second way counts whole years.";
+      why = "A payment starts or ends inside a month, and the second way counts whole months.";
     let coast = Q.needs;
     for (let y = 0; y < d.toRet; y++) coast = coast / (1 + R);
     if (P.whole)
@@ -192,7 +204,9 @@ function vfyOf(c) {
         usd(d.fi),
         "What you spend less what comes in, for each stretch of years between two changes, in one formula each.",
         P.years
-          ? "One year at a time, from the last one back to today: " +
+          ? "One " +
+              P.each +
+              " at a time, from the last one back to today: " +
               P.years +
               " years until all your other income has started and every payment with an end has ended."
           : "One year of spending, less other income, times " + Math.round(1 / SWR) + "."
@@ -207,7 +221,7 @@ function vfyOf(c) {
         "usd",
         usd(d.coastNum),
         "Your retirement number at " + at + ", " + money(d.fiRet) + ", brought back to today in one formula.",
-        "The number at " + at + " worked out one year at a time, then taken back one year at a time."
+        "The number at " + at + " worked out one " + Q.each + " at a time, then taken back one year at a time."
       );
     else skip.push({ name: "Coast number", why });
   } else skip.push({ name: "Retirement number", why: "Your spending is not known yet." });
