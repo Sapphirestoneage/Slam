@@ -29,7 +29,7 @@ test('who each rule was written for: a row for every rule of the game, and for n
   }
 });
 
-test('all 25 clients: every rule gets exactly one of the five readings, with one line of why', () => {
+test('all 25 clients: every rule gets exactly one of the readings, with one line of why', () => {
   for (const c of CLIENTS) {
     const t = readings(c.plan, RULES, WHO.rules, fw, now, HIST);
     // A blank balance hides the step of the path (SLAM-NIGHT-1): no rule is read until the amounts are in.
@@ -117,6 +117,45 @@ test('three clients, by hand', () => {
     'renting-is-throwing-money-away': 'other',
   });
   assert.equal(READINGS.unlearn, 'No longer fits this plan: unlearn now');
+});
+
+// A blank answer is no fact about a life. Someone never asked where they live was told "You already own a home."
+test('a rule that reads a blank answer needs that one answer first, with the way to it', () => {
+  const read = change => {
+    const p = structuredClone(CLIENTS.find(c => c.id === 'cards').plan);
+    change(p);
+    const t = readings(p, RULES, WHO.rules, fw, now, HIST);
+    return Object.fromEntries(t.rows.map(r => [r.id, r]));
+  };
+  const home = read(p => delete p.a.home),
+    rent = home['renting-is-throwing-money-away'];
+  assert.deepEqual(
+    [rent.kind, rent.why, rent.ask, rent.to],
+    [
+      'ask',
+      'Who this rule is for depends on where you live, and that is still blank.',
+      'where you live',
+      'q/home?from=skills',
+    ]
+  );
+  // The debts are in and none is a mortgage: that settles the other rule about a home, whatever the answer is.
+  assert.equal(home['pay-off-the-mortgage-first'].kind, 'other');
+  assert.equal(Object.values(home).filter(r => r.kind === 'ask').length, 1);
+  // Never asked what they owe: not "You owe nothing". "I don't owe anything", tapped, is an answer.
+  const none = (p, done) => Object.assign(p, { debts: [], a: { ...p.a, debts_done: done } });
+  assert.equal(read(p => none(p, false))['no-investing-until-debt-free'].to, 'q/debts?from=skills');
+  assert.equal(read(p => none(p, true))['no-investing-until-debt-free'].why, 'You owe nothing.');
+  // Work blank: neither "in a steady job" nor "work has stopped" is known. Age blank: nor how near work stopping is.
+  const work = read(p => (delete p.a.work, delete p.a.works));
+  for (const id of ['max-the-401k-first', 'stay-until-the-number', 'invest-every-spare-dollar', 'frugal-is-freedom'])
+    assert.deepEqual([work[id].kind, work[id].to], ['ask', 'q/work?from=skills'], id);
+  const age = read(p => delete p.a.age);
+  for (const id of ['every-dollar-to-retirement', 'frugal-is-freedom'])
+    assert.deepEqual([age[id].kind, age[id].to], ['ask', 'q/age?from=skills'], id);
+  // With every answer in, no rule asks for one.
+  for (const c of CLIENTS)
+    assert.ok(readings(c.plan, RULES, WHO.rules, fw, now, HIST).rows.every(r => r.kind !== 'ask' && !r.to), c.id);
+  assert.equal(READINGS.ask, 'Needs one answer');
 });
 
 // KRUG 10 and 11: a why line never states a fact that is not true of the plan it is shown to. Every rule, all 25.

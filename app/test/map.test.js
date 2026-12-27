@@ -8,6 +8,7 @@ import { CLIENTS } from './clients.js';
 import { WAYS } from '../js/math/rules.js';
 import { map, topLayer, lifeEvents, stopWays, eventCost, moved, SECTIONS } from '../js/math/map.js';
 import { goalPlans, wayOf } from '../js/math/goalplans.js';
+import { goalMoves } from '../js/math/goalmoves.js';
 import { forecast, timeline } from '../js/math/forecast.js';
 import { pathView } from '../js/math/today.js';
 
@@ -181,6 +182,7 @@ test('short each month: a stop is wanted by its date, not there by it, and a goa
     m.after.map(x => [x.by, x.say]),
     [['at age 68', '$20,000 at age 68, from your retirement money, once your monthly gap closes']]
   );
+  assert.match(goalMoves(p, 'g2', NOW).say, /^Work optional: shows once your monthly gap closes\. Retirement number: /);
   // With $2,000 a month more the month balances, and both say when.
   p.a.adj_in = 2000;
   const ok = map(p, NOW),
