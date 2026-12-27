@@ -198,7 +198,7 @@ app (`js/math`) comes into the game through the build tools (`tools/game_*_build
 `docs/krug-game-all-1/SITTING-1.md` has the findings (1 blocker, 21 major, 17 minor) and, at its end, a "Fixes" section
 with one line for each. Fixed: the blocker (one page, each FI number named), each major but one part, and the minors
 that were wrong output. Not built, on purpose: taking another person off a shared plan (a rule for the owner). One new
-database file, not applied: `supabase/migrations/20261228100000_together_uninvite.sql` (cancel an open invite link;
+database file, applied Dec 27 2026: `supabase/migrations/20261228100000_together_uninvite.sql` (cancel an open invite link;
 doors in `test/doors-together-uninvite.test.js`, 7 tests; the click path is ELI-TODO.md section 7). Still open from the
 minors: the cut word in the sheet header at 390, the count of a Menu group, Home while offline, the helper line of the
 sign-up screen, the cut invite link in its box, a year column in the FIRE table, "x 29.8 years" in the math line of
