@@ -96,7 +96,7 @@ function cbHomeOf(c) {
       ["what your home is worth", val],
       ["what is left on the loan", owed],
       w === "small" ? ["what the next home costs", next] : ["the rent", rent],
-    ],
+    ].concat(w === "rent" ? [["what the home costs you a month now, besides the loan", run]] : []),
     missing = sells ? need.filter(x => !x[1]).map(x => x[0]) : [],
     ready = sells && !missing.length,
     /* the loan goes down with its payments when both are known; else it is counted at what is owed today */
@@ -117,7 +117,7 @@ function cbHomeOf(c) {
       : null,
     rentYear = rent ? rent.v * 12 : 0,
     runYear = run ? run.v * 12 : 0,
-    used = [at, val, owed, next, rent].filter(Boolean);
+    used = [at, val, owed, next, rent, run].filter(Boolean);
   return {
     shows: hlShows(c),
     what: w,
@@ -282,7 +282,7 @@ oqAdd("cbhome", c => {
           n: "What the home costs a month, besides the loan",
           q: "What does the home cost you a month now, besides the loan?",
           what: "Property tax, home insurance, repairs and fees.",
-          why: "That stops when you sell, so it comes off your spending from then on. Until you answer, nothing comes off.",
+          why: "That stops when you sell, so it comes off your spending from then on. SLAM waits for this amount: without it the rent would be counted and the costs that stop would not.",
           find: "Add up the property tax bill, the insurance bill and a year of repairs. Divide by 12.",
           opts: opts([300, 500, 800, 1200, 1800]),
           typed: "money",
@@ -387,6 +387,18 @@ function hlCovers(H) {
     `Not counted: moving, a price that grows past other prices${H.what === "small" ? ", and what the next home costs to run" : ""}${H.gainOpen ? ", and tax on a gain over " + money(H.free) : ""}.`
   );
 }
+/* When one amount is missing: its own button. The keys are those of the questions above. */
+function hlMissTap(c, H) {
+  if (!H.sells || H.missing.length !== 1) return "";
+  const k = [
+    ["at", H.at],
+    ["val", H.val],
+    ["bal", H.owed],
+    [H.what === "small" ? "next" : "rent", H.what === "small" ? hlAns(c, "next") : H.rentYear || null],
+    ["run", H.runKnown || null],
+  ].find(x => x[1] == null)[0];
+  return `<div class="tile stack" style="gap:6px" data-fid="cbhome:one"><div class="small"><b>One amount is missing:</b> ${esc(H.missing[0])}. The number waits for it.</div><button class="primary go wide cbnext" data-a="oqopen" data-v="cbhome" data-k="${k}">Put in this amount</button></div>`;
+}
 const hlRound = v => cbM(Math.round(v / 1000) * 1000);
 /* The answer in one sentence. */
 function hlWords(H) {
@@ -437,6 +449,7 @@ function cbHomeScreen() {
           (H.runKnown ? line("What the home costs now stops, a year", "-" + cbM(H.runYear)) : "")
         : ""
     }</div>` +
+    hlMissTap(c, H) +
     (H.ready ? `<div class="small" data-fid="cbhome:covers">${esc(hlCovers(H))}</div>` : "") +
     (without
       ? `<div class="tile cbdrop" data-fid="cb:drop"><div class="row between"><span class="dklabel">The drop for you ${cbI("drop")}</span>${kitPill(P.st)}</div><b class="cbdropn">${esc(cbReceiptWords(without))}</b><div class="tiny muted">The home by itself, ${on ? "against leaving it out" : "if you count it"}. It moves What it could be. Your retirement number and your dates do not count your home.</div></div>` +
@@ -444,7 +457,7 @@ function cbHomeScreen() {
           ? `<div class="banner small" data-fid="cb:receipt"><b>Counted.</b> To take it out, change your plan for the home to Keep it.</div>`
           : `<button class="primary go wide cbnext" data-a="cblaterdo" data-v="count">Count this</button>${hlWith(P)}`)
       : "") +
-    (oqKnown("cbhome", c).k < oqKnown("cbhome", c).n
+    (oqKnown("cbhome", c).k < oqKnown("cbhome", c).n && !hlMissTap(c, H)
       ? `<button class="${H.ready || H.what === "keep" || H.what === "none" ? "ghost" : "primary go cbnext"} wide" data-a="oqopen" data-v="cbhome">${H.what ? "Answer the next question" : "Start: one question at a time"}</button>`
       : "") +
     oqAnswers("cbhome", c, "Your answers") +

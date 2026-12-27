@@ -474,15 +474,18 @@ function cbFiling(c) {
 }
 /* THE INCOME TAX OF ONE YEAR ON THE WAY OUT, federal and the state when one is picked: on the traditional money w
    (taken out and moved to Roth), on the gains in what is sold from the taxable account, and on the part of Social
-   Security that is taxed. y: the rest of the year { ss, other, gains, age }. How the parts stack is the web app's own
+   Security that is taxed. y: the rest of the year { ss, other, gains, age, pre
+   (the traditional money taken out to spend: before 59 and a half it has the 10% extra tax too, OT_REF.early) }. How the parts stack is the web app's own
    function (core/outtax.js, otOut); the tables of ordinary income are the game's one tax engine (retireTax). From 65
-   the standard deduction is larger, one person's part (OT_REF). Returns { tax, fed, onGains, state, ssTaxed, ordinary }. */
+   the standard deduction is larger, one person's part (OT_REF). Returns { tax, fed, onGains, state, ssTaxed, ordinary, early }. */
 function cbTaxYear(w, y, F) {
   y = y || {};
-  return otOut(
-    { ordinary: w, ss: y.ss || 0, gains: y.gains || 0, other: y.other || 0, older: () => cbOlder(y.age, F) },
-    cbTaxTables(F)
-  );
+  const X = otOut(
+      { ordinary: w, ss: y.ss || 0, gains: y.gains || 0, other: y.other || 0, older: () => cbOlder(y.age, F) },
+      cbTaxTables(F)
+    ),
+    early = y.pre > 0 && y.age != null ? otEarly(y.pre, y.age, OT_REF.early.rate, OT_REF.early.age) : 0;
+  return Object.assign({}, X, { tax: X.tax + early, early });
 }
 /* What the standard deduction is larger by at an age. The added deduction of 2025 to 2028 is not counted: it ends. */
 function cbOlder(age, F) {
@@ -712,7 +715,7 @@ function cbLayerInfo(c, id) {
           cbFiling(c).state +
           ") is counted too, from the state's regular income tax table. Many states tax retirement income more lightly: that is not counted."
         : "No state is picked, so no state tax is counted.",
-      "No early-withdrawal charge is counted here.",
+      cbEarlyRule(),
       "The 25 times rule does not have this cost. Counting it can raise the number.",
     ];
   } else if (id === "needs") {
@@ -729,6 +732,18 @@ function cbLayerInfo(c, id) {
     math = ["Spending less the needs: " + M(K.rows.length ? K.rows[0].wants : 0) + " a year."];
   }
   return { id, name: def.name, what: def.what, cost: !!def.cost, steady: !!def.steady, sum: S, covers, math, K };
+}
+/* The rule of the 10% extra tax, in one line for each math box. */
+function cbEarlyRule() {
+  return (
+    "Before 59 and a half: " +
+    Math.round(OT_REF.early.rate * 100) +
+    "% extra tax on the traditional money you take out to spend, and it is counted. The year of 59 counts for half. Some people do not owe it, for example on the plan of a job they leave at " +
+    TAKEOUT_2026.early.rule55Age +
+    " or later: that is not counted, because it depends on the account. Roth growth taken early is not counted either. " +
+    OT_REF.early.source +
+    "."
+  );
 }
 /* The rules for gains, Social Security, the larger deduction from 65 and other income, as lines for Show the math. */
 function cbTaxRules(c) {

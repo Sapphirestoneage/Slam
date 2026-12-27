@@ -655,7 +655,7 @@ Object.assign(ACT, {
   cddel: t => {
     const c = C(),
       i = +t.dataset.v;
-    c.debts.splice(i, 1);
+    dbDrop(c, i); /* engine-life.js: its payment can still be inside the spending */
     if (!c.debts.some(cardIs) && Array.isArray(c.debtKinds)) c.debtKinds = c.debtKinds.filter(k => k !== CARD_K);
     cardSave(c);
     cardsSheet();
@@ -695,6 +695,8 @@ Object.assign(ACT, {
       x.s = true;
       x.high = false;
       delete x.card.promo;
+      /* a card that is paid in full each month never had a payment of its own, or had one until today: ask */
+      if (x.last) x.last.ask = true;
     }
     cardStep(cardNext(x, "full"));
   },

@@ -155,7 +155,7 @@
     Y = cbTaxYears(c, P.best ? P.best.fill : null);
   chk(
     "the parts of the tax add up to the tax of all the years",
-    near(Y.parts.trad + Y.parts.gains + Y.parts.ss, Y.taxTotal, 1) && Y.taxTotal > 0,
+    near(Y.parts.trad + Y.parts.early + Y.parts.gains + Y.parts.ss, Y.taxTotal, 1) && Y.taxTotal > 0,
     JSON.stringify([Y.parts, Y.taxTotal])
   );
   chk(

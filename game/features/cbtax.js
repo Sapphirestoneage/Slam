@@ -16,7 +16,7 @@
    OUTPUT      Math: cbTaxLines (the fill lines to try), cbTaxPlan (the plan and its receipt), cbTaxFill
                (the fill line that is counted; couldbe.js cbCounted reads it), cbTaxYears (the years after
                work, one row each, 5 years a row, and what each part of the tax adds up to), cbTaxDo (the answer of the player), cbTaxBookRows (part
-               of cbBook in couldbe.js), cbTaxInfo (what the stack reads). View: cbTaxView.
+               of cbBook in couldbe.js), cbTaxInfo (what the stack reads). View: cbTaxView, cbTaxEarlyLine.
                Actions (ACT): cbtaxdo. A step of the flow, added with cbStepAdd("taxplan", ...).
    DEPENDS ON  core/report.js, core/paylayers.js (lyTaxPlan, lyBars, LY_TAX_REF, LY_END),
                features/couldbe.js (cbParams, cbCountedRaw, cbFiling, cbTaxYear, cbOlder, cbTaxRules, cbState,
@@ -46,7 +46,7 @@ function cbTaxLines(c) {
   const F = cbFiling(c),
     X = retireTax(0, 0, F.filing, F.state, c.age),
     B = X.brackets,
-    lines = [{ id: "std", fill: X.std, rate: 0, name: "the standard deduction: no federal tax on it" }];
+    lines = [{ id: "std", fill: X.std, rate: 0, name: "the standard deduction: no federal income tax on it" }];
   for (let k = 1; k < B.length && B[k - 1][1] <= 0.22 + 1e-9; k++)
     lines.push({
       id: "b" + Math.round(B[k - 1][1] * 100),
@@ -138,10 +138,10 @@ function cbTaxYears(c, fill) {
     F = cbFiling(c),
     after = K.rows.filter(r => !r.planWork),
     rows = after.map(r => {
-      const y = { ss: r.ssAll, other: r.otherAll, gains: r.gains, age: r.age },
+      const y = { ss: r.ssAll, other: r.otherAll, gains: r.gains, age: r.age, pre: r.pre },
         X = cbTaxYear(r.ord, y, F),
         noSs = cbTaxYear(r.ord, Object.assign({}, y, { ss: 0 }), F),
-        alone = cbTaxYear(r.ord, { other: r.otherAll, age: r.age }, F),
+        alone = cbTaxYear(r.ord, { other: r.otherAll, age: r.age, pre: r.pre }, F),
         T = retireTax(X.ordinary, cbOlder(r.age, F), F.filing, "", 40);
       return {
         age: r.age,
@@ -158,7 +158,8 @@ function cbTaxYears(c, fill) {
         gain: r.gains,
         ss: r.ssAll,
         ssTaxed: X.ssTaxed,
-        onTrad: alone.tax,
+        onTrad: alone.tax - alone.early,
+        early: X.early,
         onGains: noSs.tax - alone.tax,
         onSs: X.tax - noSs.tax,
         gainTax: X.onGains,
@@ -190,7 +191,11 @@ function cbTaxYears(c, fill) {
     stop: K.p.stop,
     conv: K.sums.conv,
     taxTotal: add("wtax"),
-    parts: { trad: add("onTrad"), gains: add("onGains"), ss: add("onSs") },
+    /* the years with the 10% extra tax: the first and the last age, the first year's amount, and all of it */
+    early: (L => (L.length ? { from: L[0].age, to: L[L.length - 1].age, first: L[0].early, sum: add("early") } : null))(
+      rows.filter(r => r.early > 0.5)
+    ),
+    parts: { trad: add("onTrad"), early: add("early"), gains: add("onGains"), ss: add("onSs") },
     ss: {
       years: withSs.length,
       from: withSs.length ? withSs[0].age : null,
@@ -269,6 +274,7 @@ function cbTaxPartsLine(c, Y) {
   if (!Y || !(Y.taxTotal > 0.5)) return "";
   const list = [
     ["traditional money", Y.parts.trad],
+    ["traditional money taken before 59 and a half (the 10% extra)", Y.parts.early],
     ["gains you sell", Y.parts.gains],
     ["Social Security", Y.parts.ss],
   ].filter(x => x[1] > 0.5);
@@ -278,6 +284,12 @@ function cbTaxPartsLine(c, Y) {
       ? `<div class="tiny muted">Social Security of ${cbM(Y.ss.year)} a year from ${Y.ss.from}: ${Y.ss.share > 0.005 ? "about " + Math.round(Y.ss.share * 100) + " cents of each dollar count as income." : "none of it is taxed on these numbers."}${cbCounted(c).ss ? "" : " It is on the chart. Your number does not count it until you do."}</div>`
       : "")
   );
+}
+/* The 10% extra tax of a player who stops before 59 and a half, on the open screen. "" when no year has it. */
+function cbTaxEarlyLine(Y) {
+  const E = Y && Y.early;
+  if (!E) return "";
+  return `<div data-fid="cbtax:early"><b>Before 59 and a half, that money has a 10% extra tax:</b> ${cbM(E.first)} at ${E.from}${E.to > E.from ? ", and " + cbM(E.sum) + " in all from " + E.from + " to 59 and a half" : ""}. It is in every number on this screen. ${kitInfo("tko_pen")}</div>`;
 }
 /* The reason no plan is offered, in the player's words. */
 function cbTaxWhy(P) {
@@ -347,7 +359,7 @@ function cbTaxView() {
           )}</tbody></table><div class="tiny muted">A year, on average, in each stretch of 5 years. Today's dollars. Moved to Roth is not spending: it changes which account the money sits in. Bracket is the highest federal bracket the stretch reaches.</div></div></details>`
       : "",
     planTile = P.applies
-      ? `<div class="tile small" data-fid="cbtax:plan"><div class="row between" style="gap:8px"><b>The plan for your numbers</b>${cbI("plan")}</div><div>Each year after work: take traditional money first, up to ${cbM(P.best.fill)} (${esc(P.line.name)}). ${kitInfo("cbfill")}</div><div>${
+      ? `<div class="tile small" data-fid="cbtax:plan"><div class="row between" style="gap:8px"><b>The plan for your numbers</b>${cbI("plan")}</div><div>Each year after work: take traditional money first, up to ${cbM(P.best.fill)} (${esc(P.line.name)}). ${kitInfo("cbfill")}</div>${cbTaxEarlyLine(Y)}<div>${
           Y.conv.years
             ? "Move what is left of that space from traditional to Roth: about " +
               cbM(Y.conv.avg) +
@@ -416,6 +428,7 @@ function cbTaxView() {
               LY_TAX_REF.year +
               ".",
             ...cbTaxRules(c),
+            cbEarlyRule(),
             F.state
               ? "State tax (" +
                 F.state +
@@ -441,7 +454,7 @@ function cbTaxView() {
               ? "The plan is the line with the lowest target. The drop is the number with the usual order less the number with the plan."
               : "No line beats the usual order by a dollar, so no plan is offered.",
             "The target with a tax: your investments are split over the kinds of account in the shares they have the day work stops. The tax of each year comes from the same year-by-year run as the chart.",
-            "Not counted: the tax on dividends and interest each year while you own a taxable account, required withdrawals from age 73, the early-withdrawal charge before 59 and a half, the added deduction for people 65 and older that ends after 2028, the 3.8% tax on investment income of high earners, the higher Medicare price past an income line, and changes in the tax law.",
+            "Not counted: the tax on dividends and interest each year while you own a taxable account, required withdrawals from age 73, the added deduction for people 65 and older that ends after 2028, the 3.8% tax on investment income of high earners, the higher Medicare price past an income line, and changes in the tax law.",
             "Sources: standard deduction and brackets, " +
               LY_TAX_REF.sources.standardDeduction.source +
               " (read " +

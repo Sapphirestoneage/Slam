@@ -343,7 +343,9 @@ CB_AUTO.on = false;
   );
   chk(
     "the tax of each year is the engine's tax on that year's traditional money (taken out and moved)",
-    Y.rows.every(r => near(r.wtax, cbParams(c).tax(r.ord), 0.01) && near(r.ord, r.pre + r.conv))
+    Y.rows.every(
+      r => near(r.wtax, cbParams(c).tax(r.ord, { pre: r.pre, age: r.age }), 0.01) && near(r.ord, r.pre + r.conv)
+    )
   );
   chk(
     "the room for 0% gains of a year is the engine's own figure",
