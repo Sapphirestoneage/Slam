@@ -1549,7 +1549,14 @@ const WB = [
     "A home, then an exchange, then the next step, with the rule to know, follow and document.",
     null,
   ],
-  ["plan", "Best case, likely, worst case on any plan", "n", null, "What if shows one line today.", null],
+  [
+    "plan",
+    "Best case, likely, worst case on any plan",
+    "b",
+    () => WB_HAS("range") && WB_FN("rgPlan") && WB_FN("rgMove") && WB_FN("movesSheetRange") && WB_FN("summaryRange"),
+    "Menu, Best case, likely, worst case. Your plan and each What if, run three times on the same month-by-month plan: with the plan's growth, with growth 2 points lower and with growth 2 points higher (you pick 1 to 4 points). Each line names its one assumption. The open move in What if and My plan on one page show the three lines too. A spread, not a forecast.",
+    "range",
+  ],
   [
     "plan",
     "Life event blocks you can stack: home, car, kid, job change, sabbatical, a move",

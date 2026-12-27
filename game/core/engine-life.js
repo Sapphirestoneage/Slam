@@ -92,7 +92,10 @@ function goalSim(c, opt) {
     runway = null;
   const fund = opt.fund || {},
     hr = hiRate(c) / 1200,
-    lim = X.limit > 0 ? X.limit * 0.9 : Infinity;
+    lim = X.limit > 0 ? X.limit * 0.9 : Infinity,
+    /* opt.r: another yearly growth for this run (features/range.js: the lower and the higher line). Left out: R. */
+    r = opt.r == null ? R : opt.r,
+    rm = opt.r == null ? RM : Math.pow(1 + r, 1 / 12) - 1;
   const gs = (c.goals || [])
     .filter(g => !g.done && (g.era != null || opt.all))
     .map((g, i) => ({
@@ -121,8 +124,8 @@ function goalSim(c, opt) {
         hi <= 0.5,
         cash >= target - 0.5,
         true,
-        grow(inv, Math.round(left), ROTH) >= needRet,
-        inv >= needRet / Math.pow(1 + R, left),
+        grow(inv, Math.round(left), ROTH, r) >= needRet,
+        inv >= needRet / Math.pow(1 + r, left),
         inv >= fiNeed(c, c.age + m / 12, opt),
       ];
     let e = 0;
@@ -155,7 +158,7 @@ function goalSim(c, opt) {
         cash = 0;
       }
       if (runway === null && cash <= 0) runway = m;
-      inv *= 1 + RM;
+      inv *= 1 + rm;
       if (m > lastEnd && (runway !== null || m > 240)) break;
       continue;
     }
@@ -187,7 +190,7 @@ function goalSim(c, opt) {
     u = Math.min(Math.max(0, target - cash), rest);
     cash += u;
     rest -= u;
-    inv = inv * (1 + RM) + rest;
+    inv = inv * (1 + rm) + rest;
     const e = chain(m);
     if (e > era) {
       for (let k = era + 1; k <= e; k++) eraAt[k] = m;

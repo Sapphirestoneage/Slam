@@ -42,8 +42,10 @@ function nextPayAfter(s, f) {
   return iso(d);
 }
 
-function grow(inv, yr, save) {
-  for (let i = 0; i < yr; i++) inv = inv * (1 + R) + save;
+/* r: the yearly growth to use. Left out: R. The three lines of features/range.js give their own. */
+function grow(inv, yr, save, r) {
+  r = r == null ? R : r;
+  for (let i = 0; i < yr; i++) inv = inv * (1 + r) + save;
   return inv;
 }
 function yearsTo(inv, save, goal) {

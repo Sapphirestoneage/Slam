@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-26. Files: 295. Lines: 137,943. Top-level functions: 3492. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 296. Lines: 138,213. Top-level functions: 3507. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -38,13 +38,13 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 24 | `core/engine-profile.js` | 232 | 18 | 0 | 0 | The profile of one player: the era, what is free to spend, the migration of an old save, the debts in step with the balances, how sharp the numbers ar... |
 | 25 | `core/engine-routines.js` | 227 | 11 | 0 | 0 | What repeats and what flows: the time frames and the schedules of the routines, the rivals and the role model, the seasons of the year, a row of cash ... |
 | 26 | `core/engine-words.js` | 213 | 2 | 0 | 0 | Words as data: how to do each node (NODE_HOW), the nodes that are the same step, and the glossary with the function that finds its terms in a text |
-| 27 | `core/engine-derive.js` | 345 | 22 | 0 | 0 | Dates and growth (todayISO, addDays, periods, grow, yearsTo), a new profile (newChar), and derive(): the function that works out each number of a prof... |
+| 27 | `core/engine-derive.js` | 347 | 22 | 0 | 0 | Dates and growth (todayISO, addDays, periods, grow, yearsTo), a new profile (newChar), and derive(): the function that works out each number of a prof... |
 | 28 | `core/engine-conditions.js` | 176 | 1 | 0 | 0 | conditions(): the test of each node of the path for one profile (done, or what is missing) |
 | 29 | `core/engine-moves.js` | 305 | 17 | 0 | 0 | The next step: the skills, the candidates for the next move and the best one, the level of an area, the gates of the trees, the score of a region, the... |
 | 30 | `core/engine-samples.js` | 165 | 1 | 0 | 0 | The sample characters. All persons are invented |
 | 31 | `core/engine-time.js` | 338 | 12 | 0 | 0 | Version 13: time is the currency |
 | 32 | `core/engine-timecost.js` | 180 | 14 | 0 | 0 | Version 13, the second part: what an hour and a debt cost |
-| 33 | `core/engine-life.js` | 258 | 11 | 0 | 0 | Version 14, the whole life: Social Security, income that does not need work, the FI need, the simulation of the goals (goalSim), survival, the outlook... |
+| 33 | `core/engine-life.js` | 261 | 11 | 0 | 0 | Version 14, the whole life: Social Security, income that does not need work, the FI need, the simulation of the goals (goalSim), survival, the outlook... |
 | 34 | `core/engine-whatif.js` | 288 | 9 | 0 | 0 | Version 14, what if: the moves (a change of income or spending and its result), the mentors, drawdown, taxes, and the bridge to the first account with... |
 | 35 | `core/engine-lifeqs.js` | 362 | 7 | 0 | 0 | Version 14: the life questions (LIFE) and their answers, the tax share of a profile, and the net worth with a home |
 | 36 | `core/engine-shapes.js` | 303 | 2 | 0 | 0 | Version 14: the conditions that come from the life questions, and the shapes (the forms of a household that change the path) |
@@ -115,7 +115,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 101 | `screens/ui-timeledger.js` | 149 | 12 | 15 | 0 | Version 13: the time ledger, and the sheet Is it safe to spend this? |
 | 102 | `screens/ui-paygoals.js` | 103 | 5 | 1 | 0 | Version 13: payday with goals. The goals join the split of a paycheck, and the dates move while the player changes the split |
 | 103 | `screens/ui-panels.js` | 369 | 7 | 5 | 0 | Version 13: the panel fixes on Home, Money and Me |
-| 104 | `screens/ui-life.js` | 203 | 9 | 9 | 0 | Version 14: survival, the questions that make the dates exact, the moves and their shapes |
+| 104 | `screens/ui-life.js` | 205 | 9 | 9 | 0 | Version 14: survival, the questions that make the dates exact, the moves and their shapes |
 | 105 | `screens/ui-machine.js` | 242 | 6 | 9 | 0 | Version 14, the second part: the money machine (what pays you against what charges you), growth, drawdown, the tax buckets, the deadlines, and the act... |
 | 106 | `screens/ui-start.js` | 36 | 0 | 0 | 0 | The start of the page. It listens for each tap, each key and each typed value, sends a tap to its action through soonTap(), and draws the page the fir... |
 | 107 | `screens/dash.js` | 520 | 29 | 7 | 0 | The one kit of view pieces for the dashboard look (DESIGN.md, "Reference: Tally"): a card, stat tiles, a sparkline, grouped bars, an area chart, a don... |
@@ -201,7 +201,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 187 | `features/sims/spend.js` | 102 | 2 | 0 | 0 | Simulator 11: a big one-time spend (a wedding, a trip, a gift) |
 | 188 | `features/sims/stop.js` | 171 | 2 | 0 | 0 | Simulator 12: stop working earlier or later, by year, and when to claim Social Security (62, 67 or 70) |
 | 189 | `features/paths.js` | 668 | 14 | 3 | 0 | Two paths. Two full plans from the same profile, side by side, and a third that blends them |
-| 190 | `features/plan.js` | 344 | 6 | 4 | 0 | The plan summary. One screen with the 7 steps of the CFP Board's financial planning process as rows (your situation, your goals, where you are headed,... |
+| 190 | `features/plan.js` | 345 | 6 | 4 | 0 | The plan summary. One screen with the 7 steps of the CFP Board's financial planning process as rows (your situation, your goals, where you are headed,... |
 | 191 | `features/ask3.js` | 357 | 12 | 3 | 0 | The Ask front door. One row on Home under the top numbers with four big buttons |
 | 192 | `features/okay.js` | 199 | 9 | 5 | 0 | The question "Am I okay?" and its first answer |
 | 193 | `features/quota.js` | 234 | 11 | 4 | 0 | Extras for people who love spreadsheets |
@@ -306,7 +306,8 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 292 | `features/papers.js` | 489 | 19 | 2 | 0 | Read my papers: a pay stub, a W-2, a tax return (run SLAM-GAME-ALL-1, order item 2) |
 | 293 | `features/worry.js` | 147 | 5 | 1 | 0 | Start from one worry (run SLAM-GAME-ALL-1, order item 2) |
 | 294 | `features/twophones.js` | 439 | 13 | 8 | 0 | The screen of "One plan, two phones": each person signs in to their own account, and both change the same plan |
-| 295 | `features/built.js` | 2,346 | 4 | 59 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 295 | `features/range.js` | 255 | 15 | 2 | 0 | Best case, likely, worst case on any plan (run SLAM-GAME-ALL-1, order item 3) |
+| 296 | `features/built.js` | 2,353 | 4 | 60 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 
@@ -324,7 +325,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1191 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1194 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

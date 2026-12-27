@@ -135,6 +135,8 @@ function movesSheet() {
   if (typeof movesSheetCompare === "function") h = movesSheetCompare(h); /* compare.js: the button "side by side" */
   /* drills.js: the note "one-way door" in the open move */
   if (typeof movesSheetDoor === "function") h = movesSheetDoor(h);
+  /* range.js: the open move on three lines (lower growth, your plan, higher growth) */
+  if (typeof movesSheetRange === "function") h = movesSheetRange(h);
   return h;
 }
 function movesSheetBase() {

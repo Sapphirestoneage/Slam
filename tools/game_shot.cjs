@@ -1,5 +1,5 @@
-// A screen of SLAM the Game, opened in a real browser (Chromium through Playwright) and saved as pictures at 390 and
-// 1280 wide. For looking at a new screen while it is built. Nothing reaches the live database: a stand-in answers
+// A screen of SLAM the Game, opened in a real browser (Chromium through Playwright) and saved as pictures at 390, 1280 and
+// 1440 wide. For looking at a new screen while it is built. Nothing reaches the live database: a stand-in answers
 // in place of the sign-in library (one signed-in person, an empty database).
 // Use: node tools/game_shot.cjs <out folder> <action> [value] [more: action:value ...]
 //   node tools/game_shot.cjs /tmp/shots firedash            opens ACT.firedash, saves firedash-390.png and -1280.png
@@ -28,7 +28,7 @@ const STUB = `(function () {
   const BASE = await base(8801), browser = await launch(chromium, {});
   fs.mkdirSync(out, { recursive: true });
   let bad = 0;
-  for (const w of [390, 1280]) {
+  for (const w of [390, 1280, 1440]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w === 390 ? 844 : 800 }, serviceWorkers: 'block' });
     await ctx.route(/vendor\/supabase\.js/, r => r.fulfill({ contentType: 'application/javascript', body: STUB }));
     await ctx.addInitScript(() => localStorage.setItem('slam_first_user-1', '1'));
