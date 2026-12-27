@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 308. Lines: 141,503. Top-level functions: 3600. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 309. Lines: 141,778. Top-level functions: 3607. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -319,7 +319,8 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 305 | `features/weather.js` | 243 | 9 | 4 | 0 | Money weather: how it feels, Clear to Storm (run SLAM-GAME-ALL-1, order item 4) |
 | 306 | `features/shapes.js` | 225 | 8 | 4 | 0 | One number shown as a thermometer, a bucket or a bar (run SLAM-GAME-ALL-1, order item 4) |
 | 307 | `features/pyramid.js` | 186 | 7 | 2 | 0 | Needs first: the life pyramid lens (run SLAM-GAME-ALL-1, order item 4) |
-| 308 | `features/built.js` | 2,402 | 4 | 69 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 308 | `features/wins.js` | 268 | 7 | 2 | 0 | Small wins: the under-$100 fixes, batched (run SLAM-GAME-ALL-1, order item 4) |
+| 309 | `features/built.js` | 2,409 | 4 | 70 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 
@@ -337,7 +338,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1231 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1233 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

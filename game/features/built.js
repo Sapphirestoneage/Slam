@@ -1836,7 +1836,14 @@ const WB = [
     "Roots: your saved check-ins, steps done, tracks finished and proof kept. The trunk: today. Branches: the years to work optional as you are, with $100 more a month, with 10% more of take-home, and after a year with no saving. Menu, My money.",
     "roots",
   ],
-  ["feel", "Small wins: the under-$100 fixes, batched", "n", null, "Not built.", null],
+  [
+    "feel",
+    "Small wins: the under-$100 fixes, batched",
+    "b",
+    () => WB_HAS("smallwins") && WB_FN("swOf") && WB_FN("swPick") && WB_HAS("fwwin"),
+    "Menu, Small wins: one sitting, or its card on Home. A short batch of the fixes of Quick wins, picked by what the game can see about you (your cover, your accounts, your debts, your work, your spending), each with the reason in your own answers and the tool that helps. Tick each one you do and tap what it saved, up to $100 a month each. The ticks are the same ones as Quick wins.",
+    "smallwins",
+  ],
   [
     "feel",
     "Where you think you rank, next to where you are",
