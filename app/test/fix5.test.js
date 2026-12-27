@@ -414,6 +414,11 @@ test('13: a blank income line is named, and no advice to spend less is given bef
   assert.equal(FL.ladder(p).hold, false, 'the cash is not called a runway while the income is not known');
   assert.equal(fourNumbers(p, NOW).find(x => x.label === 'Debt-free date').value, 'No debt');
   assert.deepEqual([drawTile(p).label, drawTile(p).value], ['Taken from savings each year', 'needs 1 amount']);
+  p.debts.push({ id: 'd1', kind: 'card' });
+  p.accounts.push({ id: 'a1', kind: 'savings' }, { id: 'a2', kind: 'checking' });
+  assert.equal(notCounted(p).say, '1 debt, 2 accounts and 1 income line have no amount yet');
+  p.debts.pop();
+  p.accounts.splice(-2);
   // The amount goes in: the step is done and the line is gone.
   p.sources.at(-1).amt = 100;
   assert.equal(notCounted(p).n, 0);
@@ -450,6 +455,15 @@ test('15: the one-page plan says where the left-over money goes, goals and fund 
     /\$2,000 a month of that goes to the kids’ tuition, and the other \$2,227 fills your emergency fund: /
   );
   assert.doesNotMatch(line, /emergency fund first|is set aside for/);
+  // Three goals at once read as a list: 2,000 + 400 + 500 = 2,900 of the 4,226.67, and 1,327 for the fund.
+  p.goals = [
+    { id: 'g1', kind: 'travel', cost: 4800, when: 'y1' },
+    { id: 'g2', kind: 'car', cost: 6000, when: 'y1' },
+  ];
+  assert.match(
+    onePage(p, NOW).line,
+    /\$2,900 a month of that goes to the kids’ tuition, the trip and a car, and the other \$1,327 /
+  );
   // No goal takes anything: all of it goes to the fund, and the sentence says so.
   const q = who('three-adults');
   assert.match(onePage(q, NOW).line, /It fills your emergency fund first: /);

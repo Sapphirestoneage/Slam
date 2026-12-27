@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts, soFar, business, leftOver, val } from './picture.js?v=e13e00cd';
-import { nameIn } from './flow.js?v=e13e00cd';
-import { money } from './fmt.js?v=e13e00cd';
-import { isRetired, blankSources, sourceName } from './income.js?v=e13e00cd';
+import { blankDebts, blankAccounts, soFar, business, leftOver, val } from './picture.js?v=faa609b0';
+import { nameIn } from './flow.js?v=faa609b0';
+import { money, listed } from './fmt.js?v=faa609b0';
+import { isRetired, blankSources, sourceName } from './income.js?v=faa609b0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of
@@ -95,15 +95,16 @@ export function notCounted(p) {
     named = x => (pay.includes(x) ? sourceName(x) : nameIn(p[listOf(x)], x));
   // "2 debts and 1 income line have no amount yet", or '' for none.
   const tell = xs =>
-    [
-      [debts, 'debt'],
-      [accts, 'account'],
-      [pay, 'income line'],
-    ]
-      .map(([l, w]) => [/** @type {any[]} */ (l).filter(x => xs.includes(x)).length, w])
-      .filter(([n]) => n)
-      .map(([n, w]) => few(n, w))
-      .join(' and ') + (xs.length ? ` ${xs.length === 1 ? 'has' : 'have'} no amount yet` : '');
+    listed(
+      [
+        [debts, 'debt'],
+        [accts, 'account'],
+        [pay, 'income line'],
+      ]
+        .map(([l, w]) => [/** @type {any[]} */ (l).filter(x => xs.includes(x)).length, w])
+        .filter(([n]) => n)
+        .map(([n, w]) => few(n, w))
+    ) + (xs.length ? ` ${xs.length === 1 ? 'has' : 'have'} no amount yet` : '');
   const needs = what => (of(what).length ? `needs ${few(of(what).length, 'amount')}` : null);
   return {
     n: all.length,

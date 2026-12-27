@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The slim lines about what the plan does not know yet: questions still open or skipped, numbers that are still
 // guesses, and lines of the lists with no amount. Each is one sentence and the buttons that fix it.
-import { h, btn } from '../ui.js?v=e13e00cd';
-import { stillOpen, shortOf } from '../flow.js?v=e13e00cd';
-import { roughLine } from '../math/rough.js?v=e13e00cd';
-import { labelOf } from '../math/flow.js?v=e13e00cd';
-import { notCounted } from '../math/waits.js?v=e13e00cd';
-import * as store from '../store.js?v=e13e00cd';
+import { h, btn } from '../ui.js?v=faa609b0';
+import { stillOpen, shortOf } from '../flow.js?v=faa609b0';
+import { roughLine } from '../math/rough.js?v=faa609b0';
+import { labelOf } from '../math/flow.js?v=faa609b0';
+import { notCounted } from '../math/waits.js?v=faa609b0';
+import * as store from '../store.js?v=faa609b0';
 
 // Jumped ahead of the questions, or skipped some: one line that says how many are open, the way back to where the
 // person left off, and one button for each area with something open or skipped. Gone once all are answered.

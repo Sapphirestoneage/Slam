@@ -2,8 +2,8 @@
 // The lines behind the "your stuff" tabs of the plan (ticket 28): what comes in, what goes out, what you have, and
 // the main numbers with their math. Each gives rows a screen shows as they are: a label, an amount, and where a tap
 // on Change goes.
-import { money, pct, num, mo } from './fmt.js?v=e13e00cd';
-import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=e13e00cd';
+import { money, pct, num, mo } from './fmt.js?v=faa609b0';
+import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=faa609b0';
 import {
   val,
   couple,
@@ -16,15 +16,15 @@ import {
   bigE,
   savingsRate,
   business,
-} from './picture.js?v=e13e00cd';
-import { sources, sourceName, monthly, isRetired } from './income.js?v=e13e00cd';
-import { drawTile } from './retired.js?v=e13e00cd';
-import { fill, fillSay, TOTAL } from './guess.js?v=e13e00cd';
-import { GROUPS } from './actual.js?v=e13e00cd';
-import { nameIn } from './flow.js?v=e13e00cd';
-import { notCounted } from './waits.js?v=e13e00cd';
-import { retirement } from './retire.js?v=e13e00cd';
-import { taxes, setAside } from './tax.js?v=e13e00cd';
+} from './picture.js?v=faa609b0';
+import { sources, sourceName, monthly, isRetired } from './income.js?v=faa609b0';
+import { drawTile } from './retired.js?v=faa609b0';
+import { fill, fillSay, TOTAL } from './guess.js?v=faa609b0';
+import { GROUPS } from './actual.js?v=faa609b0';
+import { nameIn } from './flow.js?v=faa609b0';
+import { notCounted } from './waits.js?v=faa609b0';
+import { retirement } from './retire.js?v=faa609b0';
+import { taxes, setAside } from './tax.js?v=faa609b0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const EVERY = { week: 'a week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'a month' };

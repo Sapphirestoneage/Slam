@@ -17,15 +17,15 @@ import {
   rateOf,
   promoLeft,
   listed,
-} from './picture.js?v=e13e00cd';
-import { RULES } from './rules.js?v=e13e00cd';
-import { typicalFill } from './rough.js?v=e13e00cd';
-import { retirement } from './retire.js?v=e13e00cd';
-import { debtDates, debtCurve, growth } from './outlook.js?v=e13e00cd';
-import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=e13e00cd';
-import { waiting, notCounted } from './waits.js?v=e13e00cd';
-import { isRetired } from './income.js?v=e13e00cd';
-import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=e13e00cd';
+} from './picture.js?v=faa609b0';
+import { RULES } from './rules.js?v=faa609b0';
+import { typicalFill } from './rough.js?v=faa609b0';
+import { retirement } from './retire.js?v=faa609b0';
+import { debtDates, debtCurve, growth } from './outlook.js?v=faa609b0';
+import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=faa609b0';
+import { waiting, notCounted } from './waits.js?v=faa609b0';
+import { isRetired } from './income.js?v=faa609b0';
+import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=faa609b0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const about = v => `About ${money(v)}`;

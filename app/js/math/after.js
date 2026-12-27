@@ -4,11 +4,11 @@
 // cover before Medicare, then Medicare's premiums and what you pay out of pocket, each person.
 // Long-term care late in life is a what-if. Each health number starts typical, with its year; the person's own
 // number (kept in p.quotes) replaces it. Pure.
-import { REF } from './ref.js?v=e13e00cd';
-import { RULES, RETIRE_SPEND, SIM } from './rules.js?v=e13e00cd';
-import { val, couple, spending, takeHome } from './picture.js?v=e13e00cd';
-import { isRetired } from './income.js?v=e13e00cd';
-import { money, pct, short, num } from './fmt.js?v=e13e00cd';
+import { REF } from './ref.js?v=faa609b0';
+import { RULES, RETIRE_SPEND, SIM } from './rules.js?v=faa609b0';
+import { val, couple, spending, takeHome } from './picture.js?v=faa609b0';
+import { isRetired } from './income.js?v=faa609b0';
+import { money, pct, short, num } from './fmt.js?v=faa609b0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LATER = REF.health.later,
