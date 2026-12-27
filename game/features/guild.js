@@ -13,12 +13,12 @@
                mePeopleGuild, gdSheet, gdDateSheet. Parts of functions in other files: mePeopleGuild
                (meTabPeople in profiles.js), gdMentorPart (skillSheetBase in ui.js). Named functions Home can
                call later: gdNext (the next money date), gdMembers. Actions (ACT): guild, gdjoin, gdshow,
-               gdmentor, gdname, gdday, gddate, gdstep, gdheld. Menu: "Your guild".
+               gdmentor, gdname, gdday, gddate, gdstep, gdheld, gdhere. Menu: "Your guild".
    DEPENDS ON  core/report.js, core/play.js (plNextMonthly), core/engine.js (derive, nextSkill, treeSize),
                screens/ui.js (esc, head, sheet, onoff, nextStep, eraN, trackN), screens/dash.js (the kit),
                screens/profiles.js (meTabPeople).
-   RULES       Sharing between accounts needs the tables of supabase/migrations/20261126120000_guilds.sql,
-               which is applied (Dec 26 2026). The game does not write to them yet: a guild is the people of this game.
+   RULES       This file is the guild of the people in this game, on one device. A guild of people on their own
+               phones is features/guildfar.js (gfAsk, gfPart, gfDateSteps, gfHeld), for a player who is signed in.
    ========================================================================= */
 const GD_SHOW = [
   ["era", "My era", "The name of the stage you are at"],
@@ -129,11 +129,11 @@ function gdDateSteps() {
 }
 /* Part of profSheet() in profiles.js: the row of the guild. */
 function mePeopleGuild(h) {
-  if (G.demo || (G.chars || []).length < 2) return h;
+  if (G.demo || ((G.chars || []).length < 2 && !gfOn())) return h;
   const n = gdMembers().length;
   return (
     h +
-    `<button class="rowbtn" data-a="guild"><span><b>Your guild</b><div class="tiny muted">${n ? n + " joined. " : ""}A private group of the people in this game, and a monthly money date</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>`
+    `<button class="rowbtn" data-a="guild"><span><b>Your guild</b><div class="tiny muted">${n ? n + " joined. " : ""}A private group${gfOn() ? "" : " of the people in this game"}, and a monthly money date</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>`
   );
 }
 function gdSheet() {
@@ -143,11 +143,16 @@ function gdSheet() {
     V = gdMembers().map(gdView),
     nx = gdNext(),
     fin = gdFinished(c),
-    few = G.demo || (G.chars || []).length < 2;
+    few = G.demo || (G.chars || []).length < 2,
+    ask = gfAsk(c) /* guildfar.js: one small question of a guild between phones */,
+    far = gfPart(c); /* guildfar.js: the guild between phones, for a player who is signed in */
+  if (ask) return head("People", "Your guild") + ask;
+  if (few && far)
+    return head("People", "Your guild") + far + `<button class="ghost wide slim" data-a="close">Done</button>`;
   if (few)
     return (
       head("People", "Your guild") +
-      `<div class="tile small">A guild is the people in this game. Add another person first: a partner, a kid or someone you help. Sharing with other accounts comes later.</div><button class="primary wide" data-a="addperson">Add another person</button><button class="ghost wide slim" data-a="close">Done</button>`
+      `<div class="tile small">A guild is the people in this game. Add another person first: a partner, a kid or someone you help. With a free account, a guild can also be people on their own phones.</div><button class="primary wide" data-a="addperson">Add another person</button><button class="ghost wide slim" data-a="close">Done</button>`
     );
   const me = dkCard(
     "You in the guild",
@@ -174,17 +179,18 @@ function gdSheet() {
       (V.length ? `<button class="primary wide" data-a="gddate">Start the money date</button>` : "") +
       `<div class="tiny muted">${(g.held || []).length ? "Held " + g.held.length + (g.held.length === 1 ? " time" : " times") + "." : ""} About 20 minutes, together, five prompts.</div>`
   );
+  const here = dkCaption("Private to the people in this game. No public feed.") + me + group + date;
   return (
     head("People", "Your guild") +
-    dkCaption("Private to the people in this game. No public feed.") +
-    me +
-    group +
-    date +
+    far +
+    (far
+      ? `<details class="tile"${W.gdhere ? " open" : ""}><summary data-a="gdhere">The people in this game, on this device</summary><div class="stack" style="gap:10px;margin-top:8px">${here}</div></details>`
+      : here) +
     `<button class="ghost wide slim" data-a="close">Done</button>`
   );
 }
 function gdDateSheet() {
-  const L = gdDateSteps(),
+  const L = W && W.far ? gfDateSteps() : gdDateSteps(),
     i = Math.min((W && W.step) || 0, L.length - 1),
     s = L[i],
     last = i === L.length - 1;
@@ -205,6 +211,11 @@ Object.assign(ACT, {
   guild: () => {
     W = { kind: "guild" };
     sheet(gdSheet);
+    return gfOpen();
+  },
+  gdhere: () => {
+    W.gdhere = !W.gdhere;
+    drawSheet();
   },
   gdjoin: t => {
     const X = gdX(C());
@@ -246,6 +257,7 @@ Object.assign(ACT, {
     drawSheet();
   },
   gdheld: () => {
+    if (W && W.far) return gfHeld();
     const g = gdG();
     g.held = (g.held || []).concat(todayISO());
     if (!g.day) g.day = Math.min(28, +todayISO().slice(8, 10));
@@ -259,5 +271,5 @@ if (typeof MENU !== "undefined")
     "Your guild",
     "guild",
     "act",
-    "A private group of the people in this game, mentors who finished, and a monthly money date",
+    "A private group, on this device or on your own phones, and a monthly money date",
   ]);

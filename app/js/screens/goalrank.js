@@ -2,12 +2,12 @@
 // Rank your goals: the one place their order is changed by hand (p.life.rank). It stands on Goals and life, right under
 // the line that says what sets the order. With no rank, what the person said matters sets it (math/values.js goalLean).
 // Every screen that lists the goals reads that one order (math/life.js goalsInOrder).
-import { h, btn } from '../ui.js?v=2290ca62';
-import * as store from '../store.js?v=2290ca62';
-import { rankedGoals, rankCost } from '../math/life.js?v=2290ca62';
-import { cap } from '../math/fmt.js?v=2290ca62';
-import { reorder } from './jobs.js?v=2290ca62';
-import { stay } from './rises.js?v=2290ca62';
+import { h, btn } from '../ui.js?v=50dfaa07';
+import * as store from '../store.js?v=50dfaa07';
+import { rankedGoals, rankCost } from '../math/life.js?v=50dfaa07';
+import { cap } from '../math/fmt.js?v=50dfaa07';
+import { reorder } from './jobs.js?v=50dfaa07';
+import { stay } from './rises.js?v=50dfaa07';
 
 // Drag, or the arrows. Each move says at once what it costs the others; the order is kept on Done.
 export function rankGoals(p, redraw) {

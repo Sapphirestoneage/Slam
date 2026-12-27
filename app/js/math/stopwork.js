@@ -2,21 +2,21 @@
 // Once work stops, as the one-page plan says it: seven slim lines, each a value and its math in words. Every number
 // is read from the math the rest of the app uses (retire.js, later.js, after.js, social.js, tax.js, taxview.js); what
 // is new here is only the amount needed after tax, the conversion ladder and the guardrails in dollars. Pure.
-import { RULES, SIM } from './rules.js?v=2290ca62';
-import { PAY } from './payref.js?v=2290ca62';
-import { val, couple, takeHome } from './picture.js?v=2290ca62';
-import { retirement, basics } from './retire.js?v=2290ca62';
-import { forecast } from './forecast.js?v=2290ca62';
-import { afterGoals, goalYears } from './goalplans.js?v=2290ca62';
-import { isRetired } from './income.js?v=2290ca62';
-import { taxes, taxOn, taxFacts } from './tax.js?v=2290ca62';
-import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=2290ca62';
-import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=2290ca62';
-import { socialSecurity } from './social.js?v=2290ca62';
-import { premiumCredit } from './taxview.js?v=2290ca62';
-import { needsOf } from './fi.js?v=2290ca62';
-import { money, pct, num } from './fmt.js?v=2290ca62';
-import { notCounted } from './waits.js?v=2290ca62';
+import { RULES, SIM } from './rules.js?v=50dfaa07';
+import { PAY } from './payref.js?v=50dfaa07';
+import { val, couple, takeHome } from './picture.js?v=50dfaa07';
+import { retirement, basics } from './retire.js?v=50dfaa07';
+import { forecast } from './forecast.js?v=50dfaa07';
+import { afterGoals, goalYears } from './goalplans.js?v=50dfaa07';
+import { isRetired } from './income.js?v=50dfaa07';
+import { taxes, taxOn, taxFacts } from './tax.js?v=50dfaa07';
+import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=50dfaa07';
+import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=50dfaa07';
+import { socialSecurity } from './social.js?v=50dfaa07';
+import { premiumCredit } from './taxview.js?v=50dfaa07';
+import { needsOf } from './fi.js?v=50dfaa07';
+import { money, pct, num } from './fmt.js?v=50dfaa07';
+import { notCounted } from './waits.js?v=50dfaa07';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age retirement accounts open with no extra tax, and the years a converted amount waits (RULES, IRS Pub. 590-B).

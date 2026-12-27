@@ -3,12 +3,12 @@
 // and now, how money feels, the money found next to what the coaching cost, what is going right, what comes next.
 // A coach also sees the two messages to send after, and "Mark the work finished". foundCard is the same card of
 // money found for the session page.
-import { h, btn, chip, rail, mount, toast } from '../ui.js?v=2290ca62';
-import * as store from '../store.js?v=2290ca62';
-import { finish, askWords } from '../math/finish.js?v=2290ca62';
-import { found, foundBy, FOUND_KINDS, FOUND_AMOUNTS, FEES } from '../math/found.js?v=2290ca62';
-import { money, typed, localDay } from '../math/fmt.js?v=2290ca62';
-import { placeBlanks } from './openbars.js?v=2290ca62';
+import { h, btn, chip, rail, mount, toast } from '../ui.js?v=50dfaa07';
+import * as store from '../store.js?v=50dfaa07';
+import { finish, askWords } from '../math/finish.js?v=50dfaa07';
+import { found, foundBy, FOUND_KINDS, FOUND_AMOUNTS, FEES } from '../math/found.js?v=50dfaa07';
+import { money, typed, localDay } from '../math/fmt.js?v=50dfaa07';
+import { placeBlanks } from './openbars.js?v=50dfaa07';
 
 // A number box with amounts to tap beside it: a tap or Enter gives the amount to "take".
 const amounts = (list, label, take) => {

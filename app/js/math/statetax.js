@@ -1,20 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// State and city income tax for a year. New York State and New York City by their own brackets (ref.js) and the
-// rules around them (payref.js, NY): the take-back of the lower rates at higher income, the state's own itemized
-// list, the pension exclusion, the smaller deduction of a dependent, and the credits (earned income, child, child
+// State and city income tax for a year. New York State and New York City by their own brackets, with the state's
+// take-back of the lower rates at higher income (ref.js), and the rules around them (payref.js, NY): the state's own
+// itemized list, the pension exclusion, the smaller deduction of a dependent, and the credits (earned income, child, child
 // care, the city school tax credits). Any other state: one rate the person picks. Pure.
 // Not counted: the household credits (small, at low income), the limits on itemized deductions over about
 // $300,000, and a second state.
-import { REF } from './ref.js?v=2290ca62';
-import { PAY } from './payref.js?v=2290ca62';
-import { byBrackets } from './shared/taxcore.js?v=2290ca62';
+import { rulesOf } from './taxrules.js?v=50dfaa07';
+import { byBrackets, takenBack } from './shared/taxcore.js?v=50dfaa07';
 
 // income: income for the year before the state's deductions (Social Security left out: New York does not tax it).
 // pension: the part of income that is a pension or money from an IRA. federalCare, federalEarned: the federal
-// child care credit (before it is held to the tax owed) and the federal earned income credit.
+// child care credit (before it is held to the tax owed) and the federal earned income credit. rulesYear: the year of
+// the rules (New York's rates change in 2027).
 /** @param {any} i */
 export function stateTax(i) {
-  const t = REF.tax,
+  const R = rulesOf(i.rulesYear),
+    t = R.tax,
     none = { tax: 0, marginal: 0 },
     { place, filing = 'single', income } = i;
   if (place === 'other') {
@@ -27,7 +28,7 @@ export function stateTax(i) {
     };
   }
   if (place !== 'NY' && place !== 'NYC') return { state: none, city: none, back: 0, credits: {} };
-  const N = PAY.NY,
+  const N = R.pay.NY,
     // From 59 and a half, the first part of a pension or IRA payment is not taxed by New York.
     excluded =
       i.age != null && i.age >= N.pensionExclusion.age ? Math.min(i.pension ?? 0, N.pensionExclusion.amount) : 0,
@@ -39,10 +40,9 @@ export function stateTax(i) {
     exempt = ((i.kids ?? 0) + (i.others ?? 0)) * N.dependentExemption,
     taxable = Math.max(0, nyIncome - Math.max(standard, listed) - exempt),
     byTable = byBrackets(taxable, t.NY.brackets[filing]),
-    // Over a line of income the lower rates are taken back: the whole amount is taxed at its top rate. The
-    // take-back comes in over the next stretch of income.
-    share = Math.min(1, Math.max(0, (nyIncome - N.recapture.over) / N.recapture.span)),
-    state = { tax: byTable.tax + (taxable * byTable.marginal - byTable.tax) * share, marginal: byTable.marginal };
+    // Over a line of income New York takes the gain from its lower rates back.
+    taken = takenBack(taxable, nyIncome, t.NY.brackets[filing], t.NY.recapture),
+    state = { tax: byTable.tax + taken, marginal: byTable.marginal };
   // The state's credits. All three are paid even when they are more than the tax.
   const C = N.childCredit,
     fade = Math.ceil(Math.max(0, nyIncome - C.phaseOver[filing]) / 1000) * C.per1000,

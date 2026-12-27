@@ -3,13 +3,13 @@
 // is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. needs:
 // what gets you there once the step is done, for the two that are measured to an age. The first step that is not done
 // is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which never counts as done.
-import { RULES } from './rules.js?v=2290ca62';
-import { REF } from './ref.js?v=2290ca62';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=2290ca62';
-import { ladder, retiredDraw, incomeCovers } from './flow.js?v=2290ca62';
-import { retirement } from './retire.js?v=2290ca62';
-import { money } from './fmt.js?v=2290ca62';
-import { soloWork, isRetired, blankSources, sourceName } from './income.js?v=2290ca62';
+import { RULES } from './rules.js?v=50dfaa07';
+import { REF } from './ref.js?v=50dfaa07';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=50dfaa07';
+import { ladder, retiredDraw, incomeCovers } from './flow.js?v=50dfaa07';
+import { retirement } from './retire.js?v=50dfaa07';
+import { money } from './fmt.js?v=50dfaa07';
+import { soloWork, isRetired, blankSources, sourceName } from './income.js?v=50dfaa07';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age `m` months from now, to the year.

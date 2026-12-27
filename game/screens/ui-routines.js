@@ -48,62 +48,10 @@ function rtDefaults() {
 }
 function routineSheet() {
   const w = W,
-    o = w.o,
     c = C(),
-    pk = (k, opts) =>
-      `<div class="chips">${opts.map(x => `<button class="chip ${o[k] === x[0] ? "on" : ""}" data-a="rset" data-k="${k}" data-v="${x[0]}">${esc(x[1])}</button>`).join("")}</div>`;
-  const cash = flowOpts(c, ["cash"]),
-    all = flowOpts(c, ["cash", "inv"]),
-    debts = flowOpts(c, ["debt"]).filter(x => flowRow(c, x[0]).amt > 0);
-  let b = q(
-    "What repeats?",
-    pk("t", [
-      ["pay", "A debt payment"],
-      ["xfer", "Money into savings or investing"],
-    ])
-  );
-  if (o.t === "pay")
-    b +=
-      (debts.length
-        ? q("Which debt?", pk("to", debts))
-        : `<div class="banner small">You have no debts listed. Add one under Money first.</div>`) +
-      q("Paid from", pk("from", cash));
-  if (o.t === "xfer")
-    b +=
-      q("From", pk("from", cash)) +
-      q(
-        "Into",
-        pk(
-          "to",
-          all.filter(x => x[0] !== o.from)
-        ),
-        all.length < 2 ? "You only have one account listed. Add a savings account under Money first." : ""
-      );
-  if (o.t)
-    b +=
-      numq("amt", "How much each time?", "flow") +
-      q(
-        "How often?",
-        pk(
-          "every",
-          Object.keys(EVERY).map(k => [k, EVERY[k]])
-        )
-      ) +
-      q("When is the next one?", pk("start", START_OPTS)) +
-      q(
-        "Does your bank do it on its own?",
-        pk("auto", [
-          ["1", "Yes, it's automatic"],
-          ["0", "No, I do it by hand"],
-        ]),
-        "Automatic is better. Most bank apps let you set a repeating payment or transfer. Set it up once there, and the game just asks you to confirm it went through."
-      );
+    ask = rtAsk(c); /* smallasks.js: one small question at a time, then the schedule as a short list */
   return (
-    head("Schedule", "Something that repeats") +
-    b +
-    (w.err ? `<div class="err">${w.err}</div>` : "") +
-    (o.t ? `<button class="primary wide go" data-a="rsave">Set this schedule</button>` : "") +
-    `<div class="tiny muted">On the day, it shows up under Today with one button that updates your accounts. The game can only remind you when you open it.</div>`
+    head("Schedule", "Something that repeats") + (w.err ? `<div class="err">${w.err}</div>` : "") + (ask || rtDone(c))
   );
 }
 function schedCard(c) {
@@ -163,6 +111,7 @@ Object.assign(ACT, {
     if (k === "t") {
       W.o.to = null;
       rtDefaults();
+      oqAgain("rt"); /* oneq.js */
     }
     drawSheet();
   },
@@ -170,7 +119,8 @@ Object.assign(ACT, {
     const o = W.o,
       c = C();
     if (!o.t || !o.from || !o.to || !o.every || !o.start || o.auto === null) {
-      W.err = "Tap an answer in each row first.";
+      W.err = "This one still needs an answer.";
+      smallMiss("rt"); /* smallasks.js: opens that question */
       drawSheet();
       return;
     }
@@ -231,12 +181,14 @@ Object.assign(ACT, {
       pr = D.realm,
       need = o.t === "in" ? ["to"] : o.t === "out" ? ["cat", "from"] : ["from", "to"];
     if (need.some(k => !o[k])) {
-      w.err = "Tap an answer in each row first.";
+      w.err = "This one still needs an answer.";
+      smallMiss("flow"); /* smallasks.js: opens that question */
       drawSheet();
       return;
     }
     if (!(o.amt > 0)) {
       w.err = "Tap or type how much.";
+      smallMiss("flow");
       drawSheet();
       return;
     }

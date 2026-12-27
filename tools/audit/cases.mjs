@@ -17,6 +17,7 @@ import { qcHysa, qcDca, qcWarranty, qcPerUse, qcHassle, qcInflation, qcStart, qc
 import { qcConsolidate, qcLeave, qcRoommates, qcW4, qcGlance } from '../../js/math/quickplan.js';
 import { gigInvoicesOf, gigAppsOf, gigProfitFirstOf, gigRetireOf, gigLimitsOf, gigSafeHarborOf, gigPayoutsOf, gigVsFloorOf } from '../../js/math/gig.js';
 import { gigRate, gigSetAside, gigRetire } from '../../js/math/gigplan.js';
+import { profitOf, profitMore, profitSlack, profitUnitsFor } from '../../js/math/profit.js';
 import { opTransitionOf, opPapersOf, opTwoSidesOf, opPackageOf, opSearchFundOf, opFamilyOf, opAgeCareOf } from '../../js/math/ownpath.js';
 import { hmUntangle, hmParkMonths } from '../../js/math/hard.js';
 import { roommateExit } from '../../js/math/hardplan.js';
@@ -25,12 +26,13 @@ import { spousalExcess } from '../../js/math/socialsecurity.js';
 import { crRoi, crStack, crVestLeft, crRothTrad, crHack, crHop } from '../../js/math/career.js';
 import { tpCost, tpPoints, tpSplit, tpJourney } from '../../js/math/trip.js';
 import { ST_KEYS, stList, stMarkers, stWeave, stCard, stBelow } from '../../js/math/statuses.js';
+import { hsLoanLeft, hsSale } from '../../js/math/homesale.js'; // selling a home later (Dec 27 2026)
 import { lyYears, lyBars, lyNeedsAge, lyNumbers, lyCoverage, lyShapeBands, lyLifetime, lyTaxPlan } from '../../js/math/paylayers.js'; // What it is / What it could be (run A, Nov 27 2026)
 import { rcRoute, rcTriage, rcRefill, rcSafeLine, rcAudit, rcCoast, RC_ORDER } from '../../js/math/recalc.js';
 import { snOutside, snFixCheck, snClimb, SN_RULES } from '../../js/math/sins.js';
 import { Store, newHousehold } from '../../js/records.js';
 import { answer } from '../../js/journey.js';
-import { taxableSocialSecurity, gainsTax, requiredWithdrawal, premiumCredit, yearTax, medicareSurcharge, lifetime, earliestFreedom, worked } from '../../js/math/lifetime.js';
+import { outTax, roomUnderLine, taxableSocialSecurity, gainsTax, requiredWithdrawal, premiumCredit, yearTax, medicareSurcharge, lifetime, earliestFreedom, worked } from '../../js/math/lifetime.js';
 import { JOB_IDS, jobRoles, jobAdmin, jobLiving, jobTaskMonthly, jobWireTimes, jobWirePer, jobCheckNext, jobDateNext, jobCarry, jobHourValue } from '../../js/math/jobs.js';
 import { refiOf, stepladderOf, ladderRate } from '../../js/math/studentloan.js';
 import { fwSwan, fwPeak, fwZeroTax, fwBabySteps, fwWealthStage, fwLifetime, fwStep9, fwWins, FW_WINS, fwLead, fwDtiMonths, fwMonthEnd } from '../../js/math/frameworks.js';
@@ -43,7 +45,7 @@ import { bpRules, bpHsa, bpDcfsa, bpEspp, bpCommuter, bpCoverage, bpPlans } from
 import { fmSandwich, fmBoomerang, fmTuition, fm529 } from '../../js/math/family.js';
 import { qsStats, qsCapacity, qsFails, qsHidden, qsRank, qsDuel, QS_OPPONENTS } from '../../js/math/quest.js';
 import { ivMix, ivFees, ivHeatCell, ivRoth, ivGuide } from '../../js/math/invest.js'; // investing (run Finish everything partly built, Part 13, M8I)
-import { peNetWorth, peIncome, peSaving } from '../../js/math/peers.js'; // comparing with peers (run Finish everything partly built, Part 9, M8N)
+import { peNetWorth, peIncome, peIncomeAge, peSaving } from '../../js/math/peers.js'; // comparing with peers (run Finish everything partly built, Part 9, M8N)
 import * as RA from '../../js/math/ratios.js';
 import { NT_TAPS, ntEvent, ntRun, ntTrips, ntDegrade, ntPlanB } from '../../js/math/safetynet.js'; // safety nets (run Finish everything partly built, Part 15, M8U)
 import { plBonus, plHunt, plChallenge, plFicoRound, plNextMonthly } from '../../js/math/play.js';
@@ -56,6 +58,7 @@ import { timelineOf, upFrontOf, setAsideOf } from '../../js/math/effects.js';
 import { stackRun, stackConflicts } from '../../js/math/stack.js'; // stacking (NEXTQ-1, step 5) // the effects contract (NEXTQ-1, step 1)
 const [out = '/tmp/slam-audit-cases.json', nArg = '500', seedArg = '20261114'] = process.argv.slice(2);
 const N = Number(nArg), ref = JSON.parse(readFileSync(new URL('../../data/reference-2026.json', import.meta.url)));
+const incomeByAge = JSON.parse(readFileSync(new URL('../../data/income-by-age-2023.json', import.meta.url)));
 const priorsAll = JSON.parse(readFileSync(new URL('../../data/priors-2026.json', import.meta.url))), priorsNw = priorsAll.rows.filter(r => r.field === 'netWorth');
 const il = JSON.parse(readFileSync(new URL('../../data/sources/israel-2026.json', import.meta.url)));
 let s = Number(seedArg) >>> 0;
@@ -168,6 +171,8 @@ for (let i = 0; i < N; i++) {
     add('peNetWorth', x, { where: r.where, quarter: r.quarter, median: r.median, top10: r.top10, ratio: r.ratio }); }
   { const x = { gross: money(5000, 600000) }, r = peIncome({ ...x, data: priorsAll });
     add('peIncome', x, { where: r.where, ratio: r.ratio, middle: r.middle }); }
+  { const x = { gross: pick([0, 1, 4999, 5000, 75000, money(1, 400000)]), age: whole(18, 95), filing: pick([null, 'joint', 'single', 'head']) }, r = peIncomeAge({ ...x, table: incomeByAge });
+    add('peIncomeAge', x, { where: r.where, less: r.less, middle: r.middle.lo }); }
   { const x = { rate: pick([-0.3, 0, 0.05, 0.2, 0.55]) * rnd() * 2 }, r = peSaving({ ...x, data: priorsAll });
     add('peSaving', x, { gap: r.gap, country: r.country }); }
   // Investing (js/math/invest.js, M8I): the household mix, the fee X-ray, invest or pay debt, Roth or traditional
@@ -263,6 +268,12 @@ for (let i = 0; i < N; i++) {
     add('gigPayouts', x, { rows: r.rows.map(q => ({ name: q.name, earned: q.earned, window: q.window, onWayMax: q.onWayMax, state: q.state })), onWayMax: r.onWayMax });
     const f = { floor: between(5, 200), pay: pick([null, between(5, 200)]), month: money(500, 20000) }, V = gigVsFloorOf(f);
     add('gigVsFloor', f, V.ready ? { gap: V.gap, share: V.share, hoursMonth: V.hoursMonth, floorHoursMonth: V.floorHoursMonth } : { gap: null }); }
+  // The profit engine of a one-person business (js/math/profit.js). A third of the cases have one number nobody gave.
+  { const x = { asks: whole(0, 60), yes: pick([0, 0.1, 0.25, 0.4, 0.5, 0.75, 1]), room: whole(0, 40), price: money(10, 900), cost: pick([0, 5, 20, 60, 150]), fixed: pick([0, 0, 50, 300, 1200]), hours: pick([null, 1, 2.5, 6]), off: pick([null, 0, 4, 10]), share: pick([null, 0.2, 0.3]), by: pick([0.05, 0.1, 0.25]), month: money(200, 9000) };
+    if (rnd() < 0.33) x[pick(['asks', 'yes', 'room', 'price', 'cost', 'fixed'])] = null;
+    const P = profitOf(x), M = profitMore(x, x.by), S = profitSlack(x, x.by), U = profitUnitsFor(x);
+    add('profitEngine', x, { served: P.served, before: P.before, profit: P.profit, full: P.full, holds: P.holds, away: P.away, evenAsks: P.evenAsks, perHour: P.perHour, keep: P.keep, year: P.year,
+      more: M.ready ? Object.fromEntries(M.rows.map(r => [r.k, r.add])) : null, need: S && S.need, leave: S && S.leave, units: U && U.units, unitAsks: U && U.asks, short: U && U.short }); }
   // Hard moments (js/math/hard.js and hardplan.js, M8H): a roommate leaving, untangling, money that waits
   { const n = whole(2, 4), people = Array.from({ length: n }, (_, i) => ({ id: i ? `P${i + 1}` : 'Me', size: money(60, 300), income: money(500, 15000) })), x = { rent: money(800, 8000), bills: pick([0, 150, 400]), how: pick(['size', 'income', 'equal']), billsHow: pick(['equal', 'same']), people, leaver: people[whole(0, n - 1)].id, monthsLeft: whole(0, 12), cover: pick([0, 1, 2, 3, 20]), deposit: pick([0, money(500, 6000)]), damage: pick([0, 0, money(50, 900)]) };
     const r = roommateExit(x); add('hmRoommateExit', x, { toEnd: r.rows.map(p => p.toEnd), now: r.rows.map(p => p.now), later: r.rows.map(p => p.later), deposit: r.rows.map(p => p.deposit), uncovered: r.uncovered, total: r.total }); }
@@ -663,8 +674,23 @@ for (let i = 0; i < N; i++) {
 }
 // What it is / What it could be (js/math/paylayers.js, run A, Nov 27 2026): the two numbers with some things counted, and
 // the year-by-year run of the layer chart (each layer of each year, the gap, the line), its 5-year bars, the first age
-// steady income meets the needs, and the share covered, with some layers switched off. The tax is a made-up table of
-// steps ([from, rate]) so both engines can work it out.
+// steady income meets the needs, and the share covered, with some layers switched off. The tax of ordinary income is a
+// made-up table of steps ([from, rate], the first at 0% stands for the standard deduction) so both engines can work it
+// out; how a year's parts stack (gains, the taxed part of Social Security, the other income, the larger deduction from 65)
+// is outTax of js/math/lifetime.js, and the second engine adds the parts up from the rules (Dec 27 2026).
+for (let i = 0; i < N; i++) {
+  // selling a home later (js/math/homesale.js): the loan that is left, and what the sale leaves; some answers do not fit each other
+  const owed = money(5000, 900000), years = whole(1, 30), r = pick([0, 0.03, 0.055, 0.0718]) / 12, n = years * 12, fit = r ? (owed * r) / (1 - (1 + r) ** -n) : owed / n;
+  const loan = { owed, pay: Math.round(fit * pick([1, 1, 1, 0.9, 1.3])), years }, after = whole(0, 32);
+  add('hsLoanLeft', { ...loan, after }, { left: hsLoanLeft(loan, after) });
+  const x = { value: money(60000, 2500000), sellShare: pick([0.05, 0.06, 0.08]), loan: rnd() < 0.4 ? 0 : money(5000, 900000), paid: rnd() < 0.4 ? null : money(30000, 1500000), free: pick([250000, 500000]), rate: 0.15, next: rnd() < 0.5 ? 0 : money(50000, 1200000), buyShare: 0.03 }, S = hsSale(x);
+  add('hsSale', x, { cost: S.cost, tax: S.tax, keep: S.keep, next: S.next, left: S.left, short: S.short });
+}
+const homeOf = age => {
+  if (rnd() < 0.6) return {};
+  const at = whole(age, 85), sum = rnd() < 0.1 ? 0 : money(4000, 900000), more = rnd() < 0.5 ? 0 : money(6000, 40000), less = rnd() < 0.6 ? 0 : money(1000, 15000);
+  return { home: { at, sum, more, less }, once: sum ? [{ at, sum }] : [], more: more ? [{ from: at, year: more }] : [] };
+};
 for (let i = 0; i < N; i++) {
   const age = whole(20, 68), spend = money(12000, 160000), steps = [[0, 0], [whole(8000, 30000), pick([0.1, 0.12])], [whole(40000, 110000), pick([0.22, 0.24])]];
   const taxOf = x => steps.reduce((t, st, k) => t + Math.max(0, Math.min(x, k + 1 < steps.length ? steps[k + 1][0] : Infinity) - st[0]) * st[1], 0);
@@ -680,10 +706,16 @@ for (let i = 0; i < N; i++) {
     // the tax plan of the years after work (Batch B, phase 2a): traditional money first up to a fill line, the rest moved to Roth
     plan: rnd() < 0.35 ? { fill: pick([steps[1][0], steps[2][0], whole(5000, 90000)]) } : null,
     // payments that end (Batch B, phase 2c): a mortgage that is paid off at an age, sometimes more than the needs
-    ends: rnd() < 0.3 ? [{ year: Math.round(spend * between(0.05, 0.6)), from: whole(age, 80) }] : [] };
+    ends: rnd() < 0.3 ? [{ year: Math.round(spend * between(0.05, 0.6)), from: whole(age, 80), loan: rnd() < 0.6 }] : [],
+    // a home that is sold at an age (Dec 27 2026): a sum that year, sometimes a rent that starts and home costs that stop
+    ...homeOf(age),
+    // what was paid for the taxable account (left out: no gains are counted), the filing status, the larger deduction from 65
+    // and a flat state tax on ordinary income and gains
+    ...(rnd() < 0.2 ? {} : { basis: Math.round(bal.tax * between(0, 1)) }), filing: pick(['single', 'joint', 'head']), older: pick([0, 2050]), stateRate: pick([0, 0, 0.05]) };
   if (x.draw == null) delete x.draw; // one growth rate for the whole chart (the owner's choice, 2026-11-27): `grow` is used
   if (rnd() < 0.15) { delete x.take; x.draw = x.draw ?? 0.04; } // an older caller: the withdrawal rate is `draw`
-  const p = { ...x, tax: x.taxSteps ? taxOf : null };
+  const T = { key: x.filing, std: steps[1][0], fed: (gross, less) => taxOf(gross - less), state: x.stateRate ? v => v * x.stateRate : null };
+  const p = { ...x, tax: x.taxSteps ? (w, y) => outTax({ ordinary: w, ss: y.ss, gains: y.gains, other: y.other, older: y.age >= 65 ? () => x.older : null }, T).tax : null, room: (line, y) => roomUnderLine(line, y, x.filing) };
   const rows = lyYears(p), cov = lyCoverage(rows);
   add('lyYears', x, { rows: rows.map(r => [r.age, r.line, r.work, r.tax, r.pre, r.roth, r.hsa, r.ss, r.other, r.gap, r.wtax, r.health, r.left, r.conv]), needsAge: lyNeedsAge(rows), share: cov.share, bars: lyBars(rows, 5).map(b => [b.from, b.to, b.line, b.gap, b.inv]) });
   const counted = {}; if (rnd() < 0.6) counted.ss = { share: pick([1, 0.75, 0.5]) }; if (rnd() < 0.4) counted.other = {}; if (rnd() < 0.3) counted.health = {}; if (rnd() < 0.3) counted.wtax = {};
@@ -698,6 +730,7 @@ for (let i = 0; i < N; i++) {
   // a flexible way to take money out (phase 2b): its starting rate, sometimes not above the standard rate; and the ends
   if (rnd() < 0.35) counted.flex = { take: pick([0.045, 0.05, 0.052, 0.055, 0.035]) };
   if (rnd() < 0.5) counted.ends = {};
+  if (rnd() < 0.6) counted.home = {};
   const Nn = lyNumbers(p, counted);
   add('lyNumbers', { ...x, counted }, { is: [Nn.is.target, Nn.is.age], could: [Nn.could.target, Nn.could.age], counted: Nn.counted, raisedBy: Nn.raisedBy });
   // the tax plan (Batch B, phase 2a): the fill lines are the steps of the made-up tax table and one more

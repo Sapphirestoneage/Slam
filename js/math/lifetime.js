@@ -84,21 +84,53 @@ export function seniorDeduction({ over65 = 0, income = 0, year = null } = {}, fi
   const bonus = B && year != null && year <= B.through && !apart ? n * Math.max(0, B.amount - B.phaseOutRate * Math.max(0, income - (joint ? B.phaseOutJoint : B.phaseOutSingle))) : 0;
   return { total: room + bonus, room, bonus };
 }
+// ONE YEAR'S INCOME TAX OUT OF ITS PARTS, on the caller's own tax tables: the web app's (yearTax below) or the game's one
+// tax engine (tools/game_outtax_build.mjs copies this function, so the rule is written once). The parts: ordinary (income
+// taxed as pay is: traditional withdrawals, conversions, a pension), ss (the Social Security of the year), gains (what was
+// earned on money sold from a taxable account) and older (a function of the year's income: what comes off taxable income
+// from 65 on top of the standard deduction; blank: nothing). T: { key ('single', 'joint', 'head'), std (the standard
+// deduction), fed (ordinary income and what comes off it, to its federal tax), state (income to its state and city tax;
+// blank: none) }. The taxed part of Social Security joins the ordinary income. Gains stack on top: any standard deduction
+// ordinary income did not use shelters them first, then the 0%, 15% and 20% bands. States tax ordinary income and gains
+// as income, and no Social Security. Returns { tax, fed, onGains, state, ssTaxed, ordinary (with the taxed Social Security) }.
+export function yearTaxOn({ ordinary = 0, ss = 0, gains = 0, older = null }, T) {
+  const ssTaxed = taxableSocialSecurity(ss, ordinary + gains, T.key === 'joint' ? 'Married jointly' : 'Single'), gross = ordinary + ssTaxed;
+  if (gross + gains <= 0) return { tax: 0, fed: 0, onGains: 0, state: 0, ssTaxed, ordinary: gross };
+  const off = older ? older(gross + gains) : 0, std = T.std + off, fed = gross > 0 ? T.fed(gross, off) : 0;
+  const onGains = gainsTax(Math.max(0, gains - Math.max(0, std - gross)), Math.max(0, gross - std), T.key);
+  const state = T.state ? T.state(ordinary + gains) : 0;
+  return { tax: fed + onGains + state, fed, onGains, state, ssTaxed, ordinary: gross };
+}
+// THE TAX ON THE WAY OUT in one year: what is owed because money leaves the accounts and Social Security is paid. other:
+// steady income that is counted after its own tax (a pension, rent). It takes its place in the year's income, so more of
+// the Social Security can be taxed and the withdrawals sit in higher brackets, and the tax it would owe alone is taken
+// off again: nothing is counted twice. The same result as yearTaxOn, with tax lower by `own`.
+export function outTax({ ordinary = 0, ss = 0, gains = 0, other = 0, older = null }, T) {
+  const all = yearTaxOn({ ordinary: ordinary + other, ss, gains, older }, T), own = other > 0 ? yearTaxOn({ ordinary: other, older }, T).tax : 0;
+  return { ...all, own, tax: Math.max(0, all.tax - own) };
+}
+// How much can come out of a traditional account under a fill line (dollars of ordinary income a year) when Social
+// Security and other income are in the same year: a dollar taken out can make up to 85 cents more of the Social Security
+// taxed, and that uses the line too. Found by cutting the range in half. With neither, it is the line itself.
+export function roomUnderLine(line, { ss = 0, other = 0, gains = 0 } = {}, key = 'single') {
+  const room = Math.max(0, line - other), used = v => v + taxableSocialSecurity(ss, other + v + gains, key === 'joint' ? 'Married jointly' : 'Single');
+  if (!(ss > 0) || !(room > 0) || used(room) <= room) return room;
+  if (used(0) >= room) return 0;
+  let lo = 0, hi = room;
+  for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (used(mid) <= room) lo = mid; else hi = mid; }
+  return lo;
+}
 // Income tax for one free year: federal plus state on ordinary income (pretax withdrawals, conversions, part-time
 // pay, and the taxed part of Social Security). No payroll tax here: part-time pay is small and this is a plan.
-// gains: what was earned on money sold from a taxable account this year. It stacks on top of ordinary income: any
-// standard deduction ordinary income did not use shelters it first, then the 0%, 15% and 20% bands. States tax it as income.
+// gains: what was earned on money sold from a taxable account this year (yearTaxOn has how the parts stack).
 // over65 and year: seniorDeduction above. States' own rules for people over 65 are not applied.
 export function yearTax({ ordinary, ss, gains = 0, over65 = 0, year = null }, tax, ref) {
-  const taxedSs = taxableSocialSecurity(ss, ordinary + gains, tax.filingStatus);
-  const gross = ordinary + taxedSs;
-  if (gross + gains <= 0) return 0;
-  const older = seniorDeduction({ over65, income: gross + gains, year }, tax.filingStatus, ref).total;
-  const fed = gross > 0 ? federalTax({ gross, pretax: older, filingStatus: tax.filingStatus }, ref).value ?? 0 : 0;
-  const st = stateTax({ gross: ordinary + gains, filingStatus: tax.filingStatus, place: tax.place ?? null }, ref);
-  const k = keyOf(tax.filingStatus), std = (ref.tax.standardDeduction[k] ?? 0) + older;
-  const onGains = gainsTax(Math.max(0, gains - Math.max(0, std - gross)), Math.max(0, gross - std), k);
-  return fed + onGains + (st.state ?? 0) + (st.local ?? 0);
+  const key = keyOf(tax.filingStatus), filingStatus = tax.filingStatus;
+  return yearTaxOn({ ordinary, ss, gains, older: income => seniorDeduction({ over65, income, year }, filingStatus, ref).total }, {
+    key, std: ref.tax.standardDeduction[key] ?? 0,
+    fed: (gross, pretax) => federalTax({ gross, pretax, filingStatus }, ref).value ?? 0,
+    state: income => { const st = stateTax({ gross: income, filingStatus, place: tax.place ?? null }, ref); return (st.state ?? 0) + (st.local ?? 0); },
+  }).tax;
 }
 // The extra Medicare premium a year for one person (Part B and Part D), set by income from two years earlier.
 // Above each line the whole extra applies, so one dollar over costs the full step: a cliff, not a slope.

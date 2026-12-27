@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a goal or a spending group costs later, in one line, with the pace to tap and the math (math/rises.js). On a
 // goal's card (screens/goals.js) and on each spending group of the values plan (screens/valuesplan.js).
-import { h, chip, taps, math, status } from '../ui.js?v=2290ca62';
-import * as store from '../store.js?v=2290ca62';
-import { PACES } from '../math/rises.js?v=2290ca62';
+import { h, chip, taps, math, status } from '../ui.js?v=50dfaa07';
+import * as store from '../store.js?v=50dfaa07';
+import { PACES } from '../math/rises.js?v=50dfaa07';
 
 // Draw a page again after a tap and leave the person where they were on it (mount goes to the top). draw: the redraw,
 // done at once or after a file has loaded. What matters to you, Joy per dollar and the values plan use it too.

@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=2290ca62';
-import * as store from '../store.js?v=2290ca62';
-import { goalMonths, goalWhen, paidFrom, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=2290ca62';
-import { suggest } from '../math/suggest.js?v=2290ca62';
-import { goalMoves } from '../math/goalmoves.js?v=2290ca62';
-import { stopWays } from '../math/map.js?v=2290ca62';
-import { firmSay, orderSay } from '../math/values.js?v=2290ca62';
-import { money, pct, cap, localDay } from '../math/fmt.js?v=2290ca62';
-import { loadTree } from './skills.js?v=2290ca62';
-import { statesOf } from './states.js?v=2290ca62';
-import { riseBlock } from './rises.js?v=2290ca62';
-import { rankGoals } from './goalrank.js?v=2290ca62';
-import { goalsInOrder } from '../math/life.js?v=2290ca62';
+import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=50dfaa07';
+import * as store from '../store.js?v=50dfaa07';
+import { goalMonths, goalWhen, paidFrom, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=50dfaa07';
+import { suggest } from '../math/suggest.js?v=50dfaa07';
+import { goalMoves } from '../math/goalmoves.js?v=50dfaa07';
+import { stopWays } from '../math/map.js?v=50dfaa07';
+import { firmSay, orderSay } from '../math/values.js?v=50dfaa07';
+import { money, pct, cap, localDay } from '../math/fmt.js?v=50dfaa07';
+import { loadTree } from './skills.js?v=50dfaa07';
+import { statesOf } from './states.js?v=50dfaa07';
+import { riseBlock } from './rises.js?v=50dfaa07';
+import { rankGoals } from './goalrank.js?v=50dfaa07';
+import { goalsInOrder } from '../math/life.js?v=50dfaa07';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),

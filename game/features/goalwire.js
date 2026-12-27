@@ -305,7 +305,11 @@ function wireSheet() {
         )
         .join(
           ""
-        )}<button class="chip ${o.acct && o.acct.need ? "on" : ""}" data-a="wneed">I need one</button></div><div class="tiny muted">Tap one of your accounts. No account for it yet? Tap I need one to see some kinds side by side.</div>`
+        )}<button class="chip ${o.acct && o.acct.need ? "on" : ""}" data-a="wneed">I need one</button></div><div class="tiny muted">Tap one of your accounts. No account for it yet? Tap I need one to see some kinds side by side.</div>` +
+      askWhy(
+        "Money with its own place is harder to spend by accident.",
+        "The accounts on your list, under My Money. An account you do not spend from works best."
+      )
     );
   if (w.step === "need")
     return (
@@ -350,7 +354,11 @@ function wireSheet() {
             "It counts no interest, so the money may arrive a little early.",
           ])
         : "") +
-      `<div class="tiny muted">Tap one. You can change it any time.</div>`
+      `<div class="tiny muted">Tap one. You can change it any time.</div>` +
+      askWhy(
+        "The amount sets the month the goal has its money.",
+        "What is left over in a month, on your Home screen. Pick one that a slow month can carry too."
+      )
     );
   }
   /* step 3: the day */
@@ -364,7 +372,11 @@ function wireSheet() {
       return `<button class="${i === 0 ? "primary" : "ghost"} wide" data-a="wday" data-v="${d[0]}">${esc(d[1])}${i === 0 ? " (the default)" : ""} · ${money(per || 0)} each time</button>`;
     }).join(
       ""
-    )}</div><div class="tiny muted">${c.payFreq && c.payFreq !== "It varies" ? "You said you are paid " + esc(c.payFreq.toLowerCase()) + ", so each payday is " + payYear + " times a year." : "Your pay varies, so each payday counts as once a month."} Money that moves on payday is gone before it gets spent.</div>`
+    )}</div><div class="tiny muted">${c.payFreq && c.payFreq !== "It varies" ? "You said you are paid " + esc(c.payFreq.toLowerCase()) + ", so each payday is " + payYear + " times a year." : "Your pay varies, so each payday counts as once a month."} Money that moves on payday is gone before it gets spent.</div>` +
+    askWhy(
+      "A set day means you decide once, not every month.",
+      "The pay dates in your bank app. The day after pay lands is a safe pick."
+    )
   );
 }
 /* Part of goalView() in ui.js: the wire of this goal, under the countdown. */

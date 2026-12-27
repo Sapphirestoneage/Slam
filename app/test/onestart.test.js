@@ -130,7 +130,7 @@ test('another age than the one the plan gets there: the page says what the plan 
   // A size picked to try is not called the retirement number: $32,400 / 5.2% = $623,077, and health on top.
   const tried = both(starter(), { draw: 0.052 });
   assert.equal(tried.words.name, '19 times a year of spending, plus health costs');
-  assert.equal(tried.words.say, 'Your plan has more by then: about $1,020,000.');
+  assert.equal(tried.words.say, 'Your plan has more by then: about $1,019,000.');
   assert.match(runPlan(E, tried.f, { runs: 2 }).how, /^Start at 54 with \$816,022 \(19 times a year of spending, plus/);
   // Stopping now: the words are about today.
   const now = plan('near-retired', { retire_age: 61 });

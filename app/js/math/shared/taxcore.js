@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // DO NOT EDIT. A copy of js/math/taxcore.js, made by tools/app_engine.mjs, so the SLAM app works this out with the
 // same functions as the web app and the game. Change the source, then run: node tools/app_engine.mjs
-// SOURCE-HASH 6d9b60fddf027288
-// The tax kernels every part of SLAM shares: tax by brackets, the Child Tax Credit, and the earned income credit.
+// SOURCE-HASH 73a27c5a840bd90c
+// The tax kernels every part of SLAM shares: tax by brackets, what New York takes back of its lower rates, the Child
+// Tax Credit, and the earned income credit.
 // SHARED CORE: no imports, plain numbers in and out, the rates passed in (data/reference-2026.json). The web app
 // reads it through js/math/income.js and js/math/cliff.js; the SLAM app reads a copy (app/js/math/shared/,
 // made by tools/app_engine.mjs). A rule changed here changes everywhere. ENGINE.md has the map.
@@ -17,6 +18,23 @@ export const byBrackets = (taxable, brackets) => {
   }
   return { tax, marginal };
 };
+
+// What New York takes back of the lower rates at higher income (Tax Law 601(d); the tax computation worksheets of Form
+// IT-201-I). Over rule.over of New York adjusted gross income (agi) the lower rates stop counting: across the next
+// rule.span of income the taxable income moves to one flat rate, the rate of the bracket that line falls in. Each
+// higher bracket the taxable income reaches then takes back its own step (its rate less the one before, times its
+// start) across the first rule.span of income above that start. Below the line, or with no rule: nothing.
+export function takenBack(taxable, agi, brackets, rule) {
+  if (!rule || agi <= rule.over) return 0;
+  let back = 0;
+  for (let i = 1; i < brackets.length; i++) {
+    const [start, rate] = brackets[i], low = start <= rule.over;
+    if (!low && taxable <= start) break;
+    const share = Math.min(1, (agi - Math.max(start, rule.over)) / rule.span);
+    back += Math.min(taxable, start) * (rate - brackets[i - 1][1]) * Math.max(0, share);
+  }
+  return back;
+}
 
 // The Child Tax Credit for one return (IRC 24 as the 2025 law left it; the 2026 amounts from Rev. Proc. 2025-32):
 // so much a child under 17 plus an amount for each other dependent, less $50 for each $1,000 (or part) of income

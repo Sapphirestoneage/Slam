@@ -6,7 +6,7 @@
 import { h } from './dom.js';
 import * as S from './staples.js';
 import { land } from './arrive.js';
-import { mattersBlock, mattersPicker } from './tags-ui.js';
+import { mattersBlock, mattersPicker, owedNotes } from './tags-ui.js';
 import { rankedOf } from '../ranked.js';
 import { rkMove, rkKeep, rkCoverWords } from '../math/ranked.js';
 import { personLabels } from '../registry/couples.js';
@@ -22,7 +22,7 @@ const read = ctx => rankedOf(ctx.store.doc, ctx.metrics(), ctx.visible(() => tru
 const orWords = list => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} or ${list.at(-1)}`);
 
 function fundNote(r) {
-  if (r.kind === 'needs') return r.n ? join([`${lines(r.n)} tagged Need`, r.blank ? `${r.blank} with no amount yet` : null, 'always first']) : 'No line on your Budget is tagged Need yet';
+  if (r.kind === 'needs') return join([r.n ? `${lines(r.n)} tagged Need` : 'No line on your Budget is tagged Need yet', r.blank ? `${r.blank} with no amount yet` : null, r.debts == null ? null : `with ${money(r.debts)} of debt payments`, r.n ? 'always first' : null]);
   if (r.kind === 'matter') return r.n || r.nNeeds ? join([r.n ? `${lines(r.n)} on your Budget` : null, r.blank ? `${r.blank} with no amount yet` : null, r.inNeeds != null ? `${money(r.inNeeds)} ${r.amt != null ? 'more is' : 'is'} in your needs` : null]) : 'No line on your Budget serves it yet';
   const what = r.tag ? `Goal, a ${r.tag.toLowerCase()}` : 'Goal', by = r.date ? `by ${monthName(r.date, 'short')}` : null;
   if (r.target == null || !r.date) return `${join([what, by])} · add ${r.target == null ? (r.date ? 'an amount' : 'an amount and a date') : 'a date'} to see what it needs a month`;
@@ -62,13 +62,13 @@ function mover(ctx, R, id) {
 
 function body(app, ctx) {
   const R = read(ctx), tagLines = () => S.button('Tag your lines', { size: 'small', iconName: 'right', tip: 'Cash flow, Budget: need or want, whose value, what it serves', onClick: () => land(app, '#/cash-flow/budget', { focus: 'sec:budget:tags' }) });
-  if (!R.ready) return h('div.stack', { style: { gap: '12px' } }, h('p.muted', { style: { margin: 0 } }, 'Two short lists in your own order: what to fund first and what to remove first. Start with what matters most to you. Then tag your Budget lines, or give a milestone a date and an amount.'), mattersPicker(ctx), h('div', {}, tagLines()));
+  if (!R.ready) return h('div.stack', { style: { gap: '12px' } }, h('p.muted', { style: { margin: 0 } }, 'Two short lists in your own order: what to fund first and what to remove first. Start with what matters most to you. Then tag your Budget lines, or give a milestone a date and an amount.'), mattersPicker(ctx, { block: 'goals' }), h('div', {}, tagLines()));
   const O = R.remove.out, words = rkCoverWords(R.cover, money), C = R.cover;
   const left = [O.needs ? `${O.needs} ${O.needs === 1 ? 'need' : 'needs'}` : null, O.keep ? `${lines(O.keep)} you marked Keep` : null, O.untagged ? `${lines(O.untagged)} not tagged${O.untaggedAmt != null ? ` (${money(O.untaggedAmt)} a month)` : ''}` : null, O.blank ? `${O.blank} with no amount yet` : null].filter(Boolean);
   return h('div.stack', { style: { gap: '14px' } },
     h('p.muted.small', { style: { margin: 0 } }, 'Made from the tags on your Budget and your goals with a date. Move a row up or down: the order is yours. It changes none of your numbers.'),
-    R.matters.length ? mattersBlock(ctx, 'goals') : mattersPicker(ctx),
-    listOf('fund', 'Fund first', R.fund.rows, { note: fundNote, head: 'Needs a month', move: mover(ctx, R, 'fund') }),
+    R.matters.length ? mattersBlock(ctx, 'goals') : mattersPicker(ctx, { block: 'goals' }),
+    listOf('fund', 'Fund first', R.fund.rows, { note: fundNote, head: 'Needs a month', move: mover(ctx, R, 'fund') }), owedNotes(app, R.owed),
     words ? h('p.rk-cover', { style: { margin: 0, fontWeight: 600 } }, words) : null,
     R.remove.rows.length ? listOf('remove', 'Remove first', R.remove.rows, { note: r => cutNote(ctx, r), head: 'Frees a month', move: mover(ctx, R, 'remove') }) : h('div.rk-list', {}, h('div.rk-head', {}, h('h3', {}, 'Remove first')), h('p.muted', { style: { margin: 0 } }, 'Nothing yet. A line tagged Want, or marked Try to cut, shows up here with what it frees a month.')),
     left.length ? h('p.muted.small', { style: { margin: 0 } }, `Not on this list: ${left.join(', ')}.`) : null,
@@ -78,7 +78,7 @@ function body(app, ctx) {
       R.kept ? S.button("Put back in SLAM's order", { size: 'small', iconName: 'undo', onClick: () => { ctx.store.setDoc('settings', { ranked: null }); S.toast("Both lists are back in SLAM's order.", { undo: () => ctx.store.undo() }); } }) : null),
     h('span.sr', { role: 'status', 'aria-live': 'polite' }, UI.said),
     S.moreBlock('goals:ranked:math', () => h('div.stack.small', { style: { gap: '4px' } },
-      h('span', {}, 'What a row needs: a Budget line\'s own month (your share), or what is still to go on a goal ÷ the months to its date. A line that serves a priority and is a need is counted once, in your needs.'),
+      h('span', {}, 'What a row needs: a Budget line\'s own month (your share), or what is still to go on a goal ÷ the months to its date. Your needs hold your debt payments too: the home payment and the payment on every other debt. A line that serves a priority and is a need is counted once, in your needs.'),
       C.ready && C.need > 0 ? h('span', {}, `Goals with a date not set aside yet: ${money(C.need)} a month. Left in your month: ${money(C.surplus)}. ${C.gap > 0 ? `Still to find: ${money(C.gap)}.` : 'Nothing more to find.'}`) : null,
       R.remove.rows.length ? h('span', {}, `Remove first, added up from the top: ${R.remove.rows.slice(0, 8).map(r => money(r.running)).join(', ')}${R.remove.rows.length > 8 ? ', and on' : ''}.`) : null,
       h('span', {}, 'The order it starts in: your needs, goals you called a need, what matters most to you in your order, goals you want by date, wishes. Planners rank goals as needs, wants and wishes.'),

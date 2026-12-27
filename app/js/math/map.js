@@ -4,17 +4,17 @@
 // date puts it. A life change that takes cash and investments down is a step back, with the month they are back.
 // A stop has three ways there (RULES WAYS), each with its price and date. `moved` says what moved between two maps.
 // The steps themselves are math/today.js pathView. Pure.
-import { RULES, WAYS } from './rules.js?v=2290ca62';
-import { pathView, allDone } from './today.js?v=2290ca62';
-import { forecast, monthsUntil, thisMonth } from './forecast.js?v=2290ca62';
-import { everyGoal, wayOf, paidFrom } from './goalplans.js?v=2290ca62';
-import { leftOver, bigE, littleE, val } from './picture.js?v=2290ca62';
-import { retirement } from './retire.js?v=2290ca62';
-import { EFFECTS } from './sims.js?v=2290ca62';
-import { notCounted, gapFirst } from './waits.js?v=2290ca62';
-import { isRetired } from './income.js?v=2290ca62';
-import { steps as asked, answered, laterLevels } from '../flow.js?v=2290ca62';
-import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=2290ca62';
+import { RULES, WAYS } from './rules.js?v=50dfaa07';
+import { pathView, allDone } from './today.js?v=50dfaa07';
+import { forecast, monthsUntil, thisMonth } from './forecast.js?v=50dfaa07';
+import { everyGoal, wayOf, paidFrom } from './goalplans.js?v=50dfaa07';
+import { leftOver, bigE, littleE, val } from './picture.js?v=50dfaa07';
+import { retirement } from './retire.js?v=50dfaa07';
+import { EFFECTS } from './sims.js?v=50dfaa07';
+import { notCounted, gapFirst } from './waits.js?v=50dfaa07';
+import { isRetired } from './income.js?v=50dfaa07';
+import { steps as asked, answered, laterLevels } from '../flow.js?v=50dfaa07';
+import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=50dfaa07';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The four sections of the road, in order, and the steps each one holds.
@@ -240,9 +240,7 @@ export function map(p, now = new Date(), data = null) {
   return {
     sections,
     here: cur?.id ?? null,
-    line: cur
-      ? `You are on step ${view.indexOf(cur) + 1} of ${view.length}: ${cur.said ?? cur.act}.`
-      : allDone(p, now),
+    line: cur ? `You are on step ${view.indexOf(cur) + 1} of ${view.length}: ${cur.said ?? cur.act}.` : allDone(p, now),
     // Goals after work stops come after the last step: the retirement money pays them.
     after: goals.filter(g => g.side === 'after').map(stopOf(p, now)),
   };

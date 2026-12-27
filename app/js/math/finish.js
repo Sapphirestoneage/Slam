@@ -3,11 +3,11 @@
 // first check-in to today, how money feels then and now, the money found next to what the coaching cost, what is
 // going right, and the next three things to do. Also what is still missing for a full wrap-up, and the two messages
 // a coach sends after: a few words about the work, and an introduction.
-import { snapshot, feelCheck } from './outlook.js?v=2290ca62';
-import { thingsToDo, keepDoing } from './todo.js?v=2290ca62';
-import { found } from './found.js?v=2290ca62';
-import { worthOf } from './worth.js?v=2290ca62';
-import { money, monthYear, dayYear } from './fmt.js?v=2290ca62';
+import { snapshot, feelCheck } from './outlook.js?v=50dfaa07';
+import { thingsToDo, keepDoing } from './todo.js?v=50dfaa07';
+import { found } from './found.js?v=50dfaa07';
+import { worthOf } from './worth.js?v=50dfaa07';
+import { money, monthYear, dayYear } from './fmt.js?v=50dfaa07';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const signed = v => (Math.round(v) === 0 ? 'no change' : `${v > 0 ? '+' : '-'}${money(Math.abs(v))}`);

@@ -274,6 +274,8 @@ export const ASSUMPTIONS = [
   { id: 'tax.state.NY.standardDeduction.single', name: 'NY_std_single', label: 'NY standard deduction, single', unit: 'money', get: r => r.tax.state.NY.standardDeduction.single, source: 'NY Tax Law (see the NY brackets note)', date: '2026-11-03' },
   { id: 'tax.state.NY.standardDeduction.joint', name: 'NY_std_joint', label: 'NY standard deduction, joint', unit: 'money', get: r => r.tax.state.NY.standardDeduction.joint, source: 'NY Tax Law (see the NY brackets note)', date: '2026-11-03' },
   { id: 'tax.state.NY.standardDeduction.head', name: 'NY_std_head', label: 'NY standard deduction, head of household', unit: 'money', get: r => r.tax.state.NY.standardDeduction.head, source: 'NY Tax Law (see the NY brackets note)', date: '2026-11-03' },
+  { id: 'tax.state.NY.recapture.over', name: 'NY_backOver', label: 'New York takes its lower rates back over this much income (New York adjusted gross income)', unit: 'money', get: r => r.tax.state.NY.recapture.over, source: r => r.tax.state.NY.source, date: '2026-12-27' },
+  { id: 'tax.state.NY.recapture.span', name: 'NY_backSpan', label: 'and does so across this much income above it, and above each higher bracket', unit: 'money', get: r => r.tax.state.NY.recapture.span, source: r => r.tax.state.NY.source, date: '2026-12-27' },
   // Unemployment benefits (batch 15, item 13).
   { id: 'limits.unemployment.NY.maxWeekly', name: 'UI_NY_maxWeekly', label: 'NY unemployment: most a week', unit: 'money', get: r => r.limits.unemployment.NY.maxWeekly, source: 'NY DOL, Maximum Benefit Rate page (dol.ny.gov/mbr): $869 since October 2025, found by web search Dec 12 2026 (dol.ny.gov not reachable from the build); item 222: keep it, look again each October', date: '2026-12-12' },
   { id: 'healthAfter65.partD.v', name: 'Medicare_partD', label: 'Medicare Part D: the national base premium a month (the SLAM app, health after 65)', unit: 'money', get: r => r.healthAfter65.partD.v, source: 'CMS, 2026 Medicare Part D national base beneficiary premium ($38.99 a month, announced July 2025). Read through a web search on Dec 12 2026; cms.gov was not opened from the build', date: '2026-12-12' },
@@ -657,6 +659,9 @@ export const ASSUMPTIONS = [
 // Tables: rows of numbers. Each column is a named range (Table_column) the formulas read.
 const bracketRows = list => list.map(([over, rate], i) => [over, rate, rate - (list[i - 1]?.[1] ?? 0)]);
 const BRACKET_COLS = [['over', 'Income over', 'money'], ['rate', 'Rate', 'pct'], ['step', 'Rate step (this rate minus the one before)', 'pct']];
+// New York's tables say where each row starts to be taken back too: at the line, or at the row's own start above it.
+const NY_COLS = [...BRACKET_COLS, ['from', 'Taken back from this much income', 'money']];
+const nyRows = (list, r) => bracketRows(list).map(row => [...row, Math.max(row[0], r.tax.state.NY.recapture.over)]);
 // Bill_order's Holds column: the Budget categories, the lines within a category, the DRAFTT letters, the debts and the
 // calendar kinds a fire drill tier holds (ref.fireDrill.order).
 const billOrderHolds = o => [...(o.categories || []), ...Object.entries(o.lines || {}).map(([c, w]) => `${c} lines named ${w.slice(0, 4).join(', ')} and the like`),
@@ -669,15 +674,18 @@ export const TABLES = [
   { id: 'Fed2027_single', label: 'Federal brackets, single, 2027', columns: BRACKET_COLS, rows: r => bracketRows(r.rules2027.brackets.single), source: 'IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5 2026), read on irs.gov Dec 26 2026', date: '2026-12-26' },
   { id: 'Fed2027_joint', label: 'Federal brackets, married jointly, 2027', columns: BRACKET_COLS, rows: r => bracketRows(r.rules2027.brackets.joint), source: 'IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5 2026), read on irs.gov Dec 26 2026', date: '2026-12-26' },
   { id: 'Fed2027_head', label: 'Federal brackets, head of household, 2027', columns: BRACKET_COLS, rows: r => bracketRows(r.rules2027.brackets.head), source: 'IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5 2026), read on irs.gov Dec 26 2026', date: '2026-12-26' },
+  { id: 'NY2027_single', label: 'NY brackets, single, 2027 to 2032 (next year in the tax view of the SLAM app)', columns: BRACKET_COLS, rows: r => bracketRows(r.rules2027.state.NY.brackets.single), source: r => r.rules2027.stateSource, date: '2026-12-27' },
+  { id: 'NY2027_joint', label: 'NY brackets, joint, 2027 to 2032 (next year in the tax view of the SLAM app)', columns: BRACKET_COLS, rows: r => bracketRows(r.rules2027.state.NY.brackets.joint), source: r => r.rules2027.stateSource, date: '2026-12-27' },
+  { id: 'NY2027_head', label: 'NY brackets, head of household, 2027 to 2032 (next year in the tax view of the SLAM app)', columns: BRACKET_COLS, rows: r => bracketRows(r.rules2027.state.NY.brackets.head), source: r => r.rules2027.stateSource, date: '2026-12-27' },
   { id: 'EITC_2027', label: 'EITC, tax year 2027, by children: earnings for the full credit, the full credit, where it starts to fade (single or head of household, joint) and where it ends', columns: [['kids', 'Children', 'number'], ['earned', 'Earnings for the full credit', 'money'], ['max', 'Full credit', 'money'], ['fromSingle', 'Fades from, single', 'money'], ['fromJoint', 'Fades from, joint', 'money'], ['endSingle', 'Ends at, single', 'money'], ['endJoint', 'Ends at, joint', 'money']],
     rows: r => r.rules2027.eitc.rows, source: 'IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5 2026), read on irs.gov Dec 26 2026', date: '2026-12-26' },
   { id: 'Saver2027', label: 'Saver\'s credit income lines, 2027 (50%, 20%, 10%). From 2027 for ABLE contributions only: the Saver\'s Match takes its place for 401(k) and IRA money', columns: [['status', 'Filing status', 'text'], ['half', '50% up to', 'money'], ['fifth', '20% up to', 'money'], ['tenth', '10% up to', 'money']],
     rows: r => ['single', 'head', 'joint'].map(k => [k, ...r.rules2027.saversCredit[k]]), source: 'IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12 2026), read on irs.gov Dec 26 2026', date: '2026-12-26' },
   { id: 'IRA2027_deduction', label: 'Traditional IRA deduction, 2027: the income range where it fades for someone with a plan at work', columns: [['status', 'Filing status', 'text'], ['from', 'Fades from', 'money'], ['to', 'Gone at', 'money']],
     rows: r => ['single', 'joint'].map(k => [k, ...r.rules2027.iraDeduction.covered[k]]), source: 'IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12 2026), read on irs.gov Dec 26 2026', date: '2026-12-26' },
-  { id: 'NY_single', label: 'NY brackets, single', columns: BRACKET_COLS, rows: r => bracketRows(r.tax.state.NY.brackets.single), source: r => r.tax.state.NY.source, date: '2026-11-03' },
-  { id: 'NY_joint', label: 'NY brackets, joint', columns: BRACKET_COLS, rows: r => bracketRows(r.tax.state.NY.brackets.joint), source: r => r.tax.state.NY.source, date: '2026-11-03' },
-  { id: 'NY_head', label: 'NY brackets, head of household', columns: BRACKET_COLS, rows: r => bracketRows(r.tax.state.NY.brackets.head), source: r => r.tax.state.NY.source, date: '2026-11-03' },
+  { id: 'NY_single', label: 'NY brackets, single', columns: NY_COLS, rows: r => nyRows(r.tax.state.NY.brackets.single, r), source: r => r.tax.state.NY.source, date: '2026-12-27' },
+  { id: 'NY_joint', label: 'NY brackets, joint', columns: NY_COLS, rows: r => nyRows(r.tax.state.NY.brackets.joint, r), source: r => r.tax.state.NY.source, date: '2026-12-27' },
+  { id: 'NY_head', label: 'NY brackets, head of household', columns: NY_COLS, rows: r => nyRows(r.tax.state.NY.brackets.head, r), source: r => r.tax.state.NY.source, date: '2026-12-27' },
   { id: 'QuarterlyDue', label: 'Quarterly estimated tax due dates (month-day; the fourth is in January of the next year)', columns: [['quarter', 'Quarter', 'number'], ['due', 'Due', 'text']],
     rows: r => r.tax.quarterlyDue.map((d, i) => [i + 1, d]), source: 'IRS Form 1040-ES (2026)', date: '2026-11-05' },
   // Batch 27: platform income (each row: the fee, the days a payout is held, the usual payout schedule, and where it came from).
@@ -692,9 +700,9 @@ export const TABLES = [
   { id: 'FireDrill', label: 'Fire drill: which Budget lines each group of bills holds (first match in this order)', columns: [['tier', 'Group', 'text'], ['by', 'Matched by', 'text'], ['cat', 'In the category', 'text'], ['value', 'Category, DRAFTT letter or word', 'text']],
     rows: r => r.fireDrill.order.flatMap(o => [...(o.categories || []).map(v => [o.id, 'Category', '', v]), ...(o.draftt || []).map(v => [o.id, 'DRAFTT', '', v]),
       ...Object.entries(o.lines || {}).flatMap(([cat, words]) => words.map(w => [o.id, 'Line word', cat, w]))]), source: r => r.fireDrill.source, date: '2026-11-06' },
-  { id: 'NYC_single', label: 'NYC brackets, single', columns: BRACKET_COLS, rows: r => bracketRows(r.tax.local.NYC.brackets.single), source: r => r.tax.local.NYC.source, date: '2026-11-03' },
-  { id: 'NYC_joint', label: 'NYC brackets, joint', columns: BRACKET_COLS, rows: r => bracketRows(r.tax.local.NYC.brackets.joint), source: r => r.tax.local.NYC.source, date: '2026-11-03' },
-  { id: 'NYC_head', label: 'NYC brackets, head of household', columns: BRACKET_COLS, rows: r => bracketRows(r.tax.local.NYC.brackets.head), source: r => r.tax.local.NYC.source, date: '2026-11-03' },
+  { id: 'NYC_single', label: 'NYC brackets, single', columns: BRACKET_COLS, rows: r => bracketRows(r.tax.local.NYC.brackets.single), source: r => r.tax.local.NYC.source, date: '2026-12-27' },
+  { id: 'NYC_joint', label: 'NYC brackets, joint', columns: BRACKET_COLS, rows: r => bracketRows(r.tax.local.NYC.brackets.joint), source: r => r.tax.local.NYC.source, date: '2026-12-27' },
+  { id: 'NYC_head', label: 'NYC brackets, head of household', columns: BRACKET_COLS, rows: r => bracketRows(r.tax.local.NYC.brackets.head), source: r => r.tax.local.NYC.source, date: '2026-12-27' },
   // Batch 47: the benefits cliff (M9B).
   { id: 'SNAP_limits', label: 'SNAP by household size, a month: the federal gross line (130%), the net line (100%), the most a month, the standard deduction (FY2027)', columns: [['size', 'People', 'number'], ['gross', 'Gross line', 'money'], ['net', 'Net line', 'money'], ['most', 'Most a month', 'money'], ['deduction', 'Standard deduction', 'money']],
     rows: r => r.cliff.snap.gross.map((g, i) => [i + 1, g, r.cliff.snap.net[i], r.cliff.snap.maxAllotment[i], r.cliff.snap.standardDeduction[Math.min(i, r.cliff.snap.standardDeduction.length - 1)]]), source: 'USDA FNS, SNAP FY2027 Cost-of-Living Adjustments (usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf, Oct 1 2026 to Sep 30 2027), read Nov 6 2026', date: '2026-11-06' },
@@ -803,7 +811,7 @@ export const REFERENCE_LISTS = {
   'limits.rothIncome.note': 'a note on the Roth income limit',
   'limits2027.source': 'where the 2027 limits come from',
   'limits2027.checked': 'when and against what the 2027 limits were confirmed',
-  'rules2027.brackets': 'the Fed2027_single, Fed2027_joint and Fed2027_head tables', 'rules2027.about': 'what the 2027 figures are for (next year in the tax view of the SLAM app) and which rules stay 2026',
+  'rules2027.brackets': 'the Fed2027_single, Fed2027_joint and Fed2027_head tables', 'rules2027.state': 'the NY2027_single, NY2027_joint and NY2027_head tables', 'rules2027.stateSource': 'where New York\'s 2027 to 2032 rates come from', 'rules2027.about': 'what the 2027 figures are for (next year in the tax view of the SLAM app) and which rules stay 2026',
   'rules2027.eitc': 'the EITC_2027 table', 'rules2027.saversCredit': 'the Saver2027 table, and that from 2027 the credit does not count retirement contributions', 'rules2027.iraDeduction': 'the IRA2027_deduction table',
   'rules2027.iraDeductionSource': 'where the 2027 IRA deduction range comes from', 'rules2027.withholdingSource': 'where the 2027 withholding amounts come from, and how the app\'s rule gives the rows of the 2027 tables, the rounded Step 2 edges included',
   'rules2027.checked': 'when the 2027 figures were given and read off the IRS documents, and what was not checked',
@@ -895,6 +903,10 @@ export const REFERENCE_FILES = [
   { id: 'library.employers', file: 'data/library/employers.json', label: 'The employer benefits library: large employers with their 401(k) match, vesting, ESPP discount and HSA contribution where a dated source has them',
     source: 'Each row names its own: the employer\'s benefits page or its SEC filing (Form 11-K or 10-K), read through a web search on 2026-11-26 (sec.gov and the employer sites do not open from the build); a field not found is left empty, and the employers not reached are on QUESTIONS',
     date: '2026-11-26', readBy: 'About you > Benefits at work (js/ui/benefits-ui.js) and the game\'s Benefits and health, through js/math/benefitsplan.js (bpEmployer)' },
+  // The game's built list, row 7 (Dec 27 2026): income by age, as counts of tax returns in bands of income.
+  { id: 'incomeByAge2023', file: 'data/income-by-age-2023.json', label: 'Tax returns by age, filing status and size of adjusted gross income, tax year 2023',
+    source: 'IRS, Statistics of Income Division, Publication 1304, Table 1.6 (irs.gov/pub/irs-soi/23in16ag.xls, March 2026), read on Dec 27 2026; the bands from $200,000 up are added together',
+    date: '2026-12-27', readBy: 'peers.html and the game\'s You and people like you, through js/math/peers.js (peIncomeAge)' },
   // Batch 31 (Phase 4, Track 1): typical at your age, only the rows docs/engines/priors-sources.md marks Primary.
   { id: 'priors', file: 'data/priors-2026.json', label: 'Typical at your age: net worth by age, cash, card balances, student loans and retirement (SCF 2025), spending by age and for one person (CE 2024), rent (ACS 2020 to 2024), place price parities (BEA 2024), emergency savings by age (SHED 2025)',
     source: 'Federal Reserve SCF 2025 report (scf26.pdf, Tables 2 to 4), Federal Reserve SHED data tables (survey of October 2025), BLS Consumer Expenditure Survey 2024 by age on FRED; only the Primary rows of docs/engines/priors-sources.md',

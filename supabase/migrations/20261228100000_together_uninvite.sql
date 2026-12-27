@@ -1,5 +1,5 @@
 -- SLAM the Game: cancel an open invite link of a shared plan (run SLAM-GAME-ALL-1, the tester's finding 10).
--- NOT APPLIED. Add only: one function. Undo: supabase/undo/20261228100000_together_uninvite.sql. It changes no
+-- APPLIED to the live database on Dec 27 2026, with Eli's yes. Add only: one function. Undo: supabase/undo/20261228100000_together_uninvite.sql. It changes no
 -- table, no column, no rule and no row that exists, and it is safe to run two times. It needs the file
 -- 20261227100000_together_plans.sql to have run first. Until it runs, the game says that cancelling a link is not
 -- switched on yet, and a link still stops working by itself after 7 days.

@@ -5,22 +5,22 @@
 // The kind of session comes from where the work stands (math/stage.js): one tap starts it. Homework and notes are
 // taps first; a box to say or type something else is folded under each. Notes are the coach's own rows. Homework
 // shows in the client's own app (Today), where they tick it off, and goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=2290ca62';
-import * as auth from '../auth.js?v=2290ca62';
-import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../math/coach.js?v=2290ca62';
-import { changes } from '../math/live.js?v=2290ca62';
-import { stageOf } from '../math/stage.js?v=2290ca62';
-import { topByDollars, worthOf } from '../math/worth.js?v=2290ca62';
-import { candidates, setAside } from '../math/moves.js?v=2290ca62';
-import { thingsToDo, sized } from '../math/todo.js?v=2290ca62';
-import { calLink } from './outlook.js?v=2290ca62';
-import { appHome } from '../math/invite.js?v=2290ca62';
-import * as store from '../store.js?v=2290ca62';
-import { sessionCard } from './setup.js?v=2290ca62';
-import { gatherCard } from './gather.js?v=2290ca62';
-import { foundCard } from './finish.js?v=2290ca62';
-import { sizeLine } from './movecard.js?v=2290ca62';
-import { placeBlanks } from './openbars.js?v=2290ca62';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=50dfaa07';
+import * as auth from '../auth.js?v=50dfaa07';
+import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../math/coach.js?v=50dfaa07';
+import { changes } from '../math/live.js?v=50dfaa07';
+import { stageOf } from '../math/stage.js?v=50dfaa07';
+import { topByDollars, worthOf } from '../math/worth.js?v=50dfaa07';
+import { candidates, setAside } from '../math/moves.js?v=50dfaa07';
+import { thingsToDo, sized } from '../math/todo.js?v=50dfaa07';
+import { calLink } from './outlook.js?v=50dfaa07';
+import { appHome } from '../math/invite.js?v=50dfaa07';
+import * as store from '../store.js?v=50dfaa07';
+import { sessionCard } from './setup.js?v=50dfaa07';
+import { gatherCard } from './gather.js?v=50dfaa07';
+import { foundCard } from './finish.js?v=50dfaa07';
+import { sizeLine } from './movecard.js?v=50dfaa07';
+import { placeBlanks } from './openbars.js?v=50dfaa07';
 
 const WHEN = [
   [14, 'In 2 weeks'],

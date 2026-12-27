@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=2290ca62';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=50dfaa07';
 import {
   val,
   usableCash,
@@ -19,18 +19,18 @@ import {
   couple,
   payOf,
   bucket,
-} from './picture.js?v=2290ca62';
-import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=2290ca62';
-import { ladder } from './flow.js?v=2290ca62';
-import { basics, monthsTo, returnOf } from './retire.js?v=2290ca62';
-import { healthPlan, healthPile } from './after.js?v=2290ca62';
-import { debtPlan } from './moves.js?v=2290ca62';
-import { EFFECTS } from './sims.js?v=2290ca62';
-import { moveOut } from './edges.js?v=2290ca62';
-import { sources, monthly, withoutExtra, isExtra, tempLeft } from './income.js?v=2290ca62';
-import { forWork } from './timeoff.js?v=2290ca62';
-import { gapFirst } from './waits.js?v=2290ca62';
-import { money, addMonths, monthYear } from './fmt.js?v=2290ca62';
+} from './picture.js?v=50dfaa07';
+import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=50dfaa07';
+import { ladder } from './flow.js?v=50dfaa07';
+import { basics, monthsTo, returnOf } from './retire.js?v=50dfaa07';
+import { healthPlan, healthPile } from './after.js?v=50dfaa07';
+import { debtPlan } from './moves.js?v=50dfaa07';
+import { EFFECTS } from './sims.js?v=50dfaa07';
+import { moveOut } from './edges.js?v=50dfaa07';
+import { sources, monthly, withoutExtra, isExtra, tempLeft } from './income.js?v=50dfaa07';
+import { forWork } from './timeoff.js?v=50dfaa07';
+import { gapFirst } from './waits.js?v=50dfaa07';
+import { money, addMonths, monthYear } from './fmt.js?v=50dfaa07';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".

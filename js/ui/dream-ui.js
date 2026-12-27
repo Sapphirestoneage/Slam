@@ -21,7 +21,7 @@ export function dreamSection(ctx, { top = null } = {}) {
     let R = null;
     try { R = dreamLifeChange(ctx.store.doc, ctx.ref, ctx.metrics(), { now: ctx.now() }); } catch (e) { console.error(e); R = null; }
     const text = h('textarea.notes-box', { rows: 3, placeholder: 'Your own words', 'aria-label': 'Your best case, in your own words', 'data-focus': 'dream:text', onchange: e => save({ text: e.target.value.trim() || null }) }, now.text ?? '');
-    const picks = R?.picks ?? [], W = R?.ready ? lcDreamWords(R, big, { top }) : null;
+    const picks = R?.picks ?? [], W = R?.ready ? lcDreamWords(R, big, { top, month: R.month }) : null;
     return h('div.stack.dream', { style: { gap: '12px', maxWidth: '900px' } },
       S.labelled('If money were settled, how would you live?', text, { note: 'Where you live, who is there, what a normal week looks like.' }),
       S.labelled('What a month of that life costs, roughly', h('div.row-line', { style: { gap: '8px', flexWrap: 'wrap' } },

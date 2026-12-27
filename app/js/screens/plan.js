@@ -3,35 +3,35 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { gather } from '../math/gather.js?v=2290ca62';
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=2290ca62';
-import { openBar, roughBar, blanksBar } from './openbars.js?v=2290ca62';
-import * as store from '../store.js?v=2290ca62';
-import { terms } from '../terms.js?v=2290ca62';
-import { answers, stillOpen } from '../flow.js?v=2290ca62';
-import { guesses } from '../math/sharpen.js?v=2290ca62';
-import { returnOf, drawOf } from '../math/retire.js?v=2290ca62';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=2290ca62';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=2290ca62';
-import { focusAll } from '../math/focus.js?v=2290ca62';
-import { checkinCard } from './recur.js?v=2290ca62';
-import { audit } from '../math/audit.js?v=2290ca62';
-import { road } from './road.js?v=2290ca62';
-import { todoBox, sessionCard } from './setup.js?v=2290ca62';
-import { upToCard, logSpend } from './keep.js?v=2290ca62';
-import { sharpenCard } from './outlook.js?v=2290ca62';
-import { moveCard } from './movecard.js?v=2290ca62';
-import * as auth from '../auth.js?v=2290ca62';
-import { pct, dayMonth } from '../math/fmt.js?v=2290ca62';
-import { lead } from '../math/live.js?v=2290ca62';
-import { checkin } from '../math/outlook.js?v=2290ca62';
-import { pieces } from '../math/onepage.js?v=2290ca62';
-import { run } from '../math/daily.js?v=2290ca62';
-import { gentleHero, bigNumbers } from './livecall.js?v=2290ca62';
-import { valuesProgress } from '../math/values.js?v=2290ca62';
-import { learnsToSpend } from '../math/spendlearn.js?v=2290ca62';
-import { openSim } from '../math/scen.js?v=2290ca62';
-import { statesOf } from './states.js?v=2290ca62';
+import { gather } from '../math/gather.js?v=50dfaa07';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=50dfaa07';
+import { openBar, roughBar, blanksBar } from './openbars.js?v=50dfaa07';
+import * as store from '../store.js?v=50dfaa07';
+import { terms } from '../terms.js?v=50dfaa07';
+import { answers, stillOpen } from '../flow.js?v=50dfaa07';
+import { guesses } from '../math/sharpen.js?v=50dfaa07';
+import { returnOf, drawOf } from '../math/retire.js?v=50dfaa07';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=50dfaa07';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=50dfaa07';
+import { focusAll } from '../math/focus.js?v=50dfaa07';
+import { checkinCard } from './recur.js?v=50dfaa07';
+import { audit } from '../math/audit.js?v=50dfaa07';
+import { road } from './road.js?v=50dfaa07';
+import { todoBox, sessionCard } from './setup.js?v=50dfaa07';
+import { upToCard, logSpend } from './keep.js?v=50dfaa07';
+import { sharpenCard } from './outlook.js?v=50dfaa07';
+import { moveCard } from './movecard.js?v=50dfaa07';
+import * as auth from '../auth.js?v=50dfaa07';
+import { pct, dayMonth } from '../math/fmt.js?v=50dfaa07';
+import { lead } from '../math/live.js?v=50dfaa07';
+import { checkin } from '../math/outlook.js?v=50dfaa07';
+import { pieces } from '../math/onepage.js?v=50dfaa07';
+import { run } from '../math/daily.js?v=50dfaa07';
+import { gentleHero, bigNumbers } from './livecall.js?v=50dfaa07';
+import { valuesProgress } from '../math/values.js?v=50dfaa07';
+import { learnsToSpend } from '../math/spendlearn.js?v=50dfaa07';
+import { openSim } from '../math/scen.js?v=50dfaa07';
+import { statesOf } from './states.js?v=50dfaa07';
 
 export function sureness(p, data) {
   const typed = answers(p, data)

@@ -18,6 +18,7 @@ import { addMonths, ymOf, monthName } from '../month.js';
 import { gatesOf, gatedOut } from '../gates.js';
 import { keepPlace } from './place.js';
 import { opened, install as installDismiss } from './dismiss.js';
+import { install as installTap } from './tap.js';
 import { PERSONS, personLabels, onePerson, ownerOf, modeOf, ownPlanPerson, adultsOf, extraAdults, multiAdult, householdOf, amongOf, howOf, rowShare, splitWords, SPLIT_HOWS, SPLIT_HOW_WORDS, inView as inPersonView, generalRow } from '../registry/couples.js';
 import { isBlankRow } from '../completion.js';
 import { audienceOf, viewStore, SHARE, seenOf, notesSeenOf, isMarked, SEEN, SEEN_WORDS, SEEN_TIPS, SHARE_NAMES, neutralName, PRIVATE_LINE, listPersonOf } from '../privacy.js';
@@ -239,7 +240,7 @@ export function popover(anchor, content, { width = null } = {}) {
   if (toastEl) dodge(toastEl); // batch 37: a toast still showing moves off a popover opened under it
   return pop;
 }
-if (typeof document !== 'undefined') installDismiss(document, window);
+if (typeof document !== 'undefined') { installDismiss(document, window); installTap(document, window); }
 
 // ---------- Toasts: bottom left; 5 seconds, or 10 with Undo ----------
 let toastEl = null, toastTimer = null;
@@ -1351,7 +1352,7 @@ export function sidePanel(ctx, { title, build, anchor = null, key = null }) {
   draw();
   const off = ctx.onRefresh(draw);
   sideStop = () => { off(); stopFit(); };
-  sideOff = opened({ el, anchor, close: () => { if (sideEl === el) { sideOff = null; closeSidePanel(); } } });
+  sideOff = opened({ el, anchor, side: true, close: () => { if (sideEl === el) { sideOff = null; closeSidePanel(); } } });
   requestAnimationFrame(() => el.querySelector('button:not(.icon-btn), input')?.focus({ preventScroll: true }));
   return { close: closeSidePanel, el };
 }

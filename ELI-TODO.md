@@ -201,15 +201,19 @@ a signed-in person can change only `guilds.name`, `guilds.date_day`, `guild_memb
 
 ---
 
-## 5. One plan, two phones: one database file to run
+## 5. One plan, two phones: DONE, the database file ran on Dec 27 2026
+
+**Nothing to run.** Eli said yes on Dec 27 2026 and both files (this one and section 7) ran on the live database. Read back
+after: visitors can do nothing, a signed-in person can only read, and every write goes through a function. What is left is
+to try it on two phones ("To try it after", below).
 
 Built on Dec 27 2026 (run SLAM-GAME-ALL-1, order item 1). In the game: Menu, **One plan, two phones**. Each person
 signs in to their own account, and both change the same plan. A game with no account works as before.
 
-Until the file below is run, the screen says "This part is not switched on yet. Your game works as before", and
+Before the file below ran, the screen said "This part is not switched on yet. Your game works as before", and
 nothing else changes for anyone.
 
-The file: `supabase/migrations/20261227100000_together_plans.sql`. It is **not applied**. All of it is new. It
+The file: `supabase/migrations/20261227100000_together_plans.sql`. It ran on Dec 27 2026. All of it was new. It
 changes no table, column, rule or row that exists.
 
 - **Four tables**, each with row rules on, each closed to visitors who are not signed in:
@@ -230,7 +234,7 @@ changes no table, column, rule or row that exists.
 - The doors are tried in `test/doors-together.test.js` (12 tests): a visitor, a signed-in outsider, a member, and
   the undo (`supabase/undo/20261227100000_together_plans.sql`).
 
-To run it yourself:
+How it could be run by hand (already done):
 
 1. Open https://supabase.com/dashboard and pick the SLAM project.
 2. In the left bar, click **SQL Editor**, then the button **New query** (the plus sign).
@@ -335,13 +339,15 @@ To turn it off again: `on: false`, `node tools/csp.mjs`, commit. Sheets already 
 - The SLAM app in `app/` has the same buttons on Me, Export, built and switched off with the same switch (see 6b, step 3).
 
 
-## 7. One plan, two phones: a second small file, to cancel an invite link
+## 7. One plan, two phones: DONE, the file to cancel an invite link ran on Dec 27 2026
+
+**Nothing to run.** See section 5.
 
 Written Dec 27 2026 (SLAM-GAME-ALL-1, sitting 2, after the tester's sitting). Run it after the file of section 5.
-Until it is run, the button **Cancel this link** says "Cancelling a link is not switched on yet. The link stops
+Before it ran, the button **Cancel this link** said "Cancelling a link is not switched on yet. The link stops
 working by itself 7 days after it was made", and nothing else changes for anyone.
 
-The file: `supabase/migrations/20261228100000_together_uninvite.sql`. It is **not applied**. All of it is new: one
+The file: `supabase/migrations/20261228100000_together_uninvite.sql`. It ran on Dec 27 2026. All of it was new: one
 function, no table, no column, no rule and no row that exists.
 
 - **One function**, `together_uninvite(code)`. A visitor cannot call it. A signed-in person removes only an invite
@@ -351,7 +357,7 @@ function, no table, no column, no rule and no row that exists.
   another member, an outsider, a person who left, a used code, and the undo
   (`supabase/undo/20261228100000_together_uninvite.sql`).
 
-To run it yourself:
+How it could be run by hand (already done):
 
 1. Open https://supabase.com/dashboard and pick the SLAM project.
 2. In the left bar, click **SQL Editor**, then the button **New query** (the plus sign).
@@ -367,27 +373,10 @@ it? Today each person can only leave by themselves.
 
 ---
 
-## 8. Pick your coach: one database file to run
+## 8. Pick your coach: DONE, the database file ran on Dec 27 2026
 
-Written Dec 27 2026. You asked for this on Dec 13 2026 ("Both": the invite link, and a step in the game). The screens
-are live in the game: **Your account, Pick your coach** for a player, and **Let players pick you** on the coach page.
-Until the file is run, the player's screen says "This step waits for one change to the database. An invite link from
-your coach works now", and yours says that it waits for this file. The invite link works as before.
+`supabase/migrations/20261213160000_pick_your_coach.sql` ran with Eli's yes. No coach is on the list until that coach
+turns it on, and no email address is ever shown. To take it back: `supabase/undo/20261213160000_pick_your_coach.sql`.
 
-The file: `supabase/migrations/20261213160000_pick_your_coach.sql`. It is **not applied** (read from the live database
-on Dec 27 2026). It needs your yes because it touches a table that exists:
-
-- **Two new columns on your list of coaches** (`coaches`): "is this coach on the list" (off for everyone) and "the
-  name to show". No row that exists changes, and nothing is removed.
-- **Four functions.** A coach turns the listing on or off; a signed-in player reads the names on the list, picks one,
-  or leaves one. A visitor can call none of them. No email address is ever shown.
-- The doors are tried in `test/doors.test.js`. To take it back: `supabase/undo/20261213160000_pick_your_coach.sql`.
-
-To run it yourself:
-
-1. Open https://supabase.com/dashboard and pick the SLAM project.
-2. In the left bar, click **SQL Editor**, then the button **New query** (the plus sign).
-3. Open `supabase/migrations/20261213160000_pick_your_coach.sql` on GitHub, click **Raw**, select all, copy.
-4. Paste into the editor and click **Run** (bottom right). It should say "Success. No rows returned".
-5. In the game, open the coach page, then **Let players pick you**, type the name to show, and turn it on. No player
-   sees a coach on the list before that.
+**One step for you:** in the game, open the coach page, then **Let players pick you**, type the name to show, and turn it
+on. Players then find you under **Your account, Pick your coach**.

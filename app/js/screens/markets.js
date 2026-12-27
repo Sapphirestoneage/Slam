@@ -4,10 +4,10 @@
 // too, the one change that gets that to 90 of 100, other ways to take money out, Roth conversions, required withdrawals.
 // Every number comes from math/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=2290ca62';
-import * as store from '../store.js?v=2290ca62';
-import { terms } from '../terms.js?v=2290ca62';
-import { lineChart } from '../chart.js?v=2290ca62';
+import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=50dfaa07';
+import * as store from '../store.js?v=50dfaa07';
+import { terms } from '../terms.js?v=50dfaa07';
+import { lineChart } from '../chart.js?v=50dfaa07';
 import {
   factsOf,
   runPlan,
@@ -17,13 +17,13 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../math/retireplan.js?v=2290ca62';
-import { fromStop, totalOf, beforeSay, harderSay, leftOut } from '../math/retireways.js?v=2290ca62';
-import { stopAges, startWords } from '../math/fi.js?v=2290ca62';
-import { afterWork } from '../math/later.js?v=2290ca62';
-import { gapNote, comesSay } from '../math/waits.js?v=2290ca62';
-import { notCounted, stopChips, gapCard, needsCard, keep, loadQuestions, loadHistory } from './later-top.js?v=2290ca62';
-import { money, short, pct } from '../math/fmt.js?v=2290ca62';
+} from '../math/retireplan.js?v=50dfaa07';
+import { fromStop, totalOf, beforeSay, harderSay, leftOut } from '../math/retireways.js?v=50dfaa07';
+import { stopAges, startWords } from '../math/fi.js?v=50dfaa07';
+import { afterWork } from '../math/later.js?v=50dfaa07';
+import { gapNote, comesSay } from '../math/waits.js?v=50dfaa07';
+import { notCounted, stopChips, gapCard, needsCard, keep, loadQuestions, loadHistory } from './later-top.js?v=50dfaa07';
+import { money, short, pct } from '../math/fmt.js?v=50dfaa07';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.

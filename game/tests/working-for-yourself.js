@@ -67,24 +67,51 @@
   );
   X("gig");
   chk(
-    "taxes tab: sources, rates, the quarter, a Guess tag, the math",
+    "taxes tab: the first small question by itself, with why we ask and where to look",
     W.kind === "gig" &&
+      ov().includes("Question 1 of 2") &&
       ov().includes("Which of these arrive with no taxes taken out?") &&
-      ov().includes("$1,500") &&
-      ov().includes("Guess") &&
-      ov().includes("one question") &&
+      /class="chip on"[^>]*>Side gigs/.test(ov()) &&
+      /class="chip "[^>]*>A second job/.test(ov()) &&
+      ov().includes("Why we ask:") &&
+      ov().includes("Where to look:") &&
+      !ov().includes("$1,500") &&
       clean(ov()),
     junk(ov())
   );
-  X("gxset", "30", "pct");
+  X("oqset", "0");
+  chk(
+    "a source can be switched to untaxed, and the question stays open",
+    gxIsUntaxed(C(), "A second job") && gxUntaxedMo(C()) === 3600 && W.oq.k === "src"
+  );
+  X("oqset", "0");
+  chk("and back", !gxIsUntaxed(C(), "A second job"));
+  X("oqkeep");
+  chk(
+    "the share comes next: 25% is SLAM's own guess, and says so",
+    ov().includes("How much of each payment do you want to set aside for taxes?") &&
+      ov().includes("SLAM's own guess") &&
+      ov().includes("Use this, next") &&
+      clean(ov()),
+    junk(ov())
+  );
+  X("oqclose");
+  chk(
+    "without an answer the result says Guess",
+    ov().includes("$1,500") && ov().includes("<b>Guess</b>") && ov().includes("one question") && clean(ov()),
+    junk(ov())
+  );
+  X("oqopen", "gxtax", "pct");
+  X("oqkeep");
+  chk(
+    "taking the guess keeps 25%, and it is still a Guess",
+    gxGet(C()).pct === 25 && gxGet(C()).cf === 1 && !gxState(C()).known && ov().includes("<b>Guess</b>")
+  );
+  oneSay("gxtax", "pct", 30);
   chk(
     "picking a rate makes it yours",
     gxGet(C()).pct === 30 && gxState(C()).perQ === 1800 && !ov().includes("<b>Guess</b>")
   );
-  X("gxsrc", "A second job");
-  chk("a source can be switched to untaxed", gxIsUntaxed(C(), "A second job") && gxUntaxedMo(C()) === 3600);
-  X("gxsrc", "A second job");
-  chk("and back", !gxIsUntaxed(C(), "A second job"));
   X("close");
   // logging untaxed money asks the one question
   W = { kind: "flow", o: { t: "in", amt: 600, to: "Checking", src: "Side gigs" } };
@@ -144,6 +171,31 @@
   // your unit
   chk("no unit yet: gaps stay in dollars", unitTxt(C(), 150) === "" && gxUnit(C()) === null);
   X("gxtab", "pay");
+  chk(
+    "what one pays starts with its first question: no starting guess stands in for an answer",
+    ov().includes("Question 1 of 5") && gxPays(gxGig(C()), 30).keep === null && !/\$91/.test(ov()) && clean(ov()),
+    junk(ov())
+  );
+  X("oqidk");
+  X("oqidk");
+  oneSay("gxpay", "cost", 20);
+  X("oqclose");
+  chk(
+    "a skipped price is not known yet, never $0",
+    ov().includes("What one session leaves you is not known yet.") &&
+      ov().includes("Still open: your price.") &&
+      clean(ov()),
+    junk(ov())
+  );
+  oneSay("gxpay", "charge", 150);
+  chk(
+    "the price and the cost give what one leaves, and the hours are named as open",
+    ov().includes("$91") &&
+      /still needs paid hours in one and unpaid hours around it/.test(ov()) &&
+      !ov().includes("$45.50")
+  );
+  oneSay("gxpay", "paid", 1);
+  oneSay("gxpay", "unpaid", 1);
   const g = gxGig(C()),
     P = gxPays(g, 30);
   chk(
@@ -156,14 +208,14 @@
       clean(ov()),
     junk(ov())
   );
-  X("gxset", "shift", "n");
-  X("gxset", "200", "charge");
-  X("gxset", "0", "cost");
-  X("gxset", "4", "paid");
-  X("gxset", "0", "unpaid");
+  oneSay("gxpay", "n", "shift");
+  oneSay("gxpay", "charge", 200);
+  oneSay("gxpay", "cost", 0);
+  oneSay("gxpay", "paid", 4);
+  oneSay("gxpay", "unpaid", 0);
   const P2 = gxPays(gxGig(C()), 30);
   chk(
-    "chips change it",
+    "another answer changes it",
     gxGig(C()).n === "shift" && P2.keep === 140 && P2.perHr === 35 && ov().includes("One shift leaves you")
   );
   X("gxuse");
@@ -172,9 +224,10 @@
     "gaps now read in shifts",
     unitTxt(C(), 150) === "about 2 shifts" && unitTxt(C(), 100) === "about 1 shift" && unitTxt(C(), 0) === ""
   );
-  X("gxset", "20", "pct");
+  X("gxtab", "tax");
+  oneSay("gxtax", "pct", 20);
   chk("changing the tax rate reprices the unit", gxUnit(C()).v === 160);
-  X("gxset", "30", "pct");
+  oneSay("gxtax", "pct", 30);
   C().cashes[0].amt = 400;
   D = derive(C());
   const bill = fdList(C(), D).find(x => x.id === "bill");
@@ -191,13 +244,20 @@
   go("money");
   chk("the card shows the unit", app().includes("1 shift = $140"));
   // your floor
+  chk("no room given yet: the floor is not known, it is not a number", gxFloor(C(), gxGig(C()), 30).floor === null);
+  X("gig", "floor");
+  chk(
+    "the floor tab asks the first thing it does not know: the room in a month",
+    W.tab === "floor" && ov().includes("How many shifts can you really do in one month?") && clean(ov()),
+    junk(ov())
+  );
+  oneSay("gxfloor", "per", 12);
   const F = gxFloor(C(), gxGig(C()), 30);
   chk(
     "floor by hand: 3,000 spend minus 1,600 taxed pay, over 12, grossed up",
     F.taxed === 1600 && F.need === 1400 && F.floor === Math.ceil(1400 / 12 / 0.7 / 5) * 5 && F.units === 10,
     JSON.stringify(F)
   );
-  X("gig", "floor");
   chk(
     "floor tab: the line next to the price, no verdict",
     W.tab === "floor" &&
@@ -208,10 +268,14 @@
       clean(ov()),
     junk(ov())
   );
-  X("gxset", "4", "per");
+  oneSay("gxfloor", "per", 4);
   chk("fewer a month raises the floor", gxFloor(C(), gxGig(C()), 30).floor === 500);
+  chk(
+    "weeks with no work are not known yet, and the math says none are counted",
+    ov().includes("Weeks with no work are not known yet, so none are counted.")
+  );
   // run Not built, groups 1 to 5, Part 5: weeks off, one formula with the web app's floor (core/gigcore.js)
-  X("gxset", "4", "off");
+  oneSay("gxfloor", "off", 4);
   {
     const g = gxGig(C()),
       F2 = gxFloor(C(), g, 30),
@@ -226,19 +290,42 @@
       "the floor tab asks for weeks off and says so in the math",
       ov().includes("Weeks a year with no work") && ov().includes("48 weeks")
     );
-    X("gxset", "0", "off");
+    oneSay("gxfloor", "off", 0);
     chk("no weeks off gives the old floor again", gxFloor(C(), gxGig(C()), 30).floor === 500);
   }
   // the invoice tracker (More)
   X("gig", "more");
   chk(
-    "More opens on the invoices, with a box to add one",
-    W.tab === "more" && ov().includes("Add an invoice") && ov().includes("Tap an amount first") && clean(ov()),
+    "More opens on the invoices, with one button to add one",
+    W.tab === "more" && (ov().match(/data-a="gxinvnew"/g) || []).length === 1 && clean(ov()),
     junk(ov())
   );
-  X("gxinv", "500", "amt");
-  X("gxinv", "15", "terms");
-  W.o.gxinvn = "Acme";
+  X("gxinvnew");
+  chk(
+    "a new invoice: who it is for comes first, with why and where",
+    ov().includes("Question 1 of 3") &&
+      ov().includes("Who is it for?") &&
+      ov().includes("Where to look:") &&
+      clean(ov()),
+    junk(ov())
+  );
+  W.o.oqt = "Acme";
+  X("oqsay");
+  chk("then the amount, and there is no way past it without one", W.oq.k === "amt" && !ov().includes('data-a="oqidk"'));
+  X("oqclose");
+  X("gxinvadd");
+  chk(
+    "an invoice with no amount is not added: the open question comes back",
+    W.oq && W.oq.k === "amt" && !C().x.invoices
+  );
+  X("oqset", "3");
+  X("gxinvadd");
+  chk(
+    "the day it is due is asked too, nothing is picked for the player",
+    W.oq && W.oq.k === "terms" && !C().x.invoices
+  );
+  X("oqset", String(GIG_TERMS.indexOf(15)));
+  W.inv.amt = 500;
   X("gxinvadd");
   const iv = C().x.invoices;
   chk(
@@ -249,7 +336,7 @@
       iv[0].sent === todayISO() &&
       iv[0].terms === 15 &&
       iv[0].paid === null &&
-      W.o.gxinvn === ""
+      W.inv === null
   );
   C().x.invoices.push({ id: "old", client: "Bee", amount: 300, sent: "2020-01-01", terms: 30, paid: null });
   X("gxmore", "inv");
@@ -285,14 +372,27 @@
       clean(ov()),
     junk(ov())
   );
-  X("gxpf", "mine", "mode");
-  X("gxpf", String(gxPct(C()) / 100), "tax");
+  X("gxpf", "mine");
   chk(
-    "my own split: the tax share can be my set-aside, and what has no place shows",
-    C().x.pf.mode === "mine" && C().x.pf.tax === gxPct(C()) / 100 && ov().includes("My set-aside") && clean(ov()),
+    "my own split asks one share at a time, from the book's sample",
+    ov().includes("Question 1 of 4") &&
+      ov().includes("The book's sample") &&
+      ov().includes("Why we ask:") &&
+      clean(ov()),
     junk(ov())
   );
-  X("gxpf", "sample", "mode");
+  oneSay("gxpf", "tax", gxPct(C()) / 100);
+  chk(
+    "the tax share can be my set-aside, and a split over 100% says so",
+    C().x.pf.mode === "mine" &&
+      C().x.pf.tax === gxPct(C()) / 100 &&
+      ov().includes("Your shares add to 115%") &&
+      clean(ov()),
+    junk(ov())
+  );
+  oneSay("gxpf", "owner", 0.3);
+  chk("what has no place shows", ov().includes("Your shares add to 95%"), junk(ov()));
+  X("gxpf", "sample");
   const gcp = require("child_process").spawnSync(
     process.execPath,
     [GAME_DIR + "../tools/game_gig_build.mjs", "--check"],

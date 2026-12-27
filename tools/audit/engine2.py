@@ -24,6 +24,7 @@ IRS_PRINTED = {
     'joint': [(24800, 2480), (100800, 11600), (211400, 35932), (403550, 82048), (512450, 116896), (768700, 206583.50)],
     'head': [(17700, 1770), (67450, 7740), (105700, 16155), (201750, 39207), (256200, 56631), (640600, 191171)],
 }
+NY_LINE = 107650                                                       # NY Tax Law 601(d), Form IT-201-I for 2026
 SS_LINES = {'single': (25000, 34000), 'joint': (32000, 44000)}           # 26 U.S.C. 86, not indexed
 GAIN_LINES = {'single': (49450, 545500), 'joint': (98900, 613700), 'head': (66200, 579600)}  # Rev. Proc. 2025-32
 UNIFORM = dict(zip(range(73, 101), [26.5, 25.5, 24.6, 23.7, 22.9, 22.0, 21.1, 20.2, 19.4, 18.5, 17.7, 16.8, 16.0, 15.2, 14.4,
@@ -75,14 +76,36 @@ class Law:
         if not place or not place.get('state') or place['state'] not in self.t.get('state', {}):
             return 0.0, 0.0
         st, k = self.t['state'][place['state']], key_of(status)
-        taxable = max(0.0, gross - pretax - st['standardDeduction'][k])
+        agi = gross - pretax
+        taxable = max(0.0, agi - st['standardDeduction'][k])
         city = stepped(taxable, self.t['local']['NYC']['brackets'][k])[0] if place.get('nyc') else 0.0
-        return stepped(taxable, st['brackets'][k])[0], city
+        return self.new_york(taxable, agi, k), city
+
+    def new_york(self, taxable, agi, k):
+        """New York State's tax with the tax computation worksheets of Form IT-201-I, written from the worksheets and not
+        from SLAM's code. The worksheet goes by the bracket taxable income ends in. In the lowest one the whole of it moves
+        to a flat rate; in each higher one the benefits already used up below it are owed in full (the recapture base) and
+        the benefit of its own bracket comes in, both over 50,000 of New York adjusted gross income."""
+        rows = self.t['state']['NY']['brackets'][k]
+        table = stepped(taxable, rows)[0]
+        if agi <= NY_LINE:
+            return table
+        first = max(i for i, (start, _) in enumerate(rows) if start <= NY_LINE)
+        here = max(first, max(i for i, (start, _) in enumerate(rows) if i == 0 or taxable > start))
+        phase = lambda line: min(50000.0, max(0.0, agi - line)) / 50000.0
+        flat = rows[first][1]
+        if here == first:
+            return table + (flat * taxable - table) * phase(NY_LINE)
+        top = rows[first + 1][0]
+        base = flat * top - stepped(top, rows)[0]                    # the first worksheet's benefit, all of it
+        for i in range(first + 1, here):                             # and that of each bracket passed on the way
+            base += (rows[i][1] - rows[i - 1][1]) * rows[i][0]
+        return table + base + (rows[here][1] - rows[here - 1][1]) * rows[here][0] * phase(rows[here][0])
 
     def take_home(self, gross, pretax=0, roth=0, status='Single', self_employed=False, place=None):
         pay, _, _, half = self.payroll(gross, status, self_employed)
         fed = self.federal(gross, pretax, status, half)[0]
-        st, city = self.state(gross, pretax, status, place)
+        st, city = self.state(gross, pretax + half, status, place)     # New York starts from federal adjusted gross income
         return gross - fed - pay - st - city - pretax - roth
 
     # ----- the free years -----
@@ -981,12 +1004,9 @@ def gig_check(fn, x, o, ck, law):
         fed = stepped(max(0.0, job_in + x['profit'] - half - std), br)[0] - stepped(max(0.0, job_in - std), br)[0]
         st = 0.0
         if x['place']:
-            S = t['state']['NY']
-            s_in = lambda g: max(0.0, g - S['standardDeduction'][k])
-            st = stepped(s_in(job_in + x['profit']), S['brackets'][k])[0] - stepped(s_in(job_in), S['brackets'][k])[0]
-            if x['place'] == 'nyc':
-                C = t['local']['NYC']['brackets'][k]
-                st += stepped(s_in(job_in + x['profit']), C)[0] - stepped(s_in(job_in), C)[0]
+            with_it = law.state(job_in + x['profit'] - half, 0, x['filingStatus'], places[x['place']])
+            without = law.state(job_in, 0, x['filingStatus'], places[x['place']])
+            st = sum(with_it) - sum(without)
         total = fed + ss + med + extra + st
         ck('self-employment tax', o['se'], ss + med + extra); ck('the year', o['yearly'], total); ck('a share of each dollar', o['rate'], total / x['profit'], 1e-9)
         ck('to move so far', o['toMove'], max(0.0, x['earned'] * total / x['profit'] - x['set']) if x['earned'] is not None else None, 0.01)
@@ -1066,6 +1086,46 @@ def gig_check(fn, x, o, ck, law):
         else:
             ck('gap an hour', o['gap'], x['pay'] - x['floor'], 1e-9); ck('share of the floor', o['share'], x['pay'] / x['floor'], 1e-12)
             ck('paid hours at the gig', o['hoursMonth'], x['month'] / x['pay'], 1e-9); ck('paid hours at the floor', o['floorHoursMonth'], x['month'] / x['floor'], 1e-9)
+    elif fn == 'profitEngine':
+        # A one-person business, from the words: each person who asks says yes with a share; each yes needs one spot; one
+        # brings in its price and costs what it costs; the month has its own costs. The levers one at a time, by running
+        # the month again. The number that covers a month, by a search, not by the formula.
+        def month(**q):
+            v = {k: q.get(k, x[k]) for k in ('asks', 'yes', 'room', 'price', 'cost', 'fixed')}
+            if any(v[k] is None for k in ('asks', 'yes', 'room')):
+                return None, None, None
+            n = min(v['asks'] * v['yes'], v['room'])
+            if v['price'] is None or v['cost'] is None:
+                return n, None, None
+            b = n * v['price'] - n * v['cost']
+            return n, b, None if v['fixed'] is None else b - v['fixed']
+        n, b, p = month()
+        ck('how many are done', o['served'], n, 1e-9); ck('before the monthly costs', o['before'], b, 1e-6); ck('the profit', o['profit'], p, 1e-6)
+        known = all(x[k] is not None for k in ('room', 'price', 'cost', 'fixed'))
+        ck('every spot taken', o['full'], x['room'] * x['price'] - x['room'] * x['cost'] - x['fixed'] if known else None, 1e-6)
+        if n is not None:
+            wants = x['asks'] * x['yes']
+            ck('turned away', o['away'], max(0.0, wants - x['room']), 1e-9)
+            ck('what holds it', o['holds'] == ('both' if abs(wants - x['room']) < 1e-9 else 'asks' if wants < x['room'] else 'room'), True)
+        up = 1 + x['by']
+        if p is None:
+            ck('no levers without the profit', o['more'] is None, True)
+        else:
+            ck('more people', o['more']['asks'], month(asks=x['asks'] * up)[2] - p, 1e-6); ck('more room', o['more']['room'], month(room=x['room'] * up)[2] - p, 1e-6)
+            ck('a higher price', o['more']['price'], n * x['price'] * x['by'], 1e-6); ck('lower costs', o['more']['costs'], (n * x['cost'] + x['fixed']) * x['by'], 1e-6)
+            ck('for each hour', o['perHour'], p / n / x['hours'] if x['hours'] and n > 0 else None, 1e-6)
+            ck('after the tax share', o['keep'], None if x['share'] is None else p - max(0.0, p) * x['share'], 1e-6)
+            ck('a year with weeks off', o['year'], None if x['off'] is None else 12 * b - 12 * b * x['off'] / 52 - 12 * x['fixed'], 1e-6)
+        margin = None if x['price'] is None or x['cost'] is None else x['price'] - x['cost']
+        if n and margin is not None and margin > 0:
+            ck('the same profit at the higher price', o['need'] * (x['price'] * up - x['cost']), b, 1e-6); ck('how many could say no', o['leave'], x['asks'] * x['yes'] - o['need'], 1e-9)
+        else:
+            ck('no answer on a higher price', o['need'], None)
+        if margin is not None and margin > 0:
+            ck('covers the month', o['units'] * margin - (x['fixed'] or 0), x['month'], 1e-6); ck('people asking for that', o['unitAsks'], o['units'] / x['yes'] if x['yes'] else None, 1e-9)
+            ck('more than now', o['short'], None if n is None else max(0.0, o['units'] - n), 1e-9)
+        else:
+            ck('no number covers it', o['units'], None)
 
 
 def quest_check(fn, x, o, ck):
@@ -1204,19 +1264,75 @@ def peers_check(fn, x, o, ck):
         ck('the middle', o['middle'], m, 0)
         ck('where', o['where'] == where(x['gross'], m), True)
         ck('of the middle', o['ratio'], x['gross'] / m, 1e-9)
+    elif fn == 'peIncomeAge':
+        T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'income-by-age-2023.json')))
+        r = next(r for r in T['rows'] if r['filing'] == (x['filing'] or 'all') and x['age'] >= r['ages'][0] and (r['ages'][1] is None or x['age'] <= r['ages'][1]))
+        bands = list(zip([-1e18, 1e-9] + T['floors'][2:], r['counts'])); n = sum(r['counts'])
+        mine = max(i for i, (f, _) in enumerate(bands) if x['gross'] >= f)
+        half = next(i for i in range(len(bands)) if 2 * sum(c for _, c in bands[:i + 1]) >= n)
+        ck('had less than the band', o['less'][0], sum(c for _, c in bands[:mine]) / n, 1e-9)
+        ck('had less than its top', o['less'][1], sum(c for _, c in bands[:mine + 1]) / n, 1e-9)
+        ck('the middle band', (o['middle'] or 0), T['floors'][half] or 0, 0)
+        ck('where', o['where'] == ('below' if mine < half else 'above' if mine > half else 'near'), True)
     elif fn == 'peSaving':
         c = next(r for r in rows if r['field'] == 'savingRate')['share']
         ck('the country', o['country'], c, 0)
         ck('the gap', o['gap'], x['rate'] - c, 1e-12)
 
 
-def layers_check(fn, x, o, ck):
+def homesale_check(fn, x, o, ck):
+    """Selling a home later (js/math/homesale.js), another way: the loan is paid month by month at a rate that is found by
+    Newton's steps, and the sale is a purse that is filled and emptied line by line."""
+    if fn == 'hsLoanLeft':
+        n, m = x['years'] * 12, x['after'] * 12
+        if x['pay'] * n <= x['owed']:
+            ck('what is still owed', o['left'], 0.0 if m >= n else x['owed'] - x['owed'] / n * m, 0.05)
+            return
+        def value(r):
+            # what n payments are worth today at the rate r
+            return x['pay'] * n if r < 1e-12 else -x['pay'] * math.expm1(-n * math.log1p(r)) / r  # keeps its digits at a rate near zero
+        r = 2.0 * (x['pay'] * n / x['owed'] - 1) / (n + 1)
+        for _ in range(200):
+            d = max(r * 1e-4, 1e-10)
+            slope = (value(r + d) - value(r)) / d
+            step = (value(r) - x['owed']) / slope if slope else 0.0
+            r = min(max(r - step, r / 2), r * 2)
+            if abs(step) < 1e-15:
+                break
+        left = x['owed']
+        for _ in range(min(m, n)):
+            left += left * r - x['pay']
+        ck('what is still owed', o['left'], 0.0 if m >= n else max(0.0, left), 0.5)
+        return
+    purse = x['value']
+    cost = x['value'] * x['sellShare']; purse -= cost
+    gain_most = purse
+    if x['paid'] is None:
+        tax = 0.0 if gain_most <= x['free'] else None
+    else:
+        over = gain_most - x['paid'] - x['free']
+        tax = over * x['rate'] if over > 0 else 0.0
+    ck('the cost to sell', o['cost'], cost)
+    ck('the tax is known or not', o['tax'] is None, tax is None)
+    if tax is not None and o['tax'] is not None:
+        ck('the tax on the gain', o['tax'], tax)
+    purse -= (tax or 0.0) + x['loan']
+    ck('what the sale leaves', o['keep'], purse)
+    buy = x['next'] + x['next'] * x['buyShare']
+    ck('the next home, bought', o['next'], buy)
+    ck('left to invest', o['left'], purse - buy if purse > buy else 0.0)
+    ck('what is missing', o['short'], buy - purse if buy > purse else 0.0)
+
+def layers_check(fn, x, o, ck, law):
     """What it is / What it could be (js/math/paylayers.js): the year-by-year run of the layer chart and the two numbers,
     worked out again. The year is settled by cutting the range of the tax in half until it fits, not by going round.
     The tax plan (Batch B, phase 2a) is in the same run: traditional money first up to the fill line, the rest of the line
-    moved to Roth; and the target with a tax counted comes from that run, account by account."""
+    moved to Roth; and the target with a tax counted comes from that run, account by account. The tax of a year is on the
+    traditional money, the gains in what is sold, and the taxed part of Social Security (Dec 27 2026): the parts are added
+    up here from the rules, and the room under the line is worked out piece by piece, not by cutting the range."""
     keys = ['tax', 'pre', 'roth', 'hsa']
-    steps = x.get('taxSteps')
+    steps, key = x.get('taxSteps'), x.get('filing', 'single')
+    status = {'joint': 'Married jointly', 'head': 'Head of household'}.get(key, 'Single')
     def tax_of(v):
         if not steps or v <= 0:
             return 0.0
@@ -1225,6 +1341,40 @@ def layers_check(fn, x, o, ck):
             hi = steps[k + 1][0] if k + 1 < len(steps) else float('inf')
             t += max(0.0, min(v, hi) - lo) * rate
         return t
+    def older_at(age):
+        return (x.get('older') or 0.0) if age is not None and age >= 65 else 0.0
+    def one_year(ordinary, ss, gains, age):
+        # the first step of the made-up table is taxed at nothing: it stands for the standard deduction
+        taxed = law.taxed_ss(ss, ordinary + gains, status)
+        income, free = ordinary + taxed, steps[1][0] + older_at(age)
+        if income + gains <= 0:
+            return 0.0
+        spare = free - income if free > income else 0.0
+        state = (x.get('stateRate') or 0.0) * (ordinary + gains)
+        return tax_of(income - older_at(age)) + law.gains_tax(max(0.0, gains - spare), max(0.0, income - free), key) + state
+    def year_tax(w, ss, gains, other, age):
+        """The tax that is there because money comes out: the whole year less what the other income would owe alone."""
+        return max(0.0, one_year(w + other, ss, gains, age) - (one_year(other, 0.0, 0.0, age) if other > 0 else 0.0))
+    def room_under(line, ss, other, gains):
+        """The most traditional money v with v + other + the taxed Social Security <= line. The taxed part has four straight
+        pieces, so each piece is solved on its own and the answer that lies in its own piece is the one."""
+        room = max(0.0, line - other)
+        if ss <= 0 or room <= 0:
+            return room
+        first, second = SS_LINES['joint' if key == 'joint' else 'single']
+        fixed, half = other + gains + ss / 2, ss / 2
+        def taxed(v):
+            return law.taxed_ss(ss, other + v + gains, status)
+        if taxed(room) <= 1e-12:
+            return room
+        base2 = min(half, (second - first) / 2)
+        tries = [room,                                                  # nothing is taxed
+                 (room - (fixed - first) / 2) / 1.5,                    # half of what is over the first line
+                 room - half,                                           # half of the benefit, flat
+                 (room - 0.85 * (fixed - second) - base2) / 1.85,       # 85 cents of what is over the second line
+                 room - 0.85 * ss]                                      # 85% of the benefit, flat
+        good = [v for v in tries if v >= 0 and abs(v + taxed(v) - room) < 1e-6]
+        return max(good) if good else 0.0
     def shape_at(bands, age):
         f = 1.0
         for b in sorted(bands or [], key=lambda b: b['from']):
@@ -1277,6 +1427,8 @@ def layers_check(fn, x, o, ck):
         off, stop = xx.get('off') or {}, xx.get('stop')
         plan = xx.get('plan') or None
         bal = {k: max(0.0, (xx['bal'].get(k) or 0)) for k in keys}
+        # what was paid for the taxable account: None means the caller counts no gains
+        paid = None if xx.get('basis') is None else min(bal['tax'], max(0.0, xx['basis']))
         rows, met_from, line_sum, gap_sum = [], None, 0.0, 0.0
         for age in range(xx['age'], 96):
             plan_work = stop is None or age < stop
@@ -1286,12 +1438,20 @@ def layers_check(fn, x, o, ck):
             # a payment that has ended (a mortgage that is paid off) comes off the needs first, then off the wants
             less = ends_at(xx.get('ends'), age)
             needs, wants = max(0.0, needs - less), max(0.0, wants - max(0.0, less - needs))
+            # a cost that started (the rent after a home is sold) is a need of its own; one-time money comes at the year's end
+            started, lump = ends_at(xx.get('more'), age), sum(i['sum'] for i in (xx.get('once') or []) if i['at'] == age)
+            needs += started
+            put_in = max(0.0, xx['save'] - max(0.0, started - less)) if working else 0.0
             health = health_at(xx, age, stop)
             ss_all, oth_all = steady_at(xx, age, off)
             r = xx['grow'] if plan_work else (xx['draw'] if xx.get('draw') is not None else xx['grow'])
-            cap = {k: 0.0 if off.get(k) else bal[k] * (1 + r) for k in keys}
-            fill = max(0.0, plan['fill']) if plan and not plan_work else None
-            def pay(wtax):
+            grown = {k: bal[k] * (1 + r) + (lump if k == 'tax' else 0.0) for k in keys}
+            if paid is not None:
+                paid += lump
+            cap = {k: 0.0 if off.get(k) else grown[k] for k in keys}
+            top_line = max(0.0, plan['fill']) if plan and not plan_work else None
+            growth = 0.0 if paid is None or not grown['tax'] > 0 else max(0.0, 1 - paid / grown['tax'])
+            def pay_with(wtax, fill):
                 left = needs + wants + health + wtax
                 ss = min(ss_all, left); left -= ss
                 oth = min(oth_all, left); left -= oth
@@ -1307,33 +1467,49 @@ def layers_check(fn, x, o, ck):
                     v = min(left, cap[k] - out[k]); out[k] += v; left -= v
                 conv = 0.0 if fill is None else max(0.0, min(fill, cap['pre']) - out['pre'])
                 return ss, oth, work, out, left, conv
-            ordinary = lambda t: (lambda p_: p_[3]['pre'] + p_[5])(pay(t))
+            def pay(wtax):
+                # with a line and Social Security: the room depends on the gains, and the gains on the room
+                if top_line is None or not (steps and taxed):
+                    return pay_with(wtax, top_line)
+                gains, got = 0.0, None
+                for _ in range(300):
+                    got = pay_with(wtax, min(top_line, room_under(top_line, ss_all, oth_all, gains)))
+                    now = got[3]['tax'] * growth
+                    if abs(now - gains) < 1e-10:
+                        break
+                    gains = now
+                return got
+            def owed(t):
+                p_ = pay(t)
+                return year_tax(p_[3]['pre'] + p_[5], ss_all, p_[3]['tax'] * growth, oth_all, age)
             wtax = 0.0
             if steps and taxed:
                 if bisect:
-                    # the tax that fits: the smallest t with tax_of(ordinary income at t) <= t (it rises with t)
+                    # the tax that fits: the smallest t with the tax owed at t <= t (what is owed rises with t, by less than t does)
                     lo_t, hi_t = 0.0, 0.0
-                    if tax_of(ordinary(0.0)) > 0.005:
-                        hi_t = tax_of(cap['pre']) + 1.0
+                    if owed(0.0) > 0.005:
+                        hi_t = year_tax(cap['pre'], ss_all, cap['tax'] * growth, oth_all, age) + 1.0
                         for _ in range(80):
                             mid = (lo_t + hi_t) / 2
-                            if tax_of(ordinary(mid)) > mid:
+                            if owed(mid) > mid:
                                 lo_t = mid
                             else:
                                 hi_t = mid
                     wtax = hi_t
                 else:
                     for _ in range(200):
-                        t = tax_of(ordinary(wtax))
+                        t = owed(wtax)
                         if abs(t - wtax) < 1e-9:
                             break
                         wtax = t
             ss, oth, work, out, gap, conv = pay(wtax)
             for k in keys:
-                add = xx['save'] * (xx['saveTo'].get(k) or 0) if working else 0.0
+                add = put_in * (xx['saveTo'].get(k) or 0)
                 took = out[k] + (conv if k == 'pre' else 0.0)
-                bal[k] = bal[k] * (1 + r) + add if off.get(k) else max(0.0, bal[k] * (1 + r) - took) + add
+                bal[k] = grown[k] + add if off.get(k) else max(0.0, grown[k] - took) + add
             bal['roth'] += conv
+            if paid is not None:
+                paid = max(0.0, paid - out['tax'] * (1 - growth)) + put_in * (xx['saveTo'].get('tax') or 0)
             line = needs + wants + health + wtax
             rows.append([age, line, work, out['tax'], out['pre'], out['roth'], out['hsa'], ss, oth, gap, wtax, health, sum(bal.values()), conv])
             steady = ss_all + oth_all
@@ -1359,8 +1535,31 @@ def layers_check(fn, x, o, ck):
         if flexed:
             r = flex
         # payments that end (phase 2c)
-        ends = x.get('ends') if c.get('ends') is not None else []
-        def first(target):
+        ends = list(x.get('ends') or []) if c.get('ends') is not None else []
+        # a home that is sold (Dec 27 2026): a sum that year, a cost that starts (the rent), what the home costs that stops,
+        # and no loan payment after the sale, also when the payments that end are not counted
+        home, once, more = x.get('home') if c.get('home') is not None else None, [], []
+        if home:
+            ends = [e for e in ends if not e.get('loan')]
+            for e in x.get('ends') or []:
+                if e.get('loan'):
+                    ends.append({'year': e['year'], 'from': home['at'] if c.get('ends') is None or home['at'] < e['from'] else e['from']})
+            if (home.get('less') or 0) > 0:
+                ends.append({'year': home['less'], 'from': home['at']})
+            if (home.get('sum') or 0) > 0:
+                once = [{'at': home['at'], 'sum': home['sum']}]
+            if (home.get('more') or 0) > 0:
+                more = [{'from': home['at'], 'year': home['more']}]
+        def extra(age):
+            return max(0.0, ends_at(more, age) - ends_at(ends, age))
+        def lump_at(age):
+            return sum(i['sum'] for i in once if i['at'] == age)
+        def pile_home(n):
+            v = inv
+            for age in range(x['age'], x['age'] + n):
+                v = max(0.0, v * (1 + x['grow']) + x['save'] - extra(age) + lump_at(age))
+            return v
+        def first(target, pile=pile):
             for n in range(81):
                 if pile(n) >= target(x['age'] + n):
                     return n
@@ -1371,31 +1570,58 @@ def layers_check(fn, x, o, ck):
         bands = (c.get('shape') or {}).get('bands') if c.get('shape') is not None else None
         use_tax = c.get('wtax') is not None and bool(steps)
         any_c = bool(q['ss'] or (c.get('other') is not None and x.get('other') and not off.get('other')) or c.get('shape') is not None or (c.get('health') is not None and x.get('health')) or (c.get('wtax') is not None and steps)
-                     or flexed or (c.get('ends') is not None and ends_at(x.get('ends'), 10 ** 9) > 0))
-        def base(age, stop):
+                     or flexed or (c.get('ends') is not None and ends_at(x.get('ends'), 10 ** 9) > 0) or home)
+        def need(age, stop, tax):
+            # steady income past the year's spending pays the tax before the accounts do
             ss, oth = steady_at(q, age, {})
-            return max(0.0, max(0.0, x['spend'] * shape_at(bands, age) - ends_at(ends, age)) + health_at(q, age, stop) - ss - oth)
+            return max(0.0, max(0.0, x['spend'] * shape_at(bands, age) - ends_at(ends, age)) + ends_at(more, age) + health_at(q, age, stop) + tax - ss - oth)
         def target(at):
             def worth(tax_at):
-                pv, v = 0.0, 1.0
-                for age in range(at, 96):
-                    v /= 1 + r
-                    pv += (base(age, at) + tax_at(age)) * v
-                return pv + (base(95, at) + tax_at(95)) / r * v
+                # backward from the last year: what must be there at the start of a year so that the year is paid and the
+                # next year has what it needs; never below zero, because money that comes later cannot pay for this year
+                must = need(95, at, tax_at(95)) / r
+                for age in range(95, at - 1, -1):
+                    must = max(0.0, (must + need(age, at, tax_at(age)) - lump_at(age)) / (1 + r))
+                return must
             t_now = worth(lambda age: 0.0)
             if not use_tax:
                 return t_now
             # the share of each account on the day work stops: each grows and gets its part of the saving until then
             n, to = max(0, at - x['age']), x.get('saveTo') or {'pre': 1}
             piles = {k: pile_of(max(0.0, x['bal'].get(k) or 0), x['save'] * (to.get(k) or 0), x['grow'], n) for k in keys}
+            home_paid = None
+            if once or more:
+                # year by year: the sum goes to the taxable account, a new cost comes off the saving and then off the accounts
+                piles = {k: max(0.0, x['bal'].get(k) or 0) for k in keys}
+                home_paid = min(piles['tax'], max(0.0, x.get('basis') or 0.0))
+                for age in range(x['age'], x['age'] + n):
+                    piles = {k: v * (1 + x['grow']) + max(0.0, x['save'] - extra(age)) * (to.get(k) or 0) for k, v in piles.items()}
+                    piles['tax'] += lump_at(age)
+                    home_paid += lump_at(age) + max(0.0, x['save'] - extra(age)) * (to.get('tax') or 0)
+                    lack = max(0.0, extra(age) - x['save'])
+                    for k in keys:
+                        cut = min(lack, piles[k])
+                        if k == 'tax' and piles[k] > 0:
+                            home_paid -= home_paid * cut / piles[k]
+                        piles[k] -= cut; lack -= cut
             tot = sum(piles.values())
+            pile_tax = [piles['tax']]
             if not tot > 0:
                 piles = {k: max(0.0, to.get(k) or 0) for k in keys}; tot = sum(piles.values())
             share = {k: (piles[k] / tot if tot > 0 else (1.0 if k == 'pre' else 0.0)) for k in keys}
+            # the part of the taxable account that was paid in, on that day: only the account grows
+            paid_part, put = None, x['save'] * (to.get('tax') or 0)
+            if x.get('basis') is not None:
+                had = max(0.0, x['bal'].get('tax') or 0)
+                worth_then = had * (1 + x['grow']) ** n + (put * ((1 + x['grow']) ** n - 1) / x['grow'] if x['grow'] else put * n)
+                paid_part = min(1.0, (min(had, max(0.0, x['basis'])) + put * n) / worth_then) if worth_then > 0 else 1.0
+                if home_paid is not None:
+                    paid_part = min(1.0, home_paid / pile_tax[0]) if pile_tax[0] > 0 else 1.0
             start = min(at, 95)
             for _ in range(40):
                 rows = run({'age': start, 'stop': start, 'off': {}, 'bal': {k: t_now * share[k] for k in keys}, 'spend': x['spend'], 'needsShare': x['needsShare'], 'shape': bands,
-                            'grow': r, 'draw': r, 'workPay': 0.0, 'save': 0.0, 'saveTo': to, 'ss': q['ss'], 'other': q['other'], 'health': q['health'], 'plan': plan, 'ends': ends}, bisect=False)[0]
+                            'grow': r, 'draw': r, 'workPay': 0.0, 'save': 0.0, 'saveTo': to, 'ss': q['ss'], 'other': q['other'], 'health': q['health'], 'plan': plan, 'ends': ends, 'once': once, 'more': more,
+                            'basis': None if paid_part is None else t_now * share['tax'] * paid_part}, bisect=False)[0]
                 nxt = worth(lambda age: rows[age - start][10])
                 done = abs(nxt - t_now) < 0.5
                 t_now = nxt
@@ -1404,7 +1630,7 @@ def layers_check(fn, x, o, ck):
             return t_now
         if not any_c:
             return is_t, n_is, any_c, (lambda a: is_t), n_is, None
-        n_c = first(target)
+        n_c = first(target, pile_home if once or more else pile)
         at = x['age'] + n_c if n_c is not None else (x['age'] + n_is if n_is is not None else x['age'])
         return is_t, n_is, any_c, target, n_c, at
     if fn == 'lyYears':
@@ -2416,15 +2642,17 @@ def run(cases, ref, il=None):
             hard_check(fn, x, o, ck)
         elif fn in ('esHeirs', 'esTenYear', 'esCompare'):
             estate_check(fn, x, o, ck, law)
-        elif fn in ('gigRate', 'gigSetAside', 'gigRetire', 'gigInvoices', 'gigApps', 'gigSafeHarbor', 'gigPayouts', 'gigVsFloor'):
+        elif fn in ('gigRate', 'gigSetAside', 'gigRetire', 'gigInvoices', 'gigApps', 'gigSafeHarbor', 'gigPayouts', 'gigVsFloor', 'profitEngine'):
             gig_check(fn, x, o, ck, law)
         elif fn in ('fmSandwich', 'fmBoomerang', 'fmTuition'):
             family_check(fn, x, o, ck)
         elif fn in ('qsStats', 'qsCapacity', 'qsFails', 'qsHidden', 'qsRank', 'qsDuel'):
             quest_check(fn, x, o, ck)
+        elif fn in ('hsLoanLeft', 'hsSale'):
+            homesale_check(fn, x, o, ck)
         elif fn in ('lyYears', 'lyNumbers', 'lyShapeBands', 'lyLifetime', 'lyTaxPlan'):
-            layers_check(fn, x, o, ck)
-        elif fn in ('peNetWorth', 'peIncome', 'peSaving'):
+            layers_check(fn, x, o, ck, law)
+        elif fn in ('peNetWorth', 'peIncome', 'peIncomeAge', 'peSaving'):
             peers_check(fn, x, o, ck)
         elif fn in ('ivMix', 'ivFees', 'ivHeatCell', 'ivRoth'):
             invest_check(fn, x, o, ck)

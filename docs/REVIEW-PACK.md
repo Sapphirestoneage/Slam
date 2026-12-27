@@ -100,10 +100,12 @@ A row whose date ends "checked against the official page, 2026-12-26" was checke
 
 | Assumption | Value | Source | Date | Where in code |
 |---|---|---|---|---|
-| State brackets, single | 3.9% from $0. 4.4% from $8,500. 5.15% from $11,700. 5.4% from $13,900. 5.9% from $80,650. 6.85% from $215,400. 9.65% from $1,077,550. 10.3% from $5,000,000. 10.9% from $25,000,000 | The single brackets match NY Tax Law 601(c)(1)(vii) | Checked 2026-11-03 | `tax.state.NY.brackets` |
-| State brackets, joint and head of household | Same rates. Joint lines: $17,150, $23,600, $27,900, $161,550, $323,200, $2,155,350. Head lines: $12,800, $17,650, $20,900, $107,650, $269,300, $1,616,450 | "Match several tax sites. Not yet checked against the law itself" | Checked 2026-11-04 | Same |
+| State brackets, single | 3.9% from $0. 4.4% from $8,500. 5.15% from $11,700. 5.4% from $13,900. 5.9% from $80,650. 6.85% from $215,400. 9.65% from $1,077,550. 10.3% from $5,000,000. 10.9% from $25,000,000 | New York State 2026 Form IT-201-I, tax rate schedules, read through a web search. The same as NY Tax Law 601(c) | Checked 2026-12-27 | `tax.state.NY.brackets` |
+| State brackets, joint and head of household | Same rates. Joint lines: $17,150, $23,600, $27,900, $161,550, $323,200, $2,155,350. Head lines: $12,800, $17,650, $20,900, $107,650, $269,300, $1,616,450 | New York State 2026 Form IT-201-I, tax rate schedules, read through a web search | Checked 2026-12-27 | Same |
+| State rates, 2027 to 2032 (next year's tax view) | The same lines. 3.8%, 4.3%, 5.05%, 5.3%, 5.8% in place of the five lower rates. 6.85% and up do not change | New York Tax Law 601 as changed by chapter 59 of the laws of 2025, quoted in 2025 bills S8720 and A3009-C (nysenate.gov), read through a web search. The 2027 form is not out yet | Read 2026-12-27 | `rules2027.state` |
+| The lower rates are taken back | Over $107,650 of income, across the next $50,000: all taxable income moves to one flat rate (5.9%, or 5.4% joint). Each higher bracket then takes back its own step across the $50,000 above its start | The tax computation worksheets of the same form (Tax Law 601(d)). The form's own amounts are a test: $568, $2,047, $30,172 single; $333, $807, $3,071, $60,350 joint; $787, $2,559, $45,260 head of household | Checked 2026-12-27 | `tax.state.NY.recapture`; `takenBack` in `js/math/taxcore.js` |
 | State standard deduction | $8,000 single. $16,050 joint. $11,200 head of household | NY Tax Law (see the brackets note) | 2026-11-03 | `tax.state.NY.standardDeduction` |
-| City brackets, single | 3.078% from $0. 3.762% from $12,000. 3.819% from $25,000. 3.876% from $50,000 | "Match several tax sites. Not yet checked against NYC Finance or the law itself" | Checked 2026-11-04 | `tax.local.NYC.brackets` |
+| City brackets, single | 3.078% from $0. 3.762% from $12,000. 3.819% from $25,000. 3.876% from $50,000 | New York State 2026 Form IT-201-I, New York City tax rate schedule, read through a web search | Checked 2026-12-27 | `tax.local.NYC.brackets` |
 | Other New York rules | See the payroll table, 3.7 | | | `app/data/payroll-2026.json` |
 
 ### 3.4 Social Security
@@ -164,7 +166,6 @@ Source file: `app/data/payroll-2026.json`. Every rule in it has the date 2026-12
 | IRA deduction with a plan at work | Fades from $81,000 to $91,000 (single), $129,000 to $149,000 (joint) | IRS Notice 2025-67 |
 | Premium tax credit | The benchmark plan's price less a share of income (2.1% to 9.96%). None over 4 times the poverty line ($15,650 for one person, $5,500 for each more) | IRS Rev. Proc. 2025-25; 2025 HHS poverty guidelines |
 | Required withdrawals | Start at 73. Last year's closing balance divided by the IRS factor for the age (27.4 at 72, 22.0 at 78) | IRS Publication 590-B, Table III; SECURE 2.0 Act |
-| New York: the lower rates are taken back | Over $107,650 of income, across the next $50,000 | Form IT-201 instructions. "The 2025 form rules with the 2026 amounts" |
 | New York: pension and IRA exclusion | The first $20,000 from age 60 (the law says 59 and a half; the app knows whole ages) | Form IT-201 instructions |
 | New York: dependents | $1,000 off for each. A dependent's own standard deduction is $3,100 | Form IT-201 instructions |
 | New York: Empire State child credit | $500 a child, less $16.50 for each $1,000 over $75,000 ($110,000 joint) | Tax Law 606(c-1) as amended in 2025 |
@@ -218,7 +219,7 @@ No 2027 figure is in the data for these, so next year's tax view keeps the 2026 
 
 - The limit on the state and local tax deduction ($40,400).
 - The care credit and the education credits.
-- New York State and City tax, and the one flat rate for any other state.
+- New York's deduction and credits, New York City's tax, and the one flat rate for any other state. (New York State's rates are the 2027 ones, 3.3.)
 - The poverty lines and income shares of the premium credit.
 - Medicare Part B ($202.90 a month).
 - Every other line and limit not in the table above.
@@ -585,7 +586,7 @@ On the first run, 597 agreed and 33 differed.
 | 1 | couple-kids, high-income | Social Security tax for a couple. The app took 6.2% of the first $184,500 of the two pays added together. The limit is for each person | Fixed in `tax.js` |
 | 2 | high-income | Federal tax from a paycheck, W-4 Step 2 box ticked, married: off by $40.87 a paycheck. The app used the single table for a couple | Fixed in `paycheck.js` |
 | 3 | cards, home-buyer, freelancer, negative, high-spender, job-change | New York City tax too high by $140 to $440. The app left out the city school tax credits | Fixed in `statetax.js` |
-| 4 | home-buyer, high-spender, three-adults, high-income | New York State tax too low at higher income. Over $107,650 New York takes back the lower rates | Fixed. Exact for the first worksheet. An estimate between two worksheets at very high income |
+| 4 | home-buyer, high-spender, three-adults, high-income | New York State tax too low at higher income. Over $107,650 New York takes back the lower rates | Fixed. On Dec 27 2026 each higher bracket got its own step, as the form's worksheets have it |
 | 5 | family-home, freelancer | New York tax too high for the self-employed. The app did not take half of the self-employment tax off New York income | Fixed |
 | 6 | near-retired, three-adults | New York tax too high for a home owner. New York has its own itemized list | Fixed |
 | 7 | couple-kids, single-parent | New York tax too high for families. The app left out the $1,000 for each dependent, the Empire State child credit and the New York child care credit | Fixed. The child credit uses $500 a child: the app does not know which children are under 4, where it is $1,000. The care credit uses 20% of the federal credit; at lower incomes New York pays more |
@@ -619,7 +620,7 @@ The test names each one. It fails if one of them starts to agree and the list is
 **Sources.**
 
 - Many 2026 figures were read through a web search of other sites, or written from memory. Section 3 marks them. No payroll rule in `app/data/payroll-2026.json` has been checked against its source by a person.
-- The New York rules beyond the brackets are the 2025 form rules with the 2026 amounts. The 2026 forms were not out when they were written.
+- New York's brackets and the take-back of the lower rates are checked against the 2026 form (read through a web search). Its other rules (the pension exclusion, the child and care credits, the school tax credits) are the 2025 form rules with the 2026 amounts.
 
 **Tax.** The first five lines are the list the tax view shows on its screen (`LIMITS` in `app/js/math/taxview.js`).
 
@@ -628,7 +629,7 @@ The test names each one. It fails if one of them starts to agree and the list is
 - No alternative minimum tax, and no extra tax on investment income at high pay.
 - The new deductions for tips, overtime and car loan interest are not counted.
 - Tax taken from pay by a partner's job is not counted, unless the person adds it.
-- Next year's tax view uses the 2027 figures of 3.9 and the 2026 rule for everything else: the limit on state and local tax, the care and education credits, state and city tax, the premium credit's poverty lines, Medicare Part B.
+- Next year's tax view uses the 2027 figures of 3.9 and the 2026 rule for everything else: the limit on state and local tax, the care and education credits, New York's deduction and credits, New York City's tax, the premium credit's poverty lines, Medicare Part B.
 - Next year's Saver's Match is named with no amount: its income lines are not in the data.
 - The 2027 earnings limit for Social Security ($25,560) is not checked against the SSA page.
 - Married filing separately is not a filing status in the app, this year or next.
@@ -692,7 +693,7 @@ Count: 108 rows. 51 "has it". 35 "has it differently". 22 "missing".
 
 Most useful first. Copied from `docs/BENCHMARK.md`.
 
-1. **Next year's tax rules.** The tax view's next year uses the 2027 figures that are in the data (3.9) and the 2026 rule for the rest, marked row by row. There is no choice of future tax law. Still needs the income lines of the Saver's Match, the 2027 state numbers, the 2027 limit on state and local tax, the care and education credits and the premium credit's 2027 poverty lines.
+1. **Next year's tax rules.** The tax view's next year uses the 2027 figures that are in the data (3.9) and the 2026 rule for the rest, marked row by row. There is no choice of future tax law. Still needs the income lines of the Saver's Match, the 2027 numbers of New York City and of New York's deduction and credits, the 2027 limit on state and local tax, the care and education credits and the premium credit's 2027 poverty lines.
 2. **1099 forms.** The document reader takes a text PDF, a CSV or a photo of a pay stub, a W-2, a tax return or a statement. It has no 1099.
 3. **Medicare premium tiers by income.** Not counted, in the tax view or with Roth conversions.
 4. **Amount to pay during the year to avoid a penalty.** The paycheck page gives the refund or the amount owed only.

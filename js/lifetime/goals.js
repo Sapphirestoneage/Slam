@@ -37,7 +37,7 @@ export function lifeSimChange(doc, ref, m, events, { now = new Date() } = {}) {
 export function dreamLifeChange(doc, ref, m, { now = new Date() } = {}) {
   const at = planInputOf(doc, ref, m, { now }), cost = doc.profile?.dreamLife?.cost ?? null;
   if (at.needs.length) return { ready: false, needs: at.needs, monthly: null, picks: [] };
-  const monthly = at.x.spendingAfter / 12, more = { needs: [], monthly, picks: lcDreamPicks(monthly), retired: at.retired };
+  const monthly = at.x.spendingAfter / 12, more = { needs: [], monthly, picks: lcDreamPicks(monthly), retired: at.retired, month: { left: m.surplus?.value ?? null, counted: !!m.investing?.investSurplus } };
   return cost > 0 ? { ready: true, ...more, notes: at.notes, left: at.left, ...lcDream(at.x, ref, { cost, retired: at.retired }) } : { ready: false, ...more };
 }
 // The two ages of the Lifetime plan, for the line under the date at the top of Goals (lcTopLine): { steady, history, last }.

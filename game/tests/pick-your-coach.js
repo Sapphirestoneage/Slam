@@ -24,7 +24,12 @@
   SUPA.sb = {
     rpc: async (fn, a) => {
       calls.push(fn + (a && a.c ? ":" + a.c : ""));
-      if (DB.fail) return { error: { message: "no function" } };
+      if (DB.fail)
+        return {
+          error: DB.lost
+            ? { message: "Failed to fetch" }
+            : { code: "PGRST202", message: "Could not find the function" },
+        };
       if (fn === "pick_coach") DB.list.forEach(x => x.coach === a.c && (x.mine = true));
       if (fn === "leave_coach")
         DB.list = DB.list
@@ -73,8 +78,15 @@
     DB.fail = true;
     await cpkLoad();
     chk(
-      "before the database file has run, the sheet says so, and names the invite link",
-      ov().includes("waits for one change to the database") && ov().includes("invite link")
+      "while the list is not on, the player reads that in plain words, with what works now",
+      ov().includes("Picking a coach from a list isn't on yet. An invite link from your coach works now.") &&
+        !/database/i.test(ov())
+    );
+    DB.lost = true;
+    await cpkLoad();
+    chk(
+      "a lost connection is not called a list that is off: it says so, with Try again",
+      ov().includes("The list of coaches did not load.") && ov().includes("Try again") && !ov().includes("isn't on yet")
     );
     closeSheet();
     /* the coach page */
@@ -89,16 +101,20 @@
         roListingHTML({ listed: true, display: "Coach Cal" }).includes('value="Coach Cal"')
     );
     chk(
-      "before the database file has run, the switch says so",
-      roListingHTML({ wait: true }).includes("waits for the database file")
+      "only when the list is not there, the coach reads that, and what works now",
+      roListingHTML({ wait: true, missing: true }).includes(
+        "Picking a coach from a list isn't on yet. Your invite link works now."
+      ) &&
+        !roListingHTML({ wait: true }).includes("isn't on yet") &&
+        !/database/i.test(roListingHTML({ wait: true }))
     );
     const src = require("fs").readFileSync(
       GAME_DIR + "../supabase/migrations/20261213160000_pick_your_coach.sql",
       "utf8"
     );
     chk(
-      "the database file is closed to a person who is not signed in, and says it is not applied",
-      (src.match(/from public, anon;/g) || []).length === 4 && /NOT APPLIED/.test(src)
+      "the database file is closed to a person who is not signed in",
+      (src.match(/from public, anon;/g) || []).length === 4
     );
     SUPA.sb = sb0;
     SUPA.on = on0;

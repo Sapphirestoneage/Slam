@@ -3,10 +3,10 @@
 // figures already published for that year laid over them (ref2027.js): a rule with no new figure keeps this year's
 // number, and the tax view names it a "2026 rule". No tax rule is written here: tax.js and paycheck.js work a year
 // out from the set they are handed. Pure.
-import { REF } from './ref.js?v=2290ca62';
-import { PAY } from './payref.js?v=2290ca62';
-import { NEXT } from './ref2027.js?v=2290ca62';
-import { money, pct } from './fmt.js?v=2290ca62';
+import { REF } from './ref.js?v=50dfaa07';
+import { PAY } from './payref.js?v=50dfaa07';
+import { NEXT } from './ref2027.js?v=50dfaa07';
+import { money, pct } from './fmt.js?v=50dfaa07';
 
 // One set over another: a list or a number takes the place of the old one, a group is gone into key by key.
 const over = (base, top) =>
@@ -82,6 +82,7 @@ export function nextRules(filing = 'single') {
     f = t.brackets[filing] ? filing : 'single',
     j = f === 'joint' ? 'joint' : 'single',
     list = rows => rows.map(([from, rate]) => `${pct(rate)} from ${money(from)}`).join(', '),
+    rates = rows => `${pct(rows[0][1], 1)} to ${pct(rows.at(-1)[1], 1)}`,
     range = ([from, to]) => `${money(from)} to ${money(to)}`,
     loan = t.loanInterest;
   return [
@@ -121,7 +122,8 @@ export function nextRules(filing = 'single') {
     ],
     ['Limit on state and local tax', money(t.saltCap), false],
     ['Care credit and education credits', '', false],
-    ['State and city income tax', '', false],
+    ['New York State rates', rates(t.NY.brackets[f]), true],
+    ['Other state and city tax, and New York’s credits', '', false],
     ['Premium credit: the poverty lines', '', false],
     ['Medicare Part B, a month', `$${R.health.later.partB.v.toFixed(2)}`, false],
     ['Every other line and limit', '', false],

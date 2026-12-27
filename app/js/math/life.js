@@ -2,19 +2,19 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, cap, addMonths, monthYear, months as span } from './fmt.js?v=2290ca62';
-import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=2290ca62';
-import { goalPlans, afterGoals, wantMonths } from './goalplans.js?v=2290ca62';
-import { forecast, worthAt } from './forecast.js?v=2290ca62';
-import { isRetired } from './income.js?v=2290ca62';
-import { debtPlan } from './moves.js?v=2290ca62';
-import { pathView } from './today.js?v=2290ca62';
-import { breakMonth } from './timeoff.js?v=2290ca62';
-import { eventCost } from './map.js?v=2290ca62';
-import { moveTax } from './homes.js?v=2290ca62';
-import { guesses } from './sharpen.js?v=2290ca62';
-import { noDate, DATE_READS } from './waits.js?v=2290ca62';
-import { drawTax } from './debt.js?v=2290ca62';
+import { money, cap, addMonths, monthYear, months as span } from './fmt.js?v=50dfaa07';
+import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=50dfaa07';
+import { goalPlans, afterGoals, wantMonths } from './goalplans.js?v=50dfaa07';
+import { forecast, worthAt } from './forecast.js?v=50dfaa07';
+import { isRetired } from './income.js?v=50dfaa07';
+import { debtPlan } from './moves.js?v=50dfaa07';
+import { pathView } from './today.js?v=50dfaa07';
+import { breakMonth } from './timeoff.js?v=50dfaa07';
+import { eventCost } from './map.js?v=50dfaa07';
+import { moveTax } from './homes.js?v=50dfaa07';
+import { guesses } from './sharpen.js?v=50dfaa07';
+import { noDate, DATE_READS } from './waits.js?v=50dfaa07';
+import { drawTax } from './debt.js?v=50dfaa07';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Steps'];

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=2290ca62';
-import * as store from '../store.js?v=2290ca62';
-import { terms } from '../terms.js?v=2290ca62';
-import { lineChart } from '../chart.js?v=2290ca62';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=50dfaa07';
+import * as store from '../store.js?v=50dfaa07';
+import { terms } from '../terms.js?v=50dfaa07';
+import { lineChart } from '../chart.js?v=50dfaa07';
 import {
   afterWork,
   claimTable,
@@ -16,19 +16,19 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=2290ca62';
-import { notCounted, stopChips, gapCard, needsCard, keep, loadQuestions, loadHistory } from './later-top.js?v=2290ca62';
-import { CLAIMS, SCENES } from '../math/social.js?v=2290ca62';
-import { WITHDRAWALS } from '../math/outlook.js?v=2290ca62';
-import { incomeCovers } from '../math/flow.js?v=2290ca62';
-import { RULES } from '../math/rules.js?v=2290ca62';
-import { startWords } from '../math/fi.js?v=2290ca62';
-import { gapNote, comesSay } from '../math/waits.js?v=2290ca62';
-import { isRetired } from '../math/income.js?v=2290ca62';
-import { short, money, pct, cap } from '../math/fmt.js?v=2290ca62';
+} from '../math/later.js?v=50dfaa07';
+import { notCounted, stopChips, gapCard, needsCard, keep, loadQuestions, loadHistory } from './later-top.js?v=50dfaa07';
+import { CLAIMS, SCENES } from '../math/social.js?v=50dfaa07';
+import { WITHDRAWALS } from '../math/outlook.js?v=50dfaa07';
+import { incomeCovers } from '../math/flow.js?v=50dfaa07';
+import { RULES } from '../math/rules.js?v=50dfaa07';
+import { startWords } from '../math/fi.js?v=50dfaa07';
+import { gapNote, comesSay } from '../math/waits.js?v=50dfaa07';
+import { isRetired } from '../math/income.js?v=50dfaa07';
+import { short, money, pct, cap } from '../math/fmt.js?v=50dfaa07';
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
-export { markets } from './markets.js?v=2290ca62';
+export { markets } from './markets.js?v=50dfaa07';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),

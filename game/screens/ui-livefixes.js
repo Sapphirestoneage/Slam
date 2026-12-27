@@ -118,10 +118,13 @@ function flowOpts(c, kinds) {
   );
   return o;
 }
-function openFlow(t) {
-  const c = C(),
-    o = { t: t || null, amt: 0, from: null, to: null, cat: null, src: null };
-  W = { kind: "flow", pad: null, o };
+/* t: what happened (a key of FLOW_T), or nothing to ask it. amt: the amount, when a screen already knows it. */
+function openFlow(t, amt) {
+  W = {
+    kind: "flow",
+    pad: null,
+    o: { t: t || null, amt: amt > 0 ? amt : 0, from: null, to: null, cat: null, src: null },
+  };
   flowDefaults();
   sheet(flowSheet);
 }
@@ -133,6 +136,7 @@ function flowDefaults() {
   if (o.t === "in") {
     o.to = o.to || one(cash);
   }
+  if (o.t === "out") o.from = o.from || one(cash.concat(flowOpts(c, ["debt"]).filter(x => /card/i.test(x[1]))));
   if (o.t === "pay") {
     o.from = o.from || one(cash);
     o.to = o.to || one(flowOpts(c, ["debt"]).filter(x => flowRow(c, x[0]).amt > 0));
@@ -149,14 +153,7 @@ function flowSheet() {
 function flowSheetBase() {
   const w = W,
     o = w.o,
-    c = C(),
-    /* The first chip of the first row with no answer pulses. "Log it" pulses when each row has an answer. */
-    pk = (k, opts) => {
-      const hot = !o[k] && !pkHot;
-      if (hot) pkHot = true;
-      return `<div class="chips">${opts.map((x, i) => `<button class="chip ${o[k] === x[0] ? "on" : hot && i === 0 ? "likely" : ""}" data-a="fset" data-k="${esc(k)}" data-v="${esc(x[0])}">${esc(x[1])}</button>`).join("")}</div>`;
-    };
-  let pkHot = false;
+    c = C();
   if (!o.t)
     return (
       head("Cash flow", "What happened?") +
@@ -165,56 +162,12 @@ function flowSheetBase() {
           k =>
             `<button class="rowbtn" data-a="ftype" data-v="${k}"><span>${FLOW_T[k]}</span><span class="caret"><i class=chev aria-hidden=true></i></span></button>`
         )
-        .join(
-          ""
-        )}</div><div class="tiny muted">Every one you log updates the accounts it touches, everywhere in the game.</div>`
+        .join("")}</div>` +
+      flowTypeWhy() /* smallasks.js */
     );
-  const cash = flowOpts(c, ["cash"]),
-    all = flowOpts(c, ["cash", "inv"]),
-    debts = flowOpts(c, ["debt"]).filter(x => flowRow(c, x[0]).amt > 0),
-    cards = flowOpts(c, ["debt"]).filter(x => /card/i.test(x[1]));
-  let b = "";
-  if (o.t === "in")
-    b =
-      q("Where did it come from?", pk("src", c.incs.map(x => [x.k, x.k]).concat([["Other", "Something else"]]))) +
-      q("Where did it land?", pk("to", all));
-  else if (o.t === "out")
-    b =
-      q(
-        "What was it for?",
-        pk(
-          "cat",
-          SPEND_K.map(k => [k, k])
-        )
-      ) +
-      q(
-        "How did you pay?",
-        pk("from", cash.concat(cards)),
-        cards.length ? "Paying with a card adds to what you owe on it." : ""
-      );
-  else if (o.t === "pay")
-    b =
-      (debts.length
-        ? q("Which debt?", pk("to", debts))
-        : `<div class="banner small">You have no debts listed. Add one under Money first.</div>`) +
-      q("Paid from", pk("from", cash));
-  else
-    b =
-      q("From", pk("from", all)) +
-      q(
-        "To",
-        pk(
-          "to",
-          all.filter(x => x[0] !== o.from)
-        )
-      );
-  return (
-    head("Cash flow", FLOW_T[o.t]) +
-    b +
-    numq("amt", "How much?", "flow") +
-    (w.err ? `<div class="err">${w.err}</div>` : "") +
-    `<button class="primary wide${pkHot ? "" : " go"}" data-a="fsave">Log it</button><button class="ghost wide" data-a="ftype" data-v="">Back one</button>`
-  );
+  /* smallasks.js: one small question at a time, then the entry as a short list with "Log it" */
+  const ask = flowAsk(c);
+  return head("Cash flow", FLOW_T[o.t]) + (w.err ? `<div class="err">${w.err}</div>` : "") + (ask || flowDone(c));
 }
 function unna() {
   const c = C(),
@@ -346,47 +299,17 @@ Object.assign(ACT, {
       "From here, eras move up on real numbers in your monthly session."
     );
   },
-  flow: t => openFlow(t.dataset.v || null),
   ftype: t => {
     W.o.t = t.dataset.v || null;
     W.err = null;
     W.pad = null;
     flowDefaults();
+    oqAgain("flow"); /* oneq.js */
     drawSheet();
   },
   fset: t => {
     W.o[t.dataset.k] = t.dataset.v;
     W.err = null;
     drawSheet();
-  },
-  fsave: () => {
-    const w = W,
-      o = w.o,
-      c = C(),
-      pr = D.realm,
-      need = o.t === "in" ? ["to"] : o.t === "out" ? ["cat", "from"] : ["from", "to"];
-    if (need.some(k => !o[k])) {
-      w.err = "Tap an answer in each row first.";
-      drawSheet();
-      return;
-    }
-    if (!(o.amt > 0)) {
-      w.err = "Tap or type how much.";
-      drawSheet();
-      return;
-    }
-    const m = applyFlow(c, { d: todayISO(), t: o.t, amt: o.amt, from: o.from, to: o.to, cat: o.cat, src: o.src }),
-      got = afterMoney(c, pr, false);
-    render();
-    const fr = flowRow(c, o.from),
-      to = flowRow(c, o.to),
-      lines = [moveLine(m)];
-    if (fr) lines.push(fr.k + " is now " + money(fr.amt));
-    if (to) lines.push(to.k + " is now " + money(to.amt));
-    celebrate(
-      "Logged",
-      lines.concat(got),
-      m.delta ? "Own minus owe moved " + signed(m.delta) + "." : "Money moved, and your total stayed the same."
-    );
   },
 });

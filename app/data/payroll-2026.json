@@ -248,14 +248,10 @@
     "date": "2026-12-25"
   },
   "NY": {
-    "about": "New York State and City rules beyond the brackets (those are in data/reference-2026.json). Added after the independent proof (app/test/proof/WORKED.md) showed the app left them out. The 2026 forms are not out yet: these are the 2025 form rules with the 2026 amounts the law already sets, and each waits for a check against Form IT-201 for 2026.",
-    "source": "New York Form IT-201 and its instructions (tax computation worksheets, school tax credits, pension and annuity exclusion, standard deduction table); Tax Law 606(c-1) as amended in 2025 (Empire State child credit); Form IT-216 (child care credit)",
+    "about": "New York State and City rules beyond the brackets and the take-back of the lower rates (those are in data/reference-2026.json, checked against the 2026 form). Added after the independent proof (app/test/proof/WORKED.md) showed the app left them out. These are the 2025 form rules with the 2026 amounts the law already sets, and each waits for a check against Form IT-201 for 2026.",
+    "source": "New York Form IT-201 and its instructions (school tax credits, pension and annuity exclusion, standard deduction table); Tax Law 606(c-1) as amended in 2025 (Empire State child credit); Form IT-216 (child care credit)",
     "date": "2026-12-25",
     "dependentStandard": 3100,
-    "recapture": {
-      "over": 107650,
-      "span": 50000
-    },
     "pensionExclusion": {
       "amount": 20000,
       "age": 60

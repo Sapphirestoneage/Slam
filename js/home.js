@@ -2,6 +2,7 @@
 // Buying a home, as a what-if on the self-serve journey. Pure: no DOM. It reuses the lender view's terms
 // (RULES.lenderMortgageRate, lenderMortgageYears, lenderTaxInsShare) and the journey's whatIf for the date, so the
 // only arithmetic here is a loan's level payment, which is loanFromPayment (js/math/lender.js) run the other way.
+import { hsGainTax } from './math/homesale.js';
 import { RULES } from './registry/assumptions.js';
 import { loanFromPayment, LENDER_RATES } from './math/lender.js';
 import { whatIf, spanWords } from './journey.js';
@@ -105,7 +106,7 @@ export function rentOrBuy({ price, down, rate = RULES.lenderMortgageRate, years 
       bal -= pr;
     }
     const sale = price * (1 + homeGrowth) ** n, cost = sale * selling;
-    const gainTax = Math.max(0, sale - cost - price - RULES.homeGainFree * (joint ? 2 : 1)) * RULES.homeGainRate;
+    const gainTax = hsGainTax({ sale, cost, paid: price, free: RULES.homeGainFree * (joint ? 2 : 1), rate: RULES.homeGainRate });
     return { owner: sale - cost - gainTax - Math.max(0, bal) + ownerPot, renter: renterPot, sale, cost, gainTax };
   };
   const at = run(horizon);

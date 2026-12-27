@@ -157,10 +157,6 @@ export const PAY = {
   },
   NY: {
     dependentStandard: 3100,
-    recapture: {
-      over: 107650,
-      span: 50000,
-    },
     pensionExclusion: {
       amount: 20000,
       age: 60,

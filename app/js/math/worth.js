@@ -6,7 +6,7 @@
 // A thing with no honest figure gets no tag (null). The tag never changes the order of the road: it sorts only the
 // "top by dollars" list of a session and the guesses to firm up. Each tag says how it was worked out ("how"), and one
 // that stands on a typical number is marked (est): a guess says it is a guess.
-import { RULES } from './rules.js?v=2290ca62';
+import { RULES } from './rules.js?v=50dfaa07';
 import {
   val,
   takeHome,
@@ -22,15 +22,15 @@ import {
   isHeavy,
   toPay,
   SPEND_KEYS,
-} from './picture.js?v=2290ca62';
-import { guesses, setOn } from './sharpen.js?v=2290ca62';
-import { READS, unconfirmed } from './gather.js?v=2290ca62';
-import { typicalOf } from './rough.js?v=2290ca62';
-import { taxes, setAside } from './tax.js?v=2290ca62';
-import { sources } from './income.js?v=2290ca62';
-import { restingCash } from './debt.js?v=2290ca62';
-import { returnOf } from './retire.js?v=2290ca62';
-import { money, pct } from './fmt.js?v=2290ca62';
+} from './picture.js?v=50dfaa07';
+import { guesses, setOn } from './sharpen.js?v=50dfaa07';
+import { READS, unconfirmed } from './gather.js?v=50dfaa07';
+import { typicalOf } from './rough.js?v=50dfaa07';
+import { taxes, setAside } from './tax.js?v=50dfaa07';
+import { sources } from './income.js?v=50dfaa07';
+import { restingCash } from './debt.js?v=50dfaa07';
+import { returnOf } from './retire.js?v=50dfaa07';
+import { money, pct } from './fmt.js?v=50dfaa07';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // How long a quick thing takes, in hours, by its size (math/todo.js). Bigger things have no "for each hour".
