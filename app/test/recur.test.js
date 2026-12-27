@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { snapshot, checkin, likelyNow, keyDates, outlook, agesSay, fiMoved } from '../js/math/outlook.js';
 import { CLIENTS } from './clients.js';
-import { runSim, RUN } from '../js/math/sims.js';
+import { runSim, RUN, EFFECTS } from '../js/math/sims.js';
+import { taxes } from '../js/math/tax.js';
 import { retirement } from '../js/math/retire.js';
 import { forecast } from '../js/math/forecast.js';
 import { leftOver, usableCash, hasPay } from '../js/math/picture.js';
@@ -97,6 +98,26 @@ test('a car on a loan adds a payment; a cheaper city lowers the FI number', () =
   const everyday = q => Math.round(forecast(q, NOW).fi - forecast(q, NOW).hp.v);
   assert.equal(everyday(city.q), everyday(p) - (400 * 12) / 0.04);
   assert.ok(outlook(city.q, NOW).fi < outlook(p, NOW).fi);
+});
+
+test('another state: the same pay taxed there less taxed here, and health cover, both every month', () => {
+  // $100,000 before tax in a state at 5% of what is over the standard deduction. A state with none gives it all back.
+  const p = base();
+  Object.assign(p.a, { filing: 'single', couple: 'no', state: 'other', state_rate: 0.05, gross: 100000 });
+  const back = Math.round(taxes(p).state / 12),
+    x = { rent: 0, other: 0, pay: 0, move: 0, tax: 'none', health: 200 },
+    r = runSim(p, sim('city'), x, NOW),
+    row = k => r.rows.find(z => z[0] === k)[1];
+  assert.ok(back > 250);
+  assert.equal(row('Income tax change'), `-$${back} a month`);
+  assert.equal(row('Spending change'), '$200 a month');
+  assert.equal(row('All of it, each month'), `$${back - 200} more left over`);
+  assert.deepEqual(EFFECTS.city(p, x)[1], { months: null, income: back, spend: 200 });
+  // A move saved before these two questions were asked counts as it did.
+  const old = { rent: -400, other: 0, pay: 0, move: 5000 };
+  assert.deepEqual(EFFECTS.city(p, old)[1], { months: null, income: 0, spend: -400 });
+  const unknown = { ...p, a: { ...p.a, state: undefined } };
+  assert.match(runSim(unknown, sim('city'), x, NOW).rows[2][1], /^Needs how you file/);
 });
 
 test('pre-tax and Roth tie when the rate later equals the rate now; the payoff choice names a winner', () => {

@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
 import { CHOICES, elsewhere } from '../js/math/scen.js';
 import { deck, choose } from '../js/math/decks.js';
+import { lifeMarks } from '../js/math/life.js';
+import { runSim } from '../js/math/sims.js';
 import { forecast } from '../js/math/forecast.js';
 
 const all = JSON.parse(readFileSync(new URL('../data/decks.json', import.meta.url))),
@@ -81,6 +83,21 @@ test('now and later: half of what is left over enjoyed now, and both lives follo
   assert.equal(CHOICES.selves(plan({}, heavy), NOW).state, 'wait');
   assert.equal(CHOICES.selves(plan({ spend_fun: 9000 }), NOW).state, 'short');
   assert.equal(CHOICES.selves(plan({}, { debts: [{ id: 'v', kind: 'card' }] }), NOW).state, 'none');
+});
+
+test('time off on the timeline: the month it starts, what it costs, and back at work', () => {
+  // $3,000 out a month and no debt payments: six months off cost $18,000. June 2027 is 6 months from December 2026.
+  const x = { months: 6, back: 0 },
+    p = plan({}, { stretches: [{ id: 's', sim: 'break', title: 'Take a break', x, start: '2027-06' }] }),
+    [off, back] = lifeMarks(p, NOW);
+  assert.deepEqual([off.can, off.year, off.age, off.canText], [6, 2027, 36, 'Jun 2027']);
+  assert.match(off.note, /^6 months off\. It costs about \$18,000/);
+  assert.deepEqual([back.can, back.canText, back.label], [12, 'Dec 2027', 'Back at work']);
+  const sim = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url))).sims.find(s => s.id === 'break');
+  assert.equal(runSim(p, sim, x, NOW).rows[0][1], '$18,000', 'the simulator says the same cost');
+  // Spending not known yet: the cost waits. A break that is over is not on the line ahead.
+  assert.match(lifeMarks({ ...p, a: { age: 35 } }, NOW)[0].note, /needs your spending/);
+  assert.deepEqual(lifeMarks(p, new Date(2028, 5, 1)), []);
 });
 
 test('every client: both cards say something and never a broken number', () => {

@@ -2,8 +2,9 @@
 // Home amounts to tap (Eli, Dec 12 2026): from $100,000 to $2,000,000, with bigger jumps at the top, starting from
 // the typical price where the person lives. Where they live is where they pay state tax, once that is answered.
 // Pure.
-import { REF } from './ref.js?v=cd113284';
-import { money } from './fmt.js?v=cd113284';
+import { REF } from './ref.js?v=4bfd563f';
+import { money } from './fmt.js?v=4bfd563f';
+import { taxes } from './tax.js?v=4bfd563f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const STEPS = [100, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000].map(k => k * 1000),
@@ -23,4 +24,16 @@ export function homeAmounts(p, typical = true) {
   const t = typicalHome(p),
     rest = STEPS.filter(v => !typical || v !== t.v).map(v => [v, money(v)]);
   return typical ? [[t.v, `${money(t.v)}, typical ${t.where}`], ...rest] : rest;
+}
+
+// What a move does to a year's tax, as a month: the same pay taxed there less taxed here (Geographic arbitrage). to: 'same',
+// 'none', 'NY', 'NYC', or another state's rate. null: how you file or where you live now is not known yet.
+/** @param {Plan} p @param {string | number} [to] */
+export function moveTax(p, to = 'same') {
+  if (to === 'same') return 0;
+  const t = taxes(p);
+  if (!t) return null;
+  const place = typeof to === 'number' ? { state: 'other', state_rate: to } : { state: to },
+    there = taxes({ ...p, a: { ...p.a, ...place, gross: t.gross } });
+  return Math.round((there.total - t.total) / 12);
 }

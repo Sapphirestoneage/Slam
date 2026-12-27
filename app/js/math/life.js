@@ -2,13 +2,13 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear } from './fmt.js?v=cd113284';
-import { val, leftOver, netWorth, toPay } from './picture.js?v=cd113284';
-import { goalPlans } from './goalplans.js?v=cd113284';
-import { forecast } from './forecast.js?v=cd113284';
-import { debtPlan } from './moves.js?v=cd113284';
-import { pathView } from './today.js?v=cd113284';
-import { guesses } from './sharpen.js?v=cd113284';
+import { money, addMonths, monthYear } from './fmt.js?v=4bfd563f';
+import { val, leftOver, netWorth, toPay, spending, minimums } from './picture.js?v=4bfd563f';
+import { goalPlans } from './goalplans.js?v=4bfd563f';
+import { forecast } from './forecast.js?v=4bfd563f';
+import { debtPlan } from './moves.js?v=4bfd563f';
+import { pathView } from './today.js?v=4bfd563f';
+import { guesses } from './sharpen.js?v=4bfd563f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];
@@ -166,4 +166,35 @@ export function rankCost(p, rank, now = new Date()) {
     })
     .filter(Boolean)
     .join(' ');
+}
+
+// The life changes saved in the plan (time off, a move, a kid), placed on the timeline: the month each starts, and for time
+// off (a mini-retirement) what it costs, as the simulator counts it, and the month work starts again.
+/** @param {Plan} p */
+export function lifeMarks(p, now = new Date()) {
+  const age = val(p, 'age'),
+    out = spending(p).v == null || minimums(p).v == null ? null : spending(p).v + minimums(p).v,
+    mark = (id, label, note, can) => ({
+      ...{ id, label, note, kind: 'life', can },
+      age: age == null ? null : Math.round(age + can / 12),
+      year: addMonths(now, can).getFullYear(),
+      canText: monthYear(addMonths(now, can)),
+    });
+  return (p.stretches ?? [])
+    .flatMap(s => {
+      const [y, m] = s.start.split('-').map(Number),
+        at = (y - now.getFullYear()) * 12 + m - 1 - now.getMonth(),
+        x = /** @type {any} */ (s.x);
+      if (s.sim !== 'break') return [mark(s.id, s.title, 'Counted in your dates.', at)];
+      const cost =
+          out == null
+            ? 'What it costs needs your spending and every debt.'
+            : `It costs about ${money(out * x.months)}, with no pay coming in.`,
+        pay = x.back ? `At ${x.back > 0 ? 'more' : 'less'} pay than today.` : 'At the same pay.';
+      return [
+        mark(s.id, s.title, `${span(x.months)} off. ${cost}`, at),
+        mark(`${s.id}-back`, 'Back at work', pay, at + x.months),
+      ];
+    })
+    .filter(m => m.can >= 0);
 }

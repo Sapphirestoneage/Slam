@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=cd113284';
-import * as store from '../store.js?v=cd113284';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=4bfd563f';
+import * as store from '../store.js?v=4bfd563f';
 import {
   steps,
   nextOpen,
@@ -13,17 +13,17 @@ import {
   levelOf,
   answered,
   holds,
-} from '../flow.js?v=cd113284';
-import { ledger } from './ledger.js?v=cd113284';
-import { sharpened } from './outlook.js?v=cd113284';
-import { amount } from './amount.js?v=cd113284';
-import { totalLink } from './total.js?v=cd113284';
-import { sourceList } from './sources.js?v=cd113284';
-import { group, split, pad } from './roads.js?v=cd113284';
-import { fiveBeside } from './five.js?v=cd113284';
-import { PARTS, partGraph } from '../math/five.js?v=cd113284';
-import { typicalOf } from '../math/rough.js?v=cd113284';
-import { terms } from '../terms.js?v=cd113284';
+} from '../flow.js?v=4bfd563f';
+import { ledger } from './ledger.js?v=4bfd563f';
+import { sharpened } from './outlook.js?v=4bfd563f';
+import { amount } from './amount.js?v=4bfd563f';
+import { totalLink } from './total.js?v=4bfd563f';
+import { sourceList } from './sources.js?v=4bfd563f';
+import { group, split, pad } from './roads.js?v=4bfd563f';
+import { fiveBeside } from './five.js?v=4bfd563f';
+import { PARTS, partGraph } from '../math/five.js?v=4bfd563f';
+import { typicalOf } from '../math/rough.js?v=4bfd563f';
+import { terms } from '../terms.js?v=4bfd563f';
 
 // What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown). Kept in
 // this browser too (two counts and the question's key, nothing of the plan), so a reload keeps the count.

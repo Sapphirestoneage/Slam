@@ -174,3 +174,5 @@ Kept by `tools/backlog.py` when it rebuilds this file. Add each to the spec's Fe
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: ML.4, the best card for each kind of spending, in the card vault (`bestCards` in `app/js/math/cardfit.js`).
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Afford anything, not everything: what one choice costs elsewhere (`elsewhere` in `app/js/math/scen.js`).
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Present vs future self, one slider (`CHOICES.selves` in `app/js/math/scen.js`).
+- Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Mini-retirement placed on the timeline of Goals and life (`lifeMarks` in `app/js/math/life.js`).
+- Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Geographic arbitrage: state income tax and health cover in Move to another city (`moveTax` in `app/js/math/homes.js`).

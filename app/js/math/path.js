@@ -3,13 +3,13 @@
 // is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. The
 // first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which
 // never counts as done.
-import { RULES } from './rules.js?v=cd113284';
-import { REF } from './ref.js?v=cd113284';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=cd113284';
-import { ladder, retiredDraw } from './flow.js?v=cd113284';
-import { retirement } from './retire.js?v=cd113284';
-import { money } from './fmt.js?v=cd113284';
-import { soloWork, isRetired } from './income.js?v=cd113284';
+import { RULES } from './rules.js?v=4bfd563f';
+import { REF } from './ref.js?v=4bfd563f';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=4bfd563f';
+import { ladder, retiredDraw } from './flow.js?v=4bfd563f';
+import { retirement } from './retire.js?v=4bfd563f';
+import { money } from './fmt.js?v=4bfd563f';
+import { soloWork, isRetired } from './income.js?v=4bfd563f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */

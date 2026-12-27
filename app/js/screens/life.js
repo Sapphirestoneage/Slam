@@ -2,12 +2,12 @@
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
 // age. List: each with Can, Want and the gap, and where the goals are ranked. Road: the nine steps with "you are
 // here". It opens on the view last picked. The math is js/math/life.js.
-import { h, chip } from '../ui.js?v=cd113284';
-import * as store from '../store.js?v=cd113284';
-import { milestones, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=cd113284';
-import { pathView } from '../math/today.js?v=cd113284';
-import { road } from './road.js?v=cd113284';
-import { reorder } from './jobs.js?v=cd113284';
+import { h, btn, chip } from '../ui.js?v=4bfd563f';
+import * as store from '../store.js?v=4bfd563f';
+import { milestones, lifeMarks, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=4bfd563f';
+import { pathView } from '../math/today.js?v=4bfd563f';
+import { road } from './road.js?v=4bfd563f';
+import { reorder } from './jobs.js?v=4bfd563f';
 
 const setLife = (change, label) =>
   store.change(pp => {
@@ -52,15 +52,20 @@ export function lifeView(p, go, again) {
       )
     );
   };
-  const item = m => h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), dates(m), gap(m), want(m));
+  const item = m =>
+    m.kind === 'life'
+      ? h('li', { class: 'ms' }, h('strong', {}, `${m.canText}: ${m.label}`), h('small', { class: 'muted' }, m.note))
+      : h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), dates(m), gap(m), want(m));
 
   const timeline = () => {
-    const years = [...new Set(list.map(m => m.year))];
-    return h(
+    // The life changes in the plan stand between the milestones, in the month they start.
+    const all = [...list, ...lifeMarks(p, now)].sort((a, b) => (a.can ?? Infinity) - (b.can ?? Infinity)),
+      years = [...new Set(all.map(m => m.year))];
+    const line = h(
       'ol',
       { class: 'tline' },
       years.map(y => {
-        const here = list.filter(m => m.year === y),
+        const here = all.filter(m => m.year === y),
           age = here[0].age;
         return h(
           'li',
@@ -70,6 +75,7 @@ export function lifeView(p, go, again) {
         );
       })
     );
+    return [line, btn('Place time off on this line', () => go('sims/break'), 'ghost small')];
   };
   // Ranking the goals: drag, or the arrows. Each move says at once what it costs the others.
   const ranking = () => {

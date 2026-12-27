@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { RULES, SIM } from './rules.js?v=cd113284';
+import { RULES, SIM } from './rules.js?v=4bfd563f';
 import {
   val,
   usableCash,
@@ -14,15 +14,15 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=cd113284';
-import { retirement, returnOf } from './retire.js?v=cd113284';
-import { payoff } from './debt.js?v=cd113284';
-import { MONEY } from './sims-money.js?v=cd113284';
-import { taxes } from './tax.js?v=cd113284';
-import { labelOf } from './flow.js?v=cd113284';
-import { typicalHome } from './homes.js?v=cd113284';
-import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=cd113284';
-import { simWaits } from './waits.js?v=cd113284';
+} from './picture.js?v=4bfd563f';
+import { retirement, returnOf } from './retire.js?v=4bfd563f';
+import { payoff } from './debt.js?v=4bfd563f';
+import { MONEY } from './sims-money.js?v=4bfd563f';
+import { taxes } from './tax.js?v=4bfd563f';
+import { labelOf } from './flow.js?v=4bfd563f';
+import { typicalHome, moveTax } from './homes.js?v=4bfd563f';
+import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=4bfd563f';
+import { simWaits } from './waits.js?v=4bfd563f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -75,6 +75,10 @@ const instead = (p, amount) => [
 /** @param {Plan} p */
 const most = (p, vals, make) =>
   retirement(p).onTrack ? (vals.filter(v => retirement(make(v)).onTrack).pop() ?? null) : null;
+
+// What a move changes in a month of spending: housing, the share of everything else, health cover.
+const moveCosts = (p, x) =>
+  x.rent + Math.round(x.other * ((spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0))) + (x.health ?? 0);
 
 export const RUN = {
   ...MONEY,
@@ -251,13 +255,20 @@ export const RUN = {
     };
   },
   city(p, x) {
-    const other = (spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0),
-      dOut = x.rent + Math.round(x.other * other);
+    const dOut = moveCosts(p, x),
+      tax = moveTax(p, x.tax);
     return {
-      q: once(shift(copy(p), x.pay, dOut), x.move),
+      q: once(shift(copy(p), x.pay - (tax ?? 0), dOut), x.move),
       rows: [
         ['Spending change', `${money(dOut)} a month`],
         ['Pay change', `${money(x.pay)} a month`],
+        ['Income tax change', tax == null ? 'Needs how you file and your state' : `${money(tax)} a month`],
+        [
+          'All of it, each month',
+          tax == null
+            ? 'Needs the tax first'
+            : `${money(Math.abs(x.pay - tax - dOut))} ${x.pay - tax < dOut ? 'less' : 'more'} left over`,
+        ],
         ['Cost to move', money(x.move)],
       ],
       line:
@@ -266,7 +277,10 @@ export const RUN = {
           : dOut > 0
             ? 'Higher costs count twice: less left over now, and a bigger FI number.'
             : 'Same costs: only the pay changes.',
-      how: 'The spending change stays for good, so it moves your FI number. State taxes are not counted yet.',
+      how:
+        'Spending is housing, everything else and health cover. It stays for good, so it moves your FI number. The tax is ' +
+        'today\u2019s pay taxed there less taxed here: New York by its own tables, another state by the one rate you tapped. ' +
+        'Another country has its own tax and health rules, which are not counted.',
     };
   },
   spend(p, x) {
@@ -346,10 +360,10 @@ export const EFFECTS = {
     { months: 60, spend: x.care },
     { months: 216, spend: x.cost },
   ],
-  city: (p, x) => {
-    const other = (spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0);
-    return [{ once: x.move }, { months: null, income: x.pay, spend: x.rent + Math.round(x.other * other) }];
-  },
+  city: (p, x) => [
+    { once: x.move },
+    { months: null, income: x.pay - (moveTax(p, x.tax) ?? 0), spend: moveCosts(p, x) },
+  ],
   car: (p, x) => {
     const n = { l48: 48, l72: 72 }[x.how];
     return n ? [{ months: n, spend: pmt(x.price, x.rate, n) }] : [{ once: x.price }];

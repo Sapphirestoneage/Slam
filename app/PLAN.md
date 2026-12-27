@@ -43,7 +43,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `recaps` | The recaps a coach sent after a call (End call), the last 20. | `screens/livecall.js` | none |
 | `scen` | Sim 1, 2 and 3: what each tries on top of Main (slider choices and life changes). Main is the plan itself. | `math/scen.js`, `screens/decks.js`, `screens/livecall.js` | none |
 | `yearly` | The year of the last yearly review ("Still true?" for every premise, and the new limits). | `screens/keep.js` | `math/keep.js` |
-| `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `math/scen.js`, `screens/decks.js`, `screens/outlook.js`, `screens/recur.js` | `math/forecast.js` |
+| `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `math/scen.js`, `screens/decks.js`, `screens/outlook.js`, `screens/recur.js` | `math/forecast.js`, `math/life.js` |
 | `assume` | The person's own return and withdrawal rates. | `math/scen.js` | `math/five.js`, `math/flow.js`, `math/outlook.js`, `math/retire.js`, `math/retired.js` |
 | `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/daily.js`, `math/levels.js` |
 | `sims` | The last choices in each simulator (by its id) and on a deck card (deck and card id). | `math/decks.js`, `screens/recur.js` | none |
@@ -207,7 +207,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `health` | 1 | Three quick checks | Do you have health insurance? | pick | `math/after.js`, `math/checks.js`, `math/doclist.js`, `math/docpaper.js`, `math/gather.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/pieces.js`, `math/taxview.js`, `screens/docs-taps.js`, `screens/later.js`, `screens/taxview.js` |
 | `cover` | 1 | Three quick checks | If your income stopped today, how long could you cover your bills? | pick | `math/focus.js`, `math/live.js`, `math/path.js`, `math/retireplan.js` |
 | `deductible` | 1 | Your life and protection | What's your highest deductible? | amount | `math/gaps.js`, `math/gather.js`, `math/picture.js` |
-| `life` | 1 | Your life and protection | Do you have life insurance? | pick | `main.js`, `math/gaps.js`, `math/onepage.js`, `math/outlook.js`, `math/pieces.js`, `places.js`, `screens/recur.js`, `screens/sections.js` |
+| `life` | 1 | Your life and protection | Do you have life insurance? | pick | `main.js`, `math/gaps.js`, `math/life.js`, `math/onepage.js`, `math/outlook.js`, `math/pieces.js`, `places.js`, `screens/life.js`, `screens/recur.js`, `screens/sections.js` |
 | `benef` | 1 | Your life and protection | Did you name who gets your accounts? | pick | `math/moves.js`, `math/outlook.js`, `math/pieces.js` |
 | `feel` | 1 | Your life and protection | How do you feel about money right now? | pick | `math/coach.js`, `screens/recur.js`, `store.js` |
 | `ret_spend` | 2 | Sharpen your plan | Once work is optional, what will you spend compared to now? | pick | `math/after.js`, `math/book.js`, `math/fi.js`, `math/forecast.js`, `math/later.js`, `math/retire.js`, `math/tax.js` |

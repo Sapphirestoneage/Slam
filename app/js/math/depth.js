@@ -3,9 +3,9 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=cd113284';
-import { REF } from './ref.js?v=cd113284';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=cd113284';
+import { RULES } from './rules.js?v=4bfd563f';
+import { REF } from './ref.js?v=4bfd563f';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=4bfd563f';
 import {
   rateOf,
   isHeavy,
@@ -16,22 +16,22 @@ import {
   couple,
   SPEND_KEYS,
   blankDebts,
-} from './picture.js?v=cd113284';
-import { drawOf } from './retire.js?v=cd113284';
-import { taxes } from './tax.js?v=cd113284';
-import { kinds } from './later.js?v=cd113284';
-import { joy, trueWage } from './joy.js?v=cd113284';
-import { ratios } from './ratios.js?v=cd113284';
-import { investments } from './keep.js?v=cd113284';
-import { MONEY } from './sims-money.js?v=cd113284';
-import { money, pct, num } from './fmt.js?v=cd113284';
-import { pathView } from './today.js?v=cd113284';
-import { currentStep } from './path.js?v=cd113284';
-import { BUDGET } from './budget.js?v=cd113284';
-import { CHOICES } from './scen.js?v=cd113284';
-import { HABITS } from './habits.js?v=cd113284';
-import { wrapped } from './daily.js?v=cd113284';
-import { twoLines, HEALTH_NUMS } from './after.js?v=cd113284';
+} from './picture.js?v=4bfd563f';
+import { drawOf } from './retire.js?v=4bfd563f';
+import { taxes } from './tax.js?v=4bfd563f';
+import { kinds } from './later.js?v=4bfd563f';
+import { joy, trueWage } from './joy.js?v=4bfd563f';
+import { ratios } from './ratios.js?v=4bfd563f';
+import { investments } from './keep.js?v=4bfd563f';
+import { MONEY } from './sims-money.js?v=4bfd563f';
+import { money, pct, num } from './fmt.js?v=4bfd563f';
+import { pathView } from './today.js?v=4bfd563f';
+import { currentStep } from './path.js?v=4bfd563f';
+import { BUDGET } from './budget.js?v=4bfd563f';
+import { CHOICES } from './scen.js?v=4bfd563f';
+import { HABITS } from './habits.js?v=4bfd563f';
+import { wrapped } from './daily.js?v=4bfd563f';
+import { twoLines, HEALTH_NUMS } from './after.js?v=4bfd563f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
