@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 299. Lines: 139,419. Top-level functions: 3549. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 300. Lines: 139,739. Top-level functions: 3553. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -310,7 +310,8 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 296 | `features/tradeoff.js` | 239 | 8 | 5 | 0 | The trade-off board (run SLAM-GAME-ALL-1, order item 3) |
 | 297 | `features/unlearn.js` | 184 | 5 | 3 | 0 | Advice that fits you now, and advice to unlearn (run SLAM-GAME-ALL-1, order item 3) |
 | 298 | `features/guesses.js` | 288 | 11 | 8 | 0 | Risk guesses you write down, checked later: luck or skill (run SLAM-GAME-ALL-1, order item 3) |
-| 299 | `features/built.js` | 2,367 | 4 | 63 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 299 | `features/catch.js` | 313 | 4 | 1 | 0 | Catch cards: the risk behind chasing extra return (run SLAM-GAME-ALL-1, order item 3) |
+| 300 | `features/built.js` | 2,374 | 4 | 64 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 
@@ -328,7 +329,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1214 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1217 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

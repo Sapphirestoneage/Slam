@@ -1540,7 +1540,14 @@ const WB = [
   ["biz", "Career and city atlases", "n", null, "Not built. Waiting on public data files.", null],
   ["biz", "A way to pay for it", "n", null, "Not built, and not decided.", null],
   ["biz", "An app in the app stores", "n", null, "Not built. Today it runs as a page.", null],
-  ["plan", "Catch cards: the risk behind chasing extra return", "n", null, "From the multipliers talk.", null],
+  [
+    "plan",
+    "Catch cards: the risk behind chasing extra return",
+    "b",
+    () => WB_HAS("ccards") && WB_FN("ccOf") && typeof CC_CARDS !== "undefined",
+    "Menu, Catch cards (in Plans and what-ifs). Twelve well-known ways to reach for more return, each with what it offers, the risk it carries, one question to answer first and the tool that shows it on your numbers. On top: your high-interest debt and how long your cash lasts. Tap the ways you use or think about. No figure on a card and no verdict.",
+    "ccards",
+  ],
   [
     "plan",
     "Tax-path chains: one move that opens the next",
