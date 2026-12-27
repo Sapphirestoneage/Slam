@@ -294,7 +294,9 @@ function kindsCard(p, x, now) {
             'li',
             {},
             h('div', {}, h('strong', {}, terms(k.name), `: ${k.show}`), h('small', {}, k.note)),
-            h('span', { class: 'r' }, k.age == null ? 'Not in view yet' : `Age ${k.age}`)
+            k.to
+              ? h('a', { class: 'btn ghost small', href: `#/${k.to}?from=later` }, 'Split my spending')
+              : h('span', { class: 'r' }, k.age == null ? 'Not in view yet' : `Age ${k.age}`)
           )
         )
       ),

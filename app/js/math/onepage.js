@@ -4,7 +4,7 @@
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
 import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=0da269b2';
 import { savingsRate, business, soFar } from './picture.js?v=0da269b2';
-import { notCounted } from './waits.js?v=0da269b2';
+import { notCounted, retireBlank } from './waits.js?v=0da269b2';
 import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=0da269b2';
 import { goalPlans } from './goalplans.js?v=0da269b2';
 import { retirement, returnOf, drawOf } from './retire.js?v=0da269b2';
@@ -202,7 +202,7 @@ function retire(p, now) {
   return [
     ['Invested today', nc.total('invested', ret.invested)],
     ['Needed to stop working', money(ret.fi)],
-    ['Going in each month now', money(ret.monthly)],
+    ['Going in each month now', retireBlank(p) ? 'not counted yet' : money(ret.monthly)],
     ['Work optional, on this plan', age(ret.planAge)],
     [`If returns run ${CAREFUL * 100} points lower`, age(slow)],
     // The age asked for: how much sooner the plan gets there or, only when it falls short, what that age takes.

@@ -15,7 +15,7 @@ import { realDebts, isHeavy } from '../math/picture.js?v=0da269b2';
 import { money, dayMonth } from '../math/fmt.js?v=0da269b2';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
-export const ratioRows = rows =>
+export const ratioRows = (rows, from = 'ratios') =>
   h(
     'ul',
     { class: 'list ratios' },
@@ -52,7 +52,8 @@ export const ratioRows = rows =>
           { class: 'r' },
           h('strong', {}, r.show),
           // A badge marks the exception: a number in range needs none.
-          r.ok === false ? h('span', { class: 'pill guess' }, 'Room to grow') : null
+          r.ok === false ? h('span', { class: 'pill guess' }, 'Room to grow') : null,
+          r.to ? h('a', { class: 'btn ghost small', href: `#/${r.to}?from=${from}` }, 'Add it') : null
         )
       )
     )

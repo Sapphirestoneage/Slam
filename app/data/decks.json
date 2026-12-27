@@ -2024,6 +2024,7 @@
           "calc": "csp",
           "lines": {
             "none": "This needs your take-home pay.",
+            "unsplit": "This needs your spending split into its groups. A part with no name yet is not zero.",
             "ok": "Fixed costs take {fixed} of your take-home and guilt-free spending {fun}. The guide is a starting point to compare with, not a grade."
           },
           "how": "Shares of {take} take-home. Fixed: home, food, getting around, bills and debt minimums. Saving: what is left over.",
@@ -2035,7 +2036,7 @@
             ],
             [
               "Investing",
-              "{investAmt}, {invest}. The guide: 10%"
+              "{invest}. The guide: 10%"
             ],
             [
               "Saving",

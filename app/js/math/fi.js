@@ -98,16 +98,23 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
     note: `${note} ${fiSay(everyday, h.gross, h.income, h.name)}.`,
     age: h.age,
   });
+  // Lean FI is the needs alone. A group with no number yet is not zero, so it waits for the split.
+  const blank = needKeys(p).some(k => val(p, k) == null);
   return [
-    row(
-      'lean',
-      'Lean FI',
-      lean,
-      p.needs
-        ? 'Your needs only: the groups you tapped as a need on Needs, wants, saved.'
-        : 'Your needs only: home, food, getting around, bills.',
-      side(ownHealth(p, fc, lean), Math.min)
-    ),
+    blank
+      ? {
+          ...{ id: 'lean', name: 'Lean FI', number: 0, show: 'not counted yet', age: null, to: 'q/spend_split' },
+          note: 'Your needs only. It needs your spending split into its groups.',
+        }
+      : row(
+          'lean',
+          'Lean FI',
+          lean,
+          p.needs
+            ? 'Your needs only: the groups you tapped as a need on Needs, wants, saved.'
+            : 'Your needs only: home, food, getting around, bills.',
+          side(ownHealth(p, fc, lean), Math.min)
+        ),
     row(
       'barista',
       'Barista FI',

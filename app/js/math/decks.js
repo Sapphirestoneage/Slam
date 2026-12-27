@@ -81,7 +81,7 @@ export function deck(p, d, data, now = new Date(), all = null) {
         calc = c.calc ? CALCS[c.calc](p, now, all, p.sims?.[key] ?? {}) : null,
         t = { ...n, ...calc },
         fill = s => (s ?? '').replace(/\{(\w+)\}/g, (_, k) => t[k] ?? UNKNOWN),
-        own = calc?.state === 'none' ? [] : (c.rows ?? []).filter(r => !r[2] || t[r[2]] != null);
+        own = ['none', 'unsplit'].includes(calc?.state) ? [] : (c.rows ?? []).filter(r => !r[2] || t[r[2]] != null);
       return {
         ...c,
         key,

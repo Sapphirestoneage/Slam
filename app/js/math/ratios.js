@@ -16,7 +16,7 @@ import {
   realDebts,
   mineToPay,
 } from './picture.js?v=0da269b2';
-import { untilKnown } from './waits.js?v=0da269b2';
+import { untilKnown, retireBlank } from './waits.js?v=0da269b2';
 import { DEBT_KINDS, wantKeys } from './rules.js?v=0da269b2';
 import { isRetired } from './income.js?v=0da269b2';
 import { retiredRows } from './retired.js?v=0da269b2';
@@ -46,7 +46,8 @@ export function timesByAge(age) {
 }
 
 // goal: the benchmark as a number. bar: 0 to twice the goal, so the goal sits in the middle.
-export const row = (id, label, v, show, ok, target, source, how, goal = null) => ({
+// to: the question that answers a blank this row reads, one tap away.
+export const row = (id, label, v, show, ok, target, source, how, goal = null, to = null) => ({
   id,
   label,
   v,
@@ -56,6 +57,7 @@ export const row = (id, label, v, show, ok, target, source, how, goal = null) =>
   source,
   how,
   bar: v == null || !goal ? null : Math.max(0, Math.min(1, v / (2 * goal))),
+  ...(to ? { to, how: 'You have not given this one yet, and a blank is not counted as zero.' } : {}),
 });
 const RULE = 'Common planner guideline';
 const ON_PAY = ['retire', 'nw', 'housing', 'back']; // between jobs: on the next job's pay, or on hold until it is known
@@ -178,7 +180,7 @@ function allRatios(p, mode) {
         of(ret.invested, ret.coast),
         pct(of(ret.invested, ret.coast)),
         ret.coastDone,
-        `100% = ${money(ret.coast)} invested`,
+        ret.coast == null ? 'Not counted yet' : `100% = ${money(ret.coast)} invested`,
         'SLAM road, step 8',
         ret.how,
         1
@@ -189,7 +191,11 @@ function allRatios(p, mode) {
         qq,
         pct(qq),
         ret.quietDone,
-        ret.quiet ? `100% = ${money(ret.quiet)} invested` : 'A full Roth IRA each year already gets you there',
+        ret.quiet
+          ? `100% = ${money(ret.quiet)} invested`
+          : ret.quiet === 0
+            ? 'A full Roth IRA each year already gets you there'
+            : 'Not counted yet',
         'SLAM road, step 7',
         ret.how,
         1
@@ -237,7 +243,7 @@ function allRatios(p, mode) {
       ? null
       : (bucket(p, 'cash') ?? 0) + (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0) + (bucket(p, 'home') ?? 0);
   const cards = debts.filter(d => d.kind === 'card').reduce((x, d) => x + d.bal, 0),
-    retRate = t == null ? null : of(pre + match, t + pre + match);
+    retRate = t == null || retireBlank(p) ? null : of(pre + match, t + pre + match);
   return [
     row(
       'save',
@@ -254,12 +260,13 @@ function allRatios(p, mode) {
       'retrate',
       'Going to retirement',
       retRate,
-      pct(retRate),
+      retireBlank(p) ? 'Not counted yet' : pct(retRate),
       retRate >= 0.15,
       '15% of pay, counting the match',
       'Fidelity',
       `(${money(pre)} yours + ${money(match)} match) / (${money(t)} take-home + both).`,
-      0.15
+      0.15,
+      retireBlank(p) ? 'q/retire_monthly' : null
     ),
     row(
       'needs',

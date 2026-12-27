@@ -20,6 +20,8 @@ import { ratios } from '../js/math/ratios.js';
 import { onePage } from '../js/math/onepage.js';
 import { five } from '../js/math/five.js';
 import { CALCS } from '../js/math/depth.js';
+import { deck } from '../js/math/decks.js';
+import { kinds } from '../js/math/fi.js';
 import { agenda, recap } from '../js/math/coach.js';
 import { steps, answered, because } from '../js/flow.js';
 import { money, months } from '../js/math/fmt.js';
@@ -310,7 +312,11 @@ test('6: what goals still take comes off before "then invest"', () => {
       when = inv?.waits ? forecast(q, NOW)?.bigAt : 0;
     if (!inv || when == null) continue;
     const taken = goalPlans(q, NOW).reduce((s, g) => s + (g.runs.find(([a, b]) => when >= a && when < b)?.[2] ?? 0), 0),
-      freed = inv.waits ? realDebts(q).filter(isHeavy).reduce((s, d) => s + minimumOf(d), 0) : 0;
+      freed = inv.waits
+        ? realDebts(q)
+            .filter(isHeavy)
+            .reduce((s, d) => s + minimumOf(d), 0)
+        : 0;
     assert.ok(+inv.title.replace(/\D/g, '') + taken <= leftOver(q).v + freed + 0.01, c.id);
   }
 });
@@ -330,4 +336,49 @@ test('7: how much sooner more a month brings a date is said in years and months'
   assert.equal(m.fix, `Putting $500 more a month toward it gets you ${months(back)} of those ${months(m.gap)} back.`);
   assert.match(m.fix, /gets you \d+ years?( \d+ months?)? of those \d+ years?( \d+ months?)? back\./);
   assert.equal(m.gapLine, `You want this ${months(m.gap)} sooner than your current pace.`);
+});
+
+// 12. A blank is not zero and not a fact. A renter of 27 with one spending total and nothing said about retirement:
+// "not counted yet", with the question that answers it.
+test('12: a blank reads "not counted yet", with one tap to answer it', async () => {
+  const p = settle({
+      ...{ v: 1, st: {}, debts: [], done: {}, log: [], accounts: [{ id: 'c', kind: 'checking', bal: 1800 }] },
+      a: { age: 27, work: 'job', pay_every: 'two_weeks', pay_amt: 1900, spend_total: 2700, debts_done: true },
+    }),
+    blank = r => [r.show, r.ok, r.to];
+  // Lean FI is the needs alone, and they were never given.
+  const lean = kinds(p, {}, NOW).find(k => k.id === 'lean');
+  assert.deepEqual([lean.show, lean.age, lean.to], ['not counted yet', null, 'q/spend_split']);
+  assert.doesNotMatch(lean.note, /\$0/);
+  assert.deepEqual(blank(ratios(p).find(r => r.id === 'retrate')), ['Not counted yet', null, 'q/retire_monthly']);
+  assert.ok(!onePage(p, NOW).health.some(r => r.id === 'retrate' && /0%/.test(r.show)));
+  assert.deepEqual(
+    onePage(p, NOW).retire.find(r => r[0] === 'Going in each month now'),
+    ['Going in each month now', 'not counted yet']
+  );
+  // The four buckets wait for the split, then for what goes to retirement.
+  const all = JSON.parse(readFileSync(new URL('../data/decks.json', import.meta.url), 'utf8')),
+    csp = q =>
+      deck(
+        q,
+        all.decks.find(d => d.id === 'csp'),
+        DATA,
+        NOW,
+        all
+      ).cards[0];
+  assert.equal(csp(p).text, 'This needs your spending split into its groups. A part with no name yet is not zero.');
+  assert.deepEqual([csp(p).rows, csp(p).to], [[], 'q/spend_split?from=plan']);
+  Object.assign(p.a, { spend_home: 1000, spend_food: 500, spend_move: 300, spend_bills: 300, spend_fun: 600 });
+  // 1,900 x 26 / 12 = 4,116.67 a month: fixed 2,100 is 51%, fun 600 is 15%.
+  assert.deepEqual(csp(p).rows[0], ['Fixed costs', '$2,100, 51%. The guide: 50 to 60%']);
+  assert.deepEqual(csp(p).rows[1], ['Investing', 'Not counted yet. The guide: 10%']);
+  assert.equal(csp(p).to, 'q/retire_monthly?from=plan');
+  assert.ok(kinds(p, {}, NOW).find(k => k.id === 'lean').number > 0);
+  // Answered with a real nothing: that is a zero, and it may say so.
+  p.a.retire_monthly = 0;
+  assert.equal(ratios(p).find(r => r.id === 'retrate').show, '0%');
+  assert.equal(csp(p).rows[1][1], '$0, 0%. The guide: 10%');
+  // Five amounts blank: no measure says that a goal is already reached.
+  for (const r of ratios(who('blanks'), 'fire'))
+    assert.doesNotMatch(`${r.show} ${r.target}`, /already gets you there|not known yet inv/);
 });

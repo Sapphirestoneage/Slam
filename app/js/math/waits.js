@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts, soFar, business, leftOver } from './picture.js?v=0da269b2';
+import { blankDebts, blankAccounts, soFar, business, leftOver, val } from './picture.js?v=0da269b2';
 import { nameIn } from './flow.js?v=0da269b2';
 import { money } from './fmt.js?v=0da269b2';
 import { isRetired } from './income.js?v=0da269b2';
@@ -24,6 +24,9 @@ export function waiting(p) {
   if (blankAccounts(p, ['home']).length) out.push('home');
   return out;
 }
+// What goes to retirement before pay lands, for someone with pay who has not said: a blank, so not a zero.
+/** @param {Plan} p */
+export const retireBlank = p => ['job', 'gigs', 'self'].includes(p.a?.work) && val(p, 'retire_monthly') == null;
 const WAITS_FOR = {
   debt: 'what you owe',
   cash: 'your cash',

@@ -33,6 +33,7 @@ import { HABITS } from './habits.js?v=0da269b2';
 import { wrapped } from './daily.js?v=0da269b2';
 import { twoLines, HEALTH_NUMS } from './after.js?v=0da269b2';
 import { incomeCovers } from './flow.js?v=0da269b2';
+import { retireBlank } from './waits.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -90,8 +91,8 @@ export const CALCS = {
       draw = pct1(drawOf(p));
     if (cover) return { state: 'covered', say: cover.say, draw };
     if (!k) return { state: 'none' };
-    const rows = k.map(x => [x.name, `${x.show}, ${x.age ? `about age ${x.age}` : 'not in view yet'}`]);
-    return { state: 'ok', rows, low: k[0].show, high: k.at(-1).show, draw };
+    const rows = k.map(x => [x.name, x.show + (x.to ? '' : `, ${x.age ? `about age ${x.age}` : 'not in view yet'}`)]);
+    return { state: 'ok', rows, low: k.find(x => !x.to).show, high: k.at(-1).show, draw };
   },
   // Two plans from the same numbers: the one that costs the least, and the one that keeps what brings joy.
   twoPlans(p, now) {
@@ -173,16 +174,21 @@ export const CALCS = {
   },
   // The Conscious Spending Plan (Ramit Sethi, I Will Teach You To Be Rich): four buckets as shares of take-home.
   csp(p) {
-    const t = takeHome(p).v,
-      fun = val(p, 'spend_fun') ?? 0,
+    const t = takeHome(p).v;
+    if (!t) return { state: 'none' };
+    // A part of the spending with no name yet is not zero, and neither is a retirement amount nobody gave.
+    if (SPEND_KEYS.some(k => val(p, k) == null))
+      return { state: 'unsplit', bare: true, to: 'q/spend_split?from=plan', go: 'Split it' };
+    const fun = val(p, 'spend_fun'),
       fixed = (spending(p).v ?? 0) - fun + (minimums(p).v ?? 0),
       invest = both(p, 'retire_monthly'),
       save = Math.max(0, leftOver(p).v ?? 0);
-    if (!t) return { state: 'none' };
     return {
       state: 'ok',
-      ...each(money, { take: t, fixedAmt: fixed, investAmt: invest, saveAmt: save, funAmt: fun }),
-      ...each(pct, { fixed: fixed / t, invest: invest / t, save: save / t, fun: fun / t }),
+      ...(retireBlank(p) ? { to: 'q/retire_monthly?from=plan', go: 'Add what goes to retirement' } : {}),
+      invest: retireBlank(p) ? 'Not counted yet' : `${money(invest)}, ${pct(invest / t)}`,
+      ...each(money, { take: t, fixedAmt: fixed, saveAmt: save, funAmt: fun }),
+      ...each(pct, { fixed: fixed / t, save: save / t, fun: fun / t }),
     };
   },
   // The score follows the road (Eli, Dec 12 2026): the step you are on, how far along it you are, and under it the
