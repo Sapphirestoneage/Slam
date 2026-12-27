@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
-import { RULES, needKeys, RETIRE_SPEND } from './rules.js?v=01d74c9b';
-import { val, spending } from './picture.js?v=01d74c9b';
-import { drawOf, returnOf, basics } from './retire.js?v=01d74c9b';
-import { isRetired } from './income.js?v=01d74c9b';
-import { forecast } from './forecast.js?v=01d74c9b';
-import { money, pct } from './fmt.js?v=01d74c9b';
-import { healthPile, healthPlan, fiSay } from './after.js?v=01d74c9b';
-import { moveOut } from './edges.js?v=01d74c9b';
+import { RULES, needKeys, RETIRE_SPEND } from './rules.js?v=c503e756';
+import { val, spending } from './picture.js?v=c503e756';
+import { drawOf, returnOf, basics } from './retire.js?v=c503e756';
+import { isRetired } from './income.js?v=c503e756';
+import { forecast } from './forecast.js?v=c503e756';
+import { money, pct } from './fmt.js?v=c503e756';
+import { healthPile, healthPlan, fiSay } from './after.js?v=c503e756';
+import { moveOut } from './edges.js?v=c503e756';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs once work stops: spending never eases below these, and Lean FI is these alone. For someone about to move

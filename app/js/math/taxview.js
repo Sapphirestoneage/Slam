@@ -3,16 +3,16 @@
 // next year. No tax rule is written here: every amount comes from taxOn (tax.js), and the rules that are only
 // used here (the IRA deduction range, the premium credit) are data in payref.js. Pure.
 // What it does not count is listed in LIMITS, and the screen shows that list.
-import { REF } from './ref.js?v=01d74c9b';
-import { rulesOf, bracketsYear, nextRules, saverMatch, creditNeeds } from './taxrules.js?v=01d74c9b';
-import { PAY } from './payref.js?v=01d74c9b';
-import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=01d74c9b';
-import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=01d74c9b';
-import { payScope, stubInput } from './payyear.js?v=01d74c9b';
-import { val, spending } from './picture.js?v=01d74c9b';
-import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=01d74c9b';
-import { benchmarkAt } from './after.js?v=01d74c9b';
-import { money, pct } from './fmt.js?v=01d74c9b';
+import { REF } from './ref.js?v=c503e756';
+import { rulesOf, bracketsYear, nextRules, saverMatch, creditNeeds } from './taxrules.js?v=c503e756';
+import { PAY } from './payref.js?v=c503e756';
+import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=c503e756';
+import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=c503e756';
+import { payScope, stubInput } from './payyear.js?v=c503e756';
+import { val, spending } from './picture.js?v=c503e756';
+import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=c503e756';
+import { benchmarkAt } from './after.js?v=c503e756';
+import { money, pct } from './fmt.js?v=c503e756';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const LIMITS = [

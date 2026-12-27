@@ -2,19 +2,19 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=01d74c9b';
-import * as store from '../store.js?v=01d74c9b';
-import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=01d74c9b';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=01d74c9b';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=01d74c9b';
-import { itemName } from '../flow.js?v=01d74c9b';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=01d74c9b';
-import { money } from '../math/fmt.js?v=01d74c9b';
-import { whoseTaps } from '../math/income.js?v=01d74c9b';
-import { homeAmounts } from '../math/homes.js?v=01d74c9b';
+import { h, btn, chip, status } from '../ui.js?v=c503e756';
+import * as store from '../store.js?v=c503e756';
+import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=c503e756';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=c503e756';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=c503e756';
+import { itemName } from '../flow.js?v=c503e756';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=c503e756';
+import { money } from '../math/fmt.js?v=c503e756';
+import { whoseTaps } from '../math/income.js?v=c503e756';
+import { homeAmounts } from '../math/homes.js?v=c503e756';
 
-import { field, fieldPickers } from './ledger-fields.js?v=01d74c9b';
-import { missing } from '../math/gather.js?v=01d74c9b';
+import { field, fieldPickers } from './ledger-fields.js?v=c503e756';
+import { missing } from '../math/gather.js?v=c503e756';
 
 // Amounts to tap for a balance. A home and its mortgage get amounts their own size (math/homes.js).
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
