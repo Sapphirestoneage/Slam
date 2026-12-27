@@ -4,15 +4,15 @@
 // yet, each one a slim row that opens on a tap: amounts to tap where the app has them, a box with a border, then
 // Guess / Close / Exact. The same fields a file fills (math/doclist.js), saved the same way (enter in
 // math/docfields.js). A statement asks which card, loan or account it is before a number is entered.
-import { h, btn, chip } from '../ui.js?v=c503e756';
-import * as store from '../store.js?v=c503e756';
-import { terms } from '../terms.js?v=c503e756';
-import { FIELDS, KIND_NAME } from '../math/docread.js?v=c503e756';
-import { enter, openFields, whichLine } from '../math/docfields.js?v=c503e756';
-import { typedAmount } from '../math/docpaper.js?v=c503e756';
-import { RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=c503e756';
-import { money } from '../math/fmt.js?v=c503e756';
-import { field, fieldPickers } from './ledger-fields.js?v=c503e756';
+import { h, btn, chip } from '../ui.js?v=e13e00cd';
+import * as store from '../store.js?v=e13e00cd';
+import { terms } from '../terms.js?v=e13e00cd';
+import { FIELDS, KIND_NAME } from '../math/docread.js?v=e13e00cd';
+import { enter, openFields, whichLine } from '../math/docfields.js?v=e13e00cd';
+import { typedAmount } from '../math/docpaper.js?v=e13e00cd';
+import { RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=e13e00cd';
+import { money } from '../math/fmt.js?v=e13e00cd';
+import { field, fieldPickers } from './ledger-fields.js?v=e13e00cd';
 
 // What was tapped this visit and is not a number of the plan: which kind of statement, the last 4, the kind of
 // account, which line of a list the paper belongs to, and the one row that is open. Kept in memory only.

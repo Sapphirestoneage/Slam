@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=c503e756';
-import * as store from '../store.js?v=c503e756';
-import { terms } from '../terms.js?v=c503e756';
-import { lineChart } from '../chart.js?v=c503e756';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=e13e00cd';
+import * as store from '../store.js?v=e13e00cd';
+import { terms } from '../terms.js?v=e13e00cd';
+import { lineChart } from '../chart.js?v=e13e00cd';
 import {
   afterWork,
   claimTable,
@@ -16,19 +16,19 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=c503e756';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=c503e756';
-import { CLAIMS, SCENES } from '../math/social.js?v=c503e756';
-import { WITHDRAWALS } from '../math/outlook.js?v=c503e756';
-import { incomeCovers } from '../math/flow.js?v=c503e756';
-import { RULES } from '../math/rules.js?v=c503e756';
-import { short, money, pct } from '../math/fmt.js?v=c503e756';
+} from '../math/later.js?v=e13e00cd';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=e13e00cd';
+import { CLAIMS, SCENES } from '../math/social.js?v=e13e00cd';
+import { WITHDRAWALS } from '../math/outlook.js?v=e13e00cd';
+import { incomeCovers } from '../math/flow.js?v=e13e00cd';
+import { RULES } from '../math/rules.js?v=e13e00cd';
+import { short, money, pct } from '../math/fmt.js?v=e13e00cd';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=c503e756')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=e13e00cd')).json());
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
-export { markets } from './markets.js?v=c503e756';
+export { markets } from './markets.js?v=e13e00cd';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),

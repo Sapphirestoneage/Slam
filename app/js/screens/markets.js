@@ -3,10 +3,10 @@
 // take money out, Roth conversions, required withdrawals, and the one change that gets the plan to 90 of 100.
 // Every number comes from math/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=c503e756';
-import * as store from '../store.js?v=c503e756';
-import { terms } from '../terms.js?v=c503e756';
-import { lineChart } from '../chart.js?v=c503e756';
+import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=e13e00cd';
+import * as store from '../store.js?v=e13e00cd';
+import { terms } from '../terms.js?v=e13e00cd';
+import { lineChart } from '../chart.js?v=e13e00cd';
 import {
   factsOf,
   runPlan,
@@ -16,10 +16,10 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../math/retireplan.js?v=c503e756';
-import { stopAges } from '../math/fi.js?v=c503e756';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=c503e756';
-import { money, short } from '../math/fmt.js?v=c503e756';
+} from '../math/retireplan.js?v=e13e00cd';
+import { stopAges } from '../math/fi.js?v=e13e00cd';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=e13e00cd';
+import { money, short } from '../math/fmt.js?v=e13e00cd';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.
@@ -120,7 +120,7 @@ export async function markets(root, go, now = new Date()) {
         xLabel: a => String(a),
         yLabel: short,
         tip: i =>
-          `Age ${base.bands[i].age}: ${short(base.bands[i].p50)} in a middle market, ${short(base.bands[i].p10)} in one of the weakest 1 in 10`,
+          `Age ${base.bands[i].age}: ${short(base.bands[i].p50)} middle, ${short(base.bands[i].p10)} weakest 1 in 10`,
         title: 'Your money by age, in a middle market and in one of the weakest 1 in 10',
       }),
       h(

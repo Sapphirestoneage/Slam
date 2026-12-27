@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals with a cost and a date, each as a monthly amount: what others cover and cash above the cushion come off first,
 // and a goal waits until the starter emergency fund is full and the heavy debt is gone. Pure.
-import { val, bigE } from './picture.js?v=c503e756';
-import { ladder } from './flow.js?v=c503e756';
-import { debtPlan } from './moves.js?v=c503e756';
+import { val, bigE } from './picture.js?v=e13e00cd';
+import { ladder } from './flow.js?v=e13e00cd';
+import { debtPlan } from './moves.js?v=e13e00cd';
 // forecast.js reads this file too: each uses the other only inside a function, never while loading.
-import { walk, freed, lifeChanges } from './forecast.js?v=c503e756';
-import { notCounted } from './waits.js?v=c503e756';
-import { monthYear, addMonths, money } from './fmt.js?v=c503e756';
+import { walk, freed, lifeChanges } from './forecast.js?v=e13e00cd';
+import { notCounted } from './waits.js?v=e13e00cd';
+import { monthYear, addMonths, money } from './fmt.js?v=e13e00cd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.

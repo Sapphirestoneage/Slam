@@ -3,17 +3,17 @@
 // real stub, and carried through the year: the W-2 boxes, and a refund or an amount to pay. Everything entered is
 // kept in p.pay (a year that is not all this paycheck in p.taxx; that part is screens/paycheck-year.js). This file
 // only asks and shows.
-import { h, btn, chip, rail, mount, back } from '../ui.js?v=c503e756';
-import * as store from '../store.js?v=c503e756';
-import { terms } from '../terms.js?v=c503e756';
-import { rebuild, compare, homeOffer, shareTaps, PERIODS, PRETAX, AFTER, OFF_BY } from '../math/paycheck.js?v=c503e756';
-import { payScope, stubInput } from '../math/payyear.js?v=c503e756';
-import { val } from '../math/picture.js?v=c503e756';
-import { REF } from '../math/ref.js?v=c503e756';
-import { money, cents } from '../math/fmt.js?v=c503e756';
-import { field } from './ledger-fields.js?v=c503e756';
-import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=c503e756';
-import { yearCard, ownCard } from './paycheck-year.js?v=c503e756';
+import { h, btn, chip, rail, mount, back } from '../ui.js?v=e13e00cd';
+import * as store from '../store.js?v=e13e00cd';
+import { terms } from '../terms.js?v=e13e00cd';
+import { rebuild, compare, homeOffer, shareTaps, PERIODS, PRETAX, AFTER, OFF_BY } from '../math/paycheck.js?v=e13e00cd';
+import { payScope, stubInput } from '../math/payyear.js?v=e13e00cd';
+import { val } from '../math/picture.js?v=e13e00cd';
+import { REF } from '../math/ref.js?v=e13e00cd';
+import { money, cents } from '../math/fmt.js?v=e13e00cd';
+import { field } from './ledger-fields.js?v=e13e00cd';
+import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=e13e00cd';
+import { yearCard, ownCard } from './paycheck-year.js?v=e13e00cd';
 
 // Amounts to tap. A tapped one is saved as a guess; the box beside it takes the exact number.
 const GROSS = {

@@ -2,13 +2,13 @@
 // On a call: one page for a coach and a client talking. The top says where the plan stands. "Ask next" is the short
 // list of what to ask, the most useful first (math/coach.js askNext). Under it, everything they have told you, by
 // area: tap an area, then Change on a line. Every question opened from here comes back here.
-import { h, btn, rail, back, mount, status } from '../ui.js?v=c503e756';
-import * as store from '../store.js?v=c503e756';
-import { askNext } from '../math/coach.js?v=c503e756';
-import { profile } from '../math/audit.js?v=c503e756';
-import { standing } from '../math/today.js?v=c503e756';
-import { fiveList } from './five.js?v=c503e756';
-import { stillOpen } from '../flow.js?v=c503e756';
+import { h, btn, rail, back, mount, status } from '../ui.js?v=e13e00cd';
+import * as store from '../store.js?v=e13e00cd';
+import { askNext } from '../math/coach.js?v=e13e00cd';
+import { profile } from '../math/audit.js?v=e13e00cd';
+import { standing } from '../math/today.js?v=e13e00cd';
+import { fiveList } from './five.js?v=e13e00cd';
+import { stillOpen } from '../flow.js?v=e13e00cd';
 
 const here = to => to.replace(/from=\w+/, 'from=call');
 // One line with one button: the whole row is the target (ui.js).

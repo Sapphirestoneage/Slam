@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { localDay } from '../math/fmt.js?v=c503e756';
-import { h, btn, rail, back, mount, loadGlobal, loading } from '../ui.js?v=c503e756';
-import * as store from '../store.js?v=c503e756';
-import { level, skillsFor } from '../math/levels.js?v=c503e756';
-import { terms } from '../terms.js?v=c503e756';
+import { localDay } from '../math/fmt.js?v=e13e00cd';
+import { h, btn, rail, back, mount, loadGlobal, loading } from '../ui.js?v=e13e00cd';
+import * as store from '../store.js?v=e13e00cd';
+import { level, skillsFor } from '../math/levels.js?v=e13e00cd';
+import { terms } from '../terms.js?v=e13e00cd';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 
