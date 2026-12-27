@@ -1586,7 +1586,7 @@
             "none": "Nothing here pays for its hassle on your numbers today.",
             "ok": "Your best hour: {best}. About {hour} for each hour it takes."
           },
-          "how": "Cash earning under 1% x {gap} more; card balances x {cut} off the rate; a transfer saves the rate less a {fee} fee for a year. The hours are typical.",
+          "how": "Cash earning under 1%, less what has to stay in checking, x {gap} more; card balances x {cut} off the rate; a transfer saves the rate less a {fee} fee for a year. The hours are typical.",
           "to": "../hassle.html",
           "go": "More chores, in the older SLAM"
         },
@@ -1613,7 +1613,7 @@
             "none": "Nothing here pays for its hassle on your numbers today.",
             "ok": "Your best hour: {best}. About {hour} for each hour it takes."
           },
-          "how": "Cash earning under 1% x {gap} more; card balances x {cut} off the rate; a transfer saves the rate less a {fee} fee for a year. The hours are typical."
+          "how": "Cash earning under 1%, less what has to stay in checking, x {gap} more; card balances x {cut} off the rate; a transfer saves the rate less a {fee} fee for a year. The hours are typical."
         }
       ]
     },

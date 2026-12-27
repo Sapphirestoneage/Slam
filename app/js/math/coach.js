@@ -1,21 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=424aa903';
-import { labelOf } from './flow.js?v=424aa903';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=424aa903';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=424aa903';
-import { thingsToDo } from './todo.js?v=424aa903';
-import { audit, profile, said } from './audit.js?v=424aa903';
-import { sourceName, monthly } from './income.js?v=424aa903';
-import { learned } from './actual.js?v=424aa903';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=424aa903';
-import { brief } from './levels.js?v=424aa903';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=424aa903';
-import { timeOff } from './forecast.js?v=424aa903';
-import { gather } from './gather.js?v=424aa903';
-import { worthOf, rides, keyOf } from './worth.js?v=424aa903';
-import { found } from './found.js?v=424aa903';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=a8530acc';
+import { labelOf, retiredDraw } from './flow.js?v=a8530acc';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=a8530acc';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=a8530acc';
+import { thingsToDo } from './todo.js?v=a8530acc';
+import { audit, profile, said } from './audit.js?v=a8530acc';
+import { sourceName, monthly } from './income.js?v=a8530acc';
+import { learned } from './actual.js?v=a8530acc';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=a8530acc';
+import { brief } from './levels.js?v=a8530acc';
+import { money, pct, monthYear, addMonths, localDay, dayYear } from './fmt.js?v=a8530acc';
+import { timeOff } from './forecast.js?v=a8530acc';
+import { gapFirst, notCounted } from './waits.js?v=a8530acc';
+import { gather } from './gather.js?v=a8530acc';
+import { worthOf, rides, keyOf } from './worth.js?v=a8530acc';
+import { found } from './found.js?v=a8530acc';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -34,11 +35,13 @@ export function agenda(p, data, now = new Date()) {
       feel.moved ? `It was ${feel.from} at the start.` : 'Ask what the feeling is about.'
     );
   if (m) {
-    const part = (label, v) => `${label} ${v >= 0 ? 'up' : 'down'} ${money(Math.abs(v))}`;
+    // An amount missing then or now has no change to show (null): it is left out, not counted as zero.
+    const part = (label, v) => v != null && `${label} ${v >= 0 ? 'up' : 'down'} ${money(Math.abs(v))}`,
+      parts = [part('cash', m.cash), part('invested', m.inv), part('debt', m.owe)].filter(Boolean);
     add(
       'moved',
-      `Since ${m.since}: net worth ${m.nw >= 0 ? 'up' : 'down'} ${money(Math.abs(m.nw))}`,
-      [part('cash', m.cash), part('invested', m.inv), part('debt', m.owe)].join(', ') + '.'
+      `Since ${dayYear(m.since)}: ${part('net worth', m.nw) || `net worth ${notCounted(p).needs('nw') ?? 'has no starting line'}`}`,
+      parts.length ? `${parts.join(', ')}.` : 'Add the amounts that are missing first.'
     );
   } else
     add(
@@ -46,9 +49,14 @@ export function agenda(p, data, now = new Date()) {
       seen.count ? 'One check-in so far' : 'No check-in yet',
       'Do the first one together: it takes two minutes.'
     );
-  const left = leftOver(p).v;
-  if (left != null && left < 0)
-    add('short', `Spending is ${money(-left)} a month over what comes in`, 'Find where it goes before anything else.');
+  // The plan's own check for a month that is short (waits.js): not for someone living on savings, or between jobs with
+  // cash that covers it.
+  if (gapFirst(p, now))
+    add(
+      'short',
+      `Spending is ${money(-leftOver(p).v)} a month over what comes in`,
+      'Find where it goes before anything else.'
+    );
   for (const mv of thingsToDo(p, now)) add(`move:${mv.id}`, `Next move: ${mv.title}`, mv.why);
   if (look?.fiAge != null)
     add(
@@ -138,13 +146,12 @@ export const SHAPES = {
     ],
   ],
 };
-const today = now => now.toISOString().slice(0, 10);
 // A new session of one shape, numbered after the ones that ended.
 /** @param {Plan} p */
 export const startSession = (p, kind, now = new Date()) => ({
   n: (p.sessions ?? []).length + 1,
   kind: SHAPES[kind] ? kind : 'setup',
-  at: today(now),
+  at: localDay(now),
   done: {},
 });
 // The list of ended sessions with this one added: which, its shape, the day it started and ended, how much got done.
@@ -154,7 +161,7 @@ export function endSession(p, data, now = new Date()) {
   const c = checklist(p, data, now);
   return [
     ...(p.sessions ?? []),
-    { n: p.session.n, kind: c.kind, at: p.session.at, ended: today(now), did: c.n, of: c.items.length },
+    { n: p.session.n, kind: c.kind, at: p.session.at, ended: localDay(now), did: c.n, of: c.items.length },
   ];
 }
 /** @param {Plan} p */
@@ -169,7 +176,7 @@ export function checklist(p, data, now = new Date()) {
       moves: (p.log ?? []).length > 0,
       setup: (p.todos ?? []).some(t => (t.stage ?? 0) > 0),
       gather: g.of > 0 && g.got >= g.of,
-      guesses: b.solid >= 0.8,
+      guesses: b.solid >= SOLID,
       found: (p.found ?? []).some(r => r.at >= since),
       checkin: checkin(p, now).days === 0 && checkin(p, now).count > 1,
     },
@@ -177,6 +184,7 @@ export function checklist(p, data, now = new Date()) {
     items = list.map(([id, title, to]) => ({ id, title, to, done: !!(p.session?.done?.[id] || auto[id]) }));
   return { kind, name, items, n: items.filter(i => i.done).length, bars: b };
 }
+export const SOLID = 0.8; // "Solid numbers": four fifths of the picture is close or exact (a stage, math/stage.js)
 // Two bars. Answered: how much of the picture is filled in at all. Solid: how much of it is Close or Exact (a tap
 // that is not a number counts as solid). Session 1 aims to fill Answered; sessions 2 and 3 aim to fill Solid.
 /** @param {Plan} p */
@@ -205,19 +213,21 @@ export function recap(p, { homework = [], next = null, link = null } = {}, now =
     // Each thing to do with its dollars beside it, when it has any.
     withTag = t => {
       const m = moves.find(x => x.title === t),
-        w = m && worthOf(p, m);
+        w = m && worthOf(p, m, now);
       return w ? `${t} (${w.line[0].toLowerCase()}${w.line.slice(1)})` : t;
     },
     lines = [
       `Your SLAM plan, ${monthYear(now)}`,
       '',
       b.level,
-      `Net worth: ${money(netWorth(p).v ?? 0)}`,
+      `Net worth: ${notCounted(p).total('nw', netWorth(p).v)}`, // a line with no amount: "at least", never a zero
       left == null
         ? null
         : off?.short
           ? `To cover each month until ${off.back}: ${money(off.short)}`
-          : `Left over each month: ${money(left)}`,
+          : left >= 0
+            ? `Left over each month: ${money(left)}`
+            : `${retiredDraw(p)?.ok ? 'Out of savings' : 'Short'} each month: ${money(-left)}`,
       look?.fiAge == null ? null : `Work optional at about ${Math.round(look.planAge ?? look.fiAge)}`,
       f.rows.length ? `Money found so far: ${f.line}` : null,
       '',
@@ -287,8 +297,9 @@ export function askNext(p, data, now = new Date(), n = 5) {
     .map(s => ask(s, 'Not answered yet'));
   const checks = audit(p, data, now)
     .todo.filter(t => t.to?.startsWith('q/'))
-    .map(t => tagged({ label: t.label, why: t.note, to: t.to.replace(/from=\w+/, 'from=call') }))
-    .sort((a, b) => (b.worth?.v ?? 0) - (a.worth?.v ?? 0));
+    .map(t => tagged({ label: t.label, why: t.note, to: t.to.replace(/from=\w+/, 'from=call'), first: t.first }))
+    // What the whole plan waits on stays first (audit.js: how long money keeps coming in between jobs).
+    .sort((a, b) => Number(!!b.first) - Number(!!a.first) || (b.worth?.v ?? 0) - (a.worth?.v ?? 0));
   const aside = skipped(p, data).map(s => ask(s, 'Skipped for now'));
   const level = laterLevels(data).find(l => steps(p, data, l).some(s => !answered(s, p))),
     sharpen = level ? steps(p, data, level).filter(s => !answered(s, p)) : [],

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=424aa903';
-import { money, num, pct } from './fmt.js?v=424aa903';
-import { fill, fillSay } from './guess.js?v=424aa903';
-import { sourceIncome } from './income.js?v=424aa903';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=a8530acc';
+import { money, num, pct } from './fmt.js?v=a8530acc';
+import { fill, fillSay } from './guess.js?v=a8530acc';
+import { sourceIncome } from './income.js?v=a8530acc';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=424aa903';
+import { setAside } from './tax.js?v=a8530acc';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -383,13 +383,14 @@ export function cashInterest(p) {
     x =>
       !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash' && typeof x.bal === 'number'
   );
-  const year = xs.reduce((s, x) => s + x.bal * (x.apy ?? 0), 0),
-    low = xs
-      .filter(x => (x.apy ?? (x.kind === 'hysa' ? 1 : 0)) < 0.01 && x.role !== 'hub')
-      .reduce((s, x) => s + x.bal, 0);
+  const earns = list => list.reduce((s, x) => s + x.bal * (x.apy ?? 0), 0),
+    year = earns(xs),
+    under = xs.filter(x => (x.apy ?? (x.kind === 'hysa' ? 1 : 0)) < 0.01 && x.role !== 'hub'),
+    low = under.reduce((s, x) => s + x.bal, 0);
   return {
     v: year,
     low,
+    lowRate: low ? earns(under) / low : 0, // what that cash earns now
     how:
       `${xs.map(x => `${money(x.bal)} x ${((x.apy ?? 0) * 100).toFixed(2)}%`).join(' + ') || 'No cash accounts'} ` +
       `= ${money(year)} a year.`,

@@ -5,10 +5,11 @@
 // Road 2 ("from your papers"): every account and debt has its own line, with what is still open on it, how it
 // stands, what it is worth to the plan, and its own ways in. Those open Bring your documents with the line already
 // picked, so nobody is asked "which card is this?". Nobody is asked for a bank login or a password.
-import { h, btn, rail, mount, toast } from '../ui.js?v=424aa903';
-import * as store from '../store.js?v=424aa903';
-import { gatherRanked, gatherText, STATUS } from '../math/gather.js?v=424aa903';
-import { gatherWorth } from '../math/worth.js?v=424aa903';
+import { h, btn, rail, mount, toast } from '../ui.js?v=a8530acc';
+import * as store from '../store.js?v=a8530acc';
+import { gatherRanked, gatherText, STATUS } from '../math/gather.js?v=a8530acc';
+import { gatherWorth } from '../math/worth.js?v=a8530acc';
+import { sizeLine } from './movecard.js?v=a8530acc';
 
 // Tick a line by hand, or take the tick back (how: 'have', 'na' or null).
 const mark = (id, how, again) => {
@@ -109,8 +110,8 @@ function gatherScreen(root, go) {
       h(
         'p',
         { class: 'muted small' },
-        'The most useful ones are first. We never ask for a bank login or a password: you sign in yourself, ' +
-          'then bring back a picture, a file or the number.'
+        'The most useful ones are first. The dollars are what changes in your plan if that number is 25% off. ' +
+          'We never ask for a bank login or a password: you sign in yourself, then bring back a picture, a file or the number.'
       ),
       btn('Bring your documents: let a file fill the numbers in', () => go('docs'), 'ghost small'),
       open.length ? btn('Copy the list as a message', copyList, 'ghost small') : null,
@@ -120,7 +121,7 @@ function gatherScreen(root, go) {
           'section',
           { class: 'card need' },
           h('strong', {}, i.what, ' ', i.status ? h('span', { class: `pill ${PILL[i.status]}` }, i.status) : null),
-          i.tag ? h('div', { class: 'label worth' }, i.tag.line) : null,
+          sizeLine({}, i.tag),
           h('p', {}, i.needs?.length ? `Still needed: ${i.needs.join(', ')}.` : i.why),
           h('p', { class: 'muted small' }, i.worth),
           h('details', { class: 'where' }, h('summary', {}, 'Where to find it'), h('p', { class: 'muted' }, i.find)),

@@ -25,10 +25,11 @@ const move = (p, id) => moves(p).find(m => m.id === id);
 
 test('a thing to do says what it is worth: a year, what it protects, or what a year of it grows to', () => {
   const p = cards();
-  // The match: $55,900 a year x 3% = $1,677 a year. One hour of work, so $1,677 for the hour. Marked an estimate.
-  const match = worthOf(p, move(p, 'match'));
-  assert.deepEqual([match.v, match.per, match.perHour, match.est], [1677, 'year', 1677, true]);
-  assert.equal(match.line, 'About $1,677 a year');
+  // Some of the match is there, so only the rest is missing: $55,900 a year x 2.4% = $1,341.60 a year (a whole common
+  // match would be 3%, $1,677). One hour of work, so $1,342 for the hour. Marked an estimate.
+  const match = worthOf(p, move(p, 'match'), NOW);
+  assert.deepEqual([match.v, match.per, match.perHour, match.est], [1342, 'year', 1342, true]);
+  assert.equal(match.line, 'About $1,342 a year');
   // The 29% card: $2,300 x 29% = $667 of interest a year. A big thing: no "for the hour".
   const heavy = worthOf(p, move(p, 'heavy'));
   assert.deepEqual([heavy.v, heavy.per, heavy.perHour], [667, 'year', undefined]);
@@ -36,10 +37,11 @@ test('a thing to do says what it is worth: a year, what it protects, or what a y
   const big = worthOf(p, move(p, 'bige'));
   assert.equal(big.per, 'protects');
   assert.match(big.line, /^Protects \$22,870$/);
-  // Investing: a year of it ($875 x 12) left for 37 years at 7%.
-  const inv = worthOf(p, move(p, 'invest'));
+  // Investing: a year of it ($875 x 12) left at 7%. It starts in December 2029, once the card is paid and the emergency
+  // fund is full: 65 - 28 = 37 years, less those 3, is 34.
+  const inv = worthOf(p, move(p, 'invest'), NOW);
   assert.equal(inv.per, 'later');
-  assert.equal(inv.v, Math.round(875 * 12 * 1.07 ** 37));
+  assert.equal(inv.v, Math.round(875 * 12 * 1.07 ** 34));
   assert.match(inv.line, /by 65$/);
 });
 
@@ -57,8 +59,8 @@ test('the top by dollars list holds only money that comes in or is saved, most f
   assert.deepEqual(
     top.map(m => [m.id, m.worth.v]),
     [
-      ['match', 1677],
-      ['heavy', 667],
+      ['match', 1342], // $55,900 x 2.4%
+      ['heavy', 667], // $2,300 x 29%
     ]
   );
 });
@@ -94,28 +96,40 @@ test('what to gather: the paper the most dollars ride on comes first', () => {
   const p = cards();
   p.st = { spend_bills: 'guess', spend_food: 'guess' };
   const list = gatherWorth(p, gather(p).items);
-  // The bank statement makes both spending guesses exact: $1,950 + $840 = $2,790 a year.
-  assert.deepEqual([list[0].id, list[0].tag.v], ['bank', 2790]);
-  assert.deepEqual([list[1].id, list[1].tag.v], ['match', 1677]);
+  // The bank statement makes both spending guesses exact: $1,950 + $840 = $2,790 a year. The match: $1,342. A balance
+  // nobody confirmed is a guess too, 25% of it: $21,000 is $5,250, $7,400 is $1,850, $2,300 is $575, $1,800 is $450 and
+  // $900 is $225, once.
+  assert.deepEqual(
+    list.filter(i => i.tag).map(i => [i.id, i.tag.v]),
+    [
+      ['debt:d-student-21000', 5250],
+      ['bank', 2790],
+      ['debt:d-card-7400', 1850],
+      ['match', 1342],
+      ['debt:d-card-2300', 575],
+      ['acct:a-checking-1800', 450],
+      ['acct:a-savings-900', 225],
+    ]
+  );
   assert.equal(list.length, gather(p).items.length); // nothing is dropped
 });
 
 test('money found: a finished thing adds its dollars, and the total sits next to what the coaching cost', () => {
   const p = cards();
   const row = foundFrom(p, move(p, 'match'), NOW);
-  assert.deepEqual([row.id, row.v, row.per, row.est, row.at], ['match', 1677, 'year', true, '2026-12-26']);
+  assert.deepEqual([row.id, row.v, row.per, row.est, row.at], ['match', 1342, 'year', true, '2026-12-26']);
   assert.equal(foundFrom(p, move(p, 'bige'), NOW), null); // what only protects money is not money found
   assert.equal(found(p).rows.length, 0);
   assert.match(found(p).line, /^Nothing is listed yet/);
   p.found = [row, foundBy('bonus', 300, NOW)];
   p.fee = 500;
   const f = found(p);
-  // $300 once + $1,677 a year = $1,977 in the first year: 4 times a $500 fee (3.954, to one place).
-  assert.deepEqual([f.once, f.year, f.first, f.fee, f.times], [300, 1677, 1977, 500, 4]);
-  assert.equal(f.rows[0].amount, '$1,677 a year (about)');
+  // $300 once + $1,342 a year = $1,642 in the first year: 3.3 times a $500 fee (3.284, to one place).
+  assert.deepEqual([f.once, f.year, f.first, f.fee, f.times], [300, 1342, 1642, 500, 3.3]);
+  assert.equal(f.rows[0].amount, '$1,342 a year (about)');
   assert.match(
     f.line,
-    /^\$1,977 found in the first year, and \$1,677 of it comes back every year\. The coaching cost \$500\.$/
+    /^About \$1,642 found in the first year, and about \$1,342 of it comes back every year\. The coaching cost \$500\.$/
   );
 });
 
@@ -216,7 +230,7 @@ test('the wrap-up: then and now, the money found, what comes next, and what is s
   assert.equal(f.found.first, 300);
   assert.equal(f.missing.length, 0);
   assert.ok(f.next.length >= 1 && f.next.length <= 3);
-  assert.equal(f.next[0].worth, 'About $1,677 a year');
+  assert.equal(f.next[0].worth, 'About $1,342 a year'); // $55,900 x 2.4%
   const words = askWords();
   assert.match(words.story, /What changed\?/);
   assert.match(words.refer, /introduction/);
@@ -227,6 +241,6 @@ test('the recap carries the money found and the dollars of each thing to do', ()
   p.found = [foundBy('bonus', 300, NOW)];
   const text = recap(p, { homework: ['Raise your 401(k) to the full match', 'Call the bank'] }, NOW);
   assert.match(text, /Money found so far: \$300 found in the first year\./);
-  assert.match(text, /1\. Raise your 401\(k\) to the full match \(about \$1,677 a year\)/);
+  assert.match(text, /1\. Raise your 401\(k\) to the full match \(about \$1,342 a year\)/);
   assert.match(text, /2\. Call the bank$/m);
 });

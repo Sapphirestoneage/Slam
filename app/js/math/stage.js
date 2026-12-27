@@ -9,10 +9,10 @@
 //   Finished         the coach marked the work finished (p.finished)
 // The stage is the furthest one reached. "open" is the one thing in the way of the next stage, with the screen that
 // deals with it. The session shape that fits the stage is "shape" (math/coach.js SHAPES).
-import { bars } from './coach.js?v=424aa903';
-import { thingsToDo } from './todo.js?v=424aa903';
-import { checkin } from './outlook.js?v=424aa903';
-import { stillOpen } from '../flow.js?v=424aa903';
+import { bars, SOLID } from './coach.js?v=a8530acc';
+import { thingsToDo } from './todo.js?v=a8530acc';
+import { checkin } from './outlook.js?v=a8530acc';
+import { stillOpen } from '../flow.js?v=a8530acc';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STAGES = [
@@ -24,7 +24,6 @@ export const STAGES = [
   ['keeping', 'Keeping it up', 'month'],
   ['finished', 'Finished', 'year'],
 ];
-export const SOLID = 0.8; // "Solid numbers": four fifths of the picture is close or exact
 const DAY = 864e5;
 
 /** @param {Plan} p @param {{updated?: string|null}} [more] updated: when the plan last changed, for "quiet for" */

@@ -3,17 +3,17 @@
 // has three stages; "Waiting on something" with a day to check back; the later list; and how much shows at once.
 // And the session checklist both people see, with its two bars (ticket 25). The lists come from math/todo.js and
 // math/coach.js; the ready-made to-dos are data/setup.json.
-import { h, btn, chip } from '../ui.js?v=424aa903';
-import * as store from '../store.js?v=424aa903';
-import { ownTodos, laterList, EXAMPLES } from '../math/todo.js?v=424aa903';
-import { explain } from './keep.js?v=424aa903';
-import { checklist } from '../math/coach.js?v=424aa903';
+import { h, btn, chip } from '../ui.js?v=a8530acc';
+import * as store from '../store.js?v=a8530acc';
+import { ownTodos, laterList, EXAMPLES } from '../math/todo.js?v=a8530acc';
+import { explain } from './keep.js?v=a8530acc';
+import { checklist } from '../math/coach.js?v=a8530acc';
 
 let SETUP = null;
 // A link that leaves the app, in a new tab.
 const out = (href, words, rel = '') =>
   h('a', { href, target: '_blank', rel: `noopener noreferrer ${rel}`.trim() }, words);
-export const setup = async () => (SETUP ??= await (await fetch('data/setup.json?v=424aa903')).json());
+export const setup = async () => (SETUP ??= await (await fetch('data/setup.json?v=a8530acc')).json());
 
 export function todoBox(p, go, again, now = new Date()) {
   const box = h('div', { class: 'todos' });

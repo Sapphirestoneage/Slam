@@ -5,19 +5,21 @@
 // The kind of session comes from where the work stands (math/stage.js): one tap starts it. Homework and notes are
 // taps first; a box to say or type something else is folded under each. Notes are the coach's own rows. Homework
 // shows in the client's own app (Today), where they tick it off, and goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=424aa903';
-import * as auth from '../auth.js?v=424aa903';
-import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../math/coach.js?v=424aa903';
-import { stageOf } from '../math/stage.js?v=424aa903';
-import { topByDollars, worthOf } from '../math/worth.js?v=424aa903';
-import { candidates, setAside } from '../math/moves.js?v=424aa903';
-import { thingsToDo, sized } from '../math/todo.js?v=424aa903';
-import { calLink } from './outlook.js?v=424aa903';
-import { appHome } from '../math/invite.js?v=424aa903';
-import * as store from '../store.js?v=424aa903';
-import { sessionCard } from './setup.js?v=424aa903';
-import { gatherCard } from './gather.js?v=424aa903';
-import { foundCard } from './finish.js?v=424aa903';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=a8530acc';
+import * as auth from '../auth.js?v=a8530acc';
+import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../math/coach.js?v=a8530acc';
+import { stageOf } from '../math/stage.js?v=a8530acc';
+import { topByDollars, worthOf } from '../math/worth.js?v=a8530acc';
+import { candidates, setAside } from '../math/moves.js?v=a8530acc';
+import { thingsToDo, sized } from '../math/todo.js?v=a8530acc';
+import { calLink } from './outlook.js?v=a8530acc';
+import { appHome } from '../math/invite.js?v=a8530acc';
+import * as store from '../store.js?v=a8530acc';
+import { sessionCard } from './setup.js?v=a8530acc';
+import { gatherCard } from './gather.js?v=a8530acc';
+import { foundCard } from './finish.js?v=a8530acc';
+import { sizeLine } from './movecard.js?v=a8530acc';
+import { placeBlanks } from './openbars.js?v=a8530acc';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -112,10 +114,12 @@ export async function session(root, go, data, client, now = new Date()) {
       open = candidates(p, now)
         .filter(m => !setAside(p, m.id, now))
         .map(m => sized(m, now)),
-      top = topByDollars(p, open),
+      top = topByDollars(p, open, 3, now),
       // A tap that becomes homework: the thing to do, with its dollars under it.
       hw = m =>
-        chip(m.title, worthOf(p, m)?.line ?? null, has(m.title), () => (has(m.title) ? null : save('quest', m.title))),
+        chip(m.title, worthOf(p, m, now)?.line ?? null, has(m.title), () =>
+          has(m.title) ? null : save('quest', m.title)
+        ),
       text = () =>
         recap(p, { homework, next: next ? day(next).toLocaleDateString() : null, link: appHome(location.href) }, now);
     mount(
@@ -194,12 +198,7 @@ export async function session(root, go, data, client, now = new Date()) {
                   h(
                     'li',
                     { class: 'skill' },
-                    h(
-                      'div',
-                      {},
-                      h('strong', {}, m.title),
-                      h('small', { class: 'muted' }, `${m.worth.line} \u00b7 ${m.sizeName}`)
-                    ),
+                    h('div', {}, h('strong', {}, m.title), sizeLine(m, m.worth)),
                     has(m.title)
                       ? h('span', { class: 'r muted' }, 'Homework')
                       : btn('Make homework', () => save('quest', m.title), 'ghost small noprint', {
@@ -277,6 +276,7 @@ export async function session(root, go, data, client, now = new Date()) {
         )
       )
     );
+    placeBlanks(root, go, 'session'); // the bar of blank lines stays over a redraw in place
   }
   draw();
 }

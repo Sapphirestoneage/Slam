@@ -2,18 +2,18 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=424aa903';
-import { loadDecks } from './decks.js?v=424aa903';
-import { loadTree } from './skills.js?v=424aa903';
-import { blanksBar } from './openbars.js?v=424aa903';
-import { moreRatios } from '../math/depth.js?v=424aa903';
-import * as store from '../store.js?v=424aa903';
-import { ratios } from '../math/ratios.js?v=424aa903';
-import { bestFold } from './bestcard.js?v=424aa903';
-import { cardFit } from '../math/cardfit.js?v=424aa903';
-import { realDebts, isHeavy } from '../math/picture.js?v=424aa903';
-import { money, dayMonth } from '../math/fmt.js?v=424aa903';
-import { timeOff } from '../math/forecast.js?v=424aa903';
+import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=a8530acc';
+import { loadDecks } from './decks.js?v=a8530acc';
+import { loadTree } from './skills.js?v=a8530acc';
+import { blanksBar } from './openbars.js?v=a8530acc';
+import { moreRatios } from '../math/depth.js?v=a8530acc';
+import * as store from '../store.js?v=a8530acc';
+import { ratios } from '../math/ratios.js?v=a8530acc';
+import { bestFold } from './bestcard.js?v=a8530acc';
+import { cardFit } from '../math/cardfit.js?v=a8530acc';
+import { realDebts, isHeavy } from '../math/picture.js?v=a8530acc';
+import { money, dayMonth } from '../math/fmt.js?v=a8530acc';
+import { timeOff } from '../math/forecast.js?v=a8530acc';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -100,8 +100,8 @@ export async function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=424aa903'),
-    import('../../../js/quiz/skins/index.js?v=424aa903'),
+    import('../../../js/math/quizcore.js?v=a8530acc'),
+    import('../../../js/quiz/skins/index.js?v=a8530acc'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {

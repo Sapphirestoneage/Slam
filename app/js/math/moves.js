@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=424aa903';
+import { RULES, DEBT_KINDS } from './rules.js?v=a8530acc';
 import {
   usableCash,
-  cashInterest,
   takeHome,
   leftOver,
   toPay,
@@ -14,17 +13,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=424aa903';
-import { goalPlans } from './goalplans.js?v=424aa903';
-import { retirement } from './retire.js?v=424aa903';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=424aa903';
-import { debtPlan, cashToDebt } from './debt.js?v=424aa903';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=424aa903';
-import { checkMoves } from './checks.js?v=424aa903';
-import { soloWork } from './income.js?v=424aa903';
-import { slowCheck } from './edges.js?v=424aa903';
-import { REF } from './ref.js?v=424aa903';
-import { forecast, timeOff } from './forecast.js?v=424aa903';
+} from './picture.js?v=a8530acc';
+import { goalPlans } from './goalplans.js?v=a8530acc';
+import { retirement } from './retire.js?v=a8530acc';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=a8530acc';
+import { debtPlan, cashToDebt, restingCash } from './debt.js?v=a8530acc';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=a8530acc';
+import { checkMoves } from './checks.js?v=a8530acc';
+import { soloWork } from './income.js?v=a8530acc';
+import { slowCheck } from './edges.js?v=a8530acc';
+import { REF } from './ref.js?v=a8530acc';
+import { forecast, timeOff } from './forecast.js?v=a8530acc';
 import {
   taxMove,
   namesMove,
@@ -38,8 +37,8 @@ import {
   accountMoves,
   hsaMove,
   timeOffMove,
-} from './gaps.js?v=424aa903';
-import { undated } from './waits.js?v=424aa903';
+} from './gaps.js?v=a8530acc';
+import { undated } from './waits.js?v=a8530acc';
 export { debtPlan };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -254,7 +253,7 @@ export function candidates(p, now = new Date()) {
         id: 'heavy',
         pays: spare > 0 || !!off,
         // The one tap that says the left-over money is going to the debt (picture.js savingsRate reads it).
-        did: spare > 0 ? 'I am paying extra' : undefined,
+        did: spare > 0 && !c2d?.title ? 'I am paying extra' : undefined, // cash that pays it now is "I did this"
         title: (c2d?.title ?? `Pay off the ${label} (${pct(rateOf(first), 0)}) first`).replace(') (', ', '),
         why:
           (c2d?.why ?? '') +
@@ -275,21 +274,14 @@ export function candidates(p, now = new Date()) {
       date: addDays(now, 14),
     });
   feeMoves(p, now).forEach(add);
-  const ci = cashInterest(p),
-    hysa = (p.accounts || []).find(x => x.kind === 'hysa' && !GONE_.includes(x.status));
-  // Leave a month of what goes out (the hub floor when known) in checking; move the rest.
-  const floor = buf.v ?? outgo ?? 0,
-    short = buf.hub ? Math.max(0, floor - (buf.hub.bal ?? 0)) : floor,
-    move = Math.floor((ci.low - short - (cashToDebt(p)?.v ?? 0)) / 100) * 100; // cash for the debt is not moved
-  if (move >= 2000 && !(p.accounts || []).some(a => a.rough) && (!hysa || (hysa.apy ?? 0.035) > 0.01))
+  const rest = restingCash(p, now); // debt.js: what has to stay in checking and what goes on a debt are not in it
+  if (rest.v >= 2000 && !(p.accounts || []).some(a => a.rough) && (rest.own?.apy ?? RULES.hassle.yieldGap) > 0.01)
     add({
       id: 'hysa',
-      title: hysa
-        ? `Move ${money(move)} of savings into your high-yield account`
-        : `Move ${money(move)} into a high-yield savings account`,
+      title: `Move ${money(rest.v)} ${rest.own ? 'of savings into your high-yield account' : 'into a high-yield savings account'}`,
       why:
-        `${money(ci.low)} sits in accounts paying under 1%. A high-yield account pays far more ` +
-        `for the same safety. Keep ${money(floor)} in checking so nothing bounces.`,
+        `${money(rest.low)} sits in accounts paying under 1%. A high-yield account pays far more ` +
+        `for the same safety. Keep ${money(rest.keep)} in checking so nothing bounces.`,
       date: addDays(now, 14),
     });
   accountMoves(p, now).forEach(add);

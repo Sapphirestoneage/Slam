@@ -26,6 +26,9 @@ export const localDay = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const monthYear = d => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 export const dayMonth = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+// A saved day ('YYYY-MM-DD') with its year: "Dec 26, 2026".
+export const dayYear = iso =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 // A count of months that may be a part of one: "1 month", "2.5 months".
 export const mo = v => `${num(v)} ${num(v) === '1' ? 'month' : 'months'}`;

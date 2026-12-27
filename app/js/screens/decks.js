@@ -2,18 +2,18 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=424aa903';
-import * as store from '../store.js?v=424aa903';
-import { terms } from '../terms.js?v=424aa903';
-import { deck, eventOf, tick, quote, choose, shown } from '../math/decks.js?v=424aa903';
-import { toolsFor } from '../math/levels.js?v=424aa903';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=424aa903';
-import { monthOf } from '../math/forecast.js?v=424aa903';
-import { compare } from './outlook.js?v=424aa903';
-import { logSpend } from './keep.js?v=424aa903';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=a8530acc';
+import * as store from '../store.js?v=a8530acc';
+import { terms } from '../terms.js?v=a8530acc';
+import { deck, eventOf, tick, quote, choose, shown } from '../math/decks.js?v=a8530acc';
+import { toolsFor } from '../math/levels.js?v=a8530acc';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=a8530acc';
+import { monthOf } from '../math/forecast.js?v=a8530acc';
+import { compare } from './outlook.js?v=a8530acc';
+import { logSpend } from './keep.js?v=a8530acc';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=424aa903')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=a8530acc')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();

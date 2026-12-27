@@ -10,14 +10,14 @@
 //   find  where to get it                       to    the screen that takes it in
 //   auto  true when the plan already holds what the paper gives: the line ticks itself, nobody has to
 //   done  auto, or the person tapped "I have it"        na  the person tapped "Not for me"
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=424aa903';
-import { couple } from './picture.js?v=424aa903';
-import { itemName } from '../flow.js?v=424aa903';
-import { money } from './fmt.js?v=424aa903';
-import { INST_BY_KIND } from '../lists.js?v=424aa903';
-import { GROUPS, cardOf } from './doclist.js?v=424aa903';
-import { rankGuesses } from './sharpen.js?v=424aa903';
-import { TOTAL } from './guess.js?v=424aa903';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=a8530acc';
+import { couple, SPEND_KEYS } from './picture.js?v=a8530acc';
+import { itemName } from '../flow.js?v=a8530acc';
+import { money } from './fmt.js?v=a8530acc';
+import { INST_BY_KIND } from '../lists.js?v=a8530acc';
+import { GROUPS, cardOf } from './doclist.js?v=a8530acc';
+import { rankGuesses } from './sharpen.js?v=a8530acc';
+import { TOTAL } from './guess.js?v=a8530acc';
 
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -203,21 +203,40 @@ export function lineDoc(p, id) {
 
 // The list with each item's worth, most first. worth: one sentence on how far the plan can move while this is a
 // guess. score: the number behind it. A line with no balance that no rough total stands in for is not counted at
-// all, so it comes first. barely: how many open items sit below the line "Below here the plan barely moves".
+// all, so it comes first; then pay or spending when none of it was told. barely: how many open items sit below the
+// line "Below here the plan barely moves".
 const BLOCKS = 1000;
+// The answers a paper makes exact, for the papers that are not one line of a list.
+export const READS = {
+  stub: ['pay_amt', 'in_total'],
+  p_stub: ['p_pay_amt', 'in_total'],
+  selfpay: ['pay_amt', 'in_total'],
+  bank: ['spend_total', ...SPEND_KEYS, 'yearly'],
+};
+// A balance that is in but not confirmed counts as the guess it still is, for the sentence and for the dollar tag.
 /** @param {Plan} p */
-export function gatherRanked(p, now = new Date()) {
-  // A balance that is in but not confirmed is ranked as the guess it still is.
+export function unconfirmed(p) {
   const q = structuredClone(p);
   for (const x of [...(q.debts ?? []), ...(q.accounts ?? [])])
     if (typeof x.bal === 'number' && x.st?.bal !== 'exact') x.st = { ...x.st, bal: 'guess' };
+  return q;
+}
+/** @param {Plan} p */
+export function gatherRanked(p, now = new Date()) {
   const g = gather(p),
-    ranks = rankGuesses(q, now),
+    ranks = rankGuesses(unconfirmed(p), now),
     top = pick => ranks.filter(pick).sort((a, b) => b.score - a.score)[0],
     quiet = { score: 0, worth: 'It barely moves your plan. A guess is fine here.' },
     said = r => (r ? { score: r.score, worth: r.why } : quiet);
   const worthOf = i => {
-    if (!i.line) return said(top(r => r.key === { stub: 'pay_amt', p_stub: 'p_pay_amt', bank: 'spend_total' }[i.id]));
+    // Getting the whole match can be the first thing on the road (path.js), so its page is never "barely moves".
+    if (i.id === 'match') return { score: 50, worth: 'It says how much to put in at work to get all of it.' };
+    if (!i.line) {
+      const keys = READS[i.id];
+      return keys && !keys.some(k => told(p.a?.[k]))
+        ? { score: BLOCKS - 1, worth: 'Not counted yet: what is left each month waits for it.' }
+        : said(top(r => keys?.includes(r.key)));
+    }
     // The rough total of what you have is cash alone: it stands in for no retirement or investing account.
     const x = p[i.list].find(y => y.id === i.line),
       under = i.list === 'debts' || ACCOUNT_KINDS[x.kind]?.bucket === 'cash',

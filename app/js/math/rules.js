@@ -11,12 +11,13 @@ export const RULES = {
   // Free to spend this month = what came in - needs - bills - debt payments - what the plan saves. The needs are
   // home, food (at the amount the person gave) and getting around (Eli, Dec 12 2026, answer to 681a).
   needGroups: ['spend_home', 'spend_food', 'spend_move'],
-  // A dollar tag on a thing to do (math/worth.js). A match nobody has typed in yet is valued at the example the
-  // match question itself uses: 50 cents on the dollar up to 6% of pay, which is 3% of pay. The real match
-  // replaces it as soon as it is in. Cash moved to high-yield savings is valued at 3.5% a year (the same stand-in
-  // math/moves.js uses for an account with no rate typed in).
+  // A dollar tag on a thing to do (math/worth.js), until the real match is typed in. Both are guesses.
+  // The whole match when nothing is known about it: 50 cents on the dollar up to 6% of pay is 3% of pay, the most
+  // common formula in the plans Vanguard runs (How America Saves 2026). It is also the example the question uses.
+  // The part still missing for someone who gets some of it: 2.4% of pay on average (Financial Engines, "Missing
+  // Out", May 2015, 4.4 million savers). Both seen Dec 27 2026 in search results, not in the reports themselves.
   typicalMatch: 0.03,
-  hysaApy: 0.035,
+  missedMatch: 0.024,
   notNowDays: 30, // "Not now" on a thing to do: it rests this long, then comes back (ticket 22)
   // The rough plan, before the person's own spending is in: 80% of take-home is spent (the 50/30/20 rule: 50 needs,
   // 30 wants, 20 saved). The split by group is a SLAM design call (Dec 12 2026), replaced as each answer comes in.
@@ -79,6 +80,9 @@ export const RULES = {
   ],
   // Return on Hassle (js/math/depth.js): a high-yield account pays about 3.5 points more than a big bank's savings;
   // a call often takes about 3 points off a card's rate; a balance transfer costs about 3%. Typical, SLAM's lines.
+  // The 3.5 points, looked at again Dec 27 2026 in search results: the FDIC's national rate for savings was 0.43% on
+  // Dec 21 2026, and the top high-yield accounts paid 4.1% to 4.7% (Yahoo Finance, CBS News and Fortune, April to
+  // October 2026). Cash that moves to one is valued with it everywhere (js/math/debt.js restingCash).
   hassle: { yieldGap: 0.035, rateCut: 0.03, transferFee: 0.03 },
   // Money comes out of a retirement account with no 10% additional tax from 59 and a half, and each conversion to a
   // Roth account waits five tax years before it can (IRS Publication 590-B (2025), read Dec 26 2026).

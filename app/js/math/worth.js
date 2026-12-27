@@ -4,23 +4,33 @@
 //   a guess          how many dollars ride on it: the guess is tried 25% lower and 25% higher
 //   a paper          the dollars that ride on the guesses it makes exact
 // A thing with no honest figure gets no tag (null). The tag never changes the order of the road: it sorts only the
-// "top by dollars" list of a session and the guesses to firm up.
-import { RULES, GONE } from './rules.js?v=424aa903';
+// "top by dollars" list of a session and the guesses to firm up. Each tag says how it was worked out ("how"), and one
+// that stands on a typical number is marked (est): a guess says it is a guess.
+import { RULES } from './rules.js?v=a8530acc';
 import {
   val,
   takeHome,
   leftOver,
   netWorth,
+  bucket,
+  couple,
+  perMonth,
   rateOf,
   afterRate,
+  minimumOf,
+  promoLeft,
   isHeavy,
   toPay,
   SPEND_KEYS,
-} from './picture.js?v=424aa903';
-import { guesses, setOn } from './sharpen.js?v=424aa903';
-import { typicalOf } from './rough.js?v=424aa903';
-import { taxes } from './tax.js?v=424aa903';
-import { money } from './fmt.js?v=424aa903';
+} from './picture.js?v=a8530acc';
+import { guesses, setOn } from './sharpen.js?v=a8530acc';
+import { READS, unconfirmed } from './gather.js?v=a8530acc';
+import { typicalOf } from './rough.js?v=a8530acc';
+import { taxes, setAside } from './tax.js?v=a8530acc';
+import { sources } from './income.js?v=a8530acc';
+import { restingCash } from './debt.js?v=a8530acc';
+import { returnOf } from './retire.js?v=a8530acc';
+import { money, pct } from './fmt.js?v=a8530acc';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // How long a quick thing takes, in hours, by its size (math/todo.js). Bigger things have no "for each hour".
@@ -29,89 +39,127 @@ const first$ = text => {
   const m = /\$([\d,]+)/.exec(text ?? '');
   return m ? Number(m[1].replace(/,/g, '')) : null;
 };
-const live = list => (list ?? []).filter(x => !GONE.includes(x.status));
 /** @returns {any} */
 const tag = (v, per, how, extra = {}) => {
-  const about = money(Math.round(v));
-  const line =
-    per === 'year'
-      ? `About ${about} a year`
-      : per === 'once'
-        ? `${about}, once`
-        : per === 'later'
-          ? `A year of it grows to about ${about} by ${extra.age}`
-          : `Protects ${about}`;
-  return v > 0 ? { v: Math.round(v), per, line, how, ...extra } : null;
+  const about = money(Math.round(v)),
+    line = {
+      year: `${extra.could ? 'Could be about' : 'About'} ${about} a year`,
+      once: `${about}, once`,
+      later: `A year of it grows to about ${about} by ${extra.age}`,
+      protects: `Protects ${about}`,
+    }[per];
+  return Math.round(v) >= 1 ? { v: Math.round(v), per, line, how, ...extra } : null;
+};
+const rate = v => pct(v, Number.isInteger(Math.round(v * 1000) / 10) ? 0 : 1); // 7%, 3.5%
+
+// Your own pay for a year, before tax when the plan knows it: never the partner's, and never another source. The match
+// and disability cover are about one job. Pay before tax for two people is split by what each one takes home.
+/** @param {Plan} p */
+export function ownPay(p) {
+  const amt = val(p, 'pay_amt'),
+    home = takeHome(p).v ?? 0,
+    alone = !couple(p) && !sources(p).length, // one rough total for all of it: yours when nobody else brings any in
+    mine = amt != null && p.a?.pay_every ? perMonth(amt, p.a.pay_every) : alone ? home : 0,
+    before = taxes(p)?.gross ?? val(p, 'gross');
+  return before && home > 0 ? before * Math.min(1, (mine - (setAside(p)?.month ?? 0)) / home) : mine * 12;
+}
+// The match from work. How much of it is missing is a guess until the amount is typed in, and none once it is: the part
+// still missing is not known until the full match is. Nothing known yet: a whole common match, said as "could be".
+const matchTag = p => {
+  const pay = ownPay(p),
+    part = p.a?.match === 'partly',
+    v = pay * (part ? RULES.missedMatch : RULES.typicalMatch);
+  if (part && val(p, 'match_amt') != null) return null;
+  const how = part
+    ? `People who miss part of their match miss about ${rate(RULES.missedMatch)} of pay on average (Financial Engines, 2015)`
+    : `A common match is half of what you put in, up to 6% of pay: ${rate(RULES.typicalMatch)} of pay`;
+  return tag(v, 'year', `${how}. ${money(pay)} x ${rate(v / pay)} = ${money(v)}. A guess until you type in yours.`, {
+    est: true,
+    could: !part,
+  });
 };
 
-// One thing to do (a move of math/moves.js, with or without its size). Gives { v, per, line, how, perHour? } or
+// One thing to do (a move of math/moves.js, with or without its size). Gives { v, per, line, how, est?, perHour? } or
 // null. per: 'year' (comes back every year), 'once', 'later' (what a year of investing grows to), 'protects'.
 /** @param {Plan} p */
-export function worthOf(p, m) {
+export function worthOf(p, m, now = new Date()) {
   const [kind, id] = [m.id.split('-')[0], m.id.split('-').slice(1).join('-')],
     amt = first$(m.title),
-    year = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
     debt = (p.debts ?? []).find(d => d.id === id),
     acct = (p.accounts ?? []).find(x => x.id === id);
   let w = null;
   if (kind === 'heavy' && m.pays !== undefined) {
     const d = toPay(p)
-      .filter(isHeavy)
-      .sort((a, b) => rateOf(b) - rateOf(a))[0];
-    if (d) w = tag(d.bal * rateOf(d), 'year', `${money(d.bal)} x ${Math.round(rateOf(d) * 100)}% interest a year.`);
-  } else if (kind === 'promo' && debt)
-    w = tag(debt.bal * afterRate(debt), 'year', `${money(debt.bal)} at the rate after the 0% ends, for a year.`);
-  else if (kind === 'fee' && debt) w = tag(debt.fee, 'year', 'The yearly fee of the card.');
+        .filter(isHeavy)
+        .sort((a, b) => rateOf(b) - rateOf(a))[0],
+      on = d && (/^Put \$/.test(m.title) ? Math.min(amt, d.bal) : d.bal); // only part of it is paid from cash
+    if (d) w = tag(on * rateOf(d), 'year', `${money(on)} x ${rate(rateOf(d))}: a year of its interest.`);
+  } else if (kind === 'promo' && debt) {
+    // What is still on it when the 0% ends at the minimum alone, and how much of that this payment takes off.
+    const left = promoLeft(debt, now),
+      then = Math.max(0, debt.bal - minimumOf(debt) * left),
+      off = m.pays ? Math.min(then, (amt - minimumOf(debt)) * left) : then,
+      said = m.pays ? 'less on it when the 0% ends' : 'still on it when the 0% ends';
+    w = tag(off * afterRate(debt), 'year', `${money(off)} ${said}, x ${rate(afterRate(debt))}: a year of interest.`);
+  } else if (kind === 'fee' && debt) w = tag(debt.fee, 'year', 'The yearly fee of the card.');
   else if (kind === 'mfee' && acct) w = tag(acct.mfee * 12, 'year', `${money(acct.mfee)} a month x 12.`);
   else if (kind === 'bonus' && acct) w = tag(acct.bonus, 'once', 'The sign-up bonus.');
-  else if (kind === 'hysa' && amt)
-    w = tag(amt * RULES.hysaApy, 'year', `${money(amt)} x ${RULES.hysaApy * 100}% a year in high-yield savings.`);
-  else if (kind === 'freeup' && amt) w = tag(amt * 12, 'year', `${money(amt)} a month short x 12.`);
-  else if (kind === 'match' && year > 0) {
-    const has = val(p, 'match_amt');
-    w =
-      has != null && p.a?.match === 'partly'
-        ? null // the part still missing is not known until the full match is: no made-up figure
-        : tag(
-            year * RULES.typicalMatch,
-            'year',
-            `A common match is 3% of pay: ${money(year)} x 3%. Yours may differ.`,
-            {
-              est: true,
-            }
-          );
-  } else if (kind === 'invest' && amt) {
+  else if (kind === 'hysa') {
+    const c = restingCash(p, now),
+      typed = c.own?.apy != null;
+    w = tag(
+      c.year,
+      'year',
+      `${money(c.v)} x ${rate(c.rate)} a year${c.drained ? ', on what is still there as the months draw it down' : ''}: ` +
+        (typed
+          ? 'the rate you typed in, less what the cash earns now.'
+          : 'about what a high-yield account pays over a big bank. A guess until you pick the account.'),
+      { est: !typed || c.drained }
+    );
+  } else if (kind === 'freeup' && amt) w = tag(amt * 12, 'year', `${money(amt)} a month short x 12.`);
+  else if (kind === 'match') w = matchTag(p);
+  else if (kind === 'invest' && amt && !m.needs && (m.date || !m.waits)) {
+    // The years it has: from the month it starts to the age work stops.
     const age = val(p, 'age'),
       stop = val(p, 'retire_age') ?? RULES.retireAge,
-      yrs = age != null ? Math.max(0, stop - age) : null;
-    if (yrs != null)
+      wait = m.date ? (m.date.getTime() - now.getTime()) / (365.25 * 864e5) : 0,
+      yrs = age == null ? 0 : Math.round(stop - age - wait),
+      r = returnOf(p);
+    if (yrs > 0)
       w = tag(
-        amt * 12 * (1 + RULES.realReturn) ** yrs,
+        amt * 12 * (1 + r) ** yrs,
         'later',
-        `${money(amt * 12)} left for ${yrs} years at ${RULES.realReturn * 100}% a year after inflation.`,
+        `${money(amt * 12)} left for ${yrs} ${yrs === 1 ? 'year' : 'years'} at ${rate(r)} a year after inflation.`,
         { age: stop }
       );
   } else if (['littlee', 'bige', 'buffer', 'slow', 'life'].includes(kind) && amt)
-    w = tag(amt, 'protects', 'The amount this puts in place.');
+    w = tag(
+      amt,
+      'protects',
+      kind === 'bige' ? 'Your full emergency fund, once it is full.' : 'What this puts in place.'
+    );
   else if (kind === 'taxpot' && amt)
     w = tag(amt * 12, 'protects', `${money(amt)} a month x 12, ready for the tax bill.`);
-  else if (kind === 'disability' && year > 0) w = tag(year, 'protects', 'A year of your pay.');
-  else if (['will', 'benef', 'proxy'].includes(kind)) {
-    const nw = netWorth(p).v;
-    if (nw > 0) w = tag(nw, 'protects', 'Your net worth: this decides where it goes.');
-  }
-  if (!w) return null;
+  else if (kind === 'disability') w = tag(ownPay(p), 'protects', 'A year of your pay.');
+  else if (kind === 'benef')
+    w = tag(bucket(p, 'retire') ?? 0, 'protects', 'What is in your retirement accounts: this decides who gets it.');
+  else if (kind === 'will')
+    w = tag(
+      (netWorth(p).v ?? 0) - (bucket(p, 'retire') ?? 0),
+      'protects',
+      'What you own less what you owe. Retirement accounts are left out: they go to the person named on them.'
+    );
   const hours = HOURS[m.size];
-  if (hours && (w.per === 'year' || w.per === 'once')) w.perHour = Math.round(w.v / hours);
+  if (w && hours && ['year', 'once'].includes(w.per)) w.perHour = Math.round(w.v / hours);
   return w;
 }
 
 // The things to do that bring in or save money, most dollars first: for the "top by dollars" list of a session.
 // Each: the move with its tag in "worth".
 /** @param {Plan} p */
-export const topByDollars = (p, moves, n = 3) =>
+export const topByDollars = (p, moves, n = 3, now = new Date()) =>
   moves
-    .map(m => ({ ...m, worth: worthOf(p, m) }))
+    .map(m => ({ ...m, worth: worthOf(p, m, now) }))
     .filter(m => m.worth && (m.worth.per === 'year' || m.worth.per === 'once'))
     .sort((a, b) => b.worth.v - a.worth.v)
     .slice(0, n);
@@ -138,21 +186,27 @@ export function swing(p, g) {
     ? { v: Math.round(v), per, line: `Up to ${money(Math.round(v))}${per === 'year' ? ' a year' : ''} rides on it` }
     : null;
 }
+// Several guesses together. One-time dollars and yearly dollars are added apart, and both are said.
 const sum = list => {
-  const got = list.filter(Boolean);
+  const got = list.filter(Boolean),
+    of = per => got.filter(w => w.per === per).reduce((s, w) => s + w.v, 0),
+    [once, year] = [of('once'), of('year')];
   if (!got.length) return null;
-  const v = got.reduce((s, w) => s + w.v, 0),
-    per = got.every(w => w.per === 'once') ? 'once' : 'year';
-  return { v, per, line: `Up to ${money(v)}${per === 'year' ? ' a year' : ''} rides on it` };
+  const line =
+    once && year
+      ? `Up to ${money(once)}, plus ${money(year)} a year, rides on it`
+      : `Up to ${money(once || year)}${year ? ' a year' : ''} rides on it`;
+  return { v: once + year, per: year ? 'year' : 'once', line };
 };
 
 // The dollars that ride on one question (by its key), or on one line of a list ("debts:ID" or "accounts:ID"). A
-// spending question nobody answered yet is valued at half of its typical amount, for a year.
+// spending question nobody answered yet is valued at half of its typical amount, for a year, unless one rough total
+// already stands in for it.
 /** @param {Plan} p */
 export function rides(p, key) {
   const gs = guesses(p).filter(g => g.key === key || g.key.startsWith(`${key}:`));
   if (gs.length) return sum(gs.map(g => swing(p, g)));
-  const typical = SPEND_KEYS.includes(key) ? typicalOf(p, key) : null;
+  const typical = SPEND_KEYS.includes(key) && val(p, 'spend_total') == null ? typicalOf(p, key) : null;
   return typical ? sum([{ v: Math.round(typical * 0.5 * 12), per: 'year' }]) : null;
 }
 // The key a screen address points at: "q/spend_food?from=call" is spend_food; "q/debts?open=c1" is debts:c1.
@@ -163,18 +217,14 @@ export const keyOf = to => {
 };
 
 // What to gather, with the dollars that ride on each paper in "tag". What it can move in the plan sets the order
-// (score, math/gather.js gatherRanked); papers that move it the same go most dollars first.
+// (score, math/gather.js gatherRanked); papers that move it the same go most dollars first. A paper that barely moves
+// the plan (score 0) has no tag: its sentence says a guess is fine.
 /** @param {Plan} p */
 export function gatherWorth(p, items) {
-  const of = i =>
-    i.id === 'bank'
-      ? sum(SPEND_KEYS.map(k => rides(p, k)))
-      : i.id === 'match'
-        ? worthOf(p, { id: 'match', title: '' })
-        : i.id.endsWith('stub')
-          ? rides(p, i.id.replace('stub', 'pay_amt'))
-          : rides(p, i.id.replace('debt:', 'debts:').replace('acct:', 'accounts:'));
-  return live(items)
-    .map((i, n) => ({ ...i, tag: i.done || i.na ? null : of(i), n }))
+  const q = unconfirmed(p),
+    keys = i => READS[i.id] ?? [i.id.replace('debt:', 'debts:').replace('acct:', 'accounts:')],
+    of = i => (i.id === 'match' ? matchTag(p) : sum(keys(i).map(k => rides(q, k))));
+  return items
+    .map((i, n) => ({ ...i, tag: i.done || i.na || i.score === 0 ? null : of(i), n }))
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || (b.tag?.v ?? 0) - (a.tag?.v ?? 0) || a.n - b.n);
 }

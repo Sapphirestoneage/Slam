@@ -2,18 +2,26 @@
 // One thing to do, on Today, Tasks and the Path: what to do, by when, how long it takes and what it is worth in
 // dollars (math/worth.js), why, and the three answers to it. "I did this" also adds its dollars to the list of money
 // found (math/found.js) when they come in or are saved.
-import { h, btn } from '../ui.js?v=424aa903';
-import * as store from '../store.js?v=424aa903';
-import { terms } from '../terms.js?v=424aa903';
-import { sized } from '../math/todo.js?v=424aa903';
-import { numberFor } from '../math/moves.js?v=424aa903';
-import { worthOf } from '../math/worth.js?v=424aa903';
-import { foundFrom } from '../math/found.js?v=424aa903';
-import { calLink } from './outlook.js?v=424aa903';
+import { h, btn } from '../ui.js?v=a8530acc';
+import * as store from '../store.js?v=a8530acc';
+import { terms } from '../terms.js?v=a8530acc';
+import { sized } from '../math/todo.js?v=a8530acc';
+import { numberFor } from '../math/moves.js?v=a8530acc';
+import { worthOf } from '../math/worth.js?v=a8530acc';
+import { foundFrom } from '../math/found.js?v=a8530acc';
+import { calLink } from './outlook.js?v=a8530acc';
 
 const SAID = { done: 'Done', na: 'Not for me', later: 'Not now, back in a month' };
-// Under the title of a thing to do: how long it takes, and what it is worth in dollars when it has a figure.
-const tagOf = m => [m.sizeName, worthOf(store.get(), m)?.line].filter(Boolean).join(' \u00b7 ');
+// Under the title of a thing to do (or a paper to gather): how long it takes, and what it is worth in dollars when it has
+// a figure. Tap it to see how the dollars were worked out: one that stands on a typical number says it is a guess.
+export const sizeLine = (m, w = worthOf(store.get(), m)) => {
+  const line = [m.sizeName, w?.line].filter(Boolean).join(' \u00b7 ');
+  return w?.how
+    ? h('details', { class: 'math size' }, h('summary', {}, `${line} \u25b8`), h('p', {}, w.how))
+    : line
+      ? h('div', { class: 'label size' }, line)
+      : null;
+};
 export function moveCard(m, i, go) {
   const mark = how => {
     store.change(pp => {
@@ -35,7 +43,7 @@ export function moveCard(m, i, go) {
       h('strong', {}, m.title),
       h('small', { class: 'muted when' }, m.when ?? sized(m).when) // the Road hands in a bare move: the same words
     ),
-    tagOf(m) ? h('div', { class: 'label size' }, tagOf(m)) : null,
+    sizeLine(m),
     h('p', {}, terms(m.why)),
     m.id === 'payday'
       ? h(

@@ -3,11 +3,11 @@
 // first check-in to today, how money feels then and now, the money found next to what the coaching cost, what is
 // going right, and the next three things to do. Also what is still missing for a full wrap-up, and the two messages
 // a coach sends after: a few words about the work, and an introduction.
-import { snapshot, feelCheck } from './outlook.js?v=424aa903';
-import { thingsToDo, keepDoing } from './todo.js?v=424aa903';
-import { found } from './found.js?v=424aa903';
-import { worthOf } from './worth.js?v=424aa903';
-import { money, monthYear } from './fmt.js?v=424aa903';
+import { snapshot, feelCheck } from './outlook.js?v=a8530acc';
+import { thingsToDo, keepDoing } from './todo.js?v=a8530acc';
+import { found } from './found.js?v=a8530acc';
+import { worthOf } from './worth.js?v=a8530acc';
+import { money, monthYear, dayYear } from './fmt.js?v=a8530acc';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const signed = v => (Math.round(v) === 0 ? 'no change' : `${v > 0 ? '+' : '-'}${money(Math.abs(v))}`);
@@ -42,16 +42,21 @@ export function finish(p, now = new Date()) {
     months,
     lead: !first
       ? 'The wrap-up fills in as the work goes on. Here is what it has so far.'
-      : `${since} to ${monthYear(now)}: net worth ${signed(last.nw - first.nw)}.`,
+      : `${since} to ${monthYear(now)}: ` + // a line with no amount yet: the bar at the top of the page names it
+        (last.nw == null
+          ? 'net worth waits for an amount.'
+          : first.nw == null
+            ? `net worth is ${money(last.nw)} now. It was not known at the start.`
+            : `net worth ${signed(last.nw - first.nw)}.`),
     rows,
     feel: feel.to ? { from: feel.from, to: feel.to, moved: !!feel.moved } : null,
     found: f,
-    keep: keepDoing(p),
+    keep: keepDoing(p, now),
     next: thingsToDo(p, now)
       .slice(0, 3)
-      .map(m => ({ title: m.title, when: m.when, worth: worthOf(p, m)?.line ?? null })),
+      .map(m => ({ title: m.title, when: m.when, worth: worthOf(p, m, now)?.line ?? null })),
     missing,
-    finished: p.finished ?? null,
+    finished: p.finished ? dayYear(p.finished) : null,
   };
 }
 
