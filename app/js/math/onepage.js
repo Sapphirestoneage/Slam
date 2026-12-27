@@ -19,6 +19,7 @@ import { pieces } from './pieces.js?v=5b3d6728';
 import { sized } from './todo.js?v=5b3d6728';
 import { unnamed, cashCovers } from './gaps.js?v=5b3d6728';
 import { afterLines } from './stopwork.js?v=5b3d6728';
+import { valuesLine } from './valuesplan.js?v=5b3d6728';
 import { isRetired } from './income.js?v=5b3d6728';
 import { DEBT_KINDS } from './rules.js?v=5b3d6728';
 import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap } from './fmt.js?v=5b3d6728';
@@ -339,7 +340,8 @@ export function onePage(p, now = new Date()) {
     steps: (start.length || then.length ? start : [sized(payday(now), now)]).map(m => ({
       title: plain(m.title),
       when: m.when,
-      why: plain(m.why),
+      // The small print says a goal is priced at its date, so a step leaves today's price out: it keeps to one line.
+      why: plain(m.why).replace(/ \(\$[\d,]+ today\)/, ''),
     })),
     then: then.map(m => ({ title: plain(m.title).replace(/^Then (.)/, (_, c) => c.toUpperCase()), when: m.when })),
     month: month(away?.plan ?? p, !!off),
@@ -363,6 +365,8 @@ export function onePage(p, now = new Date()) {
     // guardrails. Each a slim line with its math (math/stopwork.js). null until the plan has its number.
     after: afterLines(p, now),
     tax: tax(p),
+    // "Does this spending match your values?": two lines, or the one tap to start. No piece of the plan waits for it.
+    values: valuesLine(p),
     dates: dates(p, now).slice(0, 7),
     pieces: got,
     have: got.filter(x => x.ok).length,

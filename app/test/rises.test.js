@@ -8,6 +8,7 @@ import { GROUPS } from '../js/math/actual.js';
 import { forecast } from '../js/math/forecast.js';
 import { map } from '../js/math/map.js';
 import { onePage } from '../js/math/onepage.js';
+import { goalMove } from '../js/math/gaps.js';
 import { CLIENTS } from './clients.js';
 
 const NOW = new Date(2026, 11, 15),
@@ -145,6 +146,12 @@ test('the map and the one-page plan say why a price is not the one that was type
     .find(x => x.id === 'g1');
   assert.match(stop.rise, /^\$15,000 at today\u2019s price\. Car prices have gone up more slowly/);
   assert.match(onePage(plan([car]), NOW).fine, /A goal is priced at its date/);
+  // The to-do says today's price beside the later one. The sheet leaves it out: its small print says it once.
+  const p = plan([car]),
+    todo = goalMove(goalPlans(p, NOW)[0], NOW);
+  assert.match(todo.why, /^\$14,450 by Dec 2029 \(\$15,000 today\): that's 36 months\./);
+  const step = onePage(p, NOW).steps.find(s => /for a car/.test(s.title));
+  assert.match(step.why, /^\$14,450 by Dec 2029: that's 36 months\./);
   const flat = plan([{ ...car, kind: 'wedding' }]);
   assert.doesNotMatch(onePage(flat, NOW).fine, /priced at its date/);
 });

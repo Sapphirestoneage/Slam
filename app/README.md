@@ -286,7 +286,7 @@ The parts you will meet most:
 | `js/screens/goals.js` | Goals on the plan, before and after work stops: each with what it moves, its three prices, the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |
 | `js/screens/rises.js` | What a goal or a spending group costs later, in one line with the pace to tap: on each goal's card and on the values plan. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
-| `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. |
+| `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. Also one row that opens: does this spending match your values. |
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |
 | `js/screens/events.js` | Several moves of the money log under one event, with one total: a fold on the money log. |
 | `js/screens/bestcard.js` | In the card vault, the best card for each kind of spending: yours, with no fee, and with a fee once it pays for itself. |

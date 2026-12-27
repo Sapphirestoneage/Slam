@@ -7,6 +7,7 @@ import { CLIENTS } from './clients.js';
 import { valuesPlan, firstOrder, valuesLine, ORDERS } from '../js/math/valuesplan.js';
 import { pairKey, match, topAreas } from '../js/math/values.js';
 import { PAIRS } from '../js/math/valuelist.js';
+import { onePage } from '../js/math/onepage.js';
 
 const plan = id => structuredClone(CLIENTS.find(c => c.id === id).plan);
 // The winner of each of the ten pairs, as in values.test.js, where the weights are worked by hand: Home 26.37%,
@@ -138,6 +139,17 @@ test('the one-page plan: the share of the month in what matters most, two lines,
   // Every pair skipped is nothing said.
   p.values = { pairs: pairs(['skip', 'skip']) };
   assert.equal(valuesLine(p).start.to, 'values');
+});
+
+test('nothing else on the one-page plan waits for it: the same pieces, steps and numbers with it and without it', () => {
+  const NOW = new Date(2026, 11, 15),
+    p = plan('cards'),
+    { values: before, ...rest } = onePage(p, NOW);
+  p.values = { pairs: pairs(TEN) };
+  const { values: after, ...same } = onePage(p, NOW);
+  assert.deepEqual([before.ready, after.ready], [false, true]);
+  assert.deepEqual(same, rest);
+  assert.ok(!rest.pieces.some(x => /values|matters/i.test(x.label + x.to)));
 });
 
 test('spending as one total: no share is made up, and the row leads to the first group', () => {

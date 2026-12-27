@@ -1545,6 +1545,30 @@ input.count {
   color: var(--paper-muted);
   font-size: 0.75rem;
 }
+/* "Does this spending match your values?": a row that opens on screen, one line on paper. */
+.valrow {
+  margin: 0 0 14px;
+}
+div.valrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.valrow > .btn {
+  margin-top: 8px;
+}
+.valrow > summary::after,
+.valrow .math summary {
+  color: var(--paper-sap);
+}
+.valrow .math p {
+  color: var(--paper-muted);
+}
+.onpaper {
+  display: none;
+}
 @media (min-width: 760px) {
   .sheet {
     padding: 28px;
@@ -1597,8 +1621,9 @@ input.count {
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
   }
-  .sblock {
-    margin-bottom: 8px;
+  /* Two names, so the 18px that .plan gives every section does not win on paper: the page has to stay one sheet. */
+  .sheet .sblock {
+    margin: 0 0 8px;
   }
   .srows li {
     padding: 1.5px 0;
@@ -1609,6 +1634,9 @@ input.count {
     border: 0;
     padding: 0;
     font-size: 7.5pt;
+  }
+  .onpaper {
+    display: block;
   }
   .sblock:has(.smath) h2,
   .srows.smath {

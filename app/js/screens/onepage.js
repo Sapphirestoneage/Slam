@@ -23,6 +23,27 @@ const rows = list =>
     list.map(r => h('li', {}, h('span', {}, r[0]), h('strong', {}, r[1])))
   );
 
+// "Does this spending match your values?" (math/valuesplan.js valuesLine): on screen a row that opens, or one button
+// while there is no answer yet; on paper one line.
+const MATCH = 'Does this spending match your values?';
+const valuesRow = (v, go) =>
+  v.ready
+    ? h(
+        'details',
+        { class: 'fold valrow noprint' },
+        h('summary', {}, h('strong', {}, MATCH)),
+        v.lines.map(line => h('p', {}, line)),
+        go && btn('Open your values plan', () => go('valuesplan'), 'ghost small'),
+        math(v.how)
+      )
+    : go &&
+      h(
+        'div',
+        { class: 'valrow noprint' },
+        h('span', {}, h('strong', {}, MATCH), h('small', {}, v.lines[0])),
+        btn(v.start.label, () => go(v.start.to), 'ghost small')
+      );
+
 export function sheet(o, name, go = null) {
   const last = o.month.length - 1;
   return h(
@@ -136,6 +157,7 @@ export function sheet(o, name, go = null) {
         o.tax ? block('Taxes', h('p', {}, o.tax)) : null
       )
     ),
+    valuesRow(o.values, go),
     o.after?.length
       ? block(
           'Once work stops',
@@ -154,6 +176,7 @@ export function sheet(o, name, go = null) {
           )
         )
       : null,
+    o.values.ready ? h('p', { class: 'sfine onpaper' }, h('strong', {}, `${MATCH} `), o.values.lines[0]) : null,
     o.have < o.of
       ? h(
           'p',

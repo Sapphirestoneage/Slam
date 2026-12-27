@@ -210,7 +210,7 @@ export function goalMove(g, now = new Date()) {
     why:
       `${money(g.price)} by ${g.want}` +
       // Priced at its date (math/rises.js), so the price today stands beside it.
-      (g.price !== g.rise.today ? ` (${money(g.rise.today)} at today\u2019s price)` : '') +
+      (g.price !== g.rise.today ? ` (${money(g.rise.today)} today)` : '') +
       `: that's ${g.months} ${g.months === 1 ? 'month' : 'months'}.` +
       `${got ? ` Counted already: ${got}.` : ''} ${g.say} Keep it in its own savings account so it doesn't get spent.`,
     date: g.at == null ? null : g.starts ? addMonths(now, g.starts) : addDays(now, 14),
