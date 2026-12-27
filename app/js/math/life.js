@@ -51,7 +51,7 @@ function cans(p, now) {
   const until = d => (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth();
   for (const s of pathView(p, now)) {
     const m = s.when ? until(s.when) : s.age != null && age != null ? Math.round((s.age - age) * 12) : null;
-    if (m > 0 || s.gap) out.push({ id: s.id, label: s.act, kind: 'road', can: m });
+    if (m > 0 || s.gap) out.push({ id: s.id, label: s.act, needs: s.needs, kind: 'road', can: m });
   }
   const owed = plan.owed ?? [0];
   if (fc && nw != null) {
@@ -112,7 +112,7 @@ export function milestones(p, now = new Date()) {
         const best = back.find(([, b]) => b >= gap) ?? back.pop();
         fix = best
           ? `Putting ${money(best[0])} more a month toward it gets you ` +
-            `${best[1] >= gap ? 'all' : best[1]} of those ${span(gap)} back.`
+            `${best[1] >= gap ? 'all' : gap < 12 ? best[1] : span(best[1])} of those ${span(gap)} back.`
           : `Up to ${money(EXTRA.at(-1))} more a month does not bring this one a month closer: the steps before it come first.`;
       }
       return {

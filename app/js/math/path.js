@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The SLAM path (Eli's order of operations). Each step: a plain action, the step's name, what you get, and whether it
-// is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. The
-// first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which
-// never counts as done.
+// is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. needs:
+// what gets you there once the step is done, for the two that are measured to an age. The first step that is not done
+// is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which never counts as done.
 import { RULES } from './rules.js?v=5b3d6728';
 import { REF } from './ref.js?v=5b3d6728';
 import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=5b3d6728';
@@ -42,6 +42,7 @@ export function path(p, now = new Date()) {
     const act = age => (by ? `Invest ${n(by.v)}${age}, so ${so}` : `Invest enough that ${so}`);
     return { act: act(''), said: act(by?.m ? ` by about age ${ageIn(p, by.m)}` : '') };
   };
+  const byAge = at => (Number(val(p, 'age')) >= at ? 'now' : `by ${at}`);
   /** @type {any[]} */
   const steps = [
     retired && !(left > 0)
@@ -137,6 +138,7 @@ export function path(p, now = new Date()) {
       ...moving(ret.quietBy, 'any job will do'),
       name: 'Quiet Quitting FI',
       sub: 'Any job will do',
+      needs: retired ? null : `${byAge(ret.stop ?? RULES.retireAge)}, with a job that covers the bills and a Roth IRA`,
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
       done: retired ? 'skip' : ret.fi ? ret.quietDone : null,
     },
@@ -145,6 +147,7 @@ export function path(p, now = new Date()) {
       ...moving(ret.coastBy, 'saving can stop'),
       name: 'Coast FI',
       sub: 'Saving can stop',
+      needs: retired ? null : `${byAge(RULES.retireAge)}, with no more saving`,
       get: 'You could stop saving for retirement completely and still get there.',
       done: retired ? 'skip' : ret.fi ? ret.coastDone : null,
     },
@@ -160,6 +163,13 @@ export function path(p, now = new Date()) {
       done: lives ? true : ret.fi ? ret.invested >= ret.fi : null,
     },
   ];
+  // Steps 7 and 8 in the order this plan reaches them, so no date goes back as you read down. Each is measured to its
+  // own age (needs), so for someone who wants to stop early, saving can stop (for 65) comes before any job will do. On
+  // the same day, or with no day for either, the usual order stands.
+  const at = steps.findIndex(s => s.id === 'quiet'),
+    [quiet, coast] = steps.slice(at),
+    day = (s, by) => (s.done === true ? -1 : (by?.m ?? Infinity));
+  if (!retired && day(coast, ret.coastBy) < day(quiet, ret.quietBy)) steps.splice(at, 2, coast, quiet);
   let nowSet = false;
   for (const s of steps) {
     if (s.done === 'skip' || s.done === 'later' || s.done === 'hold') s.state = s.done;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The last steps of the road: "Any job will do" and "Saving can stop" are amounts that go up each year, so every screen
-// shows the amount as it stands on its own day, with that day.
+// The last steps of the road. "Any job will do" and "Saving can stop" are amounts that go up each year, so every screen
+// shows the amount as it stands on its own day, with that day. The two stand in the order this plan reaches them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
@@ -9,7 +9,7 @@ import { forecast } from '../js/math/forecast.js';
 import { path, beside } from '../js/math/path.js';
 import { pathView } from '../js/math/today.js';
 import { milestones } from '../js/math/life.js';
-import { map } from '../js/math/map.js';
+import { map, topLayer } from '../js/math/map.js';
 import { shareView } from '../js/math/together.js';
 import { ratios } from '../js/math/ratios.js';
 import { notCounted, gapFirst } from '../js/math/waits.js';
@@ -156,4 +156,76 @@ test('every made-up client: the amount shown is what that day takes, and no amou
     if (gapFirst(p, NOW)) assert.deepEqual([r.quietBy, r.coastBy], [null, null], id);
   }
   assert.ok(dated > 25, `${dated} dated`);
+});
+
+test('steps 7 and 8 stand in the order this plan reaches them, each with what it needs', () => {
+  // Single, 31, $2,900 a month out, $15,000 invested. Saving can stop: the number for 65 is $870,000 + $153,867 =
+  // $1,023,867, / 1.07^34 = $102,611 today, whatever age is wanted.
+  // Wanting 65, any job will do is ($1,023,867 - $7,500 x 8.97811 / 0.07) / 9.97811 = $6,206, so one full year of the
+  // Roth IRA, $7,500: already there. Step 7, then 8.
+  // Wanting 45, the number is $1,051,366, with your own cover from 45. 1.07^14 = 2.57853: ($1,051,366 - $7,500 x
+  // 1.57853 / 0.07) / 2.57853 = $342,147 today. Saving can stop comes first, so it is step 7.
+  const at = age => ({
+    ...starter(),
+    a: {
+      ...{ age: 31, works: ['job'], work: 'job', couple: 'no', pay_every: 'month', pay_amt: 5000, spend_total: 2900 },
+      ...{ accounts_done: true, match: 'none', retire_age: age, health: 'job', state: 'NY' },
+    },
+    debts: [],
+    goals: [],
+    accounts: [
+      { id: 'save', kind: 'savings', bal: 20000, st: {} },
+      { id: 'k', kind: 'k401', bal: 15000, st: {} },
+    ],
+  });
+  const two = p => onMap(p).slice(6, 8);
+  near(retirement(at(65), NOW).coast, 102611);
+  near(retirement(at(65), NOW).quiet, 7500);
+  near(retirement(at(45), NOW).fiStop, 1051366);
+  near(retirement(at(45), NOW).quiet, 342147);
+  assert.deepEqual(
+    two(at(65)).map(s => [s.no, s.id, s.name, s.sub, s.needs]),
+    [
+      [7, 'quiet', 'Quiet Quitting FI', 'Any job will do', 'by 65, with a job that covers the bills and a Roth IRA'],
+      [8, 'coast', 'Coast FI', 'Saving can stop', 'by 65, with no more saving'],
+    ]
+  );
+  assert.deepEqual(
+    two(at(45)).map(s => [s.no, s.id, s.needs]),
+    [
+      [7, 'coast', 'by 65, with no more saving'],
+      [8, 'quiet', 'by 45, with a job that covers the bills and a Roth IRA'],
+    ]
+  );
+  // Goals and life says it too, on the line of each.
+  assert.equal(by(milestones(at(45), NOW), 'coast').needs, 'by 65, with no more saving');
+});
+
+test('every made-up client, whatever age they want: no date on the road goes back as you read down', () => {
+  let turned = 0;
+  for (const { id, plan } of CLIENTS)
+    for (const age of [plan.a.retire_age, plan.a.age + 5, plan.a.age + 12, 65]) {
+      const p = structuredClone(plan);
+      p.a.retire_age = age;
+      const road = pathView(p, NOW),
+        two = road.slice(6, 8),
+        when = s => (s.state === 'done' ? -1 : (s.age ?? Infinity));
+      assert.deepEqual(two.map(s => s.id).sort(), ['coast', 'quiet'], id);
+      assert.ok(when(two[0]) <= when(two[1]), `${id}, wants ${age}: ${two.map(when)}`);
+      if (two[1].age != null && road[8].age != null) assert.ok(two[1].age <= road[8].age, `${id}, wants ${age}`);
+      // On the same day the usual order stands: step 7 is any job will do.
+      if (when(two[0]) === when(two[1])) assert.equal(two[0].id, 'quiet', `${id}, wants ${age}`);
+      else turned += two[0].id === 'coast';
+      // The section that holds them, the numbers on the map and "you are here" follow.
+      assert.deepEqual(
+        topLayer(road).map(s => s.span),
+        [3, 2, 3, 1]
+      );
+      assert.deepEqual(
+        onMap(p).map(s => s.id),
+        road.map(s => s.id),
+        id
+      );
+    }
+  assert.ok(turned > 10, `${turned} turned round`);
 });

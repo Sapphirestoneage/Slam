@@ -126,11 +126,11 @@ The parts you will meet most:
 | `js/math/rules.js` | Every assumption in one place, with its source. Change a number here and every screen follows. |
 | `js/math/picture.js` | Where you stand: take-home, spending, left over, net worth, cushion, big e. |
 | `js/math/debt.js` | Debt payoff month by month, highest rate first. |
-| `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
+| `js/math/retire.js` | The FI number, the age you reach it, Coast FI and Quiet Quitting FI: what each takes today, and what it takes the month the plan gets there. |
 | `js/math/rough.js` | Typical numbers that stand in, greyed, until each answer is in. |
 | `js/math/waits.js` | What still waits for a balance: a blank line is never counted as zero. `notCounted` names the blank debts and accounts, says a total as "at least", and says "needs N amounts" where a date would be. |
 | `js/math/five.js` | The five numbers beside the questions (left each month, cushion, high-interest debt, retirement number, net worth), each typical, rough, solid or waiting, and the graph that closes each part of the questions. |
-| `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. |
+| `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. “Any job will do” and “Saving can stop” stand in the order this plan reaches them. |
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
 | `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |
 | `js/math/shared/enough.js` | Shared core (a copy, do not edit): joy per dollar, the fulfillment curve, the Enough number. |

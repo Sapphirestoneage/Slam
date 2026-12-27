@@ -26,7 +26,8 @@ export const SECTIONS = [
   sec('free', 'Free', 'Work is a choice', 'fi'),
 ];
 // The top layer, from the steps alone (pathView, or the copy a share link shows): each section with how many steps
-// it spans, how many are done, and whether you are in it. The nine steps always come in the same order.
+// it spans, how many are done, and whether you are in it. Counted by place: "Any job will do" and "Saving can stop" change
+// places in some plans (math/path.js), inside one section.
 export function topLayer(view) {
   const cur = view.find(s => s.state === 'now') ?? view.find(s => s.state === 'unknown') ?? null;
   let at = 0;

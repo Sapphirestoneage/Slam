@@ -87,10 +87,11 @@ export function lifeView(p, go, again) {
       )
     );
   };
+  const needs = m => (m.needs ? h('small', { class: 'muted' }, `You get there ${m.needs}.`) : null);
   const item = m =>
     m.kind === 'life'
       ? h('li', { class: 'ms' }, h('strong', {}, `${m.canText}: ${m.label}`), h('small', { class: 'muted' }, m.note))
-      : h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), dates(m), leaves(m), gap(m), want(m));
+      : h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), needs(m), dates(m), leaves(m), gap(m), want(m));
 
   // Smooth: the milestones alone. Real life: also what the smooth line leaves out (math/heartbeat.js). A picture
   // only, until the person asks for the bumps to count: then they are one life change, like any other.
