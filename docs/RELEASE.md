@@ -11,6 +11,9 @@ So a half-built feature, or a test that does not pass on `main`, never reaches t
 
 ## Eli: switch the public site to `release` (one time, about a minute)
 
+**Not done yet, as of Dec 27 2026.** The site is still built from `main`: a push to `main` is public about a minute
+later, before the promote has run its tests. Until the switch, no run pushes to `main` before every check has passed.
+
 1. Open https://github.com/Sapphirestoneage/Slam in a browser, signed in.
 2. Click **Settings** (the last tab in the row under the repository name).
 3. In the left column, under "Code and automation", click **Pages**.
