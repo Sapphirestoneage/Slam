@@ -1,52 +1,52 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=6d815aeb';
-import { tapsCount } from './still.js?v=6d815aeb';
-import { setGlossary } from './terms.js?v=6d815aeb';
-import { withDevice } from './math/actual.js?v=6d815aeb';
-import * as auth from './auth.js?v=6d815aeb';
-import { h, btn, toast, say, historyBar, WIDE, nav } from './ui.js?v=6d815aeb';
-import { steps, nextOpen } from './flow.js?v=6d815aeb';
-import * as live from './live.js?v=6d815aeb';
+import * as store from './store.js?v=2290ca62';
+import { tapsCount } from './still.js?v=2290ca62';
+import { setGlossary } from './terms.js?v=2290ca62';
+import { withDevice } from './math/actual.js?v=2290ca62';
+import * as auth from './auth.js?v=2290ca62';
+import { h, btn, toast, say, historyBar, WIDE, nav } from './ui.js?v=2290ca62';
+import { steps, nextOpen } from './flow.js?v=2290ca62';
+import * as live from './live.js?v=2290ca62';
 
 // Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
 // first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
 const S = {
-  start: () => import('./screens/start.js?v=6d815aeb'),
-  place: () => import('./screens/place.js?v=6d815aeb'),
-  call: () => import('./screens/call.js?v=6d815aeb'),
-  gather: () => import('./screens/gather.js?v=6d815aeb'),
-  docs: () => import('./screens/docs.js?v=6d815aeb'),
-  progress: () => import('./screens/progress.js?v=6d815aeb'),
-  daily: () => import('./screens/daily.js?v=6d815aeb'),
-  paycheck: () => import('./screens/paycheck.js?v=6d815aeb'),
-  taxview: () => import('./screens/taxview.js?v=6d815aeb'),
-  statements: () => import('./screens/statements.js?v=6d815aeb'),
-  later: () => import('./screens/later.js?v=6d815aeb'),
-  session: () => import('./screens/session.js?v=6d815aeb'),
-  export: () => import('./screens/export.js?v=6d815aeb'),
-  joy: () => import('./screens/joy.js?v=6d815aeb'),
-  values: () => import('./screens/values.js?v=6d815aeb'),
-  actual: () => import('./screens/actual.js?v=6d815aeb'),
-  skills: () => import('./screens/skills.js?v=6d815aeb'),
-  recur: () => import('./screens/recur.js?v=6d815aeb'),
-  more: () => import('./screens/more.js?v=6d815aeb'),
-  part: () => import('./screens/part.js?v=6d815aeb'),
-  reveal: () => import('./screens/reveal.js?v=6d815aeb'),
-  ask: () => import('./screens/ask.js?v=6d815aeb'),
-  plan: () => import('./screens/plan.js?v=6d815aeb'),
-  path: () => import('./screens/path.js?v=6d815aeb'),
-  account: () => import('./screens/account.js?v=6d815aeb'),
-  profile: () => import('./screens/profile.js?v=6d815aeb'),
-  glossary: () => import('./screens/glossary.js?v=6d815aeb'),
-  sections: () => import('./screens/sections.js?v=6d815aeb'),
-  together: () => import('./screens/together.js?v=6d815aeb'),
-  invite: () => import('./screens/invite.js?v=6d815aeb'),
-  decks: () => import('./screens/decks.js?v=6d815aeb'),
-  editor: () => import('./screens/editor.js?v=6d815aeb'),
-  onepage: () => import('./screens/onepage.js?v=6d815aeb'),
-  livecall: () => import('./screens/livecall.js?v=6d815aeb'),
-  openbars: () => import('./screens/openbars.js?v=6d815aeb'),
+  start: () => import('./screens/start.js?v=2290ca62'),
+  place: () => import('./screens/place.js?v=2290ca62'),
+  call: () => import('./screens/call.js?v=2290ca62'),
+  gather: () => import('./screens/gather.js?v=2290ca62'),
+  docs: () => import('./screens/docs.js?v=2290ca62'),
+  progress: () => import('./screens/progress.js?v=2290ca62'),
+  daily: () => import('./screens/daily.js?v=2290ca62'),
+  paycheck: () => import('./screens/paycheck.js?v=2290ca62'),
+  taxview: () => import('./screens/taxview.js?v=2290ca62'),
+  statements: () => import('./screens/statements.js?v=2290ca62'),
+  later: () => import('./screens/later.js?v=2290ca62'),
+  session: () => import('./screens/session.js?v=2290ca62'),
+  export: () => import('./screens/export.js?v=2290ca62'),
+  joy: () => import('./screens/joy.js?v=2290ca62'),
+  values: () => import('./screens/values.js?v=2290ca62'),
+  actual: () => import('./screens/actual.js?v=2290ca62'),
+  skills: () => import('./screens/skills.js?v=2290ca62'),
+  recur: () => import('./screens/recur.js?v=2290ca62'),
+  more: () => import('./screens/more.js?v=2290ca62'),
+  part: () => import('./screens/part.js?v=2290ca62'),
+  reveal: () => import('./screens/reveal.js?v=2290ca62'),
+  ask: () => import('./screens/ask.js?v=2290ca62'),
+  plan: () => import('./screens/plan.js?v=2290ca62'),
+  path: () => import('./screens/path.js?v=2290ca62'),
+  account: () => import('./screens/account.js?v=2290ca62'),
+  profile: () => import('./screens/profile.js?v=2290ca62'),
+  glossary: () => import('./screens/glossary.js?v=2290ca62'),
+  sections: () => import('./screens/sections.js?v=2290ca62'),
+  together: () => import('./screens/together.js?v=2290ca62'),
+  invite: () => import('./screens/invite.js?v=2290ca62'),
+  decks: () => import('./screens/decks.js?v=2290ca62'),
+  editor: () => import('./screens/editor.js?v=2290ca62'),
+  onepage: () => import('./screens/onepage.js?v=2290ca62'),
+  livecall: () => import('./screens/livecall.js?v=2290ca62'),
+  openbars: () => import('./screens/openbars.js?v=2290ca62'),
 };
 // The pages behind the tabs of the L (the screens are in screens/sections.js).
 const SECTIONS = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'share', 'calc', 'tasks'];
@@ -275,7 +275,7 @@ function follow(owner) {
     if (!row?.data?.at || row.data.at <= (p.at ?? '')) return;
     if (viewing) viewing.seen = row.updated_at;
     else auth.A.seen = row.updated_at;
-    const keys = (await import('./math/live.js?v=6d815aeb')).changes(p, row.data).map(c => c.key);
+    const keys = (await import('./math/live.js?v=2290ca62')).changes(p, row.data).map(c => c.key);
     store.takeRemote(store.peeking() ? row.data : withDevice(row.data, p));
     await render();
     live.flash(keys);
@@ -292,10 +292,10 @@ async function boot() {
     say(store, label);
   });
   store.keys();
-  data = await (await fetch('data/questions.json?v=6d815aeb')).json();
+  data = await (await fetch('data/questions.json?v=2290ca62')).json();
   // The glossary rides along: a term in any text opens its meaning. The app still works if it does not load.
   setGlossary(
-    await fetch('data/glossary.json?v=6d815aeb')
+    await fetch('data/glossary.json?v=2290ca62')
       .then(r => r.json())
       .catch(() => null)
   );
@@ -309,7 +309,7 @@ async function boot() {
   warm();
   await auth.start();
   loadEdits();
-  if (auth.cameByLink()) await (await import('./screens/account.js?v=6d815aeb')).linkArrival(go);
+  if (auth.cameByLink()) await (await import('./screens/account.js?v=2290ca62')).linkArrival(go);
   if (auth.A.user) {
     // A file link waits on this account (the email was confirmed, maybe on another device): finish taking the file.
     if (auth.A.user.user_metadata?.claim_token && !location.hash.startsWith('#/join')) go('join');
@@ -337,7 +337,7 @@ async function boot() {
 // The questions with the admin's changes laid over the ones the app ships with (math/together.js). With no change,
 // or no way to reach the database and no copy kept, the shipped questions stand.
 let shipped = null;
-const mathOf = () => import('./math/together.js?v=6d815aeb');
+const mathOf = () => import('./math/together.js?v=2290ca62');
 async function loadEdits() {
   const list = await auth.edits();
   shipped ??= data;

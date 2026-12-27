@@ -3,10 +3,10 @@
 // take money out, Roth conversions, required withdrawals, and the one change that gets the plan to 90 of 100.
 // Every number comes from math/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=6d815aeb';
-import * as store from '../store.js?v=6d815aeb';
-import { terms } from '../terms.js?v=6d815aeb';
-import { lineChart } from '../chart.js?v=6d815aeb';
+import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=2290ca62';
+import * as store from '../store.js?v=2290ca62';
+import { terms } from '../terms.js?v=2290ca62';
+import { lineChart } from '../chart.js?v=2290ca62';
 import {
   factsOf,
   runPlan,
@@ -16,10 +16,11 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../math/retireplan.js?v=6d815aeb';
-import { stopAges } from '../math/fi.js?v=6d815aeb';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=6d815aeb';
-import { money, short } from '../math/fmt.js?v=6d815aeb';
+} from '../math/retireplan.js?v=2290ca62';
+import { stopAges } from '../math/fi.js?v=2290ca62';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=2290ca62';
+import { money, short } from '../math/fmt.js?v=2290ca62';
+import { comesSay } from '../math/waits.js?v=2290ca62';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.
@@ -108,7 +109,7 @@ export async function markets(root, go, now = new Date()) {
           ? `In all 100 of 100 markets the money lasted to ${f.end}. `
           : `In ${base.of100} of 100 markets the money lasted. In the other ${base.rest} it ran out before ${f.end}. `,
         f.retired
-          ? `It starts today from the ${money(base.have)} you have invested, with ${money(f.comes)} a year coming in.`
+          ? `It starts today from the ${money(base.have)} you have invested, with ${comesSay(p, f.comes)}.`
           : `It starts from the money your plan has at ${f.stop}, not from your retirement number.`
       ),
       lineChart({

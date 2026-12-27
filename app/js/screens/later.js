@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=6d815aeb';
-import * as store from '../store.js?v=6d815aeb';
-import { terms } from '../terms.js?v=6d815aeb';
-import { lineChart } from '../chart.js?v=6d815aeb';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=2290ca62';
+import * as store from '../store.js?v=2290ca62';
+import { terms } from '../terms.js?v=2290ca62';
+import { lineChart } from '../chart.js?v=2290ca62';
 import {
   afterWork,
   claimTable,
@@ -16,19 +16,20 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=6d815aeb';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=6d815aeb';
-import { CLAIMS, SCENES } from '../math/social.js?v=6d815aeb';
-import { WITHDRAWALS } from '../math/outlook.js?v=6d815aeb';
-import { incomeCovers } from '../math/flow.js?v=6d815aeb';
-import { RULES } from '../math/rules.js?v=6d815aeb';
-import { short, money, pct, cap } from '../math/fmt.js?v=6d815aeb';
+} from '../math/later.js?v=2290ca62';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=2290ca62';
+import { CLAIMS, SCENES } from '../math/social.js?v=2290ca62';
+import { WITHDRAWALS } from '../math/outlook.js?v=2290ca62';
+import { incomeCovers } from '../math/flow.js?v=2290ca62';
+import { RULES } from '../math/rules.js?v=2290ca62';
+import { short, money, pct, cap } from '../math/fmt.js?v=2290ca62';
+import { comesSay } from '../math/waits.js?v=2290ca62';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=6d815aeb')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=2290ca62')).json());
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
-export { markets } from './markets.js?v=6d815aeb';
+export { markets } from './markets.js?v=2290ca62';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -59,7 +60,7 @@ export async function later(root, go, now = new Date()) {
           'p',
           {},
           r.retired
-            ? `Starting today with the ${money(r.start)} you have invested, with ${money(r.comes)} a year coming in ` +
+            ? `Starting today with the ${money(r.start)} you have invested, with ${comesSay(p, r.comes)} ` +
                 `and ${money(r.spend)} a year going out. `
             : `Starting with ${money(r.start)} at ${r.stop} (your retirement number for stopping then), spending ` +
                 `${money(r.spend)} a year. `,

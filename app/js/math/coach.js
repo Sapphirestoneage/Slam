@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped, holds, shortOf } from '../flow.js?v=6d815aeb';
-import { labelOf, incomeCovers } from './flow.js?v=6d815aeb';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=6d815aeb';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=6d815aeb';
-import { thingsToDo } from './todo.js?v=6d815aeb';
-import { audit, profile, said } from './audit.js?v=6d815aeb';
-import { sourceName, monthly, isRetired } from './income.js?v=6d815aeb';
-import { learned } from './actual.js?v=6d815aeb';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=6d815aeb';
-import { brief } from './levels.js?v=6d815aeb';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=6d815aeb';
-import { timeOff } from './forecast.js?v=6d815aeb';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds, shortOf } from '../flow.js?v=2290ca62';
+import { labelOf, incomeCovers } from './flow.js?v=2290ca62';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=2290ca62';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=2290ca62';
+import { thingsToDo } from './todo.js?v=2290ca62';
+import { audit, profile, said } from './audit.js?v=2290ca62';
+import { sourceName, monthly, isRetired } from './income.js?v=2290ca62';
+import { learned } from './actual.js?v=2290ca62';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=2290ca62';
+import { brief } from './levels.js?v=2290ca62';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=2290ca62';
+import { timeOff } from './forecast.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age work becomes optional, for a coach. null for someone retired: work has stopped.

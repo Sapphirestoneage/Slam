@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What After work stops and Random markets share at the top of the page: what is not counted yet, with the taps
 // that fix it right there (nobody is sent away and left on another page), and the ages work could stop.
-import { h, btn, chip } from '../ui.js?v=6d815aeb';
-import * as store from '../store.js?v=6d815aeb';
-import { facts } from './tax-fields.js?v=6d815aeb';
-import { field } from './ledger-fields.js?v=6d815aeb';
-import { amount } from './amount.js?v=6d815aeb';
-import { money } from '../math/fmt.js?v=6d815aeb';
+import { h, btn, chip } from '../ui.js?v=2290ca62';
+import * as store from '../store.js?v=2290ca62';
+import { facts } from './tax-fields.js?v=2290ca62';
+import { field } from './ledger-fields.js?v=2290ca62';
+import { amount } from './amount.js?v=2290ca62';
+import { money } from '../math/fmt.js?v=2290ca62';
+import { notCounted as waitsFor } from '../math/waits.js?v=2290ca62';
 
 let DATA = null,
   tapsOpen = false;
-export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=6d815aeb')).json());
+export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=2290ca62')).json());
 
 // The choices of After work stops are kept in p.later; Random markets reads the stop age from there too.
 export const keep = x =>
@@ -51,6 +52,7 @@ function benefitBox(p, data, redraw, label) {
 // taps add, in words. retired: nothing is missing for someone whose income is what comes in now.
 export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
   const a = p.a ?? {},
+    open = waitsFor(p).why('pay'),
     parts = [],
     guess = [],
     card = (title, list) => (list.length ? h('section', { class: 'card' }, h('h2', {}, title), list) : null);
@@ -59,7 +61,7 @@ export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
       h(
         'div',
         {},
-        h('p', {}, 'Social Security is not counted yet: the plan has no pay and no benefit to go by.'),
+        h('p', {}, `Social Security is not counted yet: ${open || 'the plan has no pay and no benefit to go by'}.`),
         benefitBox(p, data, redraw, 'Add my benefit')
       )
     );

@@ -2,26 +2,26 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=6d815aeb';
-import { savingsRate, business, soFar, usableCash } from './picture.js?v=6d815aeb';
-import { notCounted, retireBlank } from './waits.js?v=6d815aeb';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=6d815aeb';
-import { goalPlans } from './goalplans.js?v=6d815aeb';
-import { retirement, returnOf, drawOf } from './retire.js?v=6d815aeb';
-import { retiredDraw, incomeCovers } from './flow.js?v=6d815aeb';
-import { forecast, timeOff } from './forecast.js?v=6d815aeb';
-import { keyDates, debtDates, safety } from './outlook.js?v=6d815aeb';
-import { ratios } from './ratios.js?v=6d815aeb';
-import { taxes } from './tax.js?v=6d815aeb';
-import { rothLean } from './accounts.js?v=6d815aeb';
-import { candidates, setAside, payday } from './moves.js?v=6d815aeb';
-import { pieces } from './pieces.js?v=6d815aeb';
-import { sized } from './todo.js?v=6d815aeb';
-import { unnamed, cashCovers } from './gaps.js?v=6d815aeb';
-import { afterLines } from './stopwork.js?v=6d815aeb';
-import { isRetired } from './income.js?v=6d815aeb';
-import { DEBT_KINDS } from './rules.js?v=6d815aeb';
-import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap, listed } from './fmt.js?v=6d815aeb';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=2290ca62';
+import { savingsRate, business, soFar, usableCash } from './picture.js?v=2290ca62';
+import { notCounted, retireBlank } from './waits.js?v=2290ca62';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=2290ca62';
+import { goalPlans } from './goalplans.js?v=2290ca62';
+import { retirement, returnOf, drawOf } from './retire.js?v=2290ca62';
+import { retiredDraw, incomeCovers } from './flow.js?v=2290ca62';
+import { forecast, timeOff } from './forecast.js?v=2290ca62';
+import { keyDates, debtDates, safety } from './outlook.js?v=2290ca62';
+import { ratios } from './ratios.js?v=2290ca62';
+import { taxes } from './tax.js?v=2290ca62';
+import { rothLean } from './accounts.js?v=2290ca62';
+import { candidates, setAside, payday } from './moves.js?v=2290ca62';
+import { pieces } from './pieces.js?v=2290ca62';
+import { sized } from './todo.js?v=2290ca62';
+import { unnamed, cashCovers } from './gaps.js?v=2290ca62';
+import { afterLines } from './stopwork.js?v=2290ca62';
+import { isRetired } from './income.js?v=2290ca62';
+import { DEBT_KINDS } from './rules.js?v=2290ca62';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap, listed } from './fmt.js?v=2290ca62';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -82,8 +82,11 @@ function bottomLine(p, now) {
     nc = notCounted(p),
     out = [];
   // A debt with no amount: what is left each month waits for its payment, so the page says only what is known.
-  if (t != null && nc.needs('left'))
-    return `${money(t)} a month comes in. ${nc.say}, so what is left and the dates wait for ${nc.n === 1 ? 'it' : 'them'}.`;
+  if (nc.needs('left') && (t != null || (nc.needs('pay') && spending(p).v != null)))
+    return (
+      `${t == null ? '' : `${money(t)} a month comes in. `}${nc.say}, so what is left and the dates ` +
+      `wait for ${nc.n === 1 ? 'it' : 'them'}.`
+    );
   if (left == null) return 'Add what comes in and what goes out, and this page fills in.';
   if (isRetired(p)) {
     const d = retiredDraw(p),
@@ -316,7 +319,7 @@ export function onePage(p, now = new Date()) {
       },
       {
         label: 'Emergency fund',
-        value: nc.needs('full') ?? (cu == null ? UNKNOWN : mo(cu)),
+        value: nc.needs('cushion') ?? (cu == null ? UNKNOWN : mo(cu)),
         sub: be.v == null ? '' : `Goal: ${num(be.monthsOf)} months, ${money(be.v)}`,
       },
       draw

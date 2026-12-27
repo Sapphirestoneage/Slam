@@ -15,18 +15,18 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=6d815aeb';
-import { retirement, returnOf } from './retire.js?v=6d815aeb';
-import { debtPlan } from './moves.js?v=6d815aeb';
-import { ladder, nameIn, incomeCovers } from './flow.js?v=6d815aeb';
-import { forecast, thisMonth } from './forecast.js?v=6d815aeb';
-import { afterWork } from './later.js?v=6d815aeb';
-import { goalPlans, afterGoals } from './goalplans.js?v=6d815aeb';
-import { lifePay } from './gaps.js?v=6d815aeb';
-import { isRetired } from './income.js?v=6d815aeb';
-import { notCounted, gapFirst, DATE_READS, ageWaits } from './waits.js?v=6d815aeb';
-import { RULES, DEBT_KINDS } from './rules.js?v=6d815aeb';
-import { money, pct, short, months as span, localDay } from './fmt.js?v=6d815aeb';
+} from './picture.js?v=2290ca62';
+import { retirement, returnOf } from './retire.js?v=2290ca62';
+import { debtPlan } from './moves.js?v=2290ca62';
+import { ladder, nameIn, incomeCovers } from './flow.js?v=2290ca62';
+import { forecast, thisMonth } from './forecast.js?v=2290ca62';
+import { afterWork } from './later.js?v=2290ca62';
+import { goalPlans, afterGoals } from './goalplans.js?v=2290ca62';
+import { lifePay } from './gaps.js?v=2290ca62';
+import { isRetired } from './income.js?v=2290ca62';
+import { notCounted, gapFirst, DATE_READS, ageWaits } from './waits.js?v=2290ca62';
+import { RULES, DEBT_KINDS } from './rules.js?v=2290ca62';
+import { money, pct, short, months as span, localDay } from './fmt.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -89,7 +89,7 @@ export function keyDates(p, now = new Date()) {
         return { id, label, m: metric(p, now), metric };
       })
       .filter(d =>
-        d.id === 'fi' ? (ret.fi != null || nc.n) && !isRetired(p) : d.m || nc.n || (gap && !ld[d.id].done)
+        d.id === 'fi' ? (ret.fi != null || nc.n) && !isRetired(p) : d.m || ((nc.n || gap) && !ld[d.id].done)
       ),
   ]
     .filter(Boolean)

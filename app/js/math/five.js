@@ -17,16 +17,16 @@ import {
   rateOf,
   promoLeft,
   listed,
-} from './picture.js?v=6d815aeb';
-import { RULES } from './rules.js?v=6d815aeb';
-import { typicalFill } from './rough.js?v=6d815aeb';
-import { retirement } from './retire.js?v=6d815aeb';
-import { debtDates, debtCurve, growth } from './outlook.js?v=6d815aeb';
-import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=6d815aeb';
-import { waiting, notCounted, gapFirst } from './waits.js?v=6d815aeb';
-import { isRetired } from './income.js?v=6d815aeb';
-import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=6d815aeb';
-import { timeOff, thisMonth } from './forecast.js?v=6d815aeb';
+} from './picture.js?v=2290ca62';
+import { RULES } from './rules.js?v=2290ca62';
+import { typicalFill } from './rough.js?v=2290ca62';
+import { retirement } from './retire.js?v=2290ca62';
+import { debtDates, debtCurve, growth } from './outlook.js?v=2290ca62';
+import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=2290ca62';
+import { waiting, notCounted, gapFirst } from './waits.js?v=2290ca62';
+import { isRetired } from './income.js?v=2290ca62';
+import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=2290ca62';
+import { timeOff, thisMonth } from './forecast.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const about = v => `About ${money(v)}`;
@@ -66,7 +66,9 @@ export function five(p, now = new Date()) {
     s = spending(p).v,
     retired = isRetired(p),
     owes = wait.includes('debt');
-  const nd = notCounted(p).needs('left'); // a debt with no amount: nothing that reads its payment is shown as rough
+  // A line with no amount: nothing that reads it is shown as rough. How long cash lasts does not read what comes in.
+  const nd = notCounted(p).needs('left'),
+    owing = notCounted(p).needs('cushion');
   const out = [
     g.v == null || nd
       ? { id: 'gap', state: 'wait', value: '', sub: nd ?? 'After pay and spending' }
@@ -77,12 +79,12 @@ export function five(p, now = new Date()) {
     outgo = s == null ? null : s + (owes ? 0 : (minimums(p).v ?? 0)),
     aim = val(p, 'age') == null ? null : val(p, 'age') / RULES.bigEDivisor;
   out.push(
-    cash == null || !outgo || nd
+    cash == null || !outgo || owing
       ? {
           id: 'cushion',
           state: 'wait',
           value: '',
-          sub: notCounted(p).needs('full') ?? (cash == null ? 'After your balances' : 'After your spending'),
+          sub: owing ?? (cash == null ? 'After your balances' : 'After your spending'),
         }
       : {
           id: 'cushion',

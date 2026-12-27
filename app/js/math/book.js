@@ -4,7 +4,7 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, needKeys, ownNeeds } from './rules.js?v=6d815aeb';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, needKeys, ownNeeds } from './rules.js?v=2290ca62';
 import {
   val,
   both,
@@ -15,19 +15,19 @@ import {
   realDebts,
   bareDebts,
   business,
-} from './picture.js?v=6d815aeb';
-import { moveOut } from './edges.js?v=6d815aeb';
-import { healthPile } from './after.js?v=6d815aeb';
-import { returnOf, drawOf } from './retire.js?v=6d815aeb';
-import { forecast } from './forecast.js?v=6d815aeb';
-import { needsOf } from './fi.js?v=6d815aeb';
-import { ownHealth } from './later.js?v=6d815aeb';
-import { taxes } from './tax.js?v=6d815aeb';
-import { learned, GROUPS } from './actual.js?v=6d815aeb';
-import { joy } from './joy.js?v=6d815aeb';
-import { itemName } from '../flow.js?v=6d815aeb';
-import { labelOf } from './flow.js?v=6d815aeb';
-import { isRetired } from './income.js?v=6d815aeb';
+} from './picture.js?v=2290ca62';
+import { moveOut } from './edges.js?v=2290ca62';
+import { healthPile } from './after.js?v=2290ca62';
+import { returnOf, drawOf } from './retire.js?v=2290ca62';
+import { forecast } from './forecast.js?v=2290ca62';
+import { needsOf } from './fi.js?v=2290ca62';
+import { ownHealth } from './later.js?v=2290ca62';
+import { taxes } from './tax.js?v=2290ca62';
+import { learned, GROUPS } from './actual.js?v=2290ca62';
+import { joy } from './joy.js?v=2290ca62';
+import { itemName } from '../flow.js?v=2290ca62';
+import { labelOf } from './flow.js?v=2290ca62';
+import { isRetired } from './income.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };

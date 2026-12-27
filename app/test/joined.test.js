@@ -14,7 +14,9 @@ import { needsOf } from '../js/math/fi.js';
 import { lifeMarks, milestones } from '../js/math/life.js';
 import { sideBySide } from '../js/math/live.js';
 import { five, partGraph, PARTS } from '../js/math/five.js';
-import { growth, debtDates } from '../js/math/outlook.js';
+import { growth, debtDates, keyDates } from '../js/math/outlook.js';
+import { onePage } from '../js/math/onepage.js';
+import { comesSay } from '../js/math/waits.js';
 import { runSim } from '../js/math/sims.js';
 import { goalMonths, goalPlans } from '../js/math/goalplans.js';
 import { afterWork } from '../js/math/later.js';
@@ -248,4 +250,23 @@ test('an income line with no amount: Goals and life, Charts, What if and the sta
   p.sources.at(-1).amt = 100;
   assert.ok(milestones(p, NOW).every(m => m.canText !== 'Needs 1 amount'));
   assert.ok(growth(p, NOW).planAge > 28);
+});
+
+// The retired couple with one blank line of Social Security. $75,000 of cash over $4,500 a month out is 16.7 months.
+test('a blank line of Social Security: no page counts it as nothing coming in, and cash is still measured', () => {
+  const p = client('retired-couple');
+  p.sources = [{ id: 'x1', kind: 'life' }];
+  const page = onePage(p, NOW),
+    tile = page.top.find(x => x.label === 'Emergency fund'),
+    guard = afterLines(p, NOW).find(x => x.id === 'guard');
+  assert.equal(page.line, '1 income line has no amount yet, so what is left and the dates wait for it.');
+  assert.equal(tile.value, '16.7 months');
+  assert.equal(five(p, NOW).find(x => x.id === 'cushion').value, tile.value, 'the five numbers and the one-page plan');
+  // The fund is in place, so it is not a date ahead that waits.
+  assert.ok(!keyDates(p, NOW).some(d => ['littlee', 'bige'].includes(d.id)));
+  assert.deepEqual([guard.value, guard.how], ['needs 1 amount', '1 income line has no amount yet.']);
+  assert.equal(comesSay(p, 0), 'what comes in not counted yet (1 income line has no amount yet)');
+  p.sources[0].amt = 5550;
+  assert.equal(comesSay(p, 66600), '$66,600 a year coming in');
+  assert.equal(afterLines(p, NOW).find(x => x.id === 'guard').value, 'Nothing comes out of savings now');
 });

@@ -2,20 +2,21 @@
 // Once work stops, as the one-page plan says it: seven slim lines, each a value and its math in words. Every number
 // is read from the math the rest of the app uses (retire.js, later.js, after.js, social.js, tax.js, taxview.js); what
 // is new here is only the amount needed after tax, the conversion ladder and the guardrails in dollars. Pure.
-import { RULES, SIM } from './rules.js?v=6d815aeb';
-import { PAY } from './payref.js?v=6d815aeb';
-import { val, couple, takeHome } from './picture.js?v=6d815aeb';
-import { retirement, basics } from './retire.js?v=6d815aeb';
-import { forecast } from './forecast.js?v=6d815aeb';
-import { afterGoals, goalYears } from './goalplans.js?v=6d815aeb';
-import { isRetired } from './income.js?v=6d815aeb';
-import { taxes, taxOn, taxFacts } from './tax.js?v=6d815aeb';
-import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=6d815aeb';
-import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=6d815aeb';
-import { socialSecurity } from './social.js?v=6d815aeb';
-import { premiumCredit } from './taxview.js?v=6d815aeb';
-import { needsOf } from './fi.js?v=6d815aeb';
-import { money, pct, num } from './fmt.js?v=6d815aeb';
+import { RULES, SIM } from './rules.js?v=2290ca62';
+import { PAY } from './payref.js?v=2290ca62';
+import { val, couple, takeHome } from './picture.js?v=2290ca62';
+import { retirement, basics } from './retire.js?v=2290ca62';
+import { forecast } from './forecast.js?v=2290ca62';
+import { afterGoals, goalYears } from './goalplans.js?v=2290ca62';
+import { isRetired } from './income.js?v=2290ca62';
+import { taxes, taxOn, taxFacts } from './tax.js?v=2290ca62';
+import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=2290ca62';
+import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=2290ca62';
+import { socialSecurity } from './social.js?v=2290ca62';
+import { premiumCredit } from './taxview.js?v=2290ca62';
+import { needsOf } from './fi.js?v=2290ca62';
+import { money, pct, num } from './fmt.js?v=2290ca62';
+import { notCounted } from './waits.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age retirement accounts open with no extra tax, and the years a converted amount waits (RULES, IRS Pub. 590-B).
@@ -73,8 +74,9 @@ export function afterLines(p, now = new Date()) {
     ret = b && retirement(p, now);
   if (!b || ret?.fi == null) return null;
   const retired = isRetired(p),
+    nc = notCounted(p), // a line with no amount: no age is read off the plan, and a row that reads it waits
     age = Math.round(b.age),
-    stop = retired ? age : Math.max(age, Math.round(ret.planAge ?? ret.stop)),
+    stop = retired ? age : Math.max(age, Math.round((nc.n ? null : ret.planAge) ?? ret.stop)),
     pile = retired ? b.invested : ret.fi,
     // A month of everyday spending with the saved life changes that last, and what goals take in the first year: the
     // same year After work stops counts (later.js).
@@ -156,7 +158,7 @@ export function afterLines(p, now = new Date()) {
       waits: !ss,
       value: ss
         ? `${ss.people.some(x => !x.told) ? 'about ' : ''}${money(ss.v)} a month`
-        : 'needs your pay or your statement',
+        : (nc.needs('pay') ?? 'needs your pay or your statement'),
       how: ss
         ? ss.how.replace(' The test above counts both of you living.', '') +
           (off >= 1
@@ -173,7 +175,8 @@ export function afterLines(p, now = new Date()) {
           (ret.fiIncome > 0
             ? ''
             : ' An estimate is not taken off the amount needed: only a number from a statement is.')
-        : 'Nothing to go by yet: add your pay, or the benefit from your statement at ssa.gov.',
+        : `${nc.why('pay') || 'Nothing to go by yet'}: add ${nc.needs('pay') ? 'it' : 'your pay'}, or the benefit from your ` +
+          'statement at ssa.gov.',
     });
     const pens = pensionAt(p, RULES.planToAge - 1) > 0,
       from = val(p, 'pension_age') ?? RULES.retireAge;
@@ -284,7 +287,10 @@ export function afterLines(p, now = new Date()) {
     out = Math.max(0, month - comes),
     g = guardrails({ pile, month: out, floor: Math.max(0, needsOf(p) - comes) }),
     verb = retired ? 'take' : 'spend';
-  if (retired && !out)
+  if (retired && nc.needs('left'))
+    // a line with no amount is not zero, so what comes out of savings waits for it
+    rows.push({ id: 'guard', label: 'Guardrails', value: nc.needs('left'), how: `${nc.why('left')}.` });
+  else if (retired && !out)
     rows.push({
       id: 'guard',
       label: 'Guardrails',

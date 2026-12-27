@@ -10,11 +10,11 @@ import {
   val,
   usableCash,
   invested,
-} from './picture.js?v=6d815aeb';
-import { lifeChanges } from './forecast.js?v=6d815aeb'; // each uses the other only inside a function
-import { nameIn } from './flow.js?v=6d815aeb';
-import { money, months, monthYear, addMonths, listed } from './fmt.js?v=6d815aeb';
-import { isRetired, blankSources, sourceName } from './income.js?v=6d815aeb';
+} from './picture.js?v=2290ca62';
+import { lifeChanges } from './forecast.js?v=2290ca62'; // each uses the other only inside a function
+import { nameIn } from './flow.js?v=2290ca62';
+import { money, months, monthYear, addMonths, listed } from './fmt.js?v=2290ca62';
+import { isRetired, blankSources, sourceName } from './income.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of
@@ -83,9 +83,11 @@ export function notCounted(p) {
     on = {
       owed: debts,
       left: [...debts, ...pay],
+      pay,
       have: accts,
       cash,
       starter: cash,
+      cushion: [...debts, ...cash], // how long cash lasts reads what goes out, not what comes in
       paid,
       full: [...debts, ...cash, ...pay],
       invested,
@@ -137,6 +139,12 @@ export const DATE_READS = {
   ...{ littlee: 'starter', heavy: 'paid', bige: 'full', invest: 'invested', quiet: 'fi', coast: 'fi', fi: 'fi' },
   ...{ heavyfree: 'paid', debtfree: 'paid', half: 'paid', nw0: 'fi', nw100: 'fi' },
 };
+// What comes in, in the words of the pages that test the money of someone who has stopped work. A blank is not zero.
+/** @param {Plan} p */
+export function comesSay(p, year) {
+  const open = notCounted(p).why('pay');
+  return open ? `what comes in not counted yet (${open})` : `${money(year)} a year coming in`;
+}
 // Why a date is not given: a line it reads has no amount yet, or the month is short. null: it can be given.
 /** @param {Plan} p */
 export const noDate = (p, reads, now = new Date()) => notCounted(p).needs(reads) ?? gapFirst(p, now);
