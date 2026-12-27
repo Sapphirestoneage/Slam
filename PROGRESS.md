@@ -6,8 +6,13 @@
   15 app rows, the web app rows and the four game sittings of the two lists below. Checked on that exact version: the full
   suite (2,811 pass, 0 fail), the game tests (8,463 checks, 0 failed), nine walks, the policy walk (158 pages, nothing
   refused) and the layout walk (0 findings at 390, 1280 and 1440, light and dark). The release script ran both suites again.
-- **Next:** `everything-1` (the joined `vision-1`), with the fixes of its use test, the values layer, and the branches
-  `app-fix-5`, `web-rows-1` and `game-rows-1`.
+- **Dec 27 2026, 09:01 UTC: beta 5b355942 is live** (main and `release` hold it): tags and ranked lists, the nine chart tools,
+  side income as typed, one debt total split by kind, debt payments inside spending in the game, New York tax by the 2026
+  form. Checked on that version: 0 failures in the walks, the game tests and the full suite (one web test and one game file
+  ran out of time on a loaded machine and passed alone); the layout walk ran on c58ba81d and again on the changed screens.
+- **Database, Dec 27 2026, with Eli's yes:** the two files of the shared plan and the "Pick your coach" file ran on the live
+  database. `ELI-TODO.md` parts 5, 7 and 8.
+- **Next:** beta now holds `everything-1` (the joined `vision-1`, the values layer, the client cycle) and the last game rows.
 
 ## SLAM-APP-ALL-1 checklist (started Dec 27 2026)
 
@@ -32,10 +37,10 @@ Could trim / Could drop, each goal firm or flexible on price and date, the ideal
 
 - [x] An "ideal life right now" step (app): on vision-1 (`valuelist.js` picks, `screens/values.js`); nothing to build
 - [x] How flexible each goal and each enjoyed thing is (app): on vision-1 (Fixed / Could trim / Could drop; firm or flexible)
-- [ ] How fast each goal's cost rises (app): waits for vision-1. Done: a dated, sourced yearly rise for each kind of goal (`GOALS` in `goalplans.js`) in a data file, and the goal's cost at its date shown with it
-- [ ] How fast the cost of each thing the person enjoys rises (app): waits for vision-1. Done: the same for each spending group and joy line, shown beside its flexibility
-- [ ] The values plan after the money plan (app): waits for vision-1. Done: one ranked list of the spending, three orders to tap (most important, most joy, most flexible to cut), from `values.js` weights, `joy.js` and the trim marks
-- [ ] "Does this spending match your values?" on the one-page plan (app): waits for vision-1. Done: a slim block on `onepage.js` from `match(p)`, with Show the math
+- [x] How fast each goal's cost rises (app): built Dec 27 (`math/rises.js`, `test/rises.test.js`). Asked for: a dated, sourced yearly rise for each kind of goal (`GOALS` in `goalplans.js`) in a data file, and the goal's cost at its date shown with it
+- [x] How fast the cost of each thing the person enjoys rises (app): built Dec 27 (`math/rises.js`). Asked for: the same for each spending group and joy line, shown beside its flexibility
+- [x] The values plan after the money plan (app): built Dec 27 (`#/valuesplan`, `math/valuesplan.js`, `test/valuesplan.test.js`). Asked for: one ranked list of the spending, three orders to tap (most important, most joy, most flexible to cut), from `values.js` weights, `joy.js` and the trim marks
+- [x] "Does this spending match your values?" on the one-page plan (app): built Dec 27 (`screens/onepage.js`). Asked for: a slim block on `onepage.js` from `match(p)`, with Show the math
 
 ### Part 2: SPEC-DRIFT.md (web app; each also gets its spec row updated)
 
@@ -101,7 +106,7 @@ Budgeting rows (in this order):
 The rest (phase 4):
 
 - [x] Joy per dollar (app and web app): the app's Joy screen shows each place as hours of work and "joy per $100, per hour of work" (`app/js/math/joy.js`, `app/test/joy.test.js`); the web app has `enJoy` with the wage (`test/joy.enough.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
-- [ ] What Matters (app): waits for vision-1 (it is the values layer)
+- [x] What Matters (app): built Dec 27 ("What matters to you" and the Values plan)
 - [x] YMOYL Step 8 Crossover point (app): deck `ymoyl`, card `cross`, with the person's own FI number and a button to the chart (`app/data/decks.json`; `app/test/depth.test.js` "every deck fills in for a thin plan and a full one"). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] Fulfillment curve and 'enough' / Enough meter (web app and app): Plan, Goals, "Fulfillment curve and the Enough meter" (each category placed Survival / Comforts / Luxuries / Past enough, Show the math; `enCurve`, `test/joy.enough.test.js`); the app's deck card sends to Joy. Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] Car and commute cost check (web app): built Dec 27 (sitting 3). Had `car.html`, `how-much-car.html`. New: `commute.html`, "What does my drive to work cost in a year?": miles and minutes one way and days a week give the hours at the wheel, the miles at the IRS mileage rate (72.5 cents, `mileage.rate` in the reference data, IRS Notice 2026-10), the hours of work that pays for (the real hourly wage on file, or one typed), and what one mile closer is worth. A chart, Show the math, Mr. Money Mustache named. 48 weeks of driving a year is SLAM's own guess (to be checked against the Bureau of Labor Statistics' paid leave figures). `lnCommute` in `js/math/lenses.js`, the page in `js/solo/lenses.js`, on the hub shelf "More ways to look at it". Test: `test/lenses.test.js`. Seen at 390, 1280, 1440
