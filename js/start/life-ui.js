@@ -29,13 +29,13 @@ export function lifeScreen({ pl, store, ref, hist, mine, remember, render, go, b
   const L = cache.life, lazy = (name, f) => (cache.extra[name] ??= f());
   if (!L.ready) return [h('div.st-card.hero', {}, h('div.st-eyebrow', {}, 'Lifetime plan'), h('h1', {}, 'This needs your spending first'), btn('Answer it', () => go('numbers', { q: 'spending' }), 'primary'))];
   if (L.age == null) return [h('div.st-card.hero', {}, h('div.st-eyebrow', {}, 'Lifetime plan'), h('h1', {}, 'No age works yet on these numbers'),
-    h('p', { style: { marginBottom: 0 } }, 'With what is left over each month today, the money does not last through age 90 from any stopping age up to 80. Spending less, earning more, or a scenario like part-time work changes that. Try the sliders on See it.'))];
+    h('p', { style: { marginBottom: 0 } }, `With what is left over each month today, the money does not last through age ${L.x.planAge} from any stopping age up to 80. Spending less, earning more, or a scenario like part-time work changes that. Try the sliders on See it.`))];
   const own = s.retireAge != null, st = STRATEGIES.find(x => x.id === s.strategy);
   const hero = h('div.st-card.hero', {},
     h('h1.st-eyebrow', {}, 'Lifetime plan'), h('div.st-soft', {}, own ? 'If you stop work at' : 'Work can become optional at'),
     h('div.st-big', {}, `age ${L.age}`),
-    own ? h('p', {}, L.run.ok ? 'On a smooth market the money lasts to 90.' : `On a smooth market the money runs short at ${L.run.ranOutAge}.`, L.safe.age != null ? ` History would have carried age ${L.safe.age}.` : '')
-      : L.safe?.replay ? h('p', {}, `Planned one year at a time to age 90, then run through every stretch of market history since ${hist.first}. It held in ${fmt.pct(L.safe.replay.success)} of them. On a perfectly smooth market it would be age ${L.smooth.age}.`)
+    own ? h('p', {}, L.run.ok ? `On a smooth market the money lasts to ${L.x.planAge}.` : `On a smooth market the money runs short at ${L.run.ranOutAge}.`, L.safe.age != null ? ` History would have carried age ${L.safe.age}.` : '')
+      : L.safe?.replay ? h('p', {}, `Planned one year at a time to age ${L.x.planAge}, then run through every stretch of market history since ${hist.first}. It held in ${fmt.pct(L.safe.replay.success)} of them. On a perfectly smooth market it would be age ${L.smooth.age}.`)
         : h('p', {}, `This is the age a perfectly smooth market gives. Run through every stretch of market history since ${hist.first}, no stopping age up to 80 held often enough yet on these numbers. More left over each month changes that.`),
     h('p', { style: { fontWeight: 700 } }, `You would need about ${money(L.need)} by then. The 25 times rule says ${money(L.rule25)}.`),
     h('div.st-row', {}, h('span.st-small', { style: { fontWeight: 700 } }, 'Try another age:'), [-2, 2, 5].map(d => chip(`${L.age + d}`, false, () => choose({ retireAge: L.age + d }))), own ? btn('Back to the age history carries', () => choose({ retireAge: null }), 'slim') : null));
@@ -89,7 +89,7 @@ export function lifeScreen({ pl, store, ref, hist, mine, remember, render, go, b
 
   return [hero,
     L.notes.length ? h('div.st-card', {}, L.notes.map(nt => h('p.st-small.st-soft', { style: { margin: '0 0 6px' } }, nt))) : null,
-    h('div.st-card', {}, h('div.st-eyebrow', {}, 'Year by year'), h('h2', {}, 'Your money from now to 90'), views('life', [['chart', 'Chart', () => lifeChart(L.run, L.age)], ['table', 'Numbers', () => h('div.st-rows', {}, h('div.st-srow3.head', {}, h('span', {}, 'Age'), h('span', {}, 'Spent from it'), h('span', {}, 'Money left')), L.run.years.filter((r, i) => i === 0 || i === L.run.years.length - 1 || r.age % 5 === 0 || r.age === L.age).map(r => h('div.st-srow3', {}, h('span', {}, `${r.age}${r.age === L.age ? ' (work optional)' : ''}`), h('span', {}, r.spend != null ? money(Math.round(r.spend)) : ''), h('strong', {}, money(Math.round(r.total))))))]]),
+    h('div.st-card', {}, h('div.st-eyebrow', {}, 'Year by year'), h('h2', {}, `Your money from now to ${L.x.planAge}`), views('life', [['chart', 'Chart', () => lifeChart(L.run, L.age)], ['table', 'Numbers', () => h('div.st-rows', {}, h('div.st-srow3.head', {}, h('span', {}, 'Age'), h('span', {}, 'Spent from it'), h('span', {}, 'Money left')), L.run.years.filter((r, i) => i === 0 || i === L.run.years.length - 1 || r.age % 5 === 0 || r.age === L.age).map(r => h('div.st-srow3', {}, h('span', {}, `${r.age}${r.age === L.age ? ' (work optional)' : ''}`), h('span', {}, r.spend != null ? money(Math.round(r.spend)) : ''), h('strong', {}, money(Math.round(r.total))))))]]),
       h('p.st-small.st-soft', { style: { margin: '8px 0 0' } }, 'This picture is the smooth-market path. If it ends with a lot left over, that margin is what carried the plan through the hard stretches of history below.')),
     scenarios, choices, waysCard({ L, ref, hist, s, save: compare => remember({ life: { ...(mine().life || {}), compare } }), chip, btn }), stressCard,
     h('div.st-row', {}, btn('Sharpen it', () => go('sharpen'), 'primary'), btn('See all your numbers', () => go('all')))];

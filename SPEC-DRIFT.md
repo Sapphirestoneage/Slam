@@ -6,14 +6,9 @@ Written by `node --test` (test/coverage.test.js). Every spec row names what it i
 
 None.
 
-## In the spec, not built yet (4)
+## In the spec, not built yet (0)
 
 Known gaps, named on their spec rows (notyet: why).
-
-- F209 Assets › Pension: waits for one engine (question 803)
-- F210 Assets › Expected inheritance: waits for one engine (question 803)
-- F222 Goals › Social Security: waits for one engine (question 803)
-- F233 Goals › Scenario blocks (home, car, kid, job change, sabbatical, move, marriage, side hustle, inheritance): waits for one engine (question 803)
 
 ## In the spec as Later or Parked (6)
 

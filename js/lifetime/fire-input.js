@@ -3,17 +3,9 @@
 // (lifeInputOf, the same input the Whole life screen runs), so the sheet and the screen start from one place. The
 // withdrawals "from the app" are one run of js/math/lifetime.js with the way to take money out that the plan already
 // has (assumptions.lifeStrategy): a way added to STRATEGIES later flows in here with no change. Pure: no DOM.
-import { lifeInputOf, DEFAULTS } from './inputs.js';
+import { lifeInputOf, lifeSettingsOf, DEFAULTS } from './inputs.js';
 import { lifetime, STRATEGIES } from '../math/lifetime.js';
 import { replay, shuffle } from '../math/stress.js';
-
-const LIFE_KEYS = { strategy: 'lifeStrategy', rate: 'lifeRate', claimAge: 'lifeClaimAge', fill: 'lifeFill', stocks: 'lifeStocks', health: 'lifeHealth', eras: 'lifeEras', retireAge: 'lifeRetireAge' };
-// The Lifetime plan's choices as the journey keeps them: on the assumptions, else in the journey's own settings.
-export function lifeSettingsOf(doc) {
-  const a = doc.assumptions || {}, out = { ...(doc.settings?.start?.life || {}) };
-  for (const [k, f] of Object.entries(LIFE_KEYS)) if (a[f] !== undefined && a[f] !== null) out[k] = a[f];
-  return out;
-}
 
 // c: the workbook's context (js/sheet/context.js). hist: data/history-returns.json when the caller has it (the
 // replay of market history and the random markets are left out without it).

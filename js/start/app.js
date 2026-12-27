@@ -14,7 +14,7 @@ import { growthOf, flowOf, debtOf, timelineOf } from '../charts.js';
 import { growthChart, flowChart, debtChart, timelineChart } from './charts-ui.js';
 import { lifeScreen } from './life-ui.js';
 import { drillsOf, skillsOf, priceTagOf } from '../drills.js';
-import { lifeOf } from '../lifetime/inputs.js';
+import { lifeOf, lifeSettingsOf } from '../lifetime/inputs.js';
 import { WORRIES, WORRY_GROUPS, worryOf, WORRY_TOOLS, MIRROR_TOOLS, TOOL_GROUPS } from '../worries.js';
 import { homeOf, scheduleOf, rentOrBuy, HOME_PRICES, HOME_DOWNS, HOME_RATES, HOME_NOW, HOME_PMI, HOME_CLOSING, HOME_GUESS, HOME_GROWTHS, HOME_INVEST, HOME_HORIZONS, HOME_RENT_GROWTHS, HOME_SELLING, interestNote } from '../home.js';
 import { MIRRORS, mirrorOf, pctToFi, snapshotOf, auditOf, auditWords, FEELINGS, valuesOf, sinceWords } from '../mirror.js';
@@ -1046,8 +1046,7 @@ function foot() {
       : btn('Start over', () => { ui.confirmReset = true; foot(); }, 'slim'));
 }
 
-const LIFE_KEYS = { strategy: 'lifeStrategy', rate: 'lifeRate', claimAge: 'lifeClaimAge', fill: 'lifeFill', stocks: 'lifeStocks', health: 'lifeHealth', eras: 'lifeEras', retireAge: 'lifeRetireAge' };
-const lifeOn = () => { const a = store.doc.assumptions || {}, out = { ...(mine().life || {}) }; for (const [k, f] of Object.entries(LIFE_KEYS)) if (a[f] !== undefined && a[f] !== null) out[k] = a[f]; return out; };
+const lifeOn = () => lifeSettingsOf(store.doc); // the Lifetime plan's choices, read in one place (js/lifetime/inputs.js)
 const lifeMine = () => ({ ...mine(), life: lifeOn() });
 const lifeRemember = patch => {
   if (!patch.life) return remember(patch);

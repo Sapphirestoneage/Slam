@@ -474,10 +474,12 @@ def whole_life(x, law, audit=None):
         share = eras.get('noGo', 1) if age >= (eras.get('noGoAge') or 200) else eras.get('slowGo', 1) if age >= (eras.get('slowGoAge') or 200) else 1
         need = x['spendingAfter'] * share + under_65(age) * health
         for blk in blocks:
+            if blk.get('when') == 'work':
+                continue
             if blk['fromAge'] <= age <= blk['toAge']:
                 need += blk.get('spending') or 0
-            if age == blk['fromAge']:
-                need += blk.get('once') or 0
+            if age == blk['fromAge'] and (blk.get('once') or 0) > 0:
+                need += blk['once']
         return max(0.0, need)
 
     k = 0
@@ -491,12 +493,19 @@ def whole_life(x, law, audit=None):
         if age < x['retireAge']:
             w = x['work']
             put = dict(w['saving']) if k >= ((w.get('wait') or {}).get('years') or 0) else {'pretax': (w['wait'].get('pretax') or 0), 'roth': 0, 'taxable': 0}
-            extra = 0.0
+            extra = on_top = 0.0
             for blk in blocks:
+                if blk.get('when') == 'free':
+                    continue
                 if blk['fromAge'] <= age <= blk['toAge']:
                     extra += (blk.get('spending') or 0) - (blk.get('income') or 0)
+                    on_top += (blk.get('income') or 0) if blk.get('taxed') else 0
                 if age == blk['fromAge']:
                     extra += blk.get('once') or 0
+            if on_top > 0:   # a pension paid while still working: taxed as the top slice of the year's pay
+                wage = max(0.0, (w.get('income') or 0) - (put['pretax'] or 0))
+                slice_tax = law.year_tax(wage + on_top, 0, 0, tax) - law.year_tax(wage, 0, 0, tax)
+                extra += slice_tax; row['tax'] += slice_tax; life_tax += slice_tax
             if extra > 0:
                 for name in ('taxable', 'roth'):
                     cut = min(put[name], extra)
@@ -523,12 +532,15 @@ def whole_life(x, law, audit=None):
                         break
                     due = t
                 _, pen, _, _, short = take_out(b, extra + due, age)
-                row.update(withdraw=extra + due - short, penalty=pen, tax=due - pen, short=short)
+                row.update(withdraw=extra + due - short, penalty=pen, tax=row['tax'] + due - pen, short=short)
                 penalties += pen
                 life_tax += due - pen
         else:
             if at_retire is None:
                 at_retire = total()
+            for blk in blocks:   # money that comes in once, already taxed
+                if blk.get('when') != 'work' and age == blk['fromAge'] and (blk.get('once') or 0) < 0:
+                    b['taxable'] -= blk['once']; b['basis'] -= blk['once']
             start, need = total(), cost_of_life(age)
             if first_rate is None:
                 first_rate = need / start if start > 0 else None
@@ -550,15 +562,19 @@ def whole_life(x, law, audit=None):
                 trim = max(0.7, trim)
                 spend = need * trim
             ss = (own_ss if age >= claim else 0) + (partner_ss if partner and age + gap >= ((partner.get('ss') or {}).get('claimAge') or 200) else 0)
+            trust = x.get('ssCut')
+            if trust and age >= trust['fromAge']:
+                ss *= trust['payable']
             must = rmd(age, b['pretax'], x.get('rmdAge') or 73)
             benchmark = under_65(age) * health if tax.get('aca') else 0
             pt = x.get('partTime')
-            earned = ((pt.get('yearly') or 0) if pt and age <= pt.get('untilAge', -1) else 0) + sum((blk.get('income') or 0) for blk in blocks if blk['fromAge'] <= age <= blk['toAge'])
+            earned = ((pt.get('yearly') or 0) if pt and age <= pt.get('untilAge', -1) else 0) + sum((blk.get('income') or 0) for blk in blocks if blk.get('when') != 'work' and blk['fromAge'] <= age <= blk['toAge'])
             convert = min(b['pretax'], max(0.0, line - earned)) if line > 0 and b['pretax'] > 0 else 0.0
             on_medicare = (1 if age >= 65 else 0) + (1 if partner and age + gap >= 65 else 0)
             medicare = on_medicare * law.irmaa(income_by_year.get(k - 2, 0), status) if on_medicare else 0.0
             base = max(0.0, spend + medicare - ss - earned)
             whole_out = spend if strategy.get('gross') else None   # a way that sets what leaves the accounts, tax and all
+            spare = 0.0 if whole_out is not None else max(0.0, ss + earned - spend - medicare)   # income past the year's cost: it pays the tax before the accounts do
             if whole_out is not None:
                 base = whole_out
             if strategy.get('hold'):
@@ -568,7 +584,7 @@ def whole_life(x, law, audit=None):
                 due_now, c, ok = 0.0, 0.0, False
                 for _ in range(rounds):
                     trial = dict(b)
-                    got_pre, got_pen, got_gains, got_growth, _s, in_already = take_year(trial, max(whole_out, due_now) if whole_out is not None else max(0.0, base - credit_now) + due_now, age, r, timing)
+                    got_pre, got_pen, got_gains, got_growth, _s, in_already = take_year(trial, max(whole_out, due_now) if whole_out is not None else max(0.0, base - credit_now) + max(0.0, due_now - spare), age, r, timing)
                     if in_already:   # out monthly or at the end: the required withdrawal and the conversion act on the year-end balance
                         more = min(trial['pretax'], max(0.0, must - got_pre))
                         pre, conv = got_pre + more, min(convert, max(0.0, trial['pretax'] - more))
@@ -599,7 +615,7 @@ def whole_life(x, law, audit=None):
                 spend = max(0.0, base + ss + earned + credit - medicare)
             else:
                 base = max(0.0, base - credit)
-            pre_out, pen, gains, growth_out, short, grown = take_year(b, base + due, age, r, timing)
+            pre_out, pen, gains, growth_out, short, grown = take_year(b, base + max(0.0, due - spare), age, r, timing)
             forced = min(b['pretax'], max(0.0, must - pre_out))
             if forced > 0:
                 b['pretax'] -= forced; b['taxable'] += forced; b['basis'] += forced
@@ -614,7 +630,7 @@ def whole_life(x, law, audit=None):
                 owed = law.year_tax(ordinary_out, ss, gains, tax) + pen
                 real_credit = min(benchmark, premium_credit(ordinary_out + gains + ss, benchmark, people)) if benchmark > 0 else 0.0
                 audit.append({'age': age, 'settled': settled, 'tax_gap': due - owed, 'credit_gap': credit - real_credit, 'short': short})
-            row.update(spend=max(0.0, spend - short) if short else spend, tax=due - pen, withdraw=base + due - short, convert=conv, penalty=pen, short=short)
+            row.update(spend=max(0.0, spend - short) if short else spend, tax=due - pen, withdraw=base + max(0.0, due - spare) - short, convert=conv, penalty=pen, short=short)
             life_tax += due - pen
             penalties += pen
             surcharges += medicare

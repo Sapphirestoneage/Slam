@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The life simulator (spec F233): scenario blocks. Pick life events, put them in order, and see the date work becomes
-// optional move. Spec F210, an expected inheritance, is one of the blocks: an amount and a rough year, a what-if only.
-// Pure, no DOM. No second engine: each block becomes events the year-by-year projection already takes
-// (js/math/projection.js, M9P: a cost in one month, a change in spending a month, a change in pay a month), and the
-// plan is walked again with them in. Nothing here changes the plan: the blocks are kept apart (settings.lifeSim) and
-// no screen but this one counts them. A planner's rule: money that is not certain (an inheritance) is never in the
-// base plan, only in a what-if.
+// The life simulator (spec F233): life events. Pick events, put them in order, and see how the age work can be optional
+// moves, in whole years. Spec F210, an expected inheritance, is one of them: an amount and a rough year, a what-if only.
+// Pure, no DOM. No second engine: each event becomes scenario blocks of the lifetime engine (js/math/lifetime.js: a
+// start age, an end age, what goes out or comes in a year, and money once), and the plan is run again with them in.
+// Nothing here changes the plan: the events are kept apart (settings.lifeSim) and no screen but this one counts them.
+// A planner's rule: money that is not certain (an inheritance) is never in the base plan, only in a what-if.
 // A block: { id, kind, year (years from now, 1 or more), once, monthly, months, dir }. Every number is the person's own
 // tap or typed number. A block with no number yet counts nothing and says what it needs: a blank is never a zero.
+import { lcOutcome, lcYears, lcBasis, LC_UNTIL } from './lifechange.js';
 export const LS_YEARS = [1, 2, 3, 5, 10, 15, 20];
-export const LS_MAX = 8; // blocks at once: each one is another full walk of the plan
+export const LS_MAX = 8; // events at once: each one is another run of the plan
 // once: a one-time amount ('cost' goes out, 'in' comes in). monthly: a change a month ('spend' more going out,
 // 'spendLess' less going out, 'pay' more coming in, 'payLess' less coming in, 'either' the person taps which way).
 // months: how long the monthly change lasts (null: from then on; a list: picks to tap).
@@ -64,64 +64,88 @@ export function lsMove(blocks, id, by) {
   return to == null ? blocks : blocks.map(x => (x === b ? { ...b, year: to } : x));
 }
 
-// One block as the projection's events. Month at = 12 x years from now (never month 0: that is "a choice from today").
-export function lsEvents(block) {
-  if (!lsWhole(block)) return [];
-  const K = lsKind(block.kind), at = Math.max(1, Math.round(block.year * 12)), out = [], name = K.label;
-  if (K.once && has(block.once)) out.push({ at, kind: 'oneOff', value: K.once[0] === 'in' ? -block.once : block.once, name });
-  if (K.monthly && has(block.monthly)) {
-    const dir = lsDir(block), kind = dir === 'spend' || dir === 'spendLess' ? 'spending' : 'income', value = dir === 'spend' || dir === 'pay' ? block.monthly : -block.monthly;
-    const months = K.fixed ?? (Array.isArray(K.months) ? block.months : null);
-    out.push({ at, kind, value, name });
-    if (months) out.push({ at: at + months, kind, value: -value, name: `${name} ends` });
-  }
+// One event as the engine's blocks. age: the person's age today; an event "in 3 years" starts in the plan year they
+// are age + 3. A change a month is a year's worth in each whole year, and what is left over in the last one (6 months
+// off is one year with 6 months of it). A change in what goes out counts in every year. A change in pay counts only
+// while the person works (when: 'work'), in take-home dollars. For someone retired there is no pay to lose, and money
+// they start to bring in counts as it comes (when: 'free').
+const FOR_LIFE = 130;
+export function lsBlocks(event, age, { retired = false } = {}) {
+  if (!lsWhole(event)) return [];
+  const K = lsKind(event.kind), from = age + Math.max(1, Math.round(event.year)), out = [], base = { id: event.id ?? null, name: K.label };
+  if (K.once && has(event.once)) out.push({ ...base, fromAge: from, toAge: from, once: K.once[0] === 'in' ? -event.once : event.once });
+  if (!K.monthly || !has(event.monthly)) return out;
+  const dir = lsDir(event), spend = dir === 'spend' || dir === 'spendLess', up = dir === 'spend' || dir === 'pay';
+  if (retired && dir === 'payLess') return out;
+  const part = (a, b, months) => ({ ...base, fromAge: a, toAge: b, [spend ? 'spending' : 'income']: (up ? 1 : -1) * event.monthly * months, ...(spend ? {} : { when: retired ? 'free' : 'work' }) });
+  const months = K.fixed ?? (Array.isArray(K.months) ? event.months : null);
+  if (!months) return [...out, part(from, FOR_LIFE, 12)];
+  const whole = Math.floor(months / 12), rest = months % 12;
+  if (whole) out.push(part(from, from + whole - 1, 12));
+  if (rest) out.push(part(from + whole, from + whole, rest));
   return out;
 }
 
-// The run. project: the engine (js/math/projection.js project), handed in so this file stays free of it.
-// Returns { ready, base (months to work optional with no block), all (with every whole block), moved (all - base;
-// null when either is never), each: [{ id, kind, label, year, whole, needs, moved, events }], adds, never: { base, all } }.
-// An event's own months (Dec 27 2026, tester's N15): what it adds on top of the events before it, in the order they
-// happen: the date with the events up to and including it, less the date with the events before it. So the lines add
-// up to the headline (adds: true), whenever every one of those dates is inside the plan's years.
-export function lsRun(doc, ref, blocks, { project, now = new Date(), m = null } = {}) {
-  const list = lsOrdered(blocks).slice(0, LS_MAX), whole = list.filter(lsWhole);
-  const run = bs => project(doc, ref, { now, m, events: bs.flatMap(lsEvents) });
-  const P0 = run([]), steps = []; // steps[i]: the plan with the first i + 1 whole blocks in
-  for (let i = 0; i < whole.length; i++) steps.push(run(whole.slice(0, i + 1)));
-  const PA = steps.at(-1) ?? P0;
-  const diff = (a, b) => (a == null || b == null ? null : a - b);
-  const each = list.map(b => {
-    const K = lsKind(b.kind), ok = lsWhole(b), at = whole.indexOf(b), withIt = ok ? steps[at] : null, before = ok ? (at ? steps[at - 1] : P0) : null;
-    return { id: b.id, kind: b.kind, label: K?.label ?? b.kind, year: b.year ?? null, whole: ok, needs: lsNeeds(b), moved: ok ? diff(withIt.fiMonths, before.fiMonths) : null,
-      neverWith: ok && withIt.fiMonths == null && before.fiMonths != null, backWith: ok && withIt.fiMonths != null && before.fiMonths == null, events: lsEvents(b) };
+// The run. x: the plan's own input (js/lifetime/inputs.js planInputOf). Each event's own share is what it adds on top
+// of the ones before it, in the order they happen, so the shares add up to the headline. When the plan with some of
+// them has no stopping age (a cost no age can carry, until the inheritance after it), those events have no share of
+// their own: they are read together, one line for the group (groups), and the lines still add up.
+// Returns { retired, base, all (each: age, short, last), count, moved (all less base, in years: a stopping age that is
+// later, or, retired, money that lasts longer; null when either has none), each: [{ id, label, whole, needs, moved,
+// group, blocks }], groups: [{ labels, moved }], adds }.
+export function lsRun(x, ref, events, { retired = false } = {}) {
+  const list = lsOrdered(events).slice(0, LS_MAX), whole = list.filter(lsWhole), blocksOf = e => lsBlocks(e, x.age, { retired });
+  const run = es => lcOutcome({ ...x, blocks: [...(x.blocks || []), ...es.flatMap(blocksOf)] }, ref, { retired });
+  const steps = [run([])]; for (let i = 0; i < whole.length; i++) steps.push(run(whole.slice(0, i + 1)));
+  const at = o => (retired ? o.short ?? o.last + 1 : o.age), F = steps.map(at), base = steps[0], all = steps.at(-1);
+  const share = whole.map(() => null), groupOf = whole.map(() => null), groups = [];
+  for (let i = 1, j = F[0] == null ? null : 0; i < F.length; i++) {
+    if (F[i] == null) continue;
+    if (j === i - 1) share[i - 1] = F[i] - F[j];
+    else if (j != null) { const n = groups.length; for (let q = j; q < i; q++) groupOf[q] = n; groups.push({ labels: whole.slice(j, i).map(e => lsKind(e.kind).label), moved: F[i] - F[j] }); }
+    j = i;
+  }
+  const each = list.map(e => {
+    const n = whole.indexOf(e), ok = n >= 0, blocks = blocksOf(e);
+    return { id: e.id, kind: e.kind, label: lsKind(e.kind)?.label ?? e.kind, year: e.year ?? null, whole: ok, needs: lsNeeds(e), event: e, blocks, moved: ok ? share[n] : null, group: ok ? groupOf[n] : null,
+      neverWith: ok && F[n + 1] == null && F[n] != null, backWith: ok && F[n + 1] != null && F[n] == null,
+      afterWork: ok && !retired && F[n] != null && blocks.length > 0 && blocks.every(b => b.when === 'work' && b.fromAge >= F[n]), noPay: ok && retired && blocks.length === 0 };
   });
-  const moved = diff(PA.fiMonths, P0.fiMonths), parts = each.filter(e => e.whole);
-  return { ready: P0.needs?.length === 0 || P0.fiMonths != null || P0.years?.length > 0, base: P0.fiMonths, all: PA.fiMonths, baseYm: P0.fiYm, allYm: PA.fiYm, baseAge: P0.fiAge, allAge: PA.fiAge,
-    moved, never: { base: P0.fiMonths == null, all: PA.fiMonths == null }, each, count: whole.length,
-    adds: parts.length > 0 && moved != null && parts.every(e => e.moved != null) && parts.reduce((t, e) => t + e.moved, 0) === moved };
+  const moved = F[0] == null || F.at(-1) == null ? null : F.at(-1) - F[0];
+  return { retired, base, all, today: x.age, count: whole.length, moved, each, groups, adds: moved != null && share.reduce((t, v) => t + (v ?? 0), 0) + groups.reduce((t, g) => t + g.moved, 0) === moved };
 }
 
-// Months as words: "2 years and 4 months".
-export function lsSpan(n) {
-  const v = Math.abs(Math.round(n)), y = Math.floor(v / 12), mo = v % 12;
-  return [y ? `${y} ${y === 1 ? 'year' : 'years'}` : null, mo || !y ? `${mo} ${mo === 1 ? 'month' : 'months'}` : null].filter(Boolean).join(' and ');
-}
-const way = n => (n > 0 ? `${lsSpan(n)} later` : n < 0 ? `${lsSpan(n)} sooner` : 'on the same date');
 // The words. money: a formatter.
 export function lsWords(R, money = v => `$${Math.round(v).toLocaleString('en-US')}`) {
-  const lead = !R.count ? 'Pick an event below and give it a year and an amount. The date work becomes optional moves as you go.'
-    : R.never.base ? (R.never.all ? 'Work is not optional inside this plan\'s years, with these events or without them.' : 'With these events, work becomes optional inside the plan\'s years. Without them it does not.')
-      : R.never.all ? 'With these events, work is not optional inside this plan\'s years.'
-        : `With ${R.count === 1 ? 'this event' : `these ${R.count} events`}, work is optional ${way(R.moved)} than without ${R.count === 1 ? 'it' : 'them'}.`;
-  const rows = R.each.map(e => ({ ...e, text: !e.whole ? `Needs ${e.needs.join(', ')}` : e.neverWith ? 'With it, work is not optional inside this plan\'s years' : e.backWith ? 'With it, work becomes optional inside the plan\'s years' : e.moved == null ? 'No date to move yet' : e.moved === 0 ? 'Does not move the date' : `${lsSpan(e.moved)} ${e.moved > 0 ? 'later' : 'sooner'}`,
-    parts: e.events.map(v => (v.kind === 'oneOff' ? `${money(Math.abs(v.value))} ${v.value < 0 ? 'comes in' : 'goes out'} in year ${Math.round(v.at / 12)}`
-      : `${money(Math.abs(v.value))} a month ${v.kind === 'spending' ? (v.value > 0 ? 'more going out' : 'less going out') : (v.value > 0 ? 'more coming in' : 'less coming in')} from ${v.at % 12 ? `month ${v.at}` : `year ${v.at / 12}`}`)) }));
-  // On the card, under the headline (N15): how the lines relate to it. Said only when they do add up.
-  const sum = R.count > 1 ? (R.adds ? 'Each event\'s line is what it adds on top of the ones before it, so the lines add up to this.' : 'Each event\'s line is what it adds on top of the ones before it.') : null;
-  return { lead, sum, rows, math: ['Each event becomes a cost in one month, or a change a month in what goes out or comes in, from the year you picked.',
-    'Your whole plan is walked month by month again with the events in, and the first month your investments reach your FI number is read off. In today\'s dollars.',
-    'An event\'s own line is what it adds on top of the events before it: the date with the events up to it, less the date with the ones before it. Added in order, the lines come to the total.',
-    'So an event\'s line depends on what comes before it. The same event alone, or in another year, can move the date by a different amount.',
-    'Nothing here changes your plan. Money that is not certain, like an inheritance, is only ever counted on this card.'] };
+  const it = R.count === 1 ? 'it' : 'them', these = R.count === 1 ? 'this event' : `these ${R.count} events`, last = R.base.last;
+  const moves = n => (R.retired ? (n ? `${lcYears(n)} ${n > 0 ? 'longer' : 'shorter'}` : 'No change in whole years') : n ? `${lcYears(n)} ${n > 0 ? 'later' : 'sooner'}` : 'No change in whole years');
+  const big = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const lead = () => {
+    if (!R.count) return R.retired ? 'Pick an event below and give it a year and an amount. You will see how long your money lasts with it.' : 'Pick an event below and give it a year and an amount. The age work can be optional moves as you go.';
+    if (R.retired) {
+      const a = R.all.short, b = R.base.short;
+      if (a == null) return b == null ? `With ${these}, your money still lasts to ${last}.` : `With ${these}, your money lasts to ${last}. Without ${it}, it runs short at ${b}.`;
+      if (b == null) return `With ${these}, your money runs short at ${a}. Without ${it}, it lasts to ${last}.`;
+      return a === b ? `With ${these}, your money runs short at ${a}, the same year as without ${it}.` : `With ${these}, your money runs short at ${a}, ${lcYears(R.moved)} ${R.moved > 0 ? 'later' : 'sooner'} than without ${it}.`;
+    }
+    if (R.base.age == null) return R.all.age == null ? `No stopping age up to ${LC_UNTIL} makes the money last to ${last}, with ${these} or without ${it}.` : `With ${these}, work can become optional. Without ${it}, no stopping age up to ${LC_UNTIL} makes the money last to ${last}.`;
+    if (R.all.age == null) return `With ${these}, no stopping age up to ${LC_UNTIL} makes the money last to ${last}. Without ${it}, work can become optional.`;
+    if (!R.moved) return R.all.age === R.today ? `With ${these}, work can still be optional today.` : `With ${these}, there is no change in whole years in when work can be optional.`;
+    return `With ${these}, work can be optional ${lcYears(R.moved)} ${R.moved > 0 ? 'later' : 'sooner'} than without ${it}.`;
+  };
+  const text = e => (!e.whole ? `Needs ${e.needs.join(', ')}` : e.group != null ? 'Read together with the others below' : e.neverWith ? `With it, no stopping age up to ${LC_UNTIL} works` : e.backWith ? 'With it, work can become optional'
+    : e.noPay ? 'There is no pay to lose, so it changes nothing' : e.afterWork ? 'It starts after work can stop, so it changes nothing' : e.moved == null ? 'Still no stopping age that works' : big(moves(e.moved)));
+  const partsOf = e => { const K = lsKind(e.kind), v = e.event, out = []; if (!e.whole) return out;
+    if (K.once && has(v.once)) out.push(`${money(v.once)} ${K.once[0] === 'in' ? 'comes in' : 'goes out'} in year ${v.year}`);
+    if (K.monthly && has(v.monthly)) { const months = K.fixed ?? (Array.isArray(K.months) ? v.months : null); out.push(`${money(v.monthly)} a month ${LS_DIR_WORDS[lsDir(v)].toLowerCase()} from year ${v.year}${months ? `, for ${months % 12 ? `${months} months` : months === 12 ? 'a year' : `${months / 12} years`}` : ' on'}`); }
+    return out; };
+  const ages = o => (R.retired ? (o.short == null ? `it lasts to ${o.last}` : `it runs short at ${o.short}`) : o.age == null ? `no stopping age up to ${LC_UNTIL} works` : `work can stop at ${o.age}`);
+  return { lead: lead(), sum: R.count > 1 ? `Each event's line is what it adds on top of the ones before it.${R.adds ? ' Added up, they come to this.' : ''}` : null,
+    groups: R.groups.map(g => `${g.labels.join(' and ')} together: ${moves(g.moved).toLowerCase()}. Partway through them no stopping age up to ${LC_UNTIL} works, so they have no share of their own.`),
+    rows: R.each.map(e => ({ ...e, text: text(e), parts: partsOf(e) })), basis: lcBasis(last),
+    math: [`${R.retired ? 'How long your money lasts' : 'The first age at which work can stop and the money lasts'} is worked out one year at a time from today, without the events and with them. In today's dollars.`,
+      `Without them: ${ages(R.base)}.${R.count ? ` With them: ${ages(R.all)}.` : ''}`,
+      'An event\'s own line is what it adds on top of the events before it, in the order they happen. The same event alone, or in another year, can move the age by a different amount. A change under a whole year shows as no change.',
+      'A change a month counts as a year\'s worth in each year, and part of a year as that many months of it. What goes out counts for as long as you picked, after work stops too. A change in pay is take-home money and counts only while you work. While you are off work, saving from your paycheck is counted as going on.',
+      'Money that comes in once is counted as already taxed and is invested. Nothing here changes your plan. Money that is not certain, like an inheritance, is only ever counted on this card.'] };
 }

@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Spec F209 (a pension) and spec F222 (the Social Security answer on Plan), in the web app.
+// Spec F209 (a pension), in the web app: the rule, and the registry's projection reading it. What a pension and
+// the Social Security answer change on Plan, Goals is the lifetime engine's: test/lifechange.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pensionYear, pensionOf, pensionWords, pensionOn } from '../js/math/pension.js';
-import { project, ssChoices, ssChoiceWords, SS_CHOICES, pensionChange, pensionChangeWords, fiNetNeeded } from '../js/math/projection.js';
+import { pensionYear, pensionOf, pensionWords, pensionOn, pensionBlocks } from '../js/math/pension.js';
+import { project, fiNetNeeded } from '../js/math/projection.js';
+import { LC_SS } from '../js/math/lifechange.js';
 import { householdFromInputs } from '../js/demo.js';
 import { pensionAt } from '../app/js/math/after.js';
 
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url)));
 const NOW = new Date('2026-12-26T12:00:00.000Z');
 const demo = () => { const d = householdFromInputs(JSON.parse(readFileSync(new URL('../fixtures/demo.json', import.meta.url))).inputs, { name: 'Demo client' }); return d.doc ?? d; };
+const SS_CHOICES = LC_SS.map(([c]) => c);
 const money = v => `$${Math.round(v).toLocaleString('en-US')}`;
 
 test('a pension: a year of it by hand, nothing before its start age, and one that does not rise buys less', () => {
@@ -53,25 +56,6 @@ test('the projection counts a typed pension from its start age, and less has to 
   assert.ok(P.fiTarget > base.fiNumber - 450000, 'the years before it starts are added back');
 });
 
-test('spec F222: the three Social Security answers give three different lines on Plan for the Demo client', () => {
-  const doc = demo(), C = ssChoices(doc, ref, { now: NOW });
-  assert.deepEqual(C.rows.map(r => r.choice), SS_CHOICES);
-  assert.equal(C.plain, 1080000, 'the FI number the FI card shows');
-  const [full, cut, none] = C.rows;
-  assert.equal(none.needed, C.plain); assert.equal(none.monthly, 0);
-  assert.ok(full.needed < cut.needed && cut.needed < none.needed, 'more benefit, less needed');
-  assert.ok(full.fiMonths < cut.fiMonths && cut.fiMonths < none.fiMonths, 'more benefit, sooner');
-  const W = ssChoiceWords(C, money), texts = W.rows.map(r => r.text);
-  assert.equal(new Set(texts).size, 3, 'the three choices never read the same on the screen');
-  assert.match(texts[0], /Needed goes from \$1,080,000 to \$\d{3},\d{3}/); assert.match(texts[0], /sooner than with them left out/);
-  assert.match(texts[2], /Benefits left out: needed stays \$1,080,000\./);
-  // the row leads with the answer that is picked, and each answer moves the lead
-  const leads = SS_CHOICES.map(c => ssChoiceWords(ssChoices({ ...doc, assumptions: { ...doc.assumptions, socialSecurity: c } }, ref, { now: NOW }), money).lead);
-  assert.equal(new Set(leads).size, 3); assert.equal(leads[2], texts[2]);
-  // the comparison is the registered engine itself: the same run gives the same months
-  assert.equal(project({ ...doc, assumptions: { ...doc.assumptions, socialSecurity: 'None', ssTrustCut: 0 } }, ref, { now: NOW, fiNet: true }).fiMonths, none.fiMonths);
-});
-
 // Tester's N2 (Dec 27 2026): $1,000 of rising pension gave $804,382 needed, $2,000 gave $926,044 and $4,000 gave
 // $1,130,586, above the $1,080,000 with no income at all. The years before the income starts were added back at the
 // whole income, even the part past the spending. The test now leans on no more of it than the spending.
@@ -106,22 +90,6 @@ test('N2 by hand: no Social Security, a $9,000 rising pension from 65: needed is
   const one = project({ ...doc, assumptions: { ...a, pensionMonthly: 1000 } }, ref, { now: NOW, fiNet: true });
   assert.equal(Math.round(one.fiTarget), 1080000 - 300000 + 1000 * (one.pension.fromMonth - one.fiMonths));
 });
-test('N12: the Social Security lines count Social Security only, and the pension has its own line for what it changes', () => {
-  const doc = demo(), plainC = ssChoices(doc, ref, { now: NOW });
-  const withP = { ...doc, assumptions: { ...doc.assumptions, pensionMonthly: 1000, pensionStartAge: 65, pensionRises: 'No' } }, C = ssChoices(withP, ref, { now: NOW });
-  assert.deepEqual(C.rows.map(r => [Math.round(r.monthly), Math.round(r.needed), r.fiMonths]), plainC.rows.map(r => [Math.round(r.monthly), Math.round(r.needed), r.fiMonths]), 'a pension moves no Social Security line');
-  assert.equal(Math.round(C.rows[0].monthly), 2595, 'the benefit on the statement, with no pension inside it');
-  assert.equal(C.rows[2].needed, C.plain, 'left out: nothing comes off');
-  assert.equal(pensionChange(doc, ref, { now: NOW }).on, false, 'no amount: no line');
-  const E = pensionChange(withP, ref, { now: NOW }), W = pensionChangeWords(E, money);
-  assert.equal(E.ss, 'Full scheduled'); assert.equal(Math.round(E.without.needed), Math.round(C.rows[0].needed), 'it starts from the Social Security line');
-  assert.ok(E.with.needed < E.without.needed); assert.ok(E.sooner > 0);
-  assert.equal(E.rises, false); assert.ok(E.counted < 1000 && E.counted > 500, 'a flat pension is counted at what it buys in the last year');
-  assert.match(W.text, /^What your pension changes \(with Social Security as scheduled\): needed goes from \$872,436 to \$821,448, and work is optional 7 months sooner\. It does not rise with prices, so it is counted at what it will buy in the last year of the plan: \$62\d a month\.$/);
-  const R = pensionChangeWords(pensionChange({ ...withP, assumptions: { ...withP.assumptions, pensionRises: 'Yes', socialSecurity: 'None' } }, ref, { now: NOW }), money);
-  assert.match(R.text, /with Social Security left out\): needed goes from \$1,080,000 to \$963,000/); assert.doesNotMatch(R.text, /does not rise/);
-});
-
 test('N2, the rule itself by hand: for the same month, more income never needs more, flat or rising, and never more than the target', () => {
   // target 1,080,000 at 4%: $3,600 a month of spending. Income starts in month 120 of 480.
   const paidOf = (p, flat) => Array.from({ length: 480 }, (_, k) => (k < 120 ? 0 : flat ? p * 1.02 ** -Math.floor((k - 120) / 12) : p));
@@ -139,14 +107,12 @@ test('N2, the rule itself by hand: for the same month, more income never needs m
     for (const p of [0, 100, 500, 1000, 2000, 3600, 4000, 9000, 50000]) { const n = need(p, flat, from); assert.ok(n <= last + 1e-6 && n <= 1080000 && n >= 0, `flat ${flat}, from ${from}, $${p}: ${n} after ${last}`); last = n; } }
 });
 
-test('the switch is off: no screen file reads the projection, the Plan parts wait for an engine handed in, and the pension line does not say it is counted', async () => {
-  const { PLAN_PROJECTION, planEngine } = await import('../js/ui/plan-projection.js');
-  assert.equal(PLAN_PROJECTION.on, false); assert.equal(planEngine(), null);
-  const { readFileSync } = await import('node:fs'); const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  for (const f of ['js/ui/plan-ui.js', 'js/ui/lifesim-ui.js', 'js/ui/plan-projection.js']) assert.ok(!/^import[^\n]*math\/projection\.js/m.test(read(f)), f);
-  assert.match(read('js/ui/plan-ui.js'), /planEngine\(\)/);
-  const { pensionWords, pensionOf } = await import('../js/math/pension.js');
-  const x = pensionOf({ pensionMonthly: 1000, pensionStartAge: 65 }, 0.03), usd = v => `$${Math.round(v).toLocaleString('en-US')}`;
-  assert.match(pensionWords(x, usd, { counted: false }).text, /^Your pension: \$1,000 a month from 65, \$12,000 a year\. It is income for life from that age\.$/);
-  assert.match(pensionWords(x, usd).text, /It is counted as income for life from that age\.$/);
+test('the pension line says what it is in plain words, and what one that does not rise buys at the end', () => {
+  const x = pensionOf({ pensionMonthly: 1000, pensionStartAge: 65 }, 0.02);
+  // 25 whole years on: 1,000 / 1.02^25 = 609.53
+  assert.equal(pensionWords(x, money, { toAge: 90 }).text, 'Your pension: $1,000 a month from 65, $12,000 a year. It is income for life from that age. It does not rise with prices, so by 90 it buys what $610 a month buys today.');
+  // already being paid at 70: the amount typed is today's, so 20 whole years to 90: 1,000 / 1.02^20 = 672.97
+  assert.equal(pensionWords(x, money, { toAge: 90, age: 70 }).text, 'Your pension: $1,000 a month already being paid, $12,000 a year. It is income for life. It does not rise with prices, so by 90 it buys what $673 a month buys today.');
+  assert.deepEqual(pensionBlocks(x, { age: 70, lastAge: 71 }).map(b => [b.fromAge, Math.round(b.income)]), [[70, 12000], [71, 11765]]);
+  assert.equal(pensionWords({ ...x, rises: true }, money, { toAge: 90 }).text, 'Your pension: $1,000 a month from 65, $12,000 a year. It is income for life from that age.');
 });

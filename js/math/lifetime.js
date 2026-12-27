@@ -114,10 +114,12 @@ export function needAt(age, x) {
   const e = x.eras || {};
   const era = age >= (e.noGoAge ?? 200) ? e.noGo ?? 1 : age >= (e.slowGoAge ?? 200) ? e.slowGo ?? 1 : 1;
   let need = x.spendingAfter * era + under65(age, x) * (x.tax?.health ?? 0);
-  for (const b of x.blocks || []) { if (age >= b.fromAge && age <= b.toAge) need += b.spending ?? 0; if (age === b.fromAge) need += b.once ?? 0; }
+  for (const b of x.blocks || []) { if (b.when === 'work') continue; if (age >= b.fromAge && age <= b.toAge) need += b.spending ?? 0; if (age === b.fromAge) need += Math.max(0, b.once ?? 0); }
   return Math.max(0, need);
 }
-const blockIncome = (age, x) => (x.blocks || []).reduce((s, b) => s + (age >= b.fromAge && age <= b.toAge ? b.income ?? 0 : 0), 0);
+const blockIncome = (age, x) => (x.blocks || []).reduce((s, b) => s + (b.when !== 'work' && age >= b.fromAge && age <= b.toAge ? b.income ?? 0 : 0), 0);
+// Money that comes in once in a free year (a block whose once is under zero: an inheritance). Already taxed.
+const blockGift = (age, x) => (x.blocks || []).reduce((s, b) => s + (b.when !== 'work' && age === b.fromAge ? Math.max(0, -(b.once ?? 0)) : 0), 0);
 
 // Take `amount` out of the buckets in the order that costs least. Before 59 and a half: taxable, then Roth money that
 // can come out free (what was put in, and conversions that have waited five years), then pretax (10% penalty), then
@@ -155,6 +157,11 @@ function takeOut(b, amount, age, r, timing) {
 //   work: { saving: { pretax, roth, taxable } a year once the plan is at full speed, wait: { years, pretax } the
 //           stretch before that (debt first, emergency cash) when only the paycheck's own saving goes in }
 //   spendingAfter (a year), eras, ss: { claimAge, yearly }, partTime: { yearly, untilAge }, blocks: [...]
+//   ssCut: { fromAge, payable } every Social Security benefit times payable from that age of the first person on.
+//   A block: { fromAge, toAge, spending, income (each a year), once (in the year it starts; under zero is money coming
+//   in, once, already taxed), when: 'work' or 'free' (it counts only in those years; blank: in both), taxed (true: its
+//   income is taxed on top of pay in a working year, as a pension is; blank: a working year's income is take-home) }.
+//   In a free year a block's income is taxed as ordinary income either way.
 //   strategy: { id, rate }, tax: { filingStatus, place, fill, health }
 // returns(k): the real return for year k of the plan (0 = this year); defaults to x.realReturn every year.
 //   strategy may be any way of js/math/withdraw.js: its rule sets the year's spending (waySpend), its `timing` says
@@ -162,7 +169,9 @@ function takeOut(b, amount, age, r, timing) {
 //   real steps; 'end': the last day), and its `hold` changes the year's return (wayReturn). x.stocks: the share in stocks.
 // returns(k) may also give { r, s, b, i, cape, dy, by, stock } for a year of history: the portfolio's return, and what
 // the market-aware ways and the ways of holding money read (stocks, bonds, inflation, the CAPE, the two yields).
-// Out: { years: [...], ok, ranOutAge, atRetire, end, lifetimeTax, lowestSpend (as a share of need), penalties,
+// In a free year, income past what the year costs pays that year's tax first. What is then left is taken as spent: it
+// is not added to the money saved (the cautious way, and what planning software assumes unless told otherwise).
+// Out: { years: [...], ok, ranOutAge, atRetire, atStop (the buckets that day), end, lifetimeTax, lowestSpend (as a share of need), penalties,
 //        lowestPaid (the lowest share of what the way aimed to pay), cutYears, firstSpend }.
 export function lifetime(x, ref, { returns = null } = {}) {
   const b = { taxable: x.start.taxable ?? 0, pretax: x.start.pretax ?? 0, roth: x.start.roth ?? 0, rothFree: Math.min(x.start.rothFree ?? 0, x.start.roth ?? 0), basis: Math.min(x.start.basis ?? x.start.taxable ?? 0, x.start.taxable ?? 0) };
@@ -172,7 +181,7 @@ export function lifetime(x, ref, { returns = null } = {}) {
   const years = [], season = []; // season: [{ at: plan year, amount }] conversions waiting five years
   const tax = x.tax || { filingStatus: 'Single' }, room = fillRoom(tax.fill, tax, ref);
   const ssYearly = typeof x.ss?.yearly === 'function' ? x.ss.yearly(x.retireAge) : x.ss?.yearly ?? 0; // stopping work sooner lowers the benefit
-  let atRetire = null, ranOutAge = null, lifetimeTax = 0, penalties = 0, lowest = 1, surcharges = 0, lowestPaid = 1, cutYears = 0, firstSpend = null, lastR = null, lastI = null;
+  let atRetire = null, atStop = null, ranOutAge = null, lifetimeTax = 0, penalties = 0, lowest = 1, surcharges = 0, lowestPaid = 1, cutYears = 0, firstSpend = null, lastR = null, lastI = null;
   const st = x.strategy || { id: 'fixed' }, timing = st.timing ?? 'start', mem = {}; // mem: what the way remembers from year to year
   const creditHeld = []; // years the premium credit was left out because nothing settled at a line: { age, line }
   const magi = []; // income by plan year, for the Medicare premium two years on (working years are left out: stopping work is a reason Social Security accepts to use the lower income)
@@ -187,7 +196,13 @@ export function lifetime(x, ref, { returns = null } = {}) {
       const w = x.work, waiting = k < (w.wait?.years ?? 0);
       const s = waiting ? { pretax: w.wait.pretax ?? 0, roth: 0, taxable: 0 } : w.saving;
       let extra = 0; // a block in working years comes out of that year's saving, then out of the buckets
-      for (const blk of x.blocks || []) { if (age >= blk.fromAge && age <= blk.toAge) extra += (blk.spending ?? 0) - (blk.income ?? 0); if (age === blk.fromAge) extra += blk.once ?? 0; }
+      let onTop = 0; // income taxed on top of the year's pay (a pension that starts before work stops)
+      for (const blk of x.blocks || []) {
+        if (blk.when === 'free') continue;
+        if (age >= blk.fromAge && age <= blk.toAge) { extra += (blk.spending ?? 0) - (blk.income ?? 0); if (blk.taxed) onTop += blk.income ?? 0; }
+        if (age === blk.fromAge) extra += blk.once ?? 0;
+      }
+      if (onTop > 0) { const pay = Math.max(0, (w.income ?? 0) - (s.pretax ?? 0)), t = yearTax({ ordinary: pay + onTop, ss: 0 }, tax, ref) - yearTax({ ordinary: pay, ss: 0 }, tax, ref); extra += t; row.tax += t; lifetimeTax += t; }
       let put = { ...s };
       if (extra > 0) for (const key of ['taxable', 'roth']) { const cut = Math.min(put[key], extra); put[key] -= cut; extra -= cut; }
       else if (extra < 0) put.taxable += -extra;
@@ -209,16 +224,17 @@ export function lifetime(x, ref, { returns = null } = {}) {
           due = t;
         }
         const d = draw(b, extra + due, age);
-        row.withdraw = extra + due - d.short; row.penalty = d.penalty; row.tax = due - d.penalty; row.short = d.short;
+        row.withdraw = extra + due - d.short; row.penalty = d.penalty; row.tax += due - d.penalty; row.short = d.short;
         penalties += d.penalty; lifetimeTax += due - d.penalty;
       }
     } else {
-      if (atRetire === null) atRetire = total();
+      if (atRetire === null) { atRetire = total(); atStop = { ...b }; }
+      const gift = blockGift(age, x); if (gift > 0) { b.taxable += gift; b.basis += gift; }
       const start = total(), need = needAt(age, x), stock = yr.stock ?? x.stocks ?? 0.8;
       const rule = waySpend(st, { need, start, k: age - x.retireAge, age, endAge: lastAge, last: lastR, infl: lastI, cape: yr.cape ?? x.cape ?? null, stock, growth: x.realReturn }, mem);
       // A way marked gross sets what leaves the accounts: tax comes out of that amount and other income adds to it.
       const gross = st.gross ? rule.spend : null; let spend = rule.spend;
-      const ss = (age >= (x.ss?.claimAge ?? 200) ? ssYearly : 0) + (P && age - x.age + P.age >= (P.ss?.claimAge ?? 200) ? pSs : 0);
+      const ss = ((age >= (x.ss?.claimAge ?? 200) ? ssYearly : 0) + (P && age - x.age + P.age >= (P.ss?.claimAge ?? 200) ? pSs : 0)) * (x.ssCut && age >= x.ssCut.fromAge ? x.ssCut.payable : 1);
       const rmd = requiredWithdrawal(age, b.pretax, rmdAge), benchmark = x.tax?.aca ? under65(age, x) * (tax.health ?? 0) : 0;
       const earned = (age <= (x.partTime?.untilAge ?? -1) ? x.partTime.yearly ?? 0 : 0) + blockIncome(age, x);
       // Fill the bracket first: move pretax to Roth up to the line (never more than is there).
@@ -228,13 +244,14 @@ export function lifetime(x, ref, { returns = null } = {}) {
       // The premium credit depends on this year's income, which depends on what is taken out, so it goes round too.
       const on65 = (age >= 65 ? 1 : 0) + (P && age - x.age + P.age >= 65 ? 1 : 0), medicare = on65 ? on65 * medicareSurcharge(magi[k - 2] ?? 0, tax.filingStatus, ref) : 0;
       let fromPortfolio = gross ?? Math.max(0, spend + medicare - ss - earned);
+      const over = gross != null ? 0 : Math.max(0, ss + earned - spend - medicare), taxOut = due => Math.max(0, due - over); // what comes in past the year's cost pays the tax first
       if (st.hold) r = wayReturn(st, yr, { stock, k: age - x.retireAge, last: lastR, start, w: fromPortfolio }, mem);
       // This year's tax for a given credit. The tax is paid out of the same buckets, which is itself income, so it goes
       // round until it stops moving (to 50 cents). A required withdrawal comes out first: only what is left can convert.
       const settle = c0 => {
         let due = 0, c = 0;
         for (let i = 0; i < TAX_ROUNDS; i++) {
-          const snap = { ...b }, got = takeOut(snap, gross != null ? Math.max(gross, due) : Math.max(0, fromPortfolio - c0) + due, age, r, timing); // a gross way: the tax comes out of the amount, unless the tax alone is more
+          const snap = { ...b }, got = takeOut(snap, gross != null ? Math.max(gross, due) : Math.max(0, fromPortfolio - c0) + taxOut(due), age, r, timing); // a gross way: the tax comes out of the amount, unless the tax alone is more
           // With the money out at the start, what is left for a required withdrawal and a conversion is today's balance.
           // Out monthly or at the end, it is the balance after the year's growth and the year's withdrawals.
           const must = got.grown ? Math.min(snap.pretax, Math.max(0, rmd - got.pretax)) : 0;
@@ -257,7 +274,7 @@ export function lifetime(x, ref, { returns = null } = {}) {
       const taxDue = at.due;
       if (gross != null) { fromPortfolio = Math.max(0, gross - taxDue); spend = Math.max(0, fromPortfolio + ss + earned + credit - medicare); }
       else fromPortfolio = Math.max(0, fromPortfolio - credit);
-      const d = takeOut(b, fromPortfolio + taxDue, age, r, timing); grown = d.grown;
+      const out = fromPortfolio + taxOut(taxDue), d = takeOut(b, out, age, r, timing); grown = d.grown;
       // A required withdrawal larger than what was needed still comes out: it is taxed and lands in the taxable account.
       const forced = Math.min(b.pretax, Math.max(0, rmd - d.pretax));
       if (forced > 0) { b.pretax -= forced; b.taxable += forced; b.basis += forced; }
@@ -265,7 +282,7 @@ export function lifetime(x, ref, { returns = null } = {}) {
       b.pretax -= conv; b.roth += conv; if (conv > 0) season.push({ at: k, amount: conv });
       row.rmd = rmd; row.gains = d.gains; row.credit = credit; row.medicare = medicare; surcharges += medicare;
       const preOut = d.pretax + forced + conv + earned + d.rothGrowth + d.gains; magi[k] = preOut + taxableSocialSecurity(ss, preOut, tax.filingStatus);
-      Object.assign(row, { need, spend: d.short ? Math.max(0, spend - d.short) : spend, tax: taxDue - d.penalty, ss, earned, withdraw: fromPortfolio + taxDue - d.short, convert: conv, penalty: d.penalty, short: d.short });
+      Object.assign(row, { need, spend: d.short ? Math.max(0, spend - d.short) : spend, tax: taxDue - d.penalty, ss, earned, withdraw: out - d.short, convert: conv, penalty: d.penalty, short: d.short });
       lifetimeTax += taxDue - d.penalty; penalties += d.penalty;
       if (need > 0) lowest = Math.min(lowest, row.spend / need);
       row.aim = rule.aim; if (firstSpend === null) firstSpend = row.spend;
@@ -277,7 +294,7 @@ export function lifetime(x, ref, { returns = null } = {}) {
     b.rothFree = Math.min(b.rothFree, b.roth); b.basis = Math.min(b.basis, b.taxable);
     years.push({ ...row, taxable: b.taxable, pretax: b.pretax, roth: b.roth, total: total() });
   }
-  return { years, ok: ranOutAge === null, ranOutAge, atRetire: atRetire ?? total(), end: total(), lifetimeTax, penalties, surcharges, lowestSpend: lowest, creditHeld, lowestPaid, cutYears, firstSpend };
+  return { years, ok: ranOutAge === null, ranOutAge, atRetire: atRetire ?? total(), atStop: atStop ?? { ...b }, end: total(), lifetimeTax, penalties, surcharges, lowestSpend: lowest, creditHeld, lowestPaid, cutYears, firstSpend };
 }
 
 // The earliest age work can stop and the money still lasts to the plan's last year, on this strategy: the first age

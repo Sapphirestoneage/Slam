@@ -4,13 +4,29 @@ Status: core built, Batch 50 (`js/math/projection.js`, M9P); Social Security, ea
 slow-go and no-go spending and the FI test net of guaranteed income, Batch 56 (`js/math/socialsecurity.js`, M9J). Math
 only: no screen reads it yet, so no number a client has seen moves. Designed in Batch 17. Phase 5 (ROADMAP.md).
 
-## Dec 27 2026: back to math only
+## Dec 27 2026: Plan, Goals reads the lifetime engine, not this one
 
-SLAM-APP-ALL-1 wired three parts of Plan, Goals to this engine (what each Social Security answer changes, what a
+SLAM-APP-ALL-1 first wired three parts of Plan, Goals to this engine (what each Social Security answer changes, what a
 pension changes, the Life simulator). The house rule in `test/audit.test.js` keeps this engine off screens until it
-agrees with the lifetime engine to the dollar (`tools/audit`), and the full `npm test` caught it. The three parts are
-behind one switch, `js/ui/plan-projection.js`, which is off; the math and its tests stay. The file says the two ways
-to turn it on.
+agrees with the lifetime engine to the dollar (`tools/audit`). The three parts are now on the lifetime engine
+(`js/math/lifetime.js`, M9U), with answers in whole years:
+
+- **One input.** `lifeInputOf` in `js/lifetime/inputs.js` turns a person's file into the engine's numbers, for the
+  Lifetime plan, the FIRE sheet and Plan, Goals. `planInputOf` is the same input for Plan, Goals, with the list of what
+  is missing in place of a filled-in guess.
+- **What one thing changes.** `js/math/lifechange.js` runs the engine with and without it: the first age work can stop
+  (someone retired: how long the money lasts), and the least amount that lasts from the same stopping age. The Life
+  simulator (`js/math/lifesim.js`) turns each event into scenario blocks. `js/lifetime/goals.js` joins file and math.
+- **What the engine learned for it.** A block can count only while working or only after (`when`), can be taxed
+  (`taxed`), and can be money in once (`once` below zero). `ssCut` pays a share of Social Security from an age. Income
+  above a year's cost once work stops pays that year's tax first; the rest is taken as spent.
+- **What is approximate.** Whole years. A steady market. A couple stops in the same year. A pension that does not rise
+  is one block a year, each at what it buys in today's money. Workplace saving goes on through time off. Money in once
+  is already taxed.
+- **What it does not touch.** The FI card (M53) counts no Social Security, pension or income tax in retirement. The
+  lines say so wherever they show a result.
+
+This engine stays math only, read by the registry and its tests.
 
 ## As built (Batch 56)
 

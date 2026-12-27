@@ -532,11 +532,20 @@ const lifeCase = () => {
     partner: two ? { age: age + whole(-8, 8), ss: { claimAge: pick([62, 67, 70]), yearly: money(6000, 40000) } } : null,
   };
 };
+// The parts Plan, Goals puts on that engine (Dec 27 2026): a pension (taxed income, for life, a year at a time when it
+// does not rise), pay changes that count only while working, money in once, and the Social Security cut.
+const planCase = () => { const x = lifeCase(), last = 130, B = [];
+  if (rnd() < 0.6) { const from = x.age + whole(-5, 40), a = money(2000, 90000); if (rnd() < 0.5) B.push({ fromAge: Math.max(x.age, from), toAge: last, income: a, taxed: true }); else for (let g = Math.max(x.age, from); g <= 100; g++) B.push({ fromAge: g, toAge: g, income: a * 1.02 ** -(g - from), taxed: true }); }
+  if (rnd() < 0.6) { const f = x.age + whole(1, 20); B.push({ fromAge: f, toAge: pick([f, f + 4, last]), income: pick([1, -1]) * money(1000, 60000), when: 'work' }); }
+  if (rnd() < 0.3) B.push({ fromAge: x.age, toAge: last, income: money(1000, 40000), when: 'free' });
+  if (rnd() < 0.6) { const f = x.age + whole(1, 40); B.push({ fromAge: f, toAge: f, once: -money(5000, 900000) }); }
+  return { ...x, blocks: [...x.blocks, ...B], ssCut: rnd() < 0.5 ? { fromAge: x.age + whole(-3, 20), payable: 0.83 } : null }; };
 const slim = run => ({ ok: run.ok, ranOutAge: run.ranOutAge, atRetire: run.atRetire, end: run.end, lifetimeTax: run.lifetimeTax, penalties: run.penalties, surcharges: run.surcharges, lowestSpend: run.lowestSpend, creditHeld: run.creditHeld.map(c => [c.age, c.line]),
   years: run.years.map(y => [y.age, y.total, y.tax, y.spend, y.withdraw, y.convert, y.penalty, y.short, y.taxable, y.pretax, y.roth]) });
 const L = Math.max(20, Math.round(N * 0.6));
 for (let i = 0; i < L; i++) { const x = lifeCase(); add('lifetime', x, slim(lifetime(x, ref))); }
-for (let i = 0; i < Math.round(L / 6); i++) { const x = lifeCase(); x.strategy = { id: 'fixed' }; add('earliest', x, { age: earliestFreedom(x, ref).age }); }
+for (let i = 0; i < L; i++) { const x = planCase(); add('lifetime', x, slim(lifetime(x, ref))); }
+for (let i = 0; i < Math.round(L / 6); i++) { const x = i % 2 ? planCase() : lifeCase(); x.strategy = { id: 'fixed' }; add('earliest', x, { age: earliestFreedom(x, ref).age }); }
 // The ways to take money out (js/math/withdraw.js): every way in the list, the ones that are switched off on screen
 // too, each with a made-up market: stocks and bonds that swing, inflation, a CAPE and the two yields.
 const custom = () => wayCustom({ kind: pick(['steady', 'guardrails', 'floor', 'share', 'market']), rate: pick([0.03, 0.0375, 0.045, 0.06]), timing: pick(['start', 'monthly', 'end']), horizon: pick([null, 30, 40]) });
