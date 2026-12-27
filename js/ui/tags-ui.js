@@ -80,12 +80,20 @@ const barRow = (label, r, note = null) => h('div.tag-sum', { 'data-tag-total': r
   h('span.num', {}, r.amt == null ? (r.n ? h('span.muted.small', {}, 'No amount yet') : '–') : money(r.amt)), h('span.muted.small.num', {}, share(r.share)));
 function totalsOf(ctx, T, q) {
   const A = T[q];
-  if (!A.tagged) return h('p', { style: { margin: 0 } }, h('strong', {}, `${lines(T.of)}, ${money(T.total)} a month.`), ' None tagged yet.');
-  return h('div.tag-totals', {}, A.rows.map(r => barRow(nameOf(ctx, q, r.id), r, r.n === 0 ? 'no line yet' : r.listed === false ? 'not on your list now' : null)),
+  if (!A.tagged) return h('p', { style: { margin: 0 } }, h('strong', {}, `${lines(T.of)}, ${money(T.total - (T.debts ?? 0))} a month.`), ' None tagged yet.', T.debts == null ? null : ` Your debt payments, ${money(T.debts)} a month, count as needs with no tag.`);
+  return h('div.tag-totals', {}, A.rows.map(r => barRow(nameOf(ctx, q, r.id), r, q === 'need' && r.id === 'Need' && T.debts != null ? `with ${money(T.debts)} of debt payments` : r.n === 0 ? 'no line yet' : r.listed === false ? 'not on your list now' : null)),
     A.none.n ? barRow('Not tagged', A.none, lines(A.none.n)) : null,
+    q !== 'need' && T.debts != null ? barRow('Debt payments', { id: null, n: 1, amt: T.debts, share: T.debtShare }, 'nothing to tag') : null,
     T.loose > 0 ? barRow('On a group, with no line', { id: null, n: 1, amt: T.loose, share: T.looseShare }, T.looseGroups.map(g => g.name).join(', ')) : null);
 }
-const payLine = T => (!T.pay.ready ? null : h('p.small', { style: { margin: 0 } }, `${T.need.none.n || T.loose > 0 ? 'So far, ' : ''}${[T.pay.need == null ? null : `needs take ${share(T.pay.need)}`, T.pay.want == null ? null : `wants ${T.pay.need == null ? 'take ' : ''}${share(T.pay.want)}`].filter(Boolean).join(' and ')} of your take-home pay. The 50/30/20 budget draws its lines at ${share(T.pay.lines.need)} for needs and ${share(T.pay.lines.want)} for wants. Where rent is high, needs run past half for almost everyone.`));
+// The payments to debts, said where they count: the ones with no payment on file, and why the Budget's total is another number.
+export function owedNotes(app, owed) {
+  const out = owed.unknown.map(d => h('p.small', { style: { margin: 0 } }, `Not counted: ${d.name} has no payment on file yet. `,
+    d.type ? S.button('Add its payment', { size: 'small', onClick: () => land(app, d.type === 'Credit card' ? '#/net-worth/credit-cards' : '#/net-worth/debt', { id: d.id, field: 'payment', focus: `${d.id}:payment` }) }) : null));
+  return [...out, ...owed.same.map(o => h('p.small', { style: { margin: 0 } }, `Your ${o.name} line looks like the payment on ${o.debt}, so ${money(o.amt)} is counted once here.`))];
+}
+const apartLine = T => (!T.apart ? null : h('p.small', { style: { margin: 0 } }, `Your Budget's total is ${money(T.budget)}, ${money(Math.abs(T.apart))} ${T.apart > 0 ? 'more' : 'less'} than here${T.owed.twice > 0 ? ': it counts that payment two times. Keep one of the two and they match' : ''}.`));
+const payLine = (T, so = T.need.none.n > 0 || T.loose > 0 || T.owed.unknown.length > 0) => (!T.pay.ready ? null : h('p.small', { style: { margin: 0 } }, `${so ? 'So far, ' : ''}${[T.pay.need == null ? null : `${so ? 'needs' : 'Needs'} take ${share(T.pay.need)}`, T.pay.want == null ? null : `${so || T.pay.need != null ? 'wants' : 'Wants'} ${T.pay.need == null ? 'take ' : ''}${share(T.pay.want)}`].filter(Boolean).join(' and ')} of your take-home pay. The 50/30/20 budget draws its lines at ${share(T.pay.lines.need)} for needs and ${share(T.pay.lines.want)} for wants. Where rent is high, needs run past half for almost everyone.`));
 
 function tagsBody(app, ctx) {
   const T = lineTagsOf(ctx.store.doc, ctx.metrics()), q = UI.q;
@@ -100,15 +108,16 @@ function tagsBody(app, ctx) {
     h('div.row-line', { style: { gap: '8px' } }, S.toggle(TG_QUESTIONS.map(([k, , short]) => [k, short]), q, v => { UI.q = v ?? 'need'; ctx.refresh(); }, { label: 'Which tag' })),
     h('p.small', { style: { margin: 0 } }, `${TIPS[q]}.`),
     q === 'serves' ? (T.matters.length ? mattersBlock(ctx, 'budget') : mattersPicker(ctx)) : null,
-    canTag ? totalsOf(ctx, T, q) : null, q === 'need' ? payLine(T) : null,
+    canTag ? totalsOf(ctx, T, q) : null, q === 'need' ? payLine(T) : null, canTag ? [...owedNotes(app, T.owed), apartLine(T)] : null,
     canTag ? h('div.tag-lines', { 'data-q': q }, groups.map(group)) : null,
     h('div.row-line', { style: { gap: '8px' } }, S.button('Rank what to fund and what to remove', { size: 'small', iconName: 'right', tip: 'Plan, Goals: two lists made from these tags', onClick: () => land(app, '#/plan/goals', { focus: 'sec:goals:ranked' }) })),
     S.moreBlock('budget:tags:math', () => h('div.stack.small', { style: { gap: '4px' } },
-      h('span', {}, `Each line's month (your share), added up by its tag: ${money(T.total)} in all. A line not tagged stays in the total and says so.`),
+      h('span', {}, `Each line's month (your share), added up by its tag${T.debts == null ? '' : `, and your debt payments`}: ${money(T.total)} in all. A line not tagged stays in the total and says so.`),
       T.blank ? h('span', {}, `${lines(T.blank)} with no amount yet: counted apart, never as $0.`) : null,
       T.loose > 0 ? h('span', {}, `${money(T.loose)} is typed on a group itself (${T.looseGroups.map(g => g.name).join(', ')}). Add lines under it to tag them.`) : null,
-      h('span', {}, 'It is the Budget\'s own month without payments to a debt and money saved, which are not spending.'),
-      h('span', {}, 'Needs and wants are the ones of the 50/30/20 budget: Elizabeth Warren and Amelia Warren Tyagi, All Your Worth. It works on take-home pay.')), { label: 'Show the math' }));
+      T.debts == null ? null : h('span', {}, `Needs: ${T.need.rows[0].lines == null ? '' : `${money(T.need.rows[0].lines)} of lines tagged Need + `}${money(T.debts)} of debt payments = ${money(T.need.rows[0].amt)}. Debt payments: ${T.owed.rows.map(r => `${r.name} ${money(r.amt)}`).join(', ')}${T.owed.twice > 0 ? `, less ${money(T.owed.twice)} that is a Budget line too` : ''}. Each is the payment you have on Debt, or a card's minimum when you typed none. A card you pay in full is not here: what you put on it is on your Budget already.`),
+      h('span', {}, 'It is the Budget\'s own month. Money saved is not in it: that is not spending.'),
+      h('span', {}, 'Needs and wants are the ones of the 50/30/20 budget: Elizabeth Warren and Amelia Warren Tyagi, All Your Worth. It works on take-home pay, and it counts the home payment and minimum debt payments as needs.')), { label: 'Show the math' }));
 }
 const tagsSum = ctx => { const el = h('span'), fill = () => { el.textContent = safe(() => { const T = lineTagsOf(ctx.store.doc, ctx.metrics()), [n, w] = T.need.rows;
   return !T.tagged ? 'Need or want, whose value, what it serves' : T.need.tagged ? `${[n.amt == null ? null : `${money(n.amt)} needs`, w.amt == null ? null : `${money(w.amt)} wants`].filter(Boolean).join(', ') || `${lines(T.need.tagged)} tagged`}${T.need.none.n ? `, ${lines(T.need.none.n)} not tagged` : ''}` : `${T.tagged} of ${lines(T.of)} tagged`; }) ?? ''; }; ctx.onRefresh(fill); fill(); return el; };
