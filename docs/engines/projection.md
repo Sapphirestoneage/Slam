@@ -37,8 +37,9 @@ agrees with the lifetime engine to the dollar (`tools/audit`). The three parts a
   $75,000 ($150,000 joint; not for married filing apart). Federal only. The conversion fill line counts the first and
   not the second, which shrinks as income rises. `tools/audit/engine2.py` has the same rule written on its own.
 - **What it does not touch.** The FI card (M53) counts no Social Security, pension or income tax in retirement, and it
-  asks for 25 times a year of spending (at 4%), which can last for good, where these spend the money down to 90. The
-  lines give that rule as the reason wherever they show a result beside it.
+  asks for 25 times a year of spending (at 4%), which can last for good, where these spend the money down to 90 (a couple: until the
+  younger one is 90, `lcUntil`). The line under the date at the top names its rule and the Lifetime plan's two ages
+  (`lcTopLine`), and the lines below give the same reason wherever they show a result beside it.
 
 This engine stays math only, read by the registry and its tests.
 

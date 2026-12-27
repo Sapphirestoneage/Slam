@@ -15,10 +15,13 @@ const CUTTABLE = new Set(BILLS_CATEGORIES.filter(c => c !== 'Phone'));
 // The income option the coach typed (doc.program.gap.income), a month; null until typed.
 export const gapIncomeOf = doc => (Number.isFinite(Number(doc?.program?.gap?.income)) && doc.program.gap.income !== null ? Number(doc.program.gap.income) : null);
 
-export function gapOf(doc, m) {
+// Someone who has stopped work and has money saved is living on it, as planned: that is not a short month (how long it
+// lasts is the Lifetime plan's question). anyway: work it out all the same (the sheet's plain subtraction).
+export function gapOf(doc, m, { anyway = false } = {}) {
   const surplus = m?.surplus?.value;
   if (surplus == null || surplus >= -0.5) return null;
   const x = m.inputs, short = -surplus;
+  if (!anyway && x.stoppedWork && ((x.invested ?? 0) > 0 || (x.cash ?? 0) > 0)) return null;
   const mine = l => myShare(l, { roommates: x.roommates ?? 0 }).value ?? 0;
   const real = (x.typedLines || []).filter(l => l.amount != null && !x.dupOf?.[l.id] && l.status !== 'Not for me' && !['Debt', 'Retirement'].includes(l.draftt));
   // 1. The largest Level 1 or 2 line that can move (not a fixed amount, not a subscription).

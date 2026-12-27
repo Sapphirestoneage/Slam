@@ -10,7 +10,7 @@ import { RULES } from './registry/assumptions.js';
 //   start } or null when the plan has no path yet. put + grown = total on every row.
 export function growthOf(m, { age = null, now = new Date(), maxYears = 60 } = {}) {
   const x = m.inputs, inv = m.investing, target = m.fiNumber.value;
-  if (x.invested == null || inv?.monthly == null || target == null) return null;
+  if (x.stoppedWork || x.invested == null || inv?.monthly == null || target == null) return null; // nothing goes in once work has stopped: see how long it lasts (js/lifetime/retiree.js)
   const path = fiDate({ invested: x.invested, monthlyInvesting: inv.monthly, realReturn: x.realReturn, target }, { from: now, path: true, before: inv.before ?? null, changes: inv.changes ?? null });
   const pts = path.points || [];
   if (pts.length < 2) return null;

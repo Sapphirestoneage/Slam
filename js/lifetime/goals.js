@@ -4,8 +4,8 @@
 // comparing is js/math/lifechange.js and js/math/lifesim.js. Each returns { needs } when the file is missing a number
 // (never a zero in its place), else its result with ready: true and notes, and left: the accounts with no
 // balance that are not counted, to be said beside the age. Pure: no DOM, no storage.
-import { planInputOf } from './inputs.js';
-import { lcSocialSecurity, lcPension, LC_SS } from '../math/lifechange.js';
+import { planInputOf, lifeInputOf, lifeSettingsOf, freedomOf, DEFAULTS } from './inputs.js';
+import { lcSocialSecurity, lcPension, lcUntil, LC_SS } from '../math/lifechange.js';
 import { lsRun } from '../math/lifesim.js';
 import { pensionOf, pensionOn } from '../math/pension.js';
 
@@ -31,4 +31,13 @@ export function lifeSimChange(doc, ref, m, events, { now = new Date() } = {}) {
   const at = planInputOf(doc, ref, m, { now });
   if (at.needs.length) return { ready: false, needs: at.needs };
   return { ready: true, needs: [], notes: at.notes, left: at.left, ...lsRun(at.x, ref, events, { retired: at.retired }) };
+}
+// The two ages of the Lifetime plan, for the line under the date at the top of Goals (lcTopLine): { steady, history, last }.
+// The Lifetime plan's own input and search, so the ages are the ones it shows. hist null: history is left out. null when
+// a number is missing (nothing is guessed here) or the person has stopped work (there is no age to give).
+export function topAges(doc, ref, m, hist, { now = new Date() } = {}) {
+  const at = planInputOf(doc, ref, m, { now });
+  if (at.needs.length || at.retired) return null;
+  const s = { ...DEFAULTS, ...lifeSettingsOf(doc), retireAge: null }, x = lifeInputOf({ m, age: m.inputs.age, filled: doc }, doc, ref, s, { now }).x, { smooth, safe } = freedomOf(x, ref, hist, s, false);
+  return { steady: smooth.age, history: safe.age, last: lcUntil(x).text };
 }

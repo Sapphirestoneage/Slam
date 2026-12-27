@@ -8,8 +8,9 @@ import { goalsCompletion } from '../completion.js';
 import { h, clear, icon } from './dom.js';
 import { simpleMath } from '../math/simple.js';
 import * as S from './staples.js';
-import { socialSecurityChange, pensionChange } from '../lifetime/goals.js'; // specs F222 and F209, on the lifetime engine
-import { lcSsWords, lcPensionWords } from '../math/lifechange.js';
+import { socialSecurityChange, pensionChange, topAges } from '../lifetime/goals.js'; // specs F222 and F209, on the lifetime engine
+import { lcSsWords, lcPensionWords, lcTopLine } from '../math/lifechange.js';
+import { historyData } from './history-data.js';
 import { pensionOf, pensionWords } from '../math/pension.js'; // spec F209
 import { lifeSimSection } from './lifesim-ui.js'; // spec F233 and F210: the life simulator
 import { enoughSection } from './enough-ui.js';
@@ -128,6 +129,19 @@ function goalChipSuggestions(ctx) {
         : S.button('Add', { size: 'small', iconName: 'plus', kind: 'primary', onClick: () => { ctx.store.add('milestone', { name: g.name, values: { mode: g.type === 'Custom' ? 'date' : 'when' } }, { type: g.type }); S.toast(`${g.name} added to the milestones.`, { undo: () => ctx.store.undo() }); } }),
       S.button('Not now', { size: 'small', onClick: () => ctx.store.setDoc('profile', { goalSuggest: [...(p.goalSuggest || []), g.chip] }) }))))), 'goals:why-now', { summary: `${list.length} to add` });
 }
+// Under the date at the top: which rule its age follows, and the two ages of the Lifetime plan by name (question 803 keeps
+// the date itself as it is). The rule is there at once; the two ages take a moment (every stretch of market history is
+// run), so they are worked out after the screen is drawn, and once for each change of the file.
+let topKept = { key: null, ages: null };
+function topRuleLine(ctx, m, top) {
+  const doc = ctx.store.doc, key = `${doc.id}|${doc._rev}|${doc.updatedAt}|${ctx.store.version ?? ''}`, el = h('div.small.fi-rule', { 'aria-live': 'polite' });
+  const say = ages => { el.textContent = lcTopLine({ top, ...(ages || {}) }) ?? ''; };
+  say(topKept.key === key ? topKept.ages : null);
+  if (topKept.key !== key) historyData().then(hist => setTimeout(() => { if (!el.isConnected) return;
+    let ages = null; try { ages = topAges(doc, ctx.ref, m, hist, { now: ctx.now() }); } catch { ages = null; }
+    topKept = { key, ages }; say(ages); }, 0));
+  return el;
+}
 function goalsTop(app, ctx, { reveal = false } = {}) {
   const m = ctx.metrics();
   const a = ctx.store.doc.assumptions;
@@ -150,6 +164,7 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
       // Batch 41 (M9R): the likely month is the big one; the range is one quiet line under it.
       gate.unlocked && fiWhen != null ? rangeLine(ctx, 'fi') : null,
       gate.unlocked && fiWhen != null ? h('span.muted', {}, `${ageAt(m, fiWhen) != null ? `At ${ageAt(m, fiWhen)} · ` : ''}${fiWordsOf(m, null, { now: ctx.now() }).years}`) : null,
+      topDate && !m.inputs.stoppedWork ? topRuleLine(ctx, m, topDate) : null,
       gate.unlocked ? investingLine(ctx, m) : null,
       changesLines(ctx, m)),
     h('div', {}, h('span.label', {}, nominal ? 'FI number, in future dollars' : 'FI number'), h('div', { style: { fontSize: '1.5rem', fontWeight: 700 } }, m.fiNumber.value != null ? (nominal && fiWhen != null

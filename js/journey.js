@@ -232,6 +232,10 @@ const PLAIN = {
   fat: ['Fat FI', 'FI with half again as much room to spend'],
   lean: ['Lean FI', 'FI on needs only: food, housing and transportation'],
 };
+// Someone who has stopped work (metrics stoppedWork): the steps of the order that are theirs, in their words, and the
+// milestones that say nothing to them (each is about the day work becomes optional, or a job that could be lost).
+const RETIRED_STEPS = { 1: 'Keep a small cash cushion', 3: null, '5b': null, 8: null, 9: 'Pay off what you still owe' };
+const RETIRED_SKIP = new Set(['fi', 'qq', 'coast', 'fat', 'lean', 'barista', 'chubby', 'bigE']);
 const dateAt = (months, now) => new Date(now.getFullYear(), now.getMonth() + Math.round(months), 1);
 export const monthWords = (months, now = new Date()) => (months == null || !Number.isFinite(months) ? null : months <= 0 ? 'Now' : dateAt(months, now).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }));
 export function spanWords(months) {
@@ -248,17 +252,18 @@ export function planOf(file, ref, priors, { flags = [], now = new Date() } = {})
   const F = filledOf(doc, ref, priors, { now });
   const m = metrics(F.doc, ref, { now });
   const basis = P.typical === 0 ? 'yours' : P.answered.length === 0 ? 'typical' : 'mixed';
-  const fiMonths = m.monthsToFi.value;
-  const fi = { words: P.words.fi, months: fiMonths, date: monthWords(fiMonths, now), age: fiMonths == null ? null : Math.floor(P.age + fiMonths / 12), far: fiMonths != null && fiMonths >= RULES.maxMonths, range: P.ranges.fi };
+  const retired = m.inputs.stoppedWork === true, words = retired ? { ...P.words, fi: null } : P.words, own = s => (retired ? RETIRED_STEPS[s.id] ?? s.name : s.name); // no date work becomes optional: it has
+  const fiMonths = retired ? null : m.monthsToFi.value;
+  const fi = { words: words.fi, months: fiMonths, date: monthWords(fiMonths, now), age: fiMonths == null ? null : Math.floor(P.age + fiMonths / 12), far: fiMonths != null && fiMonths >= RULES.maxMonths, range: P.ranges.fi };
   const width = P.width.fi;
   // The next step: the FOO's "here", in its own headline words.
   const Fo = foo(F.doc, ref, { now, flags });
   const here = Fo.steps.find(s => s.id === Fo.here) ?? null;
-  const next = here ? { id: here.id, name: here.name, status: here.status, date: monthWords(here.months, now), left: here.left ?? null, progress: here.progress ?? null, note: here.note ?? null } : null;
-  const steps = Fo.steps.filter(s => !['Off', 'Locked', 'Optional'].includes(s.status)).map(s => ({ id: s.id, name: s.name, status: s.id === Fo.here ? 'You are here' : s.status }));
+  const next = here ? { id: here.id, name: own(here), status: here.status, date: monthWords(here.months, now), left: here.left ?? null, progress: here.progress ?? null, note: here.note ?? null } : null;
+  const steps = Fo.steps.filter(s => !['Off', 'Locked', 'Optional'].includes(s.status) && (!retired || (s.id in RETIRED_STEPS && !(s.id === '9' && s.done)))).map(s => ({ id: s.id, name: own(s), status: s.id === Fo.here ? 'You are here' : s.status }));
   // Milestones: the ladder's steps and markers that apply, soonest first, done ones on top.
   const L = ladderOf(F.doc, ref, { now, flags });
-  const rows = [...L.steps.map(s => ({ ...s, reached: s.done })), ...L.markers].filter(r => r.applies !== false && (r.reached || r.months != null));
+  const rows = [...L.steps.map(s => ({ ...s, reached: s.done })), ...L.markers].filter(r => r.applies !== false && (r.reached || r.months != null) && !(retired && RETIRED_SKIP.has(r.id)));
   // One debt marker at a time: the next quarter not yet reached, then debt free (three quarter lines in a row read as noise).
   const quarter = rows.find(r => /^heavy(25|50|75)$/.test(r.id) && !r.reached)?.id ?? null;
   const milestones = rows.filter(r => !/^heavy(25|50|75)$/.test(r.id) || r.id === quarter).map(r => ({ id: r.id, name: PLAIN[r.id]?.[0] ?? r.name, what: PLAIN[r.id]?.[1] ?? r.what, done: !!r.reached, months: r.reached ? 0 : r.months, date: r.reached ? 'Done' : monthWords(r.months, now), pct: r.pct ?? null, have: r.have ?? null, target: r.target ?? null }))
@@ -271,7 +276,7 @@ export function planOf(file, ref, priors, { flags = [], now = new Date() } = {})
     between = { runway: T.runway, lasts: T.dip?.needs ? null : T.runway == null ? 'More than 10 years' : monthWords(Math.floor(T.runway), now), text: T.text,
       job: j ? { date: j.months <= 0 ? 'This month' : monthWords(j.months, now), months: j.months, monthly: j.monthly, grossYear: j.grossYear, covered: T.runway == null || T.runway >= j.months } : null };
   }
-  return { between, basis, label: P.label, age: P.age, answered: P.answered, typical: P.typical, priors: P.priors, next: P.next, words: P.words, fi, widthMonths: width, step: next, steps, milestones, wins: milestones.filter(x => x.done).length, m, filled: F.doc };
+  return { retired, between, basis, label: P.label, age: P.age, answered: P.answered, typical: P.typical, priors: P.priors, next: P.next, words, fi, widthMonths: width, step: next, steps, milestones, wins: milestones.filter(x => x.done).length, m, filled: F.doc };
 }
 
 // What is blurring the plan most: the engine's own ranges (M9R) say how wide the FI date is and how much of that
@@ -365,7 +370,9 @@ export function numbersOf(plan, doc, ref, { now = new Date() } = {}) {
   const baristaRow = first.find(n => n.id === 'barista');
   if (doc.assumptions?.partTimeIncome != null) { const b = baristaFiNumber({ annualSpending: (x.retirementSpending ?? 0) * 12, partTimeIncome: doc.assumptions.partTimeIncome * 12, healthAnnual: baristaHealthOf(doc) == null ? null : baristaHealthOf(doc) * 12, withdrawalRate: x.withdrawalRate }); Object.assign(baristaRow, { label: `Barista FI number (with ${fmt.money(doc.assumptions.partTimeIncome)} a month of part-time pay)`, value: b.value == null ? null : fmt.money(Math.max(0, b.value)), text: b.text }); }
   const order = ['Each month', 'Safety', 'What you have', 'Independence'];
-  return [...first, ...more].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+  // Someone who has stopped work: the rows about pay, and about a date that has passed, are not theirs.
+  const gone = plan.retired ? new Set(['surplus', 'savingsRate', 'simpleYears', 'hourly', 'ruleOf5', 'fiNumber', 'fiDate', 'coastFi', 'coast', 'qq', 'fat', 'barista', 'leanFi', 'housingPct', 'pretax', 'marginal', 'taxRate', 'socialSecurity']) : null;
+  return [...first, ...more].filter(n => !gone?.has(n.id)).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
 }
 
 // The three statements, as rows a screen can show: what you own and owe (the engine's net worth statement, M62), your

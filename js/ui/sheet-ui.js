@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Open the books: the two buttons (Open in a spreadsheet, Bring a spreadsheet back) and the review of every change
 // before anything is saved. The workbook and the change list come from js/sheet/; this file only shows them.
+import { historyData } from './history-data.js'; // for the two rows of the FIRE sheet a spreadsheet cannot work out
 import { h, icon } from './dom.js';
 import { button, checkbox, toast, toggle } from './staples.js';
 import { isMarked, sharedBackup } from '../privacy.js';
@@ -55,14 +56,6 @@ export function sheetButtons(app, { coachBox = true, choice = true } = {}) {
     h('div.btn-line', {}, button(WORDS.back, { iconName: 'upload', onClick: () => importSheet(app), tip: WORDS.backTip }), h('span.muted.small', { title: WORDS.backTip }, WORDS.backLine)),
     googleButtons(app, { workbookFor, bringBack }),
     intakeButton(app));
-}
-
-// The history of market returns, for the two rows of the FIRE sheet a spreadsheet cannot work out (the replay of
-// history and the random markets). Fetched once; with no connection the file is made without those two rows.
-let histData;
-async function historyData() {
-  if (histData === undefined) { try { const r = await fetch('data/history-returns.json'); histData = r.ok ? await r.json() : null; } catch { histData = null; } }
-  return histData;
 }
 
 // The Export entry (the More menu): one place for the whole plan as a file, the way back, the steps for Google
