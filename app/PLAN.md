@@ -48,6 +48,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/daily.js`, `math/levels.js` |
 | `sims` | The last choices in each simulator (by its id) and on a deck card (deck and card id). | `math/decks.js`, `screens/recur.js` | none |
 | `reflect` | The four monthly questions, by month ('2026-12'): what you would like to keep next month, and the one thing to do differently (math/habits.js). | `math/decks.js` | `math/habits.js` |
+| `gsheet` | The id of the Google Sheet this plan was sent to, in your own Drive (screens/gsheet.js). | `screens/gsheet.js` | none |
 | `careful` | A careful month: the day it started and the days ticked. | `math/decks.js` | `math/daily.js`, `math/habits.js` |
 | `needs` | Spending groups moved by tap: 'need' or 'want', by group. A group not here is what the 50/30/20 guide says (isNeed in math/rules.js). | `math/decks.js` | `math/book.js`, `math/budget.js`, `math/fi.js`, `math/ratios.js`, `math/rules.js` |
 | `quiz` | Each finished quiz, by quiz id. | `screens/more.js` | none |
@@ -185,7 +186,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `debts_amt` | 1 | Each account and debt | Still blank: what do you owe on each? | ledger | none |
 | `loans_paused` | 1 | What you owe | Are your student loans paused while you are in school? | pick | `math/edges.js`, `math/moves.js`, `math/picture.js` |
 | `retire_monthly` | 1 | From your pay stub | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/budget.js`, `math/depth.js`, `math/docfields.js`, `math/five.js`, `math/habits.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/retireways.js`, `math/sims-money.js`, `math/tax.js`, `math/taxview.js`, `math/todo.js` |
-| `match` | 1 | Your future | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/docfields.js`, `math/focus.js`, `math/gather.js`, `math/income.js`, `math/levels.js`, `math/live.js`, `math/moves.js`, `math/path.js`, `math/pieces.js`, `math/taxview.js`, `math/todo.js`, `screens/path.js` |
+| `match` | 1 | Your future | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/docfields.js`, `math/focus.js`, `math/gather.js`, `math/income.js`, `math/levels.js`, `math/live.js`, `math/moves.js`, `math/path.js`, `math/pieces.js`, `math/taxview.js`, `math/todo.js`, `math/together.js`, `screens/path.js` |
 | `match_amt` | 1 | From your pay stub | About how much does your job add a month? | amount | `math/book.js`, `math/docfields.js`, `math/gather.js`, `math/later.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/retireways.js`, `math/sims-money.js`, `math/sims.js` |
 | `p_retire_monthly` | 1 | From your pay stub | Does any of their pay go to retirement first? | amount | none |
 | `p_match_amt` | 1 | From your pay stub | About how much does their job add to their 401(k) a month? | amount | none |

@@ -3,12 +3,13 @@
 //  1. A file the coach started for you: it fills your blanks, and each filled answer asks "Is this right?".
 //  2. What the coach sees of someone who has not turned coach on (the people on a plan are in math/income.js).
 //  3. The read-only copy a share link shows: only what the person switched on is in it.
+//     And a card for one milestone, with no amount and no name on it.
 //  4. The changes the admin made to the questions, laid over the questions the app ships with.
-import { pathView, fourNumbers } from './today.js?v=65040bb3';
-import { thingsToDo } from './todo.js?v=65040bb3';
-import { milestones } from './life.js?v=65040bb3';
-import { realDebts } from './picture.js?v=65040bb3';
-import { money } from './fmt.js?v=65040bb3';
+import { pathView, fourNumbers } from './today.js?v=9604142e';
+import { thingsToDo } from './todo.js?v=9604142e';
+import { milestones } from './life.js?v=9604142e';
+import { realDebts } from './picture.js?v=9604142e';
+import { money } from './fmt.js?v=9604142e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LISTS = ['debts', 'accounts', 'sources', 'goals'];
@@ -93,6 +94,40 @@ export function shareView(p, show = {}, now = new Date()) {
     have: show.accounts ? (p.accounts ?? []).map(line) : null,
     owe: show.owed ? realDebts(p).map(line) : null,
   };
+}
+
+// The milestone cards: one for each step of the road that is reached, and one for the step the person is on. The words are
+// fixed here, so no balance, name, age or date can be on a card. The newest step comes first.
+const CARD = {
+  cover: 'My money in covers my money out',
+  littlee: 'I have a starter emergency fund',
+  match: 'I get the full match at work',
+  heavy: 'I have no high-interest debt',
+  bige: 'My full emergency fund is in place',
+  invest: 'I am saving enough to retire on time',
+  quiet: 'I reached Quiet Quitting FI',
+  coast: 'I reached Coast FI',
+  fi: 'Work is optional for me',
+};
+/** @param {Plan} p */
+export function shareCards(p, now = new Date()) {
+  const road = /** @type {any[]} */ (pathView(p, now)),
+    here = road.find(s => s.state === 'now');
+  return [
+    ...road
+      .filter(s => s.state === 'done' && CARD[s.id])
+      .reverse()
+      .map(s => ({ id: s.id, top: 'Reached', words: CARD[s.id] })),
+    ...(here
+      ? [
+          {
+            id: 'now',
+            top: 'Working on it',
+            words: here.id === 'match' ? 'The full match at work' : here.name.replace(/ \(.*\)/, ''),
+          },
+        ]
+      : []),
+  ];
 }
 
 // 4. The questions with the admin's changes laid over them, oldest first; a change that was undone is left out.

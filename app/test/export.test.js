@@ -325,3 +325,10 @@ test('a file that is not a SLAM export changes nothing and says so; an untouched
   const clean = sheetDiff(p, await fileOf(p), {}, NOW);
   assert.deepEqual([clean.ok, clean.rows, clean.left], [true, [], []]);
 });
+
+test('the Google Sheets buttons: off in the repository, and the app names no Google host while they are', async () => {
+  const { sheetsOn, GOOGLE_POLICY } = await import('../../js/sheet/google.js');
+  if (sheetsOn()) return; // switched on by the owner: ELI-TODO.md section 6 says what the page's policy needs then
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const host of Object.values(GOOGLE_POLICY).flat()) assert.ok(!page.includes(host), host);
+});

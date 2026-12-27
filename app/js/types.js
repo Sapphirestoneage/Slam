@@ -157,6 +157,7 @@
  * @property {Record<string, any>} [sims] The last choices in each simulator (by its id) and on a deck card (deck and card id).
  * @property {Record<string, {save?: number, better?: string}>} [reflect] The four monthly questions, by month ('2026-12'):
  *   what you would like to keep next month, and the one thing to do differently (math/habits.js).
+ * @property {string} [gsheet] The id of the Google Sheet this plan was sent to, in your own Drive (screens/gsheet.js).
  * @property {{at: string, days: string[]}} [careful] A careful month: the day it started and the days ticked.
  * @property {Record<string, string>} [needs] Spending groups moved by tap: 'need' or 'want', by group. A group not here is
  *   what the 50/30/20 guide says (isNeed in math/rules.js).

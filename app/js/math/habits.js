@@ -11,11 +11,11 @@ import {
   isHeavy,
   rateOf,
   val,
-} from './picture.js?v=65040bb3';
-import { wantKeys } from './rules.js?v=65040bb3';
-import { moneyFlow, ladder, labelOf } from './flow.js?v=65040bb3';
-import { paydays, PERS } from './keep.js?v=65040bb3';
-import { money, num, dayMonth, monthYear, localDay } from './fmt.js?v=65040bb3';
+} from './picture.js?v=9604142e';
+import { wantKeys } from './rules.js?v=9604142e';
+import { moneyFlow, ladder, labelOf } from './flow.js?v=9604142e';
+import { paydays, PERS } from './keep.js?v=9604142e';
+import { money, num, dayMonth, monthYear, localDay } from './fmt.js?v=9604142e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Where the next spare dollar goes, in words: the starter emergency fund, then high-interest debt, then the full fund,

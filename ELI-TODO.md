@@ -290,6 +290,11 @@ the console finds each one.
    pop-up's address into `planner.html`'s policy line, and into no other page. It should print `1 of 148 pages written`
    (the count of pages may differ; one page changes).
 3. Run `node tools/e2e/csp.cjs web`. Its last line must say that nothing was refused.
+   **The SLAM app too** (added Dec 27 2026): the same switch draws Send to Google Sheets, Update and Bring its changes
+   back on Me, Export in `app/`. Its page needs the same three hosts: in `tools/csp.mjs`, function `lineFor`, the line
+   `const sheets = kind === 'web' && ...` must also hold for the app's page (`js/main.js`). Ask Claude to add it when
+   the switch goes on; until then the app's policy names no Google host, and its buttons are not drawn. If the app opens at
+   another host than the planner, add that host under 6a, step 6, too.
 4. Run `node --test test/google.test.js`. Two of its tests state that the repository's switch is off ("the switch is
    off in the repository", "switch off loads nothing") and will now fail: that is those tests doing their job. Ask
    Claude to turn them into "the switch is on" tests in the same commit, or tell Claude "turn the Google Sheets link

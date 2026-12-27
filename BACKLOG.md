@@ -177,3 +177,5 @@ Kept by `tools/backlog.py` when it rebuilds this file. Add each to the spec's Fe
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Mini-retirement placed on the timeline of Goals and life (`lifeMarks` in `app/js/math/life.js`).
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Geographic arbitrage: state income tax and health cover in Move to another city (`moveTax` in `app/js/math/homes.js`).
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: A short timed session to do money tasks, on Today's two (`timed` in `app/js/math/daily.js`).
+- Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: A shareable picture of one milestone with no balances (`app/js/screens/milecard.js`).
+- Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Google Sheets buttons in the app, behind the switch that is off (`app/js/screens/gsheet.js`).

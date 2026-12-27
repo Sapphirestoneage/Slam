@@ -1156,6 +1156,14 @@ input.count {
 .tfield input {
   width: 100%;
 }
+.milecard {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  margin: 10px 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+}
 .linkout {
   overflow-wrap: anywhere;
   padding: 8px 10px;

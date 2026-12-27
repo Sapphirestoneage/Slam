@@ -270,6 +270,8 @@ The parts you will meet most:
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |
 | `js/screens/events.js` | Several moves of the money log under one event, with one total: a fold on the money log. |
 | `js/screens/bestcard.js` | In the card vault, the best card for each kind of spending: yours, with no fee, and with a fee once it pays for itself. |
+| `js/screens/milecard.js` | On Share, a picture of one milestone, drawn on the device: no amount, name or date. |
+| `js/screens/gsheet.js` | On Export, the plan as a Google Sheet in your own Drive. Drawn only while the switch in `js/sheet/google-config.js` is on (it is off). |
 | `js/screens/export.js` | Export and import: the .xlsx with live formulas for Excel or Google Sheets, bringing a changed file back, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
 | `js/screens/account.js` | The row at the foot of Profile that opens Settings, the Settings screen (who is signed in, the coach switch, Sign out), sign-in, and the coach's list of clients. |
