@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The math of the chart tools (charts/*.html): one function a tool. Each takes a few numbers and returns what the
 // chart draws, so the pages only draw. Returns are after inflation, so every amount is in today's dollars.
+// These pages are opened from links people send, so this file loads two small ones and no more. Where SLAM has a bigger
+// engine for the same question (ask.askPayoff, solo.realWageOf), test/charts-tools.test.js holds the two to one answer.
 import { qcGrow, qcMonthlyOf } from './quick.js';
-import { askPayoff } from './ask.js';
 import { coFlatVsAum } from './coachfee.js';
-import { realWageOf } from '../solo.js';
 
 const YEAR = 12;
 const at = (start, monthly, rate, years) => qcGrow(start, monthly, qcMonthlyOf(rate) * YEAR, years * YEAR);
@@ -23,13 +23,17 @@ export function chWait({ monthly, wait, span, rate }) {
 }
 
 // Card debt: the balance month by month at this payment, and with something added to it.
+function payDown(balance, apr, payment) {
+  const path = [balance]; let owed = balance, interest = 0;
+  while (owed > 0.005 && path.length <= 1200) { const i = owed * apr / YEAR; interest += i; owed = Math.max(0, owed + i - payment); path.push(owed); }
+  return { months: path.length - 1, interest, path };
+}
 export function chCards({ balance, apr, payment, extra }) {
-  const R = askPayoff({ balance, apr, payment, more: extra });
-  if (!R.never) return R;
+  const need = Math.floor(balance * apr / YEAR) + 1, more = payment + extra, b = more >= need ? payDown(balance, apr, more) : null, second = { path2: b?.path ?? null, months2: b?.months ?? null, interest2: b?.interest ?? null };
+  if (payment >= need) { const a = payDown(balance, apr, payment); return { never: false, need, ...a, ...second, sooner: a.months - b.months, saved: a.interest - b.interest }; }
   const path = [balance];
   for (let m = 0; m < 60; m++) path.push(path[m] * (1 + apr / YEAR) - payment);
-  const withExtra = askPayoff({ balance, apr, payment: payment + extra, more: 0 });
-  return { ...R, path, path2: withExtra.never ? null : withExtra.path, months2: withExtra.never ? null : withExtra.months, grows: path[YEAR] - balance };
+  return { never: true, need, path, ...second };
 }
 
 // When work could be optional: what is kept each month is invested until it can pay the spending at `draw` a year.
@@ -50,10 +54,10 @@ export function chFee({ start, monthly, fee, span, rate }) {
 
 // A price in hours of work, at what an hour really pays once the commute is counted; and the same price invested.
 export function chHours({ price, takeHome, hours, commute, span = 30, rate = 0.07 }) {
-  const W = realWageOf({ takeHome, hoursWeek: hours, commuteWeek: commute });
-  if (!W.ready || !(W.real > 0)) return { ready: false };
-  const h = price / W.real, day = (hours + commute) / 5;
-  return { ready: true, wage: W.real, hours: h, day, days: h / day, later: at(price, 0, rate, span), span };
+  const week = hours + commute, wage = week > 0 && week <= 168 ? takeHome * YEAR / 52 / week : 0;
+  if (!(wage > 0)) return { ready: false };
+  const h = price / wage, day = week / 5;
+  return { ready: true, wage, hours: h, day, days: h / day, later: at(price, 0, rate, span), span };
 }
 
 // Where the paycheck goes: each group, and what is left (or short).

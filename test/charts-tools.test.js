@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as C from '../js/math/charts.js';
+import { askPayoff } from '../js/math/ask.js';
+import { realWageOf } from '../js/solo.js';
 import { TOOLS } from '../js/viz/tools.js';
 
 const near = (a, b, by = 1) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
@@ -25,6 +27,17 @@ test('card debt: paid month by month, and a payment under the interest never end
   assert.equal(C.chCards({ balance: 6000, apr: 0.24, payment: 200, extra: 100 }).months, n);
   const never = C.chCards({ balance: 10000, apr: 0.24, payment: 150, extra: 200 });
   assert.ok(never.never && never.path[12] > 10000 && never.months2 > 0);
+});
+test('one answer: the bigger engine says the same for card debt and for an hour of work', () => {
+  for (const [balance, apr, payment, extra] of [[6000, 0.24, 200, 100], [20000, 0.29, 600, 50], [500, 0.05, 25, 25], [9000, 0.18, 1000, 1000]]) {
+    const a = C.chCards({ balance, apr, payment, extra }), b = askPayoff({ balance, apr, payment, more: extra });
+    assert.equal(a.months, b.months); assert.equal(a.months2, b.months2); near(a.saved, b.saved, 1); assert.equal(a.need, askPayoff({ balance, apr, payment: 1 }).need);
+  }
+  for (const [takeHome, hours, commute] of [[4000, 40, 5], [2500, 25, 0], [9000, 60, 12]]) near(C.chHours({ price: 100, takeHome, hours, commute }).wage, realWageOf({ takeHome, hoursWeek: hours, commuteWeek: commute }).real, 0.001);
+});
+test('a page loads few files', () => {
+  const seen = new Set(), go = f => { if (seen.has(f)) return; seen.add(f); for (const m of readFileSync(f, 'utf8').matchAll(/from '(\.[^']+)'/g)) go(new URL(m[1], `file:///${f}`).pathname.slice(1)); };
+  go('js/viz/page.js'); assert.ok(seen.size <= 12, [...seen].join(' '));
 });
 test('work optional: $1,000 of spending needs $300,000', () => {
   const R = C.chFree({ age: 30, takeHome: 2000, spending: 1000, invested: 0, rate: 0 });

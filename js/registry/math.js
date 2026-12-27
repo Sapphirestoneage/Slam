@@ -955,8 +955,8 @@ export const MATH = [
 export const SUPPORT = {
   // The chart tools (charts/*.html): pictures of a few taps, apart from the plan, so nothing of them is on the sheet.
   'charts.chGrow': 'chart tool: a start and a monthly amount, year by year (quick.qcGrow at the monthly rate), beside what was put in', 'charts.chWait': 'chart tool: two chGrow runs, one started later',
-  'charts.chCards': 'chart tool: ask.askPayoff, and the balance when the payment does not cover the interest', 'charts.chFree': 'chart tool: months until the invested amount reaches a year of spending over the withdrawal rate',
-  'charts.chFee': 'chart tool: ask.askFee at a return picked on the page', 'charts.chHours': 'chart tool: a price over solo.realWageOf, and the same price invested', 'charts.chFlow': 'chart tool: take-home less each group of spending',
+  'charts.chCards': 'chart tool: a card paid down month by month, held to ask.askPayoff by a test; and the balance when the payment does not cover the interest', 'charts.chFree': 'chart tool: months until the invested amount reaches a year of spending over the withdrawal rate',
+  'charts.chFee': 'chart tool: ask.askFee at a return picked on the page', 'charts.chHours': 'chart tool: a price over what an hour really pays (held to solo.realWageOf by a test), and the same price invested', 'charts.chFlow': 'chart tool: take-home less each group of spending',
   'charts.chDeal': 'market game: a run of years in a row from data/history-returns.json', 'charts.chPlay': 'market game: the amount after each year, in or out', 'charts.chSpread': 'chart tool: all at once against equal parts a year, from every start year in history',
 
   'mostused.mostUsed': 'the six tools the tools page shows under Most used: counts of opens from the database, or the fixed list until there are enough (a page list, not a number of a plan)',
