@@ -193,7 +193,7 @@ function dashSheet() {
     off = {};
   o.forEach(k => (off[k] = dashOff(k)));
   return (
-    head("Home", "Rearrange this screen") +
+    head("Home", "Arrange Home") +
     `<div class="small muted">Move things up or down, or hide what you don't use. Your next step always stays on top.</div>${typeof dashSheetCards === "function" ? dashSheetCards() /* arrange.js: the cards under Your next win, and the modes */ : ""}<div class="stack">${o.map((k, i) => `<div class="tile row between" style="${off[k] ? "opacity:.5" : ""}"><b class="small">${DASH.find(x => x[0] === k)[1]}</b><span class="row"><button class="ghost slim" data-a="dashmv" data-k="${k}" data-v="-1" ${i === 0 ? "disabled" : ""}>Up</button><button class="ghost slim" data-a="dashmv" data-k="${k}" data-v="1" ${i === o.length - 1 ? "disabled" : ""}>Down</button><button class="ghost slim" data-a="dashtog" data-k="${k}">${off[k] ? "Show" : "Hide"}</button></span></div>`).join("")}</div><button class="ghost wide" data-a="dashreset">Put it back the way it was</button>`
   );
 }
@@ -382,6 +382,7 @@ Object.assign(ACT, {
   },
   dashreset: () => {
     delete G.dash;
+    if (typeof arrReset === "function") arrReset(C());
     save();
     render();
     drawSheet();

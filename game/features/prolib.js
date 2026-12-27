@@ -5,9 +5,9 @@
                the rule with its figures for 2027, the steps, what to watch, and the source of each figure
                with the day it was checked. The player's own income or age stands next to the line of the
                strategy. Under the list: the strategies that wait, each with what is not checked yet.
-   INPUT       The profile: the answers of Your tax view (txcYou in chains.js), c.age, c.work, c.x.gig. The open
+   INPUT       The profile: the answers of Your tax view (txcYou in chains.js), c.age, c.work, c.x.gig, c.invs. The open
                sheet (W.kind): prolib, with W.id (the open strategy).
-   OUTPUT      Functions: prFig, prOf, prSheet, prBook. Actions (ACT): prolib, propen, prstep. Menu: "Strategy
+   OUTPUT      Functions: prFig, prExtra, prPlan, prExtraRule, prHolds, prBoth, prMatch, prOf, prSheet, prBook. Actions (ACT): prolib, propen, prstep. Menu: "Strategy
                library".
    DEPENDS ON  data/rules2027.js (TAX27: every figure and its source, made by tools/game_rules27_build.mjs),
                features/chains.js (txcFig, txcSource, txcYou, txcLine, txcLineWords), features/taxview.js,
@@ -24,6 +24,51 @@ function prFig(Y, id, key, plain) {
   const v = txcFig(id, key || Y.filing);
   if (v == null) return "(not in the rules file)";
   return plain ? String(v).replace(/\.5$/, "½") : money(v);
+}
+/* The extra 401(k) money that opens by age, on top of the usual limit and of the limit for the whole plan (sections
+   414(v) and 415(c), as the pages of the rows say). 0 under the age, null when the age is not known. */
+function prExtra(Y) {
+  if (Y.age == null) return null;
+  return Y.age >= txcFig("catchUpHigherFrom") && Y.age <= txcFig("catchUpHigherTo")
+    ? txcFig("k401CatchUpHigher")
+    : Y.age >= txcFig("catchUpAge")
+      ? txcFig("k401CatchUp")
+      : 0;
+}
+/* The three figures of one 401(k) for the player's age: own (pre-tax and Roth), all (with the employer and after-tax
+   money) and the space between them, which the extra does not change. */
+function prPlan(Y) {
+  const x = prExtra(Y) || 0,
+    own = txcFig("k401"),
+    all = txcFig("planTotal");
+  return { extra: x, own: own + x, all: all + x, space: all - own };
+}
+/* The extra by age in words, for a card that names a 401(k) limit. */
+function prExtraRule(f) {
+  return `From the year you turn ${f("catchUpAge", null, 1)} an extra ${f("k401CatchUp")} goes on top of both limits. At ages ${f("catchUpHigherFrom", null, 1)} to ${f("catchUpHigherTo", null, 1)} it is ${f("k401CatchUpHigher")}. Not every plan takes it.`;
+}
+const PR_EXTRA_ROWS = ["catchUpAge", "k401CatchUp", "catchUpHigherFrom", "catchUpHigherTo", "k401CatchUpHigher"];
+/* Does the player have money of this kind (txSplit: pre, tax)? null: what is invested is not known, or not by account. */
+function prHolds(c, kind) {
+  if (!balKnown(c, "inv")) return null;
+  if (!(c.invs || []).length) return c.inv > 0 ? null : false;
+  return txSplit(c)[kind] > 0;
+}
+/* A first test with two parts: false when one is false, null when one is not known. */
+function prBoth(a, b) {
+  return a === false || b === false ? false : a == null || b == null ? null : true;
+}
+/* THE SAVER'S MATCH of one person: the share the government adds, in whole percent points, and the most in dollars.
+   The way of Notice 2026-48 (page 18): the share goes down from the first to the last line, and what it goes down by
+   is rounded down to a whole point. */
+function prMatch(Y) {
+  if (!Y.known) return null;
+  const from = txcFig("matchFrom", Y.filing),
+    to = txcFig("matchTo", Y.filing),
+    rate = txcFig("matchRate"),
+    down = Y.income <= from ? 0 : Math.floor((rate * (Y.income - from)) / (to - from) + 1e-9),
+    pct = Y.income >= to ? 0 : Math.max(0, rate - down);
+  return { pct, most: Math.round((txcFig("matchUpTo") * pct) / 100) };
 }
 /* THE STRATEGIES. know: the rule, with figures read by f. test(Y, c): what the first test reads from the
    player's numbers: true, false, or null (not known yet). you(Y, c, f): one line with the player's own number.
@@ -58,7 +103,7 @@ const PR_LIST = [
     notFits:
       "Your plan has no after-tax choice. Many plans do not. Or the usual limit is not full yet: that comes first.",
     know: f =>
-      `In ${f("year")} your own pre-tax or Roth 401(k) money stops at ${f("k401")}. All the money into the plan, with your employer's part and after-tax money, stops at ${f("planTotal")}. The space between the two is what your employer's money and after-tax money share.`,
+      `In ${f("year")} your own pre-tax or Roth 401(k) money stops at ${f("k401")}. All the money into the plan, with your employer's part and after-tax money, stops at ${f("planTotal")}. The space between the two is what your employer's money and after-tax money share. ${prExtraRule(f)}`,
     steps: [
       'Ask the plan two questions: "Can I put in after-tax money?" and "Can I move it to Roth while I work here?"',
       "Take what your employer puts in off the space.",
@@ -66,13 +111,12 @@ const PR_LIST = [
       "Move it to Roth often, so little growth is taxed.",
     ],
     watch: "After-tax is not the same as Roth. If it is never moved, its growth is taxed later.",
-    rows: ["k401", "planTotal"],
-    you: () => {
-      const all = txcFig("planTotal"),
-        own = txcFig("k401");
-      return `The space over the usual limit: ${money(all)} less ${money(own)} is ${money(all - own)}, before your employer's money.`;
+    rows: ["k401", "planTotal"].concat(PR_EXTRA_ROWS),
+    you: Y => {
+      const P = prPlan(Y);
+      return `${P.extra ? `At ${Y.age}, with the extra of ${money(P.extra)}, your own money stops at ${money(P.own)} and all the money at ${money(P.all)}. ` : ""}The space over the usual limit: ${money(P.all)} less ${money(P.own)} is ${money(P.space)}, before your employer's money.`;
     },
-    test: (Y, c) => (Y.known && Y.given ? Y.pre >= txcFig("k401") : null),
+    test: Y => (Y.known && Y.given ? Y.pre >= prPlan(Y).own : null),
     need: "what you put into the 401(k), in Your tax view",
     go: ["nxa", "", "See your accounts and limits"],
   },
@@ -84,15 +128,27 @@ const PR_LIST = [
     notFits:
       "You need the HSA for bills this year, or a health plan with a high deductible is wrong for your health. Pick the health plan first and the account second.",
     know: f =>
-      `In ${f("year")} up to ${f("hsaSelf")} goes in with cover for yourself, or ${f("hsaFamily")} with family cover, and ${f("hsaOlder")} more from age ${f("hsaOlderAge", null, 1)}. The plan has to be one with a deductible of at least ${f("hsaDeductSelf")}, or ${f("hsaDeductFamily")} for a family.`,
+      `In ${f("year")} up to ${f("hsaSelf")} goes in with cover for yourself, or ${f("hsaFamily")} with family cover, and ${f("hsaOlder")} more from age ${f("hsaOlderAge", null, 1)}. The plan has to be one with a deductible of at least ${f("hsaDeductSelf")}, or ${f("hsaDeductFamily")} for a family. Since January ${f("hsaPlansYear", null, 1)}, bronze and catastrophic plans count too, bought through the marketplace or not. No more can go in from the first month you have Medicare, also when it starts back in time.`,
     steps: [
-      "Check with HR that your health plan is an HSA plan.",
+      "Check with HR or the insurer that your health plan is an HSA plan. A bronze or catastrophic plan is one.",
       "Set the amount from your paycheck, less what your employer adds.",
       "Keep this year's likely bills in cash and invest the rest.",
-      "Save each receipt you paid yourself. You can take that money out later.",
+      "Save each receipt you paid yourself, from the day the HSA was opened on. You can take that money out later.",
     ],
+    watchFig: f =>
+      `Money used for anything else before ${f("hsaFreeAge", null, 1)} is taxed, with ${f("hsaOtherTax", null, 1)}% on top. A bill from before the HSA was opened does not count.`,
     watch: "Your employer's money counts inside the limit. Your state may tax what the federal rules do not.",
-    rows: ["hsaSelf", "hsaFamily", "hsaOlder", "hsaOlderAge", "hsaDeductSelf", "hsaDeductFamily"],
+    rows: [
+      "hsaSelf",
+      "hsaFamily",
+      "hsaOlder",
+      "hsaOlderAge",
+      "hsaDeductSelf",
+      "hsaDeductFamily",
+      "hsaPlansYear",
+      "hsaFreeAge",
+      "hsaOtherTax",
+    ],
     test: () => null,
     need: "whether your health plan is an HSA plan",
     go: ["strat", "hsa", "Run the HSA on your numbers"],
@@ -104,7 +160,7 @@ const PR_LIST = [
     fits: "You have profit from your own work and no employees except a husband or wife.",
     notFits: "You have employees, or plan to hire: they come into the plan too. Or the profit is needed to live on.",
     know: f =>
-      `As the worker, up to ${f("k401")} in ${f("year")}. As the boss, up to ${f("soloShare", null, 1)}% of your pay from the business, worked out by the plan's own table. Both together stop at ${f("planTotal")}.`,
+      `As the worker, up to ${f("k401")} in ${f("year")}. As the boss, up to ${f("soloShare", null, 1)}% of your pay from the business, worked out by the plan's own table. Both together stop at ${f("planTotal")}. ${prExtraRule(f)}`,
     steps: [
       "Work out a year's profit after costs.",
       "Set aside the tax first.",
@@ -112,7 +168,13 @@ const PR_LIST = [
       "Decide the worker's part, then the boss's part when the year is known.",
     ],
     watch: "The worker's limit is for you as a person. What you put into a 401(k) at another job uses it up too.",
-    rows: ["k401", "soloShare", "planTotal"],
+    rows: ["k401", "soloShare", "planTotal"].concat(PR_EXTRA_ROWS),
+    you: Y => {
+      const P = prPlan(Y);
+      return P.extra
+        ? `At ${Y.age}, with the extra of ${money(P.extra)}, the worker's part stops at ${money(P.own)} and both together at ${money(P.all)}.`
+        : "";
+    },
     test: (Y, c) => (c.work === "Self-employed" || (c.x && c.x.gig && Object.keys(c.x.gig).length) ? true : null),
     need: "whether you have income from your own work",
     go: ["gig", "", "Open working for yourself"],
@@ -146,7 +208,7 @@ const PR_LIST = [
     notFits:
       "Your investments are all in retirement accounts: a loss there does nothing. Or your long-term gains are already taxed at 0%.",
     know: f =>
-      `Losses first cancel gains. If more is left, up to ${f("lossMost")} a year comes off other income, and the rest waits for the next years. The loss does not count if you buy the same thing within ${f("washDays", null, 1)} days before or after the sale.`,
+      `Losses first cancel gains. If more is left, up to ${f("lossMost")} a year comes off other income, and the rest waits for the next years. The loss does not count if you buy the same thing within ${f("washDays", null, 1)} days before or after the sale: it is then added to the price of the new one, for later. Married and filing apart, the most a year is ${f("lossApart")}.`,
     steps: [
       "List what is down, in your regular account only.",
       "Turn off automatic buying of that fund, in every account you have.",
@@ -154,11 +216,12 @@ const PR_LIST = [
       `Write the date the wait ends.`,
     ],
     watch: "Buying the same fund in your IRA, or your spouse buying it, can also break the rule.",
-    rows: ["lossMost", "washDays"],
+    rows: ["lossMost", "washDays", "lossApart"],
     line: { on: "taxable", under: "gainsZeroTo" },
     lineNote: "Under this line, long-term gains are taxed at 0% and a loss has less to lower.",
     also: ["gainsZeroTo"],
-    test: Y => (Y.known ? Y.taxable > txcFig("gainsZeroTo", Y.filing) : null),
+    test: (Y, c) => prBoth(prHolds(c, "tax"), Y.known ? Y.taxable > txcFig("gainsZeroTo", Y.filing) : null),
+    need: "your pay, or which of your accounts is a regular one",
     go: ["taxv", "", "Open Your tax view"],
   },
   {
@@ -173,13 +236,15 @@ const PR_LIST = [
     steps: [
       "In December, add up the year's income.",
       "Find the room under the line.",
-      "Sell only as much as fits, and buy it back.",
+      "Sell only as much as fits, and buy it back. The one-year clock of what you bought starts again.",
       "Keep the record. Your new price is where the next gain starts.",
     ],
-    watch: "Your state may tax the gain. The wait rule for losses does not apply to a gain.",
-    rows: ["gainsZeroTo", "standardDeduction"],
+    watch:
+      "The gain adds to your income. If you get Social Security, more of it can be taxed. Your state may tax the gain. The wait rule for losses does not apply to a gain.",
+    rows: ["gainsZeroTo", "standardDeduction", "ssTaxed", "newClock"],
     line: { on: "taxable", under: "gainsZeroTo" },
-    test: Y => (Y.known ? Y.taxable <= txcFig("gainsZeroTo", Y.filing) : null),
+    test: (Y, c) => prBoth(prHolds(c, "tax"), Y.known ? Y.taxable <= txcFig("gainsZeroTo", Y.filing) : null),
+    need: "your pay, or which of your accounts is a regular one",
     go: ["chains", "", "See the chain for a low year"],
   },
   {
@@ -198,10 +263,11 @@ const PR_LIST = [
       "Do it again the next low year. Each move gets its own clock.",
     ],
     watch:
-      "The money you move can raise the price of health cover from the marketplace or of Medicare. Check that first.",
-    rows: ["standardDeduction", "twelveTo", "convertYears", "freeAge", "earlyTax"],
+      "A move cannot be undone. The money you move can make more of your Social Security taxed, and can raise the price of health cover from the marketplace or of Medicare. Check that first.",
+    rows: ["standardDeduction", "twelveTo", "convertYears", "freeAge", "earlyTax", "noUndo", "ssTaxed"],
     line: { on: "taxable", under: "twelveTo" },
-    test: Y => (Y.known ? Y.taxable <= txcFig("twelveTo", Y.filing) : null),
+    test: (Y, c) => prBoth(prHolds(c, "pre"), Y.known ? Y.taxable <= txcFig("twelveTo", Y.filing) : null),
+    need: "your pay, or which of your accounts holds pre-tax money",
     go: ["takeout", "bridge", "See the years before full retirement"],
   },
   {
@@ -247,7 +313,7 @@ const PR_LIST = [
     notFits:
       "The money is in an IRA or in the plan of an older job: the rule covers only the plan of the job you leave then.",
     know: f =>
-      `Money taken before age ${f("freeAge", null, 1)} usually costs ${f("earlyTax", null, 1)}% extra. The extra does not apply to the plan of the job you leave in or after the year you turn ${f("leaveAge", null, 1)}. Income tax still applies.`,
+      `Money taken before age ${f("freeAge", null, 1)} usually costs ${f("earlyTax", null, 1)}% extra. The extra does not apply to the plan of the job you leave in or after the year you turn ${f("leaveAge", null, 1)}. Income tax still applies. For many public safety workers with a plan of a public employer the age is ${f("safetyAge", null, 1)}.`,
     steps: [
       "Leave the money in the plan. Do not move it to an IRA yet.",
       "Ask the plan whether it pays out in parts. Some pay only all at once.",
@@ -255,7 +321,7 @@ const PR_LIST = [
       "Take only what the year needs.",
     ],
     watch: "Once the money is in an IRA, this door is closed for it.",
-    rows: ["freeAge", "earlyTax", "leaveAge"],
+    rows: ["freeAge", "earlyTax", "leaveAge", "safetyAge"],
     you: (Y, c) => {
       const at = workOptional(c).at;
       return Y.age == null || at == null
@@ -264,8 +330,9 @@ const PR_LIST = [
     },
     test: (Y, c) => {
       const at = Y.age == null ? null : workOptional(c).at;
-      return at == null ? null : at >= txcFig("leaveAge") && at < txcFig("freeAge");
+      return prBoth(prHolds(c, "pre"), at == null ? null : at >= txcFig("leaveAge") && at < txcFig("freeAge"));
     },
+    need: "the age work is optional on your plan, or which of your accounts holds pre-tax money",
     go: ["ages", "", "See your two ages"],
   },
   {
@@ -290,7 +357,8 @@ const PR_LIST = [
         : Y.age >= txcFig("qcdAge")
           ? `You are ${Y.age}. The age is met.`
           : `You are ${Y.age}. It opens in about ${Math.ceil(txcFig("qcdAge") - Y.age)} years. It may matter sooner for a parent.`,
-    test: Y => (Y.age == null ? null : Y.age >= txcFig("qcdAge")),
+    test: (Y, c) => prBoth(prHolds(c, "pre"), Y.age == null ? null : Y.age >= txcFig("qcdAge")),
+    need: "your age, or which of your accounts holds pre-tax money",
     go: ["giving", "", "Open your giving"],
   },
   {
@@ -341,7 +409,7 @@ const PR_LIST = [
     notFits:
       "You have no steady health costs, or you put money in an HSA: the usual health FSA and an HSA do not go together.",
     know: f =>
-      `In ${f("year")} up to ${f("fsaMost")} goes into a health FSA. If the plan allows it, up to ${f("fsaCarry")} moves on to the next year and the rest is lost. For the trip to work, up to ${f("transitMonth")} a month for transit and ${f("parkingMonth")} a month for parking.`,
+      `In ${f("year")} up to ${f("fsaMost")} goes into a health FSA. If the plan allows it, up to ${f("fsaCarry")} moves on to the next year and the rest is lost. Some plans give extra weeks to spend it in place of that. For the trip to work, up to ${f("transitMonth")} a month for transit and ${f("parkingMonth")} a month for parking.`,
     steps: [
       "Add up last year's health costs that insurance did not pay.",
       "Pick a number you are sure to use.",
@@ -374,6 +442,39 @@ const PR_LIST = [
     need: "whether you want to give",
     go: ["moves", "", "Try a gift on your plan"],
   },
+  {
+    id: "saversmatch",
+    name: "The Saver's Match",
+    one: "Put money into retirement on a lower income, and the government adds up to half of it.",
+    fits: "Your income is under the line, and you can put something into an IRA or a plan at work this year.",
+    notFits:
+      "You are a full-time student, someone claims you on their return, or your income is over the last line. Or high-interest debt comes first.",
+    know: f =>
+      `From ${f("year")} the match is ${f("matchRate", null, 1)}% of what you put in, counted on up to ${f("matchUpTo")} for each person. That is the full match with income up to ${f("matchFrom")}, for ${f("who")}. Above it the match gets smaller, and it ends at ${f("matchTo")}. You have to be ${f("matchAge", null, 1)} or older at the end of the year.`,
+    steps: [
+      "Put money into an IRA or your plan at work during the year.",
+      "Keep the statement that shows what went in.",
+      "Ask for the match on your tax return. It has its own form.",
+      "Say which account the match goes to. It is paid into the account and not to you.",
+    ],
+    watch: "Money you took out of a retirement account in the last years can make the match smaller.",
+    rows: ["matchRate", "matchUpTo", "matchFrom", "matchTo", "matchAge"],
+    line: { on: "income", from: "matchFrom", to: "matchTo" },
+    you: Y => {
+      const M = prMatch(Y);
+      return !M
+        ? ""
+        : M.pct
+          ? `On your income the match is ${M.pct}% of what you put in: up to ${money(M.most)} a year for one person.`
+          : "On your income there is no match this year.";
+    },
+    test: (Y, c) => {
+      const M = prMatch(Y);
+      return c.work === "Student" || (Y.age != null && Y.age < txcFig("matchAge")) ? false : M ? !!M.pct : null;
+    },
+    need: "your pay",
+    go: ["nxa", "", "See your accounts and limits"],
+  },
 ];
 /* THE STRATEGIES THAT WAIT: by name, with the figure or the rule that nobody has checked yet. */
 const PR_WAIT = [
@@ -389,7 +490,6 @@ const PR_WAIT = [
     "The 2027 premium limits were read. The floor that health costs have to pass was not.",
   ],
   ["The extra deduction for people over a set age", "The income line where it fades in 2027."],
-  ["The Saver's Match", "Its income lines. The pages that were opened do not give them."],
   ["An ABLE account", "The age by which the disability has to start, and the state rules."],
   ["When to take Social Security", "The 2027 figures of ssa.gov, which does not open from the build machine."],
   ["Keep income low for cheaper health cover", "The 2027 poverty lines and premium shares."],
@@ -421,6 +521,7 @@ function prOf(c) {
       }
       return Object.assign({}, s, {
         know: s.know(f),
+        watch: s.watchFig ? s.watchFig(f) + " " + s.watch : s.watch,
         you,
         test: test === true || test === false ? test : null,
         line: s.line && !(s.line.joint && Y.filing !== "joint") ? txcLine(s.line, Y) : null,
@@ -496,8 +597,9 @@ function prSheet() {
 /* The rows of the spreadsheet of the plan: the space over the 401(k) limit, and the room under the 12% line. */
 function prBook(c) {
   const Y = txcYou(c),
-    all = txcFig("planTotal"),
-    own = txcFig("k401"),
+    P = prPlan(Y),
+    all = P.all,
+    own = P.own,
     top = txcFig("twelveTo", Y.filing),
     rows = [
       {
@@ -506,7 +608,12 @@ function prBook(c) {
         v: all,
         note: txcSource("planTotal"),
       },
-      { id: "pr_plan_own", label: "Your own part, the most", v: own, note: txcSource("k401") },
+      {
+        id: "pr_plan_own",
+        label: "Your own part, the most" + (P.extra > 0 ? ", with the extra for your age" : ""),
+        v: own,
+        note: txcSource("k401"),
+      },
       {
         id: "pr_plan_space",
         label: "Space for employer and after-tax money",

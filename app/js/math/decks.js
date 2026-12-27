@@ -2,17 +2,17 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=f10261f9';
-import { said } from './audit.js?v=f10261f9';
-import { RULES } from './rules.js?v=f10261f9';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=f10261f9';
-import { retirement } from './retire.js?v=f10261f9';
-import { trueWage } from './joy.js?v=f10261f9';
-import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=f10261f9';
-import { totals } from './waits.js?v=f10261f9';
-import { CALCS, familyHelp } from './depth.js?v=f10261f9';
-import { learnsToSpend } from './spendlearn.js?v=f10261f9';
-import { rmdAge } from './taxrules.js?v=f10261f9';
+import { holds } from '../flow.js?v=8fbb2df4';
+import { said } from './audit.js?v=8fbb2df4';
+import { RULES } from './rules.js?v=8fbb2df4';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=8fbb2df4';
+import { retirement } from './retire.js?v=8fbb2df4';
+import { trueWage } from './joy.js?v=8fbb2df4';
+import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=8fbb2df4';
+import { totals } from './waits.js?v=8fbb2df4';
+import { CALCS, familyHelp } from './depth.js?v=8fbb2df4';
+import { learnsToSpend } from './spendlearn.js?v=8fbb2df4';
+import { rmdAge } from './taxrules.js?v=8fbb2df4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), share: v => pct(v), n: v => num(v, 1) };
@@ -99,7 +99,9 @@ export function deck(p, d, data, now = new Date(), all = null) {
           : fill(calc ? c.lines?.[calc.state] : c.text),
         how: calc?.state === 'none' || calc?.bare ? '' : fill(c.how),
         rows: [...own.map(r => [fill(r[0]), fill(r[1])]), ...(calc?.rows ?? [])],
-        to: q ? `q/${c.q}?from=plan` : c.to,
+        // A calc can take the card's button away (to: null) or name another place.
+        to: q ? `q/${c.q}?from=plan` : calc?.to === undefined ? c.to : calc.to,
+        go: calc?.go ?? c.go,
         done: c.kind === 'check' ? !!p.ticks?.[key] || (c.auto ? holds(c.auto, p) : false) : null,
         // Choices to tap on the card (taps) and one-tap things to do (acts): choose() below keeps them.
         taps: calc?.taps ?? [],

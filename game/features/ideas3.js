@@ -351,7 +351,8 @@ igAdd({
   body: x => {
     const part = x.v("part", 1000),
       S = x.S,
-      need = Math.max(0, S - part * 12) / SWR,
+      /* the plan's own number, with this pay as income that comes in: the same way as the full number next to it */
+      need = fiNeed(x.c, x.c.age, { passive: part }),
       y0 = freeAt(x.c),
       y1 = freeAt(x.c, { passive: part });
     return {
@@ -387,13 +388,14 @@ igAdd({
       math: [
         "Your spending: " + igM(S) + " a year",
         "Still earned: " + igM(part) + " × 12 = " + igM(part * 12),
-        "Left for savings to cover: " + igM(Math.max(0, S - part * 12)),
-        "÷ 4% = " + igM(need),
+        "Left for savings to cover: " + igM(Math.max(0, S - part * 12)) + " a year",
+        "÷ 4%, with Social Security, a pension and payments that end counted from the year they start or end = " +
+          igM(need),
       ],
       note: "The checklist is the game's own wording.",
     };
   },
-  val: x => "With $1,000 a month of work you like: " + igM(Math.max(0, x.S - 12000) / SWR),
+  val: x => "With $1,000 a month of work you like: " + igM(fiNeed(x.c, x.c.age, { passive: 1000 })),
 });
 /* ---------- 23. Rule of 55 and 72(t) ---------- */
 igAdd({

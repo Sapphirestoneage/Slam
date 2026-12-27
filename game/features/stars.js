@@ -763,3 +763,4 @@ Object.assign(ACT, {
   },
 });
 kitMenu("Galaxy", "galaxy", "Your skills as " + starsAll() + " stars that spiral out to FI", "connect");
+if (typeof MENU_WORDS !== "undefined") MENU_WORDS.galaxy = ((MENU_WORDS.galaxy || "") + " skill tree trees").trim();

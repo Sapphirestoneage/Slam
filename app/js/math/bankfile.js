@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Reading a bank or card file, however the bank wrote it. What the rows mean (groups, pay, repeats) is actual.js.
-import { outAsMinus } from './actual.js?v=f10261f9';
+import { outAsMinus } from './actual.js?v=8fbb2df4';
 
 // A bank or card file as text, however the bank wrote it: commas, tabs or semicolons between the columns; summary
 // lines above the header; a column named "Details" or "Account Name" beside the real description; no header at all.

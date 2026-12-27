@@ -367,13 +367,13 @@ test('ticking a skill changes the monthly amount, and the chips and what it move
   p.goals = [{ id: 'g1', kind: 'travel', cost: 20000, when: 'y2' }];
   // 20,000 / 24 months = 833.33, to the next $10: $840 a month.
   assert.equal(goalPlans(p, NOW)[0].monthly, 840);
-  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$840 a month, fits');
+  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$840 a month by Dec 2028, fits');
   const slow = goalMoves(p, 'g1', NOW);
   p.skills = { 'deals-smart-buying:5': '2026-12-01' };
   // 16,500 / 24 = 687.50, to the next $10: $690 a month. The full price is still said.
   const g = goalPlans(p, NOW)[0];
   assert.deepEqual([g.cost, g.price, g.monthly], [20000, 16500, 690]);
-  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$690 a month, fits');
+  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$690 a month by Dec 2028, fits');
   const quick = goalMoves(p, 'g1', NOW);
   assert.match(quick.how, /\$690 a month goes to it/);
   assert.ok(quick.age[1] <= slow.age[1]);
@@ -405,7 +405,8 @@ test('every client: the three prices run for every kind of goal, with and withou
 // KRUG 4. One source says whether a goal fits and when it can be ready: goalPlans. Cards: $574 left over, and the two
 // cards at 26% and 29% are gone in month 13 (Jan 2028), which frees their $234 + $79 minimums: $887 a month. The
 // trip ($2,000 by Dec 2027) waits for the debt, then takes ceil(2,000 / 887) = 3 months: month 16, Apr 2028. The car
-// ($8,000 by Dec 2029) is next: 16 + ceil(8,000 / 887) = 26, Feb 2029, inside its date.
+// ($8,000 by Dec 2029, month 36) takes 8,000 / 23 months after the debt, to the next $10: $390 a month once the trip is
+// paid. 20 months of that and one of $200 end in month 36: it fits, in place the month it is wanted, Dec 2029.
 test('the goal card, the timeline and the chip read one fit and one date', async () => {
   const { milestones } = await import('../js/math/life.js'),
     p = structuredClone(CLIENTS.find(c => c.id === 'cards').plan);
@@ -415,17 +416,17 @@ test('the goal card, the timeline and the chip read one fit and one date', async
   ];
   const [trip, car] = goalPlans(p, NOW),
     rows = Object.values(milestones(p, NOW));
-  assert.deepEqual([trip.can, trip.fits, car.can, car.fits], [16, false, 26, true]);
-  const why =
-    'high-interest debt comes first, and it is gone Jan 2028, after Dec 2027. At your pace it can be ready Apr 2028.';
-  assert.equal(trip.why, why);
-  assert.equal(goalMoves(p, 'g1', NOW).say, `This would not fit yet: ${why}`);
+  assert.deepEqual([trip.at, trip.fits, car.at, car.fits], [16, false, 36, true]);
+  // The debt is gone in Jan 2028, after Dec 2027: the sentence says both, on the card and in what it moves.
+  assert.match(trip.say, /^It starts in Jan 2028: .*high-interest debt .* so your plan has it in place by Apr 2028\./);
+  // A late goal still takes its money, so what it moves is said with it.
+  assert.equal(goalMoves(p, 'g1', NOW).short, 'does not fit yet, work optional 3 months later');
   assert.deepEqual(
     ['g1', 'g3'].map(id => rows.find(r => r.id === id).canText),
-    ['Apr 2028', 'Feb 2029']
+    ['Apr 2028', 'Dec 2029']
   );
-  assert.match(threeStates(p, 'goal:g1', NOW).now.say, /a date or a cost may need to move$/);
-  assert.match(threeStates(p, 'goal:g3', NOW).now.say, /fits$/);
+  assert.match(threeStates(p, 'goal:g1', NOW).now.say, /by Apr 2028, later than Dec 2027$/);
+  assert.match(threeStates(p, 'goal:g3', NOW).now.say, /by Dec 2029, fits$/);
   // Every client: a goal's row on the timeline is the month goalPlans gives, and "not fit" always says why.
   for (const c of CLIENTS) {
     const q = structuredClone(c.plan);
@@ -433,8 +434,8 @@ test('the goal card, the timeline and the chip read one fit and one date', async
     const tl = Object.values(milestones(q, NOW));
     for (const g of goalPlans(q, NOW)) {
       const row = tl.find(r => r.id === g.id);
-      if (row) assert.equal(row.can ?? null, g.can ?? null, `${c.id}: ${g.id}`);
-      assert.equal(!g.fits, !!g.why, `${c.id}: ${g.id} ${g.why}`);
+      if (row) assert.equal(row.can ?? null, g.at, `${c.id}: ${g.id}`);
+      assert.ok(g.say.length > 10, `${c.id}: ${g.id} ${g.say}`);
     }
   }
 });

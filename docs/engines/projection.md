@@ -23,8 +23,22 @@ agrees with the lifetime engine to the dollar (`tools/audit`). The three parts a
 - **What is approximate.** Whole years. A steady market. A couple stops in the same year. A pension that does not rise
   is one block a year, each at what it buys in today's money. Workplace saving goes on through time off. Money in once
   is already taxed.
-- **What it does not touch.** The FI card (M53) counts no Social Security, pension or income tax in retirement. The
-  lines say so wherever they show a result.
+- **One age.** For the same assumptions Plan, Goals, the Lifetime plan and the FIRE sheet give one age. Goals is on a
+  steady market. The Lifetime plan's big age is on market history (95% of the stretches on record) and names the
+  steady one beside it. The FIRE sheet uses the age picked on the Lifetime plan, else the one typed in the app, else the
+  Lifetime plan's own, and its note says which; 65 is used only when no age works, labelled a starting guess
+  (`fireStopOf`, js/lifetime/fire-input.js). `test/oneage.test.js` holds the three together.
+- **What has to be there.** `lcNeeded` is the least that lasts from the day work stops, on every screen (`leastOf`).
+  What the plan would hold that day is another number and is said by its own name.
+- **Someone retired** (no pay from work on file, and either said so or 62 or older) gets how long the money lasts from
+  today, not a stopping age. Pay filled in for a blank is not counted for them.
+- **From 65** (`seniorDeduction`, data/reference-2026.json `tax.seniorExtra` and `tax.seniorBonus`): the extra standard
+  deduction for each person 65 or older on the return, and through 2028 up to $6,000 each, less 6% of income over
+  $75,000 ($150,000 joint; not for married filing apart). Federal only. The conversion fill line counts the first and
+  not the second, which shrinks as income rises. `tools/audit/engine2.py` has the same rule written on its own.
+- **What it does not touch.** The FI card (M53) counts no Social Security, pension or income tax in retirement, and it
+  asks for 25 times a year of spending (at 4%), which can last for good, where these spend the money down to 90. The
+  lines give that rule as the reason wherever they show a result beside it.
 
 This engine stays math only, read by the registry and its tests.
 

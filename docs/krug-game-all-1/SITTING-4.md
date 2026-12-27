@@ -282,3 +282,34 @@ B is blocker, M is major, m is minor, with the number of the finding.
 - The 12 strategies that wait: they show no figures, so only their words were read.
 - Way 5's home loan questions, and a pension together with Social Security for the couple beyond the sums above.
 - Every skill step was opened by script. Whether each tool fits its step was judged from the words, and looked at on screen for 12.
+
+## Fixes
+
+Made on Dec 27 2026 in the game and its tools. Tests: `game/tests/pension-counted-once.js` and `game/tests/one-plan-one-answer.js`, with the earlier tests of each screen.
+
+Blocker
+
+1. Fixed. The retirement number walks the years: spending that year less what is paid that year, never below zero. Ben with $4,000 a month from 65: $844,961 (before: $1,240,240). By hand: 27 years of $51,600 are $842,607, two years of $3,600 are $2,355. Check the math twice replays the years and finds the old number.
+2. Fixed. The link says that a deducted IRA is added back for the Roth IRA line (Publication 590-A).
+3. Fixed. Both cards show the extra by age and the player's own limits: at 61, $37,250 and $86,750.
+4. Fixed. Bronze and catastrophic plans count since January 2026.
+
+Major
+
+1. Fixed. Check the math twice shows the retirement number and the coast number of every other screen (Ben: $1,074,570 and $175,932).
+2. Fixed. One debt-free date everywhere, from the player's own debt plan (Ana: July 2035). The route's Debt Free stop is a second method, and says "if all the money left goes there".
+3. Fixed. The plain number has one age, the one of What it is (Ben 60, Cora 69, Ana 75), and says what it leaves out right beside it.
+4. Fixed. Catch cards names her 26%.
+5. Fixed. No cash answer reads "not known yet" on all four screens, with a button to add it on Catch cards.
+6. Fixed. A loss, a gain and a Roth move first look for the account they need.
+7. Fixed. "Put it back the way it was" puts the cards back too.
+8. Fixed. The four steps open the job offers, the calendar, the money log and the health quests, with the words to say in the step.
+9. Fixed. One plain line for each exception. The Saver's Match is now a card, with the 2027 lines of IRS Notice 2026-48.
+10. Fixed. "pension" finds What it could be, Your tax view and the FIRE dashboard.
+
+Minor
+
+- Fixed: 1, 2, 6, 9, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22. The triangle of 4 is blue now; the ring on Emergency fund is not looked at again.
+- 17: the line under the question says that What it could be does not count the pension until "Count this" is tapped.
+- 24: fixed but for two: how large the business income deduction is, and the two extra rules for gifts from an IRA.
+- Open: 3 (squeezed words when net worth is a range), 5 (the name cut at 390), 7 (26 px "i" buttons), 8 (39 rows in one list), 10 (the weather result below the questions), 23 (long cards).

@@ -89,6 +89,7 @@ test('what you actually save, and a slow month', () => {
 
 test('a goal becomes a monthly amount and a move with a date', () => {
   const p = base();
+  p.accounts = [{ id: 'c', kind: 'checking', bal: 5000 }]; // the starter emergency fund comes before a goal
   Object.assign(p.a, { goal_kind: 'wedding', goal_amt: 24000, goal_when: 'y2' });
   const g = goalPlan(p, NOW);
   assert.deepEqual([g.monthly, g.months, g.fits], [1000, 24, true]);

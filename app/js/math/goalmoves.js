@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a goal moves: the age work is optional and the retirement number, with the goal and without it. The whole
 // plan is run twice (math/forecast.js). A number that waits for a blank balance waits here too. Pure.
-import { forecast } from './forecast.js?v=f10261f9';
-import { everyGoal } from './goalplans.js?v=f10261f9';
-import { returnOf } from './retire.js?v=f10261f9';
-import { isRetired } from './income.js?v=f10261f9';
-import { notCounted } from './waits.js?v=f10261f9';
-import { agesSay } from './outlook.js?v=f10261f9';
-import { money, pct, months } from './fmt.js?v=f10261f9';
+import { forecast } from './forecast.js?v=8fbb2df4';
+import { everyGoal } from './goalplans.js?v=8fbb2df4';
+import { returnOf } from './retire.js?v=8fbb2df4';
+import { isRetired } from './income.js?v=8fbb2df4';
+import { notCounted } from './waits.js?v=8fbb2df4';
+import { agesSay } from './outlook.js?v=8fbb2df4';
+import { money, pct, months, cap } from './fmt.js?v=8fbb2df4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // A copy of the plan with one goal taken out ('goal' is the one from the sharpening questions).
@@ -37,16 +37,17 @@ export function goalMoves(p, id, now = new Date()) {
         (g.years > 1 ? `, each year for ${g.years} years` : '') +
         `, so the number holds ${money(b.goals - a.goals)} for it: its cost marked down ${pct(returnOf(p))} a year ` +
         'from the age work stops (what has to be there that day to pay it).'
-      : `${money(g.monthly)} a month goes to it until ${g.by}, so that much less is invested in those months.`;
-  // Already retired: work has stopped, so there is no age to move and no number to reach.
+      : g.at == null
+        ? g.say
+        : `${cap(g.each)} goes to it until ${g.by}, so that much less is invested in those months.`;
+  // Already retired: work has stopped, so there is no age to move and no number to reach, and every goal is after it.
   if (isRetired(p))
     return {
       wait: false,
       age: [null, null],
       fi: [a.fi, b.fi],
-      short: g.side === 'after' ? 'from your savings' : `${money(g.monthly)} a month`,
-      say:
-        g.side === 'after' ? `Comes out of your savings at ${g.by}: ${money(g.net)}.` : `${money(g.monthly)} a month.`,
+      short: 'from your savings',
+      say: `Comes out of your savings at ${g.by}: ${money(g.net)}.`,
       how: 'Work has already stopped, so no age moves. After work stops counts this spend in its year.',
     };
   const dAge = a.fiAge !== b.fiAge,
@@ -76,7 +77,7 @@ export function goalMoves(p, id, now = new Date()) {
     short: short.filter(Boolean).join(', '),
     say:
       g.fits === false && !dAge
-        ? `This would not fit yet: ${g.why}`
+        ? `This would not fit yet: it needs ${money(g.monthly)} a month until ${g.want}. ${g.say}`
         : !dAge && !dFi
           ? 'Moves nothing you can see: the age work is optional and the retirement number stay where they are.'
           : `Work optional: ${dAge ? `${moved}${m ? ' than without it' : ''}` : 'the same age'}. ` +

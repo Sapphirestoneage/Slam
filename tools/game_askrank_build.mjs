@@ -2,12 +2,13 @@
 // Makes game/core/askrank.js from js/math/askrank.js, so the web app (Ask me next, js/math/nextbest.js) and the game
 // rank their open questions and stop asking with one function each (M8Y, run Finish everything partly built, Part 17).
 // The game has classic scripts and no modules: this tool takes the word `export` off each declaration and adds the
-// game's file header. Run it after each change of js/math/askrank.js, then the game steps (prettier, tools/game_stamp.cjs,
+// game's file header. Run it after each change of js/math/askrank.js, then the game steps (tools/game_stamp.cjs,
 // tools/game_codemap.py). test/askrank.test.js and game/tests/asking-fewer-questions.js fail when the copy is old.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { outWrite } from './game_out.mjs';
 
-const from = new URL('../js/math/askrank.js', import.meta.url), to = new URL('../game/core/askrank.js', import.meta.url);
+const from = new URL('../js/math/askrank.js', import.meta.url), to = 'game/core/askrank.js';
 const src = readFileSync(from, 'utf8');
 const hash = createHash('sha256').update(src).digest('hex').slice(0, 16);
 const body = src.replace(/^\/\/ SPDX-License-Identifier:.*\n/, '').replace(/^export /gm, '');
@@ -27,5 +28,4 @@ const head = `/* ===============================================================
    SOURCE-HASH  ${hash}
    ========================================================================= */
 `;
-writeFileSync(to, head + body);
-console.log(`game/core/askrank.js written from js/math/askrank.js (${names.length} names, hash ${hash}).`);
+await outWrite(to, head + body, 'game_askrank_build.mjs', `game/core/askrank.js written from js/math/askrank.js (${names.length} names, hash ${hash}).`);

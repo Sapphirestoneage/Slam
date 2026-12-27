@@ -699,7 +699,7 @@ const SKILLS_SHORT = {
         "A receipt can be paid back from the account years later.",
         "h",
         "A",
-        ["ledger", "", "Open your ledger"],
+        ["care", "", "Open the health quests"],
       ],
       [
         "Decide: spend it or let it grow",
@@ -735,12 +735,12 @@ const SKILLS_SHORT = {
       ],
       [
         "Ask for more, once, in writing",
-        "Thank them, name one number, give one reason, and wait.",
+        "Thank them, name one number, give one reason, and wait. In your words: thank you, I would like to join, could the pay be this number, because this is what the work pays here.",
         "You asked, and you have the answer.",
         "The offer is the easiest time in a job to ask.",
         "h",
         "A",
-        ["hard", "", "Practice the words"],
+        ["offers", "", "See the numbers of the offer"],
       ],
       [
         "Know what you would leave behind",
@@ -1026,12 +1026,12 @@ const SKILLS_SHORT = {
       ],
       [
         "Take photos on the first day",
-        "Photograph each room and send the pictures to the landlord the same day.",
+        "Photograph each room and send the pictures to the landlord the same day. Log the deposit you paid, so the amount and the day are kept.",
         "The email with the photos is saved.",
         "This is what gets a deposit back.",
         "h",
         "S",
-        ["ledger", "", "Write down your deposit"],
+        ["mlog", "", "Log the deposit you paid"],
       ],
       [
         "Get renters insurance",
@@ -1044,12 +1044,12 @@ const SKILLS_SHORT = {
       ],
       [
         "Ask before you renew",
-        "Look up rents nearby, then ask for a lower raise or a longer lease.",
+        "Look up rents nearby, then ask for a lower raise or a longer lease. In your words: I would like to stay, could we do this amount for a year.",
         "You asked before the notice date.",
         "A good tenant is worth something to a landlord.",
         "h",
         "A",
-        ["hard", "", "Find the words"],
+        ["months", "", "See your notice date"],
       ],
       [
         "Compare renting and buying on your own numbers",

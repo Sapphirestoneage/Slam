@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The stops on the map (screens/map.js): a goal or a saved life change as a box between two steps, with three ways
 // there (math/map.js stopWays), and the plus that adds a stop without leaving the page.
-import { h, btn, chip, taps, math, status } from '../ui.js?v=f10261f9';
-import * as store from '../store.js?v=f10261f9';
-import { stopWays } from '../math/map.js?v=f10261f9';
-import { goalMoves } from '../math/goalmoves.js?v=f10261f9';
-import { deck, eventOf } from '../math/decks.js?v=f10261f9';
-import { monthOf } from '../math/forecast.js?v=f10261f9';
-import { money } from '../math/fmt.js?v=f10261f9';
-import { loadDecks } from './decks.js?v=f10261f9';
-import { goalForm, pickRow, movesLine } from './goals.js?v=f10261f9';
+import { h, btn, chip, taps, math, status } from '../ui.js?v=8fbb2df4';
+import * as store from '../store.js?v=8fbb2df4';
+import { stopWays } from '../math/map.js?v=8fbb2df4';
+import { goalMoves } from '../math/goalmoves.js?v=8fbb2df4';
+import { deck, eventOf } from '../math/decks.js?v=8fbb2df4';
+import { monthOf } from '../math/forecast.js?v=8fbb2df4';
+import { money } from '../math/fmt.js?v=8fbb2df4';
+import { loadDecks } from './decks.js?v=8fbb2df4';
+import { goalForm, pickRow, movesLine } from './goals.js?v=8fbb2df4';
 
 const WHEN = [0, 12, 24, 60].map(m => [m, !m ? 'Now' : m === 12 ? 'In a year' : `In ${m / 12} years`]);
 const KINDS = Object.entries({ goal: 'A goal', life: 'A life change' });

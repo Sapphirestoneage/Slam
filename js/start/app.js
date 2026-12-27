@@ -1057,7 +1057,7 @@ const lifeRemember = patch => {
 // Lifetime's three working cards can be marked solid for now, like the What if cards.
 const LIFE_SOLID = { 'Layer your life on top': 'life-scenarios', 'How the free years work': 'life-choices' };
 const life = (p, pl) => { const out = lifeScreen({ pl, store, ref, hist, mine: lifeMine, remember: lifeRemember, render, go, btn, chip, credit, views, flash: ui.flash });
-  return out.map(el => { const t = el?.querySelector?.(':scope > h2')?.textContent, id = LIFE_SOLID[t] ?? (/^Stopping at/.test(t ?? '') ? 'life-stress' : null); return id ? solidWrap(id, el, pl) : el; }); };
+  return out.map(el => { const t = el?.querySelector?.(':scope > h2')?.textContent, id = LIFE_SOLID[t] ?? (/^(Stopping at|From) \d/.test(t ?? '') ? 'life-stress' : null); return id ? solidWrap(id, el, pl) : el; }); };
 // ---------- Fire drills and skills ----------
 function drills(p, pl) {
   const done = mine().done || {}, tick = id => { remember({ done: { ...(mine().done || {}), [id]: !done[id] } }); render(); };

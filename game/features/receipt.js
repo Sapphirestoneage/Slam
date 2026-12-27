@@ -152,7 +152,10 @@ function rcpDiff(a, b, fire) {
         ...rcpBar(p.num, q.num),
       });
   });
-  if (b.era > a.era)
+  /* The eras Safety Net, Debt Free and Fortress are about cash and debt. An answer that moved neither did not open one:
+     the era was there already, and the receipt of a different answer does not claim it. */
+  const still = a.nw === b.nw && a.df === b.df && (a.met.cushion || {}).val === (b.met.cushion || {}).val;
+  if (b.era > a.era && !(still && [1, 3, 4].includes(b.era)))
     out.push({
       k: "era",
       label: "New era",

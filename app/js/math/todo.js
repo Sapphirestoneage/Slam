@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=f10261f9';
-import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=f10261f9';
-import { ladder } from './flow.js?v=f10261f9';
-import { money, num, monthYear, localDay } from './fmt.js?v=f10261f9';
+import { candidates, setAside, payday } from './moves.js?v=8fbb2df4';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=8fbb2df4';
+import { ladder } from './flow.js?v=8fbb2df4';
+import { money, num, monthYear, localDay } from './fmt.js?v=8fbb2df4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -99,7 +99,7 @@ export function laterList(p, now = new Date()) {
   const shown = thingsToDo(p, now).map(m => m.id);
   return openMoves(p, now)
     .open.filter(m => !shown.includes(m.id))
-    .map(m => m.title);
+    .map(m => ({ title: m.title, why: m.why }));
 }
 
 // Everything open, by when (piece 19): today is what takes two minutes or is asking for an answer; this week and
@@ -117,12 +117,16 @@ export function tasksBy(p, setup, now = new Date()) {
     ...openMoves(p, now).open.map(m => {
       const at = m.size === 'm2' ? 0 : within(m, 8) || m.size === 'h1' ? 1 : within(m, 31) || m.size === 'pm' ? 2 : 3;
       // Under Later a thing still says when, in the words Today uses for it ("paid off by Apr 2027").
-      return { title: at === 3 && m.date ? `${m.title}: ${m.when[0].toLowerCase()}${m.when.slice(1)}` : m.title, at };
+      return {
+        title: at === 3 && m.date ? `${m.title}: ${m.when[0].toLowerCase()}${m.when.slice(1)}` : m.title,
+        why: at === 3 ? m.why : null,
+        at,
+      };
     }),
   ];
   return ['Today', 'This week', 'This month', 'Later'].map((name, i) => ({
     name,
-    items: all.filter(t => t.at === i).map(t => t.title),
+    items: all.filter(t => t.at === i),
   }));
 }
 

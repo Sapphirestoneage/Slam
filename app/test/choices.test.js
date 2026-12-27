@@ -57,8 +57,8 @@ test('a choice once: it leaves cash, the hours it takes, and what is more than t
 
 test('a choice every month: a goal funded at what is left over comes later, and so does work optional', () => {
   const p = plan({}, { goals: [{ id: 'g', kind: 'car', cost: 8000, when: 'y1' }] }),
-    e = elsewhere(p, { amt: 1000, how: 'monthly' }, NOW);
-  // The car: 8,000 / 2,000 = 4 months; at 1,000 a month it is 8, so 4 later.
+    e = elsewhere(p, { amt: 1500, how: 'monthly' }, NOW);
+  // The car asks 8,000 / 12 = $670 a month, so it is in place in 12 months. With $500 left it takes 16, so 4 later.
   assert.equal(e.moved.find(m => /a car/.test(m.label)).gap, 4);
   assert.ok(e.fi > 0);
   const c = first(p, 'choice');

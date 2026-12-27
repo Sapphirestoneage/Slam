@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=f10261f9';
-import * as store from '../store.js?v=f10261f9';
+import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=8fbb2df4';
+import * as store from '../store.js?v=8fbb2df4';
 import {
   everyGoal,
   goalMonths,
@@ -11,13 +11,13 @@ import {
   skillPrices,
   GOALS,
   TAGS,
-} from '../math/goalplans.js?v=f10261f9';
-import { suggest } from '../math/suggest.js?v=f10261f9';
-import { goalMoves } from '../math/goalmoves.js?v=f10261f9';
-import { firmSay, orderSay } from '../math/values.js?v=f10261f9';
-import { money, pct, cap, localDay } from '../math/fmt.js?v=f10261f9';
-import { loadTree } from './skills.js?v=f10261f9';
-import { statesOf } from './states.js?v=f10261f9';
+} from '../math/goalplans.js?v=8fbb2df4';
+import { suggest } from '../math/suggest.js?v=8fbb2df4';
+import { goalMoves } from '../math/goalmoves.js?v=8fbb2df4';
+import { firmSay, orderSay } from '../math/values.js?v=8fbb2df4';
+import { money, pct, cap, localDay } from '../math/fmt.js?v=8fbb2df4';
+import { loadTree } from './skills.js?v=8fbb2df4';
+import { statesOf } from './states.js?v=8fbb2df4';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),
@@ -92,7 +92,7 @@ function prices(p, g, go, redraw) {
 
 // The goal calendar, closed: twelve months at a time, what to set aside for which goal and the month each is paid.
 function monthsFold(p) {
-  const { pages, how } = goalMonths(p),
+  const { pages, note, how } = goalMonths(p),
     box = h('div');
   const show = i =>
     box.replaceChildren(
@@ -122,8 +122,15 @@ function monthsFold(p) {
       ),
       math(how)
     );
-  show(0);
-  return h('details', { class: 'math' }, h('summary', {}, 'Month by month'), box);
+  if (pages.length) show(0);
+  else box.append(math(how));
+  return h(
+    'details',
+    { class: 'math' },
+    h('summary', {}, 'Month by month'),
+    note ? h('p', { class: 'muted small' }, note) : null,
+    box
+  );
 }
 
 // One row of taps in a form of taps: a label over its choices [value, words, a second line]. A tap keeps the value
@@ -219,6 +226,7 @@ export function goalForm(p, done, kind = null) {
 
 export function goalsCard(p, go, redraw) {
   const list = everyGoal(p),
+    dated = list.filter(g => g.side === 'before'),
     st = statesOf(p),
     // A link that names a goal (life?goal=tuition, from a deck card) lands on the open form with that goal picked.
     want = /[?&]goal=(\w+)/.exec(location.hash)?.[1],
@@ -245,7 +253,7 @@ export function goalsCard(p, go, redraw) {
           h(
             'span',
             {},
-            h('strong', {}, `${cap(g.name)}: ${money(g.cost)} by ${g.by}`),
+            h('strong', {}, `${cap(g.name)}: ${money(g.cost)}${g.at === null ? '' : ` by ${g.by}`}`),
             moves?.short ? h('small', { class: 'muted' }, cap(moves.short)) : null
           )
         ),
@@ -254,7 +262,11 @@ export function goalsCard(p, go, redraw) {
           { class: 'small' },
           g.side === 'after'
             ? `After work stops${g.years > 1 ? `, each year for ${g.years} years` : ''}: from your retirement money`
-            : `${money(g.monthly)} a month, in its own savings account`,
+            : [
+                g.at != null && g.monthly ? `${cap(g.each)}, in its own savings account.` : '',
+                g.fits ? '' : `Wanted by ${g.want}.`,
+                g.say,
+              ].join(' '),
           firmSay(p, g.id) && ` \u00b7 ${firmSay(p, g.id)}`
         ),
         st(`goal:${g.id}`),
@@ -283,6 +295,16 @@ export function goalsCard(p, go, redraw) {
           'ul',
           { class: 'list' },
           list.map(g => goalRow(g))
+        )
+      : null,
+    dated.length > 1 && dated.every(g => g.at != null)
+      ? h(
+          'p',
+          { class: 'muted small' },
+          `Together: ${money(dated.reduce((n, g) => n + g.monthly, 0))} a month. `,
+          dated.every(g => g.fits)
+            ? 'Every date fits.'
+            : 'That is more than what is free each month, so a date comes later. Rank them under List above.'
         )
       : null,
     monthsFold(p),

@@ -2,13 +2,13 @@
 // What matters to you (`#/values`): about two minutes of taps, never forced. Which of two life areas matters more,
 // what each spending group could give, how firm each goal is, and the ideal life right now. Every tap is kept at
 // once (p.values), so stopping anywhere loses nothing. The math is math/values.js.
-import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=f10261f9';
-import * as store from '../store.js?v=f10261f9';
-import { weights, nextPair, pairKey, realFloor, match, trimRate, valuesSaid } from '../math/values.js?v=f10261f9';
-import { rankedGoals } from '../math/life.js?v=f10261f9';
-import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=f10261f9';
-import { everyGoal } from '../math/goalplans.js?v=f10261f9';
-import { money, pct, cap } from '../math/fmt.js?v=f10261f9';
+import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=8fbb2df4';
+import * as store from '../store.js?v=8fbb2df4';
+import { weights, nextPair, pairKey, realFloor, match, trimRate, valuesSaid } from '../math/values.js?v=8fbb2df4';
+import { rankedGoals } from '../math/life.js?v=8fbb2df4';
+import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=8fbb2df4';
+import { everyGoal } from '../math/goalplans.js?v=8fbb2df4';
+import { money, pct, cap } from '../math/fmt.js?v=8fbb2df4';
 
 const area = id => AREAS.find(a => a[0] === id);
 // Two bars for one area: its share of the month, and its weight. Same colors for every area: nothing is marked.
@@ -129,7 +129,7 @@ export function values(root, go) {
     return h(
       'li',
       { class: 'vs' },
-      h('strong', {}, `${cap(g.name)}: ${money(g.cost)} by ${g.by}`),
+      h('strong', {}, `${cap(g.name)}: ${money(g.cost)}${g.at === null ? '' : ` by ${g.by}`}`),
       ['price', 'date'].map(k => [h('div', { class: 'label' }, `The ${k}`), firm(k)])
     );
   };

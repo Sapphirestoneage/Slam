@@ -3,7 +3,7 @@
    PURPOSE     The profile of one player: the era, what is free to spend, the migration of
                an old save, the debts in step with the balances, how sharp the numbers are,
                the typical amounts, the spending rows, and what a move changes.
-   OUTPUT      18 functions. Names: eraProg, better, freeToSpend, migrate, syncDebt,
+   OUTPUT      19 functions. Names: eraProg, better, freeToSpend, migrate, syncDebt,
                syncAll, isEmployee, hhSize, isSharp, sharpList, sharpPct, sharpNext,
                applyTypical, typSpend, and 4 more.
    DEPENDS ON  core/engine.js and the files before it. This file was a part of
@@ -79,6 +79,16 @@ function syncAll(c) {
 }
 function isEmployee(c) {
   return !["Student", "Between jobs", "Self-employed", "Retired"].includes(c.work);
+}
+/* Does the game have an answer for this balance? k: "cash", "inv" or "debt". A line is an answer, also a guessed one
+   (it comes from a range the player tapped) and also a line of zero. With no line, the numbers that every new game
+   starts from (newChar) are not an answer, and a game with lines but none for cash has no cash answer. A screen that
+   shows a balance on its own says "not known yet" when this is false, never zero. */
+function balKnown(c, k) {
+  const rows = k === "cash" ? c.cashes : k === "inv" ? c.invs : c.debts;
+  if ((rows || []).length) return true;
+  if (k === "cash") return !c.led && c.months !== newChar().months;
+  return k === "inv" ? c.inv !== newChar().inv : c.debt !== newChar().debt;
 }
 /* The people who live with the player and share the household (UX pass, item 21): the player, a partner, the
    kids (c.kidCount, 4 means 4 or more) and the roommates (c.roommateCount). taxSide: only the people of one tax

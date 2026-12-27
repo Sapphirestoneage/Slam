@@ -66,7 +66,9 @@ function cbLaterPlan(c) {
     asks.splice(1, 0, {
       id: "penage",
       q: "What age does the pension start?",
-      h: "The yearly pension estimate shows it. Many plans pay less each month when it starts early: use the amount for the age you tap.",
+      h:
+        "The yearly pension estimate shows it. Many plans pay less each month when it starts early: use the amount for the age you tap." +
+        (done.penage == null ? " Until you tap one, " + +X.pen.age + " is used." : ""),
       opts: CBL_PEN_AGES.map((a, i) => ({ i, label: String(a), on: done.penage != null && +X.pen.age === a })),
     });
   delete cnt.later;
@@ -208,7 +210,10 @@ function cbLaterView() {
         `<div class="tile cbdrop" data-fid="cb:drop"><div class="row between"><span class="dklabel">The drop for you ${cbI("drop")}</span>${kitPill(P.st)}</div><b class="cbdropn">${esc(cbReceiptWords(P.receipt))}</b><div class="tiny muted">${St.counted ? "With these counted, against not counting them." : "If you count it."}</div></div>` +
         `<div class="stack cbways" style="gap:8px">${btn("count", "Count this")}<div class="cbtwo">${btn("did", "Already doing it")}${btn("no", "Not for me")}</div></div>` +
         cbWayUnsure() +
-        said
+        said +
+        (St.counted || St.how === "no"
+          ? ""
+          : `<div class="tiny muted" data-fid="cblater:notyet">What it could be does not count this yet. Your retirement number does, from the answer you tapped.</div>`)
       : `<div class="tile cbdrop" data-fid="cb:drop"><div class="row between"><span class="dklabel">The drop for you ${cbI("drop")}</span>${kitPill(P.st)}</div><b class="cbdropn">No drop yet</b><div class="small" data-fid="cblater:why">${esc(cbLaterWhy())}</div></div>`) +
     cbChartCard(
       K,
@@ -267,3 +272,6 @@ cbStepAdd("later", () => cbLaterView(), {
   info: cbLaterInfo,
   set: cbLaterDo,
 });
+/* Find a tool: the way in the flow that asks for a pension */
+if (typeof MENU_WORDS !== "undefined")
+  MENU_WORDS.cb = ((MENU_WORDS.cb || "") + " pension home loan paid off later income retirement number").trim();

@@ -4,17 +4,17 @@
 // date puts it. A life change that takes cash and investments down is a step back, with the month they are back.
 // A stop has three ways there (RULES WAYS), each with its price and date. `moved` says what moved between two maps.
 // The steps themselves are math/today.js pathView. Pure.
-import { RULES, WAYS } from './rules.js?v=f10261f9';
-import { pathView } from './today.js?v=f10261f9';
-import { forecast, monthsUntil } from './forecast.js?v=f10261f9';
-import { everyGoal, wayOf } from './goalplans.js?v=f10261f9';
-import { leftOver, bigE, littleE, val } from './picture.js?v=f10261f9';
-import { retirement } from './retire.js?v=f10261f9';
-import { EFFECTS } from './sims.js?v=f10261f9';
-import { notCounted } from './waits.js?v=f10261f9';
-import { isRetired } from './income.js?v=f10261f9';
-import { steps as asked, answered, laterLevels } from '../flow.js?v=f10261f9';
-import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=f10261f9';
+import { RULES, WAYS } from './rules.js?v=8fbb2df4';
+import { pathView } from './today.js?v=8fbb2df4';
+import { forecast, monthsUntil } from './forecast.js?v=8fbb2df4';
+import { everyGoal, wayOf } from './goalplans.js?v=8fbb2df4';
+import { leftOver, bigE, littleE, val } from './picture.js?v=8fbb2df4';
+import { retirement } from './retire.js?v=8fbb2df4';
+import { EFFECTS } from './sims.js?v=8fbb2df4';
+import { notCounted } from './waits.js?v=8fbb2df4';
+import { isRetired } from './income.js?v=8fbb2df4';
+import { steps as asked, answered, laterLevels } from '../flow.js?v=8fbb2df4';
+import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=8fbb2df4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The four sections of the road, in order, and the steps each one holds.
@@ -76,14 +76,16 @@ const stopOf = g => ({
   id: g.id,
   kind: 'stop',
   name: cap(g.name),
-  m: g.side === 'after' ? null : g.months,
+  m: g.side === 'after' ? null : g.at,
   by: g.by,
   side: g.side,
   tag: g.tag,
   say:
     g.side === 'after'
       ? `${money(g.price - g.help)} from your retirement money at ${g.by}`
-      : `${money(g.price)} by ${g.by}: ${money(g.monthly)} a month`,
+      : g.at == null
+        ? `${money(g.price)}: no date in view yet`
+        : `${money(g.price)} by ${g.by}: ${g.each}`,
 });
 
 // The saved life changes, each as a step on the map. The whole plan is run twice, with the change and without it.
@@ -170,7 +172,9 @@ export function map(p, now = new Date(), data = null) {
     cur = view.find(s => s.state === 'now') ?? view.find(s => s.state === 'unknown') ?? null,
     every = data ? [1, ...laterLevels(data)].flatMap(l => asked(p, data, l)) : [],
     goals = everyGoal(p, now),
-    between = [...goals.filter(g => g.side === 'before').map(stopOf), ...lifeEvents(p, now)].sort((a, b) => a.m - b.m);
+    between = [...goals.filter(g => g.side === 'before').map(stopOf), ...lifeEvents(p, now)].sort(
+      (a, b) => (a.m ?? Infinity) - (b.m ?? Infinity)
+    );
   // The sentence of the four last steps (math/retire.js): worked out once, when first asked for.
   let said = null;
   const retHow = () => (said ??= retirement(p, now).how);
@@ -208,7 +212,8 @@ export function map(p, now = new Date(), data = null) {
   // are on counts as sooner unless its own date is later). With no such step it sits before the last one, so
   // nothing dated falls off the map.
   const open = steps.filter(s => s.lit !== 'done' && !['skip', 'later', 'hold'].includes(s.state)),
-    later = (s, x) => (s.lit === 'here' ? s.m != null && s.m > x.m : s.m == null || s.m > x.m);
+    later = (s, x) =>
+      s.lit === 'here' ? s.m != null && s.m > (x.m ?? Infinity) : s.m == null || s.m > (x.m ?? Infinity);
   for (const x of between) (open.find(s => later(s, x)) ?? open.at(-1) ?? steps.at(-1)).before.push(x);
   const sections = topLayer(view).map(sec => {
     const mine = steps.filter(s => sec.steps.includes(s.id));
@@ -225,8 +230,8 @@ export function map(p, now = new Date(), data = null) {
   };
 }
 
-// Three ways to a stop (RULES WAYS), each with its price and date: { rows, how }. A goal before work stops: the date
-// each price is reached at the usual monthly amount, and the monthly amount that keeps the goal's own date. A goal
+// Three ways to a stop (RULES WAYS), each with its price and date: { rows, how }. A goal before work stops: the plan
+// run with the goal at that price, for its monthly amount and date, and when the usual amount would be there. A goal
 // after work stops keeps its age. A life change: the plan run with its costs at each share, for the month you
 // recover. rows is empty for a change that costs nothing (a raise).
 /** @param {Plan} p */
@@ -239,23 +244,27 @@ export function stopWays(p, id, now = new Date()) {
     how = `${shares}. These shares are SLAM\u2019s own guess, not a quote: the real price is the one you find.`,
     done = rows => ({ rows, how: `${how} ${rows.map(r => `${r.name}: ${r.say}`).join(' ')}` });
   if (g) {
-    const months = Math.max(1, (g.months ?? 0) - (g.starts ?? 0)),
-      own = (g.help ?? 0) + (g.mine ?? 0),
-      // The usual monthly amount, to the next $10 like every goal's (math/goalplans.js).
-      pace = Math.ceil(Math.max(0, g.usual - own) / months / 10) * 10;
+    const at = w => {
+        const q = { ...p, life: { ...p.life, ways: { ...p.life?.ways, [id]: w } } };
+        return everyGoal(q, now).find(x => x.id === id);
+      },
+      pace = at('usual').put; // the usual monthly amount (math/goalplans.js)
     return done(
       WAYS.map(w => {
-        const price = Math.round(g.usual * w.share),
-          need = Math.max(0, price - own);
+        const o = at(w.id),
+          price = o.price;
         if (g.side === 'after')
           return row(w, { price, by: g.by, say: `${money(price)} at ${g.by}, from your retirement money.` });
-        const m = pace > 0 ? g.starts + Math.ceil(need / pace) : g.months,
-          monthly = Math.ceil(need / months / 10) * 10,
+        if (o.at == null)
+          return row(w, { price, m: null, by: 'Not in view yet', say: `${money(price)}: no date yet.` });
+        const need = Math.max(0, price - o.help - o.mine),
+          monthly = o.put,
+          m = o.fits && pace > 0 ? o.starts + Math.ceil(need / pace) : o.at,
           by = monthYear(addMonths(now, m)),
           // The plan keeps the goal's own date, so that date leads; the usual pace is the other way to pay for it.
           say =
-            `${money(price)} by ${g.by} at ${money(monthly)} a month.` +
-            (monthly === pace ? '' : ` At ${money(pace)} a month, the usual pace, it is there ${by}.`);
+            `${money(price)} by ${o.by} at ${o.each}.` +
+            (monthly === pace || !o.fits ? '' : ` At ${money(pace)} a month, the usual pace, it is there ${by}.`);
         return row(w, { price, m, by, monthly, say });
       })
     );

@@ -29,23 +29,24 @@ function shpNumbers(c, d) {
       {
         id: "cushion",
         name: "Emergency fund",
-        have: spend == null ? null : d.cash,
+        have: spend == null || !balKnown(c, "cash") ? null : d.cash,
         mark: spend == null || !(d.target > 0) ? null : Math.round(d.target * spend),
         markIs:
           spend == null
             ? ""
             : "The mark is " + Math.round(d.target * 10) / 10 + " months of your spending: your age divided by 5.",
-        need: "your spending for one month",
+        need: spend == null ? "your spending for one month" : "your cash",
         guess: !(isSharp(c, "cash") && isSharp(c, "spend")),
       },
       {
         id: "fi",
         name: "Retirement number",
-        have: spend == null || !(d.fi > 0) ? null : d.nw,
+        /* what is invested, the money that number is about: a net worth below zero is not in a bucket */
+        have: spend == null || !(d.fi > 0) || !balKnown(c, "inv") ? null : c.inv || 0,
         mark: spend == null || !(d.fi > 0) ? null : Math.round(d.fi),
-        markIs: "The mark is your retirement number, the one on Key numbers. What is there is your net worth.",
-        need: "your spending for one month",
-        guess: !(isSharp(c, "cash") && isSharp(c, "spend")),
+        markIs: "The mark is your retirement number, the one on Key numbers. What is there is what you have invested.",
+        need: spend == null ? "your spending for one month" : "what you have invested",
+        guess: !(isSharp(c, "inv") && isSharp(c, "spend")),
       },
     ];
   (c.goals || []).forEach(g => {
@@ -154,7 +155,7 @@ function shpHomeCard(c, d) {
   return dkSec(
     "home-shape",
     "🌡️",
-    N.name,
+    N.id === "cushion" ? N.name + ", to the mark" : N.name,
     "One number, in the shape you picked.",
     N.known ? N.pct + "%" : "not known yet",
     `<div class="stack" style="gap:6px;align-items:center">${shpSvg(P.s, N, true)}<div class="small" style="text-align:center">${esc(shpWords(N))}</div></div><button class="ghost slim" data-a="numshape" style="align-self:flex-start;min-height:44px">Change the number or the shape</button>`

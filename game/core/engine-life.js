@@ -3,7 +3,7 @@
    PURPOSE     Version 14, the whole life: Social Security, income that does not need work,
                the FI need, the simulation of the goals (goalSim), survival, the outlook of
                the debts, and what a goal needs.
-   OUTPUT      11 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, fiNeed,
+   OUTPUT      12 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, fiYears, fiNeed,
                hiRate, goalSim, survival, debtOutlook, monthsUntil, goalNeed.
    DEPENDS ON  core/engine.js and the files before it. This file was a part of
                core/engine.js until 2026-12-11: the browser loads it right after, in the old
@@ -50,22 +50,57 @@ function endsOf(c) {
   if (X.home && X.home.pmt > 0 && X.home.yrs > 0) o.push({ k: "Mortgage", amt: X.home.pmt, yrs: X.home.yrs });
   return o;
 }
-/* how much invested makes work optional at a given age: spending, minus what will pay you anyway, plus the years you must bridge */
-function fiNeed(c, age, opt) {
+/* THE YEARS OF LIFE AFTER WORK, from `age` on, cut where a payment starts or ends: [{ n0, n1 (years after `age`; n1 is
+   Infinity for the last one), spend, pays (what comes in with no work), gap }], a month, in today's dollars. gap is
+   spending less what is paid IN THOSE YEARS, never below zero: a dollar is counted one time, however many payments
+   there are. opt: monthly (more spending), passive (more income that comes in with no work). */
+function fiYears(c, age, opt) {
+  /* plain loops: goalSim asks this for every month of the plan, and many screens run goalSim */
   opt = opt || {};
   const p = passives(c),
-    ends = endsOf(c),
     y = Math.max(0, age - c.age),
-    base = c.spend + (opt.monthly || 0) + (c.home === "With family" ? c.moveOut || 0 : 0);
-  const late = Math.max(0, base - ends.reduce((a, e) => a + e.amt, 0)),
-    P = p.now + p.ss + (p.pen ? p.pen.amt : 0) + (opt.passive || 0);
-  let need = (Math.max(0, late - P) * 12) / SWR;
-  const pv = n => (n <= 0 ? 0 : (1 - Math.pow(1 + SWR, -n)) / SWR);
-  if (p.ss > 0) need += pv(67 - age) * Math.min(p.ss, late) * 12;
-  if (p.pen) need += pv(p.pen.age - age) * Math.min(p.pen.amt, late) * 12;
-  ends.forEach(e => {
-    need += pv(e.yrs - y) * e.amt * 12;
-  });
+    ends = endsOf(c),
+    cuts = [0],
+    cut = n => {
+      if (n > 0 && !cuts.includes(n)) cuts.push(n);
+    },
+    ssAt = 67 - age,
+    penAt = p.pen ? p.pen.age - age : 0;
+  let late = c.spend + (opt.monthly || 0) + (c.home === "With family" ? c.moveOut || 0 : 0);
+  for (const e of ends) {
+    late -= e.amt;
+    cut(e.yrs - y);
+  }
+  late = Math.max(0, late);
+  if (p.ss > 0) cut(ssAt);
+  if (p.pen) cut(penAt);
+  if (cuts.length > 1) cuts.sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i < cuts.length; i++) {
+    const n0 = cuts[i];
+    let spend = late,
+      pays = p.now + (opt.passive || 0);
+    for (const e of ends) if (n0 < e.yrs - y) spend += e.amt;
+    if (p.ss > 0 && n0 >= ssAt) pays += p.ss;
+    if (p.pen && n0 >= penAt) pays += p.pen.amt;
+    out.push({ n0, n1: i + 1 < cuts.length ? cuts[i + 1] : Infinity, spend, pays, gap: Math.max(0, spend - pays) });
+  }
+  return out;
+}
+/* How much invested makes work optional at a given age: the gap of each year (fiYears), brought back to that age at the
+   rate of the plan (SWR), and the last gap paid for good. With one payment that starts later, or none, this is spending
+   less that payment, times 25, plus the years to fill before it starts. More income, or an earlier start, can only lower
+   it. Until Dec 27 2026 the years before Social Security and before a pension were each filled on their own, so a larger
+   pension could raise the number (docs/krug-game-all-1/SITTING-4.md, blocker 1). */
+function fiNeed(c, age, opt) {
+  let need = 0,
+    from = 0;
+  for (const s of fiYears(c, age, opt)) {
+    /* what a dollar a year is worth, from `age` to the end of these years, less what it was worth to their start */
+    const to = (s.n1 === Infinity ? 1 : 1 - Math.pow(1 + SWR, -s.n1)) / SWR;
+    need += s.gap * 12 * (to - from);
+    from = to;
+  }
   return need;
 }
 function hiRate(c) {
@@ -116,24 +151,19 @@ function goalSim(c, opt) {
     if (g.need <= 0) goalAt[g.id] = 0;
   });
   const chain = m => {
+    /* the gates in order, each asked only when the one before it is open: the need of an age is the slow question, and
+       most months stop at the cash or the debt */
+    if (!(cash >= first)) return 0;
+    if (!(hi <= 0.5)) return 2;
+    if (!(cash >= target - 0.5)) return 3;
     const left = Math.max(0, toRet - m / 12),
-      g = [
-        true,
-        cash >= first,
-        true,
-        hi <= 0.5,
-        cash >= target - 0.5,
-        true,
-        grow(inv, Math.round(left), ROTH, r) >= needRet,
-        inv >= needRet / Math.pow(1 + r, left),
-        inv >= fiNeed(c, c.age + m / 12, opt),
-      ];
-    let e = 0;
-    for (let i = 1; i < 9; i++) {
-      if (g[i]) e = i;
-      else break;
-    }
-    return e;
+      /* past the age the player picked to stop, the need is the one of the age they are by then: the years since that
+         age do not have to be paid for any more */
+      now = left > 0 ? null : fiNeed(c, c.age + m / 12, opt),
+      ret = now == null ? needRet : Math.min(needRet, now);
+    if (!(grow(inv, Math.round(left), ROTH, r) >= ret)) return 5;
+    if (!(inv >= ret / Math.pow(1 + r, left))) return 6;
+    return inv >= (now == null ? fiNeed(c, c.age + m / 12, opt) : now) ? 8 : 7;
   };
   const e0 = chain(0);
   for (let k = era + 1; k <= e0; k++) eraAt[k] = 0;
@@ -234,6 +264,10 @@ function survival(c, d) {
     hoursWk: tl.wage > 0 ? short / tl.wage / 4.33 : null,
   };
 }
+/* The high-interest debt: what is owed, the interest of a month (int), and mo, the months until it is gone. With the
+   debts on the profile, mo is read off the one debt plan (dbMine in features/debts.js), so it is the date of every
+   other screen; null: at today's payments it does not end. five: how much more a month clears it in five years.
+   With only a total (no list of debts), the smallest card payment plus what is left over each month. */
 function debtOutlook(c, d) {
   const bal = hiDebt(c);
   if (bal <= 0) return null;
@@ -242,6 +276,15 @@ function debtOutlook(c, d) {
     int = Math.round(bal * r),
     five = Math.round((bal * r) / (1 - Math.pow(1 + r, -60)) - (bal * r + bal * 0.01));
   if (M < 0) return { bal, rate: r * 1200, grow: true, perMo: Math.round(-M), int, five: Math.max(0, five) };
+  const hot = i => !!(c.debts || [])[i] && !!c.debts[i].high,
+    plan = c.led && typeof dbMine === "function" ? dbMine(c) : null,
+    list = plan ? plan.debts.filter(x => hot(x.i)) : [];
+  if (list.length) {
+    const mo = list.some(x => x.off == null) ? null : Math.max(...list.map(x => x.off)),
+      paid = list.reduce((a, x) => a + x.pay, 0) + plan.extra,
+      in5 = Math.round((bal * r) / (1 - Math.pow(1 + r, -60)) - paid);
+    return { bal, rate: r * 1200, mo, int, slow: mo == null || mo > 84, extra: plan.extra, five: Math.max(0, in5) };
+  }
   let b = bal,
     m = 0;
   while (b > 50 && m < 720) {

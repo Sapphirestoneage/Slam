@@ -7,6 +7,7 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ### New things (Monday)
 
+0. Before anything new: bring the branch `organize-1` into `beta` when `beta` has been quiet for 30 minutes. It is the trim and the folders Eli asked for; no screen changes. Its `tools/organize/README.md` has the steps. This is the whole item for that run. (Lines 11, 12. Eli, Dec 26.)
 1. Jump ahead: from any question, one tap opens the plan as it stands, and the plan lists the areas skipped with a tap back to each. (Line 5. Eli, Dec 25.)
 2. Windfall in What if: "I got extra money". An amount and whether tax came out, then where each dollar goes, in the plan's own order, and what moves (debt-free date, cushion, work optional). The game has one to learn from (`game/features/windfall.js`); the app has none. Do not make a second order. (Lines 5, 10. Eli, Dec 25 night.)
 3. What it costs you instead: under each What if answer that spends or frees money, one folded line with the same dollars invested until work stops, the days it moves the plan, and the hours of work it is. `js/math/ripple.js` on `beta` has this math for the web tools; reuse it. (Line 10. Eli, Dec 25 night: opportunity costs.)
@@ -23,9 +24,8 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 ### Old features (Wednesday, every second week)
 
 1. Walk every made-up client to the one-page plan and fix the worst thing found. Comes back to the top of this list after it is done. (Lines 1, 2. Eli, Dec 25: "every variation of his clients walked through".)
-2. The nine rows marked Rough in `docs/FEATURES.md` (on `beta`), one in a run, in this order: the monthly check-in boxes get ranges to tap, goals and life (own amount, odd dates), statements (say when a mortgage payment is assumed), the card vault (no fee card for a person with no pay), bank files (loan and tuition rows under Fun), then the rest. (Lines 3, 8.)
-3. Learn has 625 skills with nothing to read behind them. Show only what fits this person's plan, and give those few something to do. (Line 6: delete more. From `docs/FEATURES.md`.)
-4. The calculators list has 54 entries and is the same for everyone. Put the ones that fit this person first and fold the rest. (Lines 5, 6. From `docs/FEATURES.md`.)
+2. What is left of the rows marked Rough in `docs/FEATURES.md` (on `beta`), one in a run: goals and life (own amount, odd dates), tuition rows in a bank file, a second adult on the plan, two states, random markets against the history replay, the tax view for a pension. (Lines 3, 8.)
+3. Learn: give the three skills offered something to do or read behind them. The list itself is folded now. (Line 6.)
 
 ### The look (Wednesday, the other weeks)
 
@@ -57,4 +57,4 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ## Done
 
-(none yet)
+- Dec 25: check-in by taps; Learn and the calculators follow the person; the card vault waits for debt; My money amounts line up; bank words, mortgage date and the 0% tax line fixed. On `beta`, commit c26cf7cf.

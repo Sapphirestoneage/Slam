@@ -2,8 +2,8 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=f10261f9';
-import * as store from '../store.js?v=f10261f9';
+import { h, btn, chip, math } from '../ui.js?v=8fbb2df4';
+import * as store from '../store.js?v=8fbb2df4';
 import {
   places,
   spendFrom,
@@ -15,12 +15,13 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=f10261f9';
-import { tasksBy } from '../math/todo.js?v=f10261f9';
-import { safeToSpend, coverFrom } from '../math/safe.js?v=f10261f9';
-import { GROUPS } from '../math/actual.js?v=f10261f9';
-import { eventsFold } from './events.js?v=f10261f9';
-import { money, pct, dayMonth, localDay } from '../math/fmt.js?v=f10261f9';
+} from '../math/keep.js?v=8fbb2df4';
+import { tasksBy } from '../math/todo.js?v=8fbb2df4';
+import { safeToSpend, coverFrom } from '../math/safe.js?v=8fbb2df4';
+import { GROUPS } from '../math/actual.js?v=8fbb2df4';
+import { terms } from '../terms.js?v=8fbb2df4';
+import { eventsFold } from './events.js?v=8fbb2df4';
+import { money, pct, dayMonth, localDay } from '../math/fmt.js?v=8fbb2df4';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -61,7 +62,7 @@ export function logCard(p, again, now = new Date()) {
       g: d.what === 'out' ? d.g : null,
     };
     if (!(move.amt > 0) || !move.from || !move.to) return;
-    store.change(pp => logMove(pp, { ...move, at: localDay(now) }), 'Logged. Your balances are updated.');
+    store.change(pp => logMove(pp, { ...move, at: localDay(now) }), 'Logged.');
     draft = null;
     again();
   };
@@ -112,7 +113,12 @@ export function logCard(p, again, now = new Date()) {
             h(
               'li',
               {},
-              h('div', {}, h('span', {}, r.text), h('small', { class: 'muted' }, r.ev ? `${r.at} · ${r.ev}` : r.at)),
+              h(
+                'div',
+                {},
+                h('span', {}, r.text),
+                h('small', { class: 'muted' }, [r.day, r.ev, r.note].filter(Boolean).join(' \u00b7 '))
+              ),
               btn(
                 'Undo',
                 () => {
@@ -124,7 +130,11 @@ export function logCard(p, again, now = new Date()) {
             )
           )
         )
-      : h('p', { class: 'muted' }, 'Nothing logged yet. Log a move and the balances of both places follow.'),
+      : h(
+          'p',
+          { class: 'muted' },
+          'Nothing logged yet. Log a move and the balances of both places follow, once they have an amount.'
+        ),
     eventsFold(p, again, now)
   );
   // Arriving from "Log a spend": bring the log into view once, when the page is drawn.
@@ -174,6 +184,10 @@ export function upToCard(p, go, now = new Date()) {
   );
 }
 
+// A thing to do that waits its turn: a tap opens what it means and its limits.
+export const explain = t =>
+  h('details', { class: 'math' }, h('summary', {}, t.title), h('p', { class: 'small' }, terms(t.why)));
+
 // Everything open, by when: today, this week, this month, later. An empty group is left out.
 export const tasksCard = (p, su, now = new Date()) =>
   h(
@@ -187,7 +201,7 @@ export const tasksCard = (p, su, now = new Date()) =>
         h(
           'ul',
           { class: 'list' },
-          g.items.map(t => h('li', {}, t))
+          g.items.map(t => h('li', {}, t.why ? explain(t) : t.title))
         ),
       ])
   );
@@ -201,8 +215,8 @@ export function calendarCard(p, go, again, now = new Date()) {
     wd = iso =>
       date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   const next14 = [...Array(14)].map((_, i) => localDay(new Date(now.getTime() + i * 864e5)));
-  const setDay = iso => {
-    store.change(pp => (pp.a.payday = iso), `Next payday: ${dayMonth(date(iso))}`);
+  const setDay = (key, iso) => {
+    store.change(pp => (pp.a[key] = iso), `Next payday: ${dayMonth(date(iso))}`);
     again();
   };
   return h(
@@ -210,16 +224,14 @@ export function calendarCard(p, go, again, now = new Date()) {
     { class: 'card' },
     h('h2', {}, 'Cash flow calendar'),
     h('p', { class: 'muted small' }, `${c.hub}, the next five weeks. It has ${money(c.start)} today.`),
-    c.needsPayday
-      ? [
-          h('div', { class: 'label' }, 'When is your next payday?'),
-          h(
-            'div',
-            { class: 'chips wrap' },
-            next14.map(d => chip(wd(d), null, false, () => setDay(d)))
-          ),
-        ]
-      : null,
+    c.asks.map(x => [
+      h('div', { class: 'label' }, x.ask),
+      h(
+        'div',
+        { class: 'chips wrap' },
+        next14.map(d => chip(wd(d), null, false, () => setDay(x.key, d)))
+      ),
+    ]),
     h(
       'ul',
       { class: 'list stmt' },
@@ -256,9 +268,9 @@ export function calendarCard(p, go, again, now = new Date()) {
     h(
       'div',
       { class: 'row' },
-      p.a.payday
-        ? btn('Change payday', () => (store.change(pp => delete pp.a.payday, null, true), again()), 'ghost small')
-        : null,
+      c.given.map(x =>
+        btn(x.change, () => (store.change(pp => delete pp.a[x.key], null, true), again()), 'ghost small')
+      ),
       btn('Day home is paid', () => go('q/rent_day?from=tasks'), 'ghost small'),
       btn('Day debts are paid', () => go('q/min_day?from=tasks'), 'ghost small')
     ),

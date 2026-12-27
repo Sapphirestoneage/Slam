@@ -48,7 +48,7 @@ test('how much shows at once: a little is 2, the usual is 3, a lot is 5, and the
   assert.ok(n(undefined) <= 3 + 1 && n('lot') <= 5 + 1);
   const p = plan({ a: { bandwidth: 'little' } }),
     shown = thingsToDo(p, NOW).map(m => m.title);
-  for (const t of laterList(p, NOW)) assert.ok(!shown.includes(t), `${t} is shown and also later`);
+  for (const t of laterList(p, NOW)) assert.ok(!shown.includes(t.title), `${t.title} is shown and also later`);
 });
 
 test('an account to set up has three stages, each ticked in order; a written to-do has one', () => {
@@ -172,9 +172,9 @@ test('tasks by when: a check-back that is due is today, a written to-do this wee
     by.map(g => g.name),
     ['Today', 'This week', 'This month', 'Later']
   );
-  assert.equal(by[0].items[0], 'A high-yield savings account: did this come through?');
-  assert.ok(by[1].items.includes('Call the landlord'));
-  const all = by.flatMap(g => g.items);
+  assert.equal(by[0].items[0].title, 'A high-yield savings account: did this come through?');
+  assert.ok(by[1].items.some(t => t.title === 'Call the landlord'));
+  const all = by.flatMap(g => g.items.map(t => t.title));
   assert.ok(!all.some(t => /Roth IRA|retirement plan at work/.test(t)), 'waiting and done items are not tasks');
   assert.equal(new Set(all).size, all.length, 'nothing is listed twice');
 });

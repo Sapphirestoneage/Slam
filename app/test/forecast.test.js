@@ -106,6 +106,7 @@ test('every life change that can be saved is a simulator, and gives effects from
 
 test('a goal and a next job are part of the months ahead', () => {
   const p = base();
+  p.accounts = [{ id: 'c', kind: 'checking', bal: 5000 }]; // the starter emergency fund comes before a goal
   Object.assign(p.a, { goal_kind: 'wedding', goal_amt: 24000, goal_when: 'y2' });
   assert.deepEqual(
     timeline(p, NOW).map(e => [e.from, e.to, e.spend]),

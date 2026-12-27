@@ -3,15 +3,15 @@
 // once the saved life changes (p.stretches) are in. Could be: with the open Sim (the first of p.scen that holds
 // something) on top. Each state is a copy of the plan handed to the math the screens already show, so a number that
 // waits, waits in all three. All in today's dollars. The retirement number comes from the whole plan run forward. Pure.
-import { takeHome, spending, netWorth } from './picture.js?v=f10261f9';
-import { timeline, forecast, worthAt } from './forecast.js?v=f10261f9';
-import { simPlan, openSim, what } from './scen.js?v=f10261f9';
-import { five } from './five.js?v=f10261f9';
-import { debtDates } from './outlook.js?v=f10261f9';
-import { debtPlan } from './moves.js?v=f10261f9';
-import { goalPlans, afterGoals } from './goalplans.js?v=f10261f9';
-import { isRetired } from './income.js?v=f10261f9';
-import { money, short, monthYear, addMonths } from './fmt.js?v=f10261f9';
+import { takeHome, spending, netWorth } from './picture.js?v=8fbb2df4';
+import { timeline, forecast, worthAt } from './forecast.js?v=8fbb2df4';
+import { simPlan, openSim, what } from './scen.js?v=8fbb2df4';
+import { five } from './five.js?v=8fbb2df4';
+import { debtDates } from './outlook.js?v=8fbb2df4';
+import { debtPlan } from './moves.js?v=8fbb2df4';
+import { goalPlans, afterGoals } from './goalplans.js?v=8fbb2df4';
+import { isRetired } from './income.js?v=8fbb2df4';
+import { money, short, monthYear, addMonths } from './fmt.js?v=8fbb2df4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STATE_KEYS = ['gap', 'cushion', 'debt', 'future', 'worth', 'income', 'spending'];
@@ -75,11 +75,12 @@ const READ = {
   spending: s => perMonth(spending(s.flow).v),
   gap: (s, now) => marked(fiveRow(s.flow, 'gap', now)),
   cushion: (s, now) => marked(fiveRow(s.flow, 'cushion', now)),
-  // High-interest debt: the month it is gone. With a month that comes up short there is no honest date.
+  // High-interest debt: the month it is gone, from the plan run forward. With a month that comes up short there is no
+  // honest date.
   debt: (s, now) => {
-    const x = fiveRow(s.flow, 'debt', now);
+    const x = fiveRow(s.whole, 'debt', now);
     if (!x || x.value === 'None') return x ? 'None' : null;
-    const m = /No end date/.test(x.sub) ? null : debtDates(s.flow, now).heavy;
+    const m = /No end date/.test(x.sub) ? null : debtDates(s.whole, now).heavy;
     return m == null ? 'No end date yet' : `Gone ${monthYear(addMonths(now, m))}`;
   },
   // The retirement number with the age the plan reaches it. Already retired: the share taken from savings.
@@ -104,17 +105,19 @@ const READ = {
     return `${money(worthAt(nw, fc, owed, m))} by ${monthYear(addMonths(now, m))}`;
   },
 };
-// A goal ('goal:<id>'): its monthly amount and whether it fits in what is left that month. A goal after work stops
-// is a spend at an age, from the retirement money.
+// A goal ('goal:<id>'): what goes to it a month and the one date its card shows, from the plan run forward. A goal after
+// work stops is a spend at an age, from the retirement money.
 const goalSay = id => (s, now) => {
-  const g = goalPlans(s.flow, now).find(x => x.id === id),
-    later = g ? null : afterGoals(s.flow).find(x => x.id === id);
+  const g = goalPlans(s.whole, now).find(x => x.id === id),
+    later = g ? null : afterGoals(s.whole).find(x => x.id === id);
   if (later) return `${money(later.net)} at ${later.by}, from the retirement money`;
-  return g ? `${money(g.monthly)} a month, ${g.fits ? 'fits' : 'a date or a cost may need to move'}` : null;
+  if (!g) return null;
+  if (g.at == null) return g.waits ? null : 'No date yet: nothing is free for it';
+  return `${g.each} by ${g.by}, ${g.fits ? 'fits' : `later than ${g.want}`}`;
 };
 const TAIL = {
   cushion: ' Cash is today\u2019s. The months are counted on what goes out in that month.',
-  debt: ' The payoff plan is run on what is left over in that month.',
+  debt: ' The payoff plan is run month by month, with every change in the months it covers.',
   future: ' The retirement number and its age come from the whole plan run forward, month by month.',
   worth: ' Net worth then is today\u2019s, plus what cash and investments grow by, plus what the debts come down by.',
 };
@@ -128,28 +131,31 @@ export function threeStates(p, key, now = new Date(), t = three(p, now)) {
   if (base == null)
     return { wait: true, now: null, planned: null, could: null, how: 'This number still waits for an answer.' };
   const month = m => monthYear(addMonths(now, m)),
-    due = goalPlans(t.now.flow, now).find(g => key === `goal:${g.id}`)?.months ?? Infinity;
+    // The numbers read from the whole plan run forward, as every other screen shows them.
+    run = ['debt', 'future'].includes(key) || key.startsWith('goal:');
   // One state, held against the same month with its change left out (t[versus]). A change that ends (a break) is
   // named with its span, then: the number once it has ended. One still ahead says the month it starts.
   const state = (k, none, versus) => {
     const s = t[k];
     if (!s) return { say: none, none: true };
-    // A break that starts once a goal is already due does not touch that goal: it is read as after the break.
-    const past = s.temp && s.temp.from >= due,
-      say = read(past ? s.after : s, now),
-      flow = ['income', 'spending', 'gap'].includes(key) || key.startsWith('goal:'),
+    const say = read(s, now),
+      flow = ['income', 'spending', 'gap'].includes(key),
       then = s.temp && flow ? read(s.after, now) : say,
       span = then === say ? '' : `during ${s.temp.life}, ${month(Math.max(0, s.temp.from))} to ${month(s.temp.to - 1)}`;
     if (say == null) return { say: 'Waits', wait: true };
     if (say === read(t[versus], now, s.far)) return { say: 'Same', same: true };
     if (say === base) return { say: 'Same as now', same: true };
     if (span) return { say, when: span, then: `After it: ${then === base ? 'the same as now' : then}` };
+    // Run forward, the change is named by itself: the date already counts the months it covers.
+    if (run && key !== 'future') return { say, when: `with ${s.names.join(', ')}` };
     return { say, when: s.at && flow ? `from ${month(s.at)}` : '' };
   };
   const when = s =>
-      `read for ${monthYear(addMonths(now, s.at))}` +
-      (s.at ? ', the month the last change has begun' : '') +
-      ` (${signed(s.inc)} in and ${signed(s.out)} out a month)` +
+      (run
+        ? 'the plan run month by month'
+        : `read for ${monthYear(addMonths(now, s.at))}` +
+          (s.at ? ', the month the last change has begun' : '') +
+          ` (${signed(s.inc)} in and ${signed(s.out)} out a month)`) +
       (key === 'worth' ? `. With nothing changed it would be ${read(t.now, now, s.far)}` : ''),
     how =
       `Now: your saved answers, ${monthYear(now)}. ` +
@@ -166,8 +172,8 @@ export function threeStates(p, key, now = new Date(), t = three(p, now)) {
     now: { say: base },
     planned: state('planned', 'No life changes saved', 'now'),
     could: { ...state('could', 'No Sim open', 'like'), name: t.sim?.name ?? null },
-    // The state the number above the chips shows: the plan as saved for the retirement number, today for the rest.
-    shown: key === 'future' && t.planned ? 'planned' : 'now',
+    // The state the number above the chips shows: the plan as saved for a number run forward, today for the rest.
+    shown: run && t.planned ? 'planned' : 'now',
     how,
   };
 }

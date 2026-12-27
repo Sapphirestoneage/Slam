@@ -30,18 +30,23 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 822. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 826. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (124)
+### December 2026: open (129)
 
 | # | What it is about |
 |---|---|
+| [825](docs/questions/2026-12.md#q825) | Goals and high-interest debt (from the app fixes, Dec 27 2026). |
+| [824](docs/questions/2026-12.md#q824) | Money that has to be borrowed or found (from the app fixes, Dec 27 2026). |
+| [823](docs/questions/2026-12.md#q823) | Safe to spend for a retired person who has not said how they file or their state (Dec 27 2026). |
+| [822](docs/questions/2026-12.md#q822) | The rent after a free home (from joining vision-1 and beta, Dec 27 2026): is it for life? |
 | [821](docs/questions/2026-12.md#q821) | SLAM-VISION-1 v2 (Dec 27 2026, branch vision-1): what I chose, for your yes or no. |
+| [820](docs/questions/2026-12.md#q820) | The app's last backlog rows: the calls made while building. |
 | [819](docs/questions/2026-12.md#q819) | SLAM-GAME-ALL-1, sitting 4 of the game (Dec 27 2026): what I chose, for your yes or no. |
 | [818](docs/questions/2026-12.md#q818) | SLAM-GAME-ALL-1, sitting 3 of the game (Dec 27 2026): what I chose, for your yes or no. |
 | [817](docs/questions/2026-12.md#q817) | SLAM-GAME-ALL-1, sittings 1 and 2 of the game (Dec 27 2026): what I chose, for your yes or no. |

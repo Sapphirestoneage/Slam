@@ -158,8 +158,13 @@ function ccOf(c, d) {
       toolName: k[7],
       mine: mine[k[0]] === "do" || mine[k[0]] === "think" ? mine[k[0]] : "",
     })),
-    hi = hiDebt(c),
-    aprs = c.led ? c.debts.filter(x => x.high && x.amt > 0 && x.apr > 0).map(x => x.apr) : [],
+    hi = balKnown(c, "debt") ? hiDebt(c) : null,
+    /* the highest rate among them, from the one rate of a debt (dbRate): typed, picked from the list, or a guess */
+    top = (c.led ? c.debts : [])
+      .filter(x => x.high && x.amt > 0)
+      .map(x => (typeof x.apr === "number" ? { v: x.apr, cf: 3 } : dbRate(x)))
+      .sort((a, b) => b.v - a.v)[0],
+    cash = balKnown(c, "cash") ? d.cash : null,
     spend = c.spend > 0 ? c.spend : 0;
   return {
     cards,
@@ -167,10 +172,11 @@ function ccOf(c, d) {
     doing: cards.filter(k => k.mine === "do"),
     thinking: cards.filter(k => k.mine === "think"),
     hiDebt: hi,
-    hiApr: aprs.length ? Math.max.apply(null, aprs) : null,
-    cash: d.cash,
+    hiApr: top && top.v > 0 ? Math.round(top.v * 100) / 100 : null,
+    hiAprGuess: !!top && !top.cf,
+    cash,
     spend,
-    cashMonths: spend > 0 && d.cash != null ? d.cash / spend : null,
+    cashMonths: spend > 0 && cash != null ? cash / spend : null,
   };
 }
 function ccCardView(k) {
@@ -200,12 +206,28 @@ function ccSheet() {
     facts = [];
   if (K.hiDebt > 0)
     facts.push(
-      `<div class="small" data-fid="cc:debt"><b>High-interest debt:</b> ${money(K.hiDebt)}${K.hiApr ? " at up to " + K.hiApr + "%" : ""}. Paying it down is a return of its own rate with no market in it.</div>`
+      `<div class="small" data-fid="cc:debt"><b>High-interest debt:</b> ${money(K.hiDebt)}${K.hiApr ? " at up to " + K.hiApr + "%" + (K.hiAprGuess ? " (a guess)" : "") : ""}. Paying it down is a return of its own rate with no market in it.</div>`
     );
   if (K.cashMonths != null)
     facts.push(
       `<div class="small" data-fid="cc:cash"><b>Emergency fund:</b> your cash covers ${K.cashMonths < 10 ? Math.round(K.cashMonths * 10) / 10 : Math.round(K.cashMonths)} ${K.cashMonths === 1 ? "month" : "months"} of your spending. Cash is what lets you wait out a drop with no sale.</div>`
     );
+  const gaps = [
+    K.cashMonths == null
+      ? [
+          K.spend > 0 ? "your cash" : "your spending",
+          K.spend > 0 ? "sharp" : "tab",
+          K.spend > 0 ? "cash" : "money",
+          "Emergency fund",
+        ]
+      : null,
+    K.hiDebt == null ? ["your debts", "sharp", "debt", "High-interest debt"] : null,
+  ].filter(Boolean);
+  gaps.forEach(g =>
+    facts.push(
+      `<div class="small" data-fid="cc:gap"><b>${g[3]}:</b> not known yet. It needs ${g[0]}.</div><button class="ghost slim" data-a="${g[1]}" data-v="${g[2]}" style="align-self:flex-start;min-height:44px">Add ${g[0]}</button>`
+    )
+  );
   let b =
     head("Plans and what-ifs", "Catch cards") +
     `<div class="small muted">More return always comes with something attached. Each card is one well-known way to reach for more, with the risk it carries and one question to answer first. A card does not tell you to do it or not to.</div>` +

@@ -226,7 +226,7 @@ function lsNums(c, today) {
           kind: "date",
           n: null,
         }
-      : o.grow
+      : o.grow || o.mo == null
         ? {
             id: "debt",
             label: "High-interest debt-free",

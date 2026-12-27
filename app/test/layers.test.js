@@ -43,29 +43,29 @@ test('a new plan with no goal and no Sim has one layer, Main, and it is the grow
 });
 
 test('two goals: the life line adds up their prices by hand, at 75, 100 and 125 percent', () => {
-  // The client is 28. The car is 3 years out (age 31): $30,000. The trip is at 70: $20,000.
-  // Usual: $30,000 from 31, $50,000 from 70. Lean is 75%: $22,500 then $37,500. Comfortable is 125%: $37,500 then
-  // $62,500.
+  // The client is 28. The car is wanted in 3 years and paid when its money is in place (one date on every screen): the
+  // cards are gone in month 13, then $887 a month. $30,000 takes 34 months: month 47, age 32. Lean, $22,500: 26 months,
+  // month 39, age 31. Comfortable, $37,500: 43 months, month 56, age 33. The trip is at 70: $20,000, 75% and 125% of it.
   const p = twoGoals(plan('cards')),
     L = layers(p, NOW),
     at = (name, age) => by(L, name).life[age - L.ages[0]];
   assert.deepEqual(names(L), ['Main', 'Lean', 'Usual', 'Comfortable']);
   assert.equal(L.ages[0], 28);
-  for (const [name, car, both] of [
-    ['Main', 30000, 50000],
-    ['Usual', 30000, 50000],
-    ['Lean', 22500, 37500],
-    ['Comfortable', 37500, 62500],
+  for (const [name, car, both, when] of [
+    ['Main', 30000, 50000, 32],
+    ['Usual', 30000, 50000, 32],
+    ['Lean', 22500, 37500, 31],
+    ['Comfortable', 37500, 62500, 33],
   ]) {
-    assert.equal(at(name, 30), 0, name);
-    assert.equal(at(name, 31), car, name);
+    assert.equal(at(name, when - 1), 0, name);
+    assert.equal(at(name, when), car, name);
     assert.equal(at(name, 69), car, name);
     assert.equal(at(name, 70), both, name);
     assert.equal(by(L, name).life.at(-1), both, name);
     assert.deepEqual(
       by(L, name).goals.map(m => [m.n, m.age, m.cost, m.sum]),
       [
-        [1, 31, car, car],
+        [1, when, car, car],
         [2, 70, both - car, both],
       ]
     );

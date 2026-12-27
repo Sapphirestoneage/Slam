@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
-import { RULES, needKeys, ownNeeds, RETIRE_SPEND } from './rules.js?v=f10261f9';
-import { val, spending } from './picture.js?v=f10261f9';
-import { drawOf, returnOf, basics } from './retire.js?v=f10261f9';
-import { moveOut } from './edges.js?v=f10261f9';
-import { isRetired } from './income.js?v=f10261f9';
-import { forecast } from './forecast.js?v=f10261f9';
-import { money, pct } from './fmt.js?v=f10261f9';
-import { healthPile, healthPlan, fiSay } from './after.js?v=f10261f9';
+import { RULES, needKeys, ownNeeds, RETIRE_SPEND } from './rules.js?v=8fbb2df4';
+import { val, spending } from './picture.js?v=8fbb2df4';
+import { drawOf, returnOf, basics } from './retire.js?v=8fbb2df4';
+import { moveOut } from './edges.js?v=8fbb2df4';
+import { isRetired } from './income.js?v=8fbb2df4';
+import { forecast } from './forecast.js?v=8fbb2df4';
+import { money, pct } from './fmt.js?v=8fbb2df4';
+import { healthPile, healthPlan, fiSay } from './after.js?v=8fbb2df4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs once work stops: spending never eases below these, and Lean FI is these alone. For someone about to move
@@ -70,14 +70,16 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
     monthly = spending(p).v;
   if (!fc || monthly == null) return null;
   const draw = drawOf(p),
-    year = (basics(p)?.s ?? monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)) * 12, // with a move out counted
+    // With a move out counted, and what lasting life changes add (the forecast's own count).
+    year = (basics(p)?.s ?? monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)) * 12 + fc.more * draw,
+    after = fc.goals, // goals after work stops: in every kind, as they are in the plan's one number
     big = Math.max(RULES.fatFi, fat);
   // FI is the plan's one total: its health part is for the age the plan really gets there (math/after.js). Lean,
   // Barista and Fat each carry the health part for the age that kind gets there.
-  const lean = (needsOf(p) * 12) / draw,
+  const lean = (needsOf(p) * 12) / draw + fc.more,
     some = Math.max(0, year - part * 12) / draw,
-    barista = ownHealth(p, fc, some, !covered),
-    pays = covered && ownHealth(p, fc, some).health > barista.health,
+    barista = ownHealth(p, fc, some + after, !covered),
+    pays = covered && ownHealth(p, fc, some + after).health > barista.health,
     hp = fc.hp,
     fiAge = fc.fiAge == null ? null : Math.round(fc.fiAge),
     fi = { health: hp.v, gross: hp.health, income: hp.income, name: hp.incomeName, age: fiAge },
@@ -85,10 +87,10 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
   const row = (id, name, everyday, note, h) => ({
     id,
     name,
-    number: Math.max(0, everyday + h.health),
+    number: Math.max(0, everyday + h.health + after),
     everyday,
     health: h.gross,
-    note: `${note} ${fiSay(everyday, h.gross, h.income, h.name)}.`,
+    note: `${note} ${fiSay(everyday, h.gross, h.income, h.name, after)}.`,
     age: h.age,
   });
   return [
@@ -99,7 +101,7 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
       ownNeeds(p)
         ? 'Your needs only: the groups you tapped as a need.'
         : 'Your needs only: home, food, getting around, bills.',
-      side(ownHealth(p, fc, lean), Math.min)
+      side(ownHealth(p, fc, lean + after), Math.min)
     ),
     row(
       'barista',
@@ -114,7 +116,7 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
       'Fat FI',
       (year * big) / draw,
       `${pct(big)} of what you spend now.`,
-      side(ownHealth(p, fc, (year * big) / draw), Math.max)
+      side(ownHealth(p, fc, (year * big) / draw + after), Math.max)
     ),
   ].sort((a, b) => a.number - b.number);
 }

@@ -5,8 +5,9 @@ The cases come from tools/audit/game.cjs (the game's own scripts, run on made-up
 from what the game says on screen and from the sources, not copied from the game's code:
 
 - money grows 7% a year after inflation; a month of growth is 1.07 to the power 1/12 (the same pace as a year);
-- the FI number is a year of spending over the 4% draw, less what pays you anyway, plus the years you must bridge,
-  each bridge year brought back to today one year at a time at 4%;
+- the FI number is asked year by year: what that year costs less what is paid that year, never below zero, brought back
+  one year at a time at 4%, and the last year's answer paid for good (Dec 27 2026: until then the years before Social
+  Security and before a pension were each filled on their own, so a year could be paid for twice);
 - Social Security: the SSA bend points, rates, 35 computation years, the career start age and the wage base are read
   from data/reference-2026.json (the game keeps its own copies in code);
 - the IRA limit a year of saving (grow()) is read from the same file;
@@ -52,17 +53,6 @@ class Law:
         return jsround(pia)
 
 
-def annuity(n):
-    """Today's value of 1 a year for n years at the 4% draw: each year brought back by itself."""
-    if n <= 0:
-        return 0.0
-    whole = int(math.floor(n + 1e-12))
-    total = sum((1 + DRAW) ** -k for k in range(1, whole + 1))
-    if n - whole > 1e-12:  # a part year (an age with months): the textbook formula for the rest
-        total += ((1 + DRAW) ** -whole - (1 + DRAW) ** -n) / DRAW
-    return total
-
-
 class Player:
     def __init__(self, x, law):
         self.x, self.law, X = x, law, x.get('x') or {}
@@ -88,20 +78,36 @@ class Player:
         h = X.get('home')
         if h and h.get('pmt', 0) > 0 and h.get('yrs', 0) > 0:
             self.ends.append((h['pmt'], h['yrs']))
+        self.needs = {}
         self.high_debts = [d for d in x['debts'] if d['high'] and d['amt'] > 0]
 
     def fi_need(self, at, monthly=0, passive=0):
-        """Invested money that makes work optional at age `at`."""
-        later = max(0, self.spend + monthly + self.move_out - sum(a for a, _ in self.ends))
-        pays = self.now + self.ss + (self.pen[0] if self.pen else 0) + passive
-        need = max(0, later - pays) * 12 / DRAW
-        if self.ss > 0:
-            need += annuity(67 - at) * min(self.ss, later) * 12
-        if self.pen:
-            need += annuity(self.pen[1] - at) * min(self.pen[0], later) * 12
+        """Invested money that makes work optional at age `at`: every year of life is asked the same question, what does
+        it cost less what is paid that year, never below zero. Each year's answer is taken from the money at that year's
+        end and brought back at the 4% draw; once nothing starts or ends any more, the last answer is paid for good."""
+        key = (at, monthly, passive)
+        if key in self.needs:
+            return self.needs[key]
         gone = max(0, at - self.age)
-        for amt, yrs in self.ends:
-            need += annuity(yrs - gone) * amt * 12
+        base = self.spend + monthly + self.move_out
+        incomes = ([(67, self.ss)] if self.ss > 0 else []) + ([(self.pen[1], self.pen[0])] if self.pen else [])
+        whens = [a - at for a, _ in incomes] + [yrs - gone for _, yrs in self.ends]
+
+        def short(t):
+            """A month's shortfall t years after `at`."""
+            bills = max(0, base - sum(a for a, _ in self.ends)) + sum(a for a, yrs in self.ends if t < yrs - gone)
+            paid = self.now + passive + sum(amt for start, amt in incomes if at + t >= start)
+            return max(0, bills - paid)
+
+        last = max([0] + [math.ceil(w - 1e-9) for w in whens])
+        need = 0.0
+        for year in range(last):
+            splits = sorted({year, year + 1} | {w for w in whens if year + 1e-9 < w < year + 1 - 1e-9})
+            for a, b in zip(splits, splits[1:]):  # one part, but for a year in which something starts or ends midway
+                worth = (1 + DRAW) ** -(year + 1) if b - a == 1 else ((1 + DRAW) ** -a - (1 + DRAW) ** -b) / DRAW
+                need += short((a + b) / 2) * 12 * worth
+        need += short(last + 0.5) * 12 / DRAW / (1 + DRAW) ** last
+        self.needs[key] = need
         return need
 
 
@@ -231,9 +237,11 @@ def goal_sim(p, x, opt):
 
     def chain(m):
         left = max(0, to_ret - m / 12)
+        # still working past the age picked to stop: the need is the one of the age reached by then
+        stop_need = need_ret if left > 0 else p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0)
         gates = [cash >= first, True, hi <= 0.5, cash >= target - 0.5, True,
-                 fv(inv, p.law.ira, jsround(left)) >= need_ret,
-                 inv >= need_ret / (1 + GROW) ** left,
+                 fv(inv, p.law.ira, jsround(left)) >= stop_need,
+                 inv >= stop_need / (1 + GROW) ** left,
                  inv >= p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0)]
         e = 0
         for k, ok in enumerate(gates, start=1):
@@ -425,11 +433,16 @@ def game_check(fn, x, o, ck, law):
         if M < 0:
             ck('it grows', o['grow'], True); ck('more a month to clear it in 5 years', o['five'], max(0, five), 0)
         else:
-            b, m = bal, 0
-            while b > 50 and m < 720:
-                b -= max(25, b * 0.01) + M  # the minimum and the money left, after the month's interest is paid
-                m += 1
-            ck('months to clear it', o['mo'], m, 0); ck('more a month to clear it in 5 years', o['five'], max(0, five - M), 0)
+            # one debt-free date: the player's own debt plan (the order and the extra kept in x.dplan), every debt paid
+            # as it is today, and the month the last heavy one is gone
+            kept = p.X.get('dplan') or {}
+            P = debt_plan(x['debts'], kept.get('order') or 'avalanche', kept.get('extra') or 0)
+            heavy = [w for w in P['rows'] if x['debts'][w['i']]['high']]
+            ends = [w['off'] for w in heavy]
+            ck('months to clear it', o['mo'], None if None in ends else max(ends), 0)
+            # the level payment that ends it in 60 months, less what goes to it today
+            today = sum(w['pay'] for w in heavy) + (kept.get('extra') or 0)
+            ck('more a month to clear it in 5 years', o['five'], max(0, jsround(level_payment(bal, r, 60) - today)), 0)
     elif fn == 'gCashCal':
         K = cash_calendar(p, x)
         for k in ('start', 'end', 'mins', 'inc'):

@@ -67,17 +67,18 @@ const TXC_CHAINS = [
       {
         move: "Put pay into the 401(k) at work, before tax",
         know: f =>
-          `For ${f("year")} an employee can put in up to ${f("k401")}. From the year you turn ${f("catchUpAge", null, 1)}: ${f("k401CatchUp")} more. At ages ${f("catchUpHigherFrom", null, 1)} to ${f("catchUpHigherTo", null, 1)}: ${f("k401CatchUpHigher")} more, in place of the ${f("k401CatchUp")}.`,
+          `For ${f("year")} an employee can put in up to ${f("k401")}. From the year you turn ${f("catchUpAge", null, 1)}: ${f("k401CatchUp")} more. At ages ${f("catchUpHigherFrom", null, 1)} to ${f("catchUpHigherTo", null, 1)}: ${f("k401CatchUpHigher")} more, in place of the ${f("k401CatchUp")}. If last year's pay from this employer was over ${f("rothCatchUpWage")}, that extra goes in as Roth, so it does not lower your income.`,
         opens: "Each pre-tax dollar lowers the income that the next links count.",
         follow: "The money goes in from your paychecks during the year. You set the percent with your employer.",
         keep: "Your last pay stub of the year and your W-2. Both show what went in.",
-        rows: ["k401", "k401CatchUp", "k401CatchUpHigher"],
+        rows: ["k401", "k401CatchUp", "k401CatchUpHigher", "rothCatchUpWage"],
       },
       {
         move: "Then a traditional IRA that you can deduct",
         know: f =>
           `With a plan at work, the deduction for a traditional IRA fades out between ${f("iraDeductFrom")} and ${f("iraDeductTo")} of income, for ${f("who")}. Under the first line the whole amount counts. The most that goes into an IRA is ${f("ira")}, and ${f("iraCatchUp")} more from the year you turn ${f("catchUpAge", null, 1)}.`,
-        opens: "A deducted IRA lowers your income again, for the links after this one.",
+        opens:
+          "A deducted IRA lowers your income tax and your taxable income. It does not lower the income for the Roth IRA line: there it is added back.",
         follow:
           "You open the IRA yourself. These two lines are for a person with a plan at work. Other cases have their own lines, which the game does not hold.",
         keep: "The statement from the IRA that shows what you paid in, and for which year.",
@@ -89,17 +90,19 @@ const TXC_CHAINS = [
         know: f =>
           `You can pay into a Roth IRA in full with income under ${f("rothFrom")}, for ${f("who")}. The amount fades out up to ${f("rothTo")}.`,
         opens: "Nothing on this year's return. A Roth IRA is taxed now and is for later.",
-        follow: "The IRA limit is one limit for both kinds together.",
+        follow:
+          "The IRA limit is one limit for both kinds together. For this line, an IRA deduction and a student loan interest deduction go back into your income. Pre-tax money in the 401(k) stays out of it.",
         keep: "The statement from the IRA that shows what you paid in, and for which year.",
-        rows: ["rothFrom", "rothTo"],
+        rows: ["rothFrom", "rothTo", "rothAddBack"],
         line: { on: "income", from: "rothFrom", to: "rothTo" },
       },
       {
         move: "Student loan interest comes back into reach",
         know: f =>
           `The deduction for student loan interest fades out between ${f("loanInterestFrom")} and ${f("loanInterestTo")} of income, for ${f("who")}.`,
-        opens: "With lower income from the first two links, this deduction can count again.",
-        follow: "Your loan servicer reports the interest you paid in the year.",
+        opens: "Income under this line lets the interest come off. That lowers your taxable income for the next link.",
+        follow:
+          "Money from the first two links lowers the income for this line. Your loan servicer reports the interest you paid in the year.",
         keep: "The yearly interest statement from the servicer.",
         rows: ["loanInterestFrom", "loanInterestTo"],
         line: { on: "income", from: "loanInterestFrom", to: "loanInterestTo" },
@@ -139,18 +142,20 @@ const TXC_CHAINS = [
           `Above the standard deduction, long-term gains are taxed at 0% while your taxable income is at or under ${f("gainsZeroTo")}.`,
         opens:
           "A sale at a gain inside this room, bought again, sets a higher starting price. A later sale is then taxed on less.",
-        follow: "The gain itself counts as income for this line. Your state may tax it.",
+        follow:
+          "The gain itself counts as income for this line. If you get Social Security, a gain or money moved to a Roth account can make more of it taxed. Your state may tax the gain.",
         keep: "The sale record from the brokerage: what you paid and what you sold for.",
-        rows: ["gainsZeroTo"],
+        rows: ["gainsZeroTo", "ssTaxed"],
         line: { on: "taxable", under: "gainsZeroTo" },
       },
       {
         move: "Above that line, 15%",
-        know: f => `From there up to ${f("gainsFifteenTo")} of taxable income, the rate on long-term gains is 15%.`,
+        know: f =>
+          `From there up to ${f("gainsFifteenTo")} of taxable income, the rate on long-term gains is 15%. With income over ${f("gainExtraFrom")}, an extra ${f("gainExtra", null, 1)}% tax on investment income can come on top.`,
         opens: "Knowing both lines lets you spread one large sale over two tax years.",
         follow: "A sale in December and a sale in January fall in different tax years.",
         keep: "The sale records of both years.",
-        rows: ["gainsFifteenTo"],
+        rows: ["gainsFifteenTo", "gainExtra", "gainExtraFrom"],
         line: { on: "taxable", under: "gainsFifteenTo" },
       },
     ],
@@ -166,11 +171,12 @@ const TXC_CHAINS = [
       {
         move: "The year you turn the first age",
         know: f =>
-          `From the year you turn ${f("catchUpAge", null, 1)}: ${f("k401CatchUp")} more in a 401(k), and ${f("iraCatchUp")} more in an IRA.`,
+          `From the year you turn ${f("catchUpAge", null, 1)}: ${f("k401CatchUp")} more in a 401(k), and ${f("iraCatchUp")} more in an IRA. If last year's pay from this employer was over ${f("rothCatchUpWage")}, the extra in the 401(k) goes in as Roth.`,
         opens: "More room each year from that year on.",
-        follow: "The extra amount counts for the whole year in which you reach the age.",
+        follow:
+          "The extra amount counts for the whole year in which you reach the age. The same Roth rule holds for the next links.",
         keep: "Your last pay stub of the year and your W-2.",
-        rows: ["catchUpAge", "k401CatchUp", "iraCatchUp"],
+        rows: ["catchUpAge", "k401CatchUp", "iraCatchUp", "rothCatchUpWage"],
         age: "catchUpAge",
       },
       {
@@ -216,20 +222,21 @@ const TXC_CHAINS = [
       {
         move: "Then the Child Tax Credit",
         know: f =>
-          `The Child Tax Credit is up to ${f("ctcPerChild")} for each child. Up to ${f("ctcPaidBack")} of it can be paid to you when you owe no tax.`,
+          `The Child Tax Credit is up to ${f("ctcPerChild")} for each child who is under ${f("childUnder", null, 1)} at the end of the year. Up to ${f("ctcPaidBack")} of it can be paid to you when you owe less tax than that. That part generally needs pay from work of at least ${f("childEarned")}, and it grows with that pay.`,
         opens: "A credit comes off the tax itself, dollar for dollar.",
         follow: "The credit fades at higher incomes. The game does not hold those lines.",
         keep: "The child's Social Security number, and proof that the child lived with you.",
-        rows: ["ctcPerChild", "ctcPaidBack"],
+        rows: ["ctcPerChild", "ctcPaidBack", "childUnder", "childEarned"],
       },
       {
         move: "Then the earned income credit",
         know: f =>
-          `The earned income credit is at most ${f("eitcMost", "one")} with one child, ${f("eitcMost", "two")} with two and ${f("eitcMost", "three")} with three or more. It ends at income of ${f("eitcEndsOther", "one")}, ${f("eitcEndsOther", "two")} and ${f("eitcEndsOther", "three")} (${f("eitcEndsJoint", "one")}, ${f("eitcEndsJoint", "two")} and ${f("eitcEndsJoint", "three")} on a joint return).`,
+          `The earned income credit is at most ${f("eitcMost", "one")} with one child, ${f("eitcMost", "two")} with two and ${f("eitcMost", "three")} with three or more. It ends at income of ${f("eitcEndsOther", "one")}, ${f("eitcEndsOther", "two")} and ${f("eitcEndsOther", "three")} (${f("eitcEndsJoint", "one")}, ${f("eitcEndsJoint", "two")} and ${f("eitcEndsJoint", "three")} on a joint return). With investment income over ${f("eitcInvest")} in the year there is no credit.`,
         opens: "This credit is paid to you in full when you owe no tax.",
-        follow: "It is for income from work. It rises with the first dollars of pay, stays level, then fades out.",
+        follow:
+          "Interest, dividends and gains count against it: over the line for investment income, there is no credit. It is for income from work. It rises with the first dollars of pay, stays level, then fades out.",
         keep: "Your pay records for the year.",
-        rows: ["eitcMost", "eitcEndsOther", "eitcEndsJoint"],
+        rows: ["eitcMost", "eitcEndsOther", "eitcEndsJoint", "eitcInvest"],
       },
     ],
   },
@@ -368,7 +375,10 @@ function txcOf(c) {
 }
 function txcLineWords(L, Y) {
   const what = L.on === "taxable" ? "Your taxable income for this line" : "Your income for this line",
-    about = `${what} is about ${money(L.mine)}`;
+    about = `${what} is about ${money(L.mine)}`,
+    at = L.at != null ? L.at : L.side === "over" ? L.to : L.from;
+  if (Math.round(L.gap) === 0)
+    return `${about}: right at the ${L.at != null ? "line" : L.side === "over" ? "second line" : "first line"} of ${money(at)}.`;
   if (L.at != null)
     return L.side === "under"
       ? `${about}: ${money(L.gap)} under the line of ${money(L.at)}.`

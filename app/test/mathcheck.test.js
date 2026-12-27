@@ -281,7 +281,7 @@ test('M11: a plan that is short each month is offered the lowest costs, with wha
   // 800 / 12 = 66.67, to the next $10: $70 a month.
   assert.equal(
     s.list[0].moves.say,
-    'This would not fit yet: it needs $70 a month until Dec 2027, more than is left over.'
+    'This would not fit yet: it needs $70 a month until Dec 2027. Nothing is free for it yet, so it has no date.'
   );
   for (const c of CLIENTS)
     for (const r of suggest(c.plan, data('suggest').rows, NOW).list) {

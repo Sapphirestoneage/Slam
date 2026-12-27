@@ -105,7 +105,8 @@ test('a break that starts after a goal is due leaves that goal as it is; one bef
       ),
     say = start => threeStates(p(start), 'goal:g', NOW).planned;
   assert.deepEqual(say('2028-03'), { say: 'Same', same: true });
-  assert.match(say('2027-06').when, /^during A break, Jun 2027/);
+  assert.equal(say('2027-06').when, 'with A break');
+  assert.match(say('2027-06').say, /, fits$|, later than Dec 2027$/);
 });
 
 // By hand, from each one's answers (data/clients). family-home, 23: $1,350 a month goes out, $200 of it for home. A

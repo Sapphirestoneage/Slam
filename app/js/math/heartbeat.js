@@ -3,12 +3,12 @@
 // one-time spends (goals), the incomes that stop, and the typical bumps by age (data/heartbeat.json: every row a
 // guess until checked against the table it names). A picture only, until the person asks for the bumps to count:
 // that is one ordinary life change (math/sims.js EFFECTS event) with the id BUMPS. Pure.
-import { val } from './picture.js?v=f10261f9';
-import { sources, monthly, sourceName, tempLeft } from './income.js?v=f10261f9';
-import { goalPlans } from './goalplans.js?v=f10261f9';
-import { monthsUntil, monthOf } from './forecast.js?v=f10261f9';
-import { eventCost } from './map.js?v=f10261f9';
-import { money, cap, addMonths, monthYear } from './fmt.js?v=f10261f9';
+import { val } from './picture.js?v=8fbb2df4';
+import { sources, monthly, sourceName, tempLeft } from './income.js?v=8fbb2df4';
+import { goalPlans } from './goalplans.js?v=8fbb2df4';
+import { monthsUntil, monthOf } from './forecast.js?v=8fbb2df4';
+import { eventCost } from './map.js?v=8fbb2df4';
+import { money, cap, addMonths, monthYear } from './fmt.js?v=8fbb2df4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const BUMPS = 'bumps';
@@ -32,8 +32,8 @@ export function realLife(p, rows, now = new Date()) {
     );
   }
   // id: the goal it pays for, so the life line can say it on that goal's own line and not twice.
-  for (const g of goalPlans(p, now))
-    add(g.months, 'spend', cap(g.name), `${money(g.price - g.help)} leaves at once`, { id: g.id });
+  for (const g of goalPlans(p, now).filter(g => g.at != null))
+    add(g.at, 'spend', cap(g.name), `${money(g.price - g.help)} leaves at once`, { id: g.id });
   for (const s of sources(p)) {
     const left = tempLeft(s, now);
     if (left != null && monthly(s) > 0)

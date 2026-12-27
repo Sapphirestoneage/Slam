@@ -23,7 +23,8 @@ export const FIRE_FLOOR = { low: 0.85, high: 1.2 };
 export const fireThrough = r => (r === 0 ? 1 : r / (12 * ((1 + r) ** (1 / 12) - 1)));
 
 // x: { year, age, stopAge, lastAge, income, spending, spendingAfter, invested, contributions: [a year, ...],
-//      realReturn, safeRate, other (income a year after work stops), otherAge, kind, rate }
+//      realReturn, safeRate, other (income a year after work stops), otherAge, kind, rate,
+//      more (other incomes after work stops, each from its own age: a partner's benefit, rent; [{ amount, age }]) }
 // Out: one row a year: { year, age, stage, income, spending, savings, savingsRate (null with no income),
 //      contributions, withdrawal, balance (year end), fiNumber, pctToFi (null with no FI number), dial, firstRate }.
 export function fireSheetRows(x) {
@@ -33,7 +34,7 @@ export function fireSheetRows(x) {
   let bal = x.invested ?? 0, dial = 1, firstRate = 0, wasFree = false;
   for (let k = 0, age = x.age; age <= x.lastAge; k++, age++) {
     const free = age >= x.stopAge;
-    const income = free ? (age >= (x.otherAge ?? Infinity) ? x.other ?? 0 : 0) : x.income ?? 0;
+    const income = free ? (age >= (x.otherAge ?? Infinity) ? x.other ?? 0 : 0) + (x.more || []).reduce((t, m) => t + (age >= m.age ? m.amount : 0), 0) : x.income ?? 0;
     const contributions = (x.contributions || []).map(c => (free ? 0 : c ?? 0)), savings = contributions.reduce((a, b) => a + b, 0);
     let withdrawal = 0, spending = x.spending ?? 0;
     if (free) {

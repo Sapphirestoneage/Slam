@@ -37,7 +37,8 @@ const runFile = f =>
     execFile(
       process.execPath,
       [path.join(dir, "harness.cjs"), path.join(dir, f)],
-      { encoding: "utf8", timeout: 180000, maxBuffer: 64 * 1024 * 1024 },
+      // Ten minutes: famous-money-ideas.js needs 100 s of calculation, and three minutes were not enough on a busy machine.
+      { encoding: "utf8", timeout: 600000, maxBuffer: 64 * 1024 * 1024 },
       (err, stdout, stderr) => done((stdout || "") + (stderr || ""))
     );
   });

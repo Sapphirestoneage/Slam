@@ -84,10 +84,11 @@ test('a goal: its monthly amount, and whether it still fits once the saved chang
   const p = plan('single-parent');
   p.goals = [{ id: 'g1', kind: 'car', cost: 12000, when: 'y2' }];
   const base = threeStates(p, 'goal:g1', now);
-  assert.match(base.now.say, /^\$[\d,]+ a month, (fits|a date or a cost may need to move)$/);
-  // Left over is $755. A saved change that takes $700 a month leaves $55, so the goal no longer fits.
+  assert.match(base.now.say, /^\$580 a month by Dec 2028, fits$/);
+  // Left over is $755. A saved change that takes $700 a month leaves $55 (and what the
+  // debts free as they end), so the goal no longer fits and its date moves.
   p.stretches = [{ ...car, x: { how: 'monthly', amount: 700 } }];
-  assert.match(threeStates(p, 'goal:g1', now).planned.say, /a date or a cost may need to move$/);
+  assert.match(threeStates(p, 'goal:g1', now).planned.say, /by [A-Z][a-z]{2} 20\d\d, later than Dec 2028$/);
 });
 
 test('every client, every number: with and without a life change and a Sim, nothing breaks or repeats', () => {

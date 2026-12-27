@@ -40,23 +40,26 @@ function blockCard(ctx, b, row, at, n) {
 }
 
 // The engine runs only while the section is open (S.sec builds its body then).
-export function lifeSimSection(ctx) {
+// top: the FI date at the top of Goals ({ rate, age }), or null when none is shown there.
+export function lifeSimSection(ctx, { top = null } = {}) {
   const blocks = lifeSimOf(ctx.store.doc), n = blocks.length;
   return S.sec('goals:lifesim', { title: 'Life simulator', area: 'goals', summary: n ? `${n} ${n === 1 ? 'event' : 'events'} tried` : 'Pick life events and see what they move' }, () => {
     let R = null;
     try { R = lifeSimChange(ctx.store.doc, ctx.ref, ctx.metrics(), blocks, { now: ctx.now() }); } catch { R = null; }
     if (!R) return h('p.muted', { style: { margin: 0 } }, 'This could not be worked out from what is on file.');
     if (!R.ready) return h('p', { style: { margin: 0 } }, 'To see what life events move: ', S.needLinks(ctx, R.needs));
-    const W = lsWords(R, big), order = lsOrdered(blocks), rowOf = id => W.rows.find(r => r.id === id);
+    const W = lsWords(R, big, { top }), order = lsOrdered(blocks), rowOf = id => W.rows.find(r => r.id === id);
     const add = kind => save(ctx, [...blocks, { id: `ls${Date.now().toString(36)}${blocks.length}`, kind, year: null }]);
     return h('div.stack.lifesim', { style: { gap: '12px' } },
       h('p', { style: { margin: 0, fontWeight: 700 }, 'aria-live': 'polite', id: 'ls-lead' }, W.lead),
       W.sum ? h('p.small.ls-sum', { style: { margin: 0 } }, W.sum) : null,
+      W.years ? h('p.small.ls-years', { style: { margin: 0 } }, W.years) : null,
+      R.left ? h('p.small', { style: { margin: 0 } }, R.left) : null,
       ...W.groups.map(t => h('p.small.ls-group', { style: { margin: 0 } }, t)),
       h('p.muted.small.ls-basis', { style: { margin: 0 } }, `A what-if. Nothing here changes your plan or any other screen. ${W.basis}`),
       ...order.map((b, i) => blockCard(ctx, b, rowOf(b.id), i, order.length)),
       n >= LS_MAX ? h('p.muted.small', { style: { margin: 0 } }, `${LS_MAX} events at once is the most. Remove one to add another.`)
-        : h('div.stack.small', { style: { gap: '6px' } }, h('span.label', {}, 'Add an event'), h('div.row-line.ls-grid', { style: { gap: '8px', flexWrap: 'wrap' } }, LS_KINDS.map(k => S.button(k.label, { size: 'small', iconName: 'plus', onClick: () => add(k.id) })))),
+        : h('div.stack.small', { style: { gap: '6px' } }, h('span.label', {}, 'Add an event'), h('div.row-line.ls-grid', { style: { gap: '8px', flexWrap: 'wrap' } }, LS_KINDS.filter(k => !(R.retired && k.id === 'sabbatical')).map(k => S.button(k.label, { size: 'small', iconName: 'plus', onClick: () => add(k.id) })))),
       S.moreBlock('goals:lifesim:math', () => h('div.stack.small', { style: { gap: '4px' } }, [...W.math, ...R.notes].map(t => h('span', {}, t))), { label: 'Show the math' }));
   });
 }

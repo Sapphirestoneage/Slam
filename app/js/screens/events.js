@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Several moves of the money log under one event, with one total (math/keep.js events). A fold on the money log: tap the
 // moves, tap a ready name or type your own.
-import { h, btn, chip, math } from '../ui.js?v=f10261f9';
-import * as store from '../store.js?v=f10261f9';
-import { moneyLog, tagEvent, events, eventNames } from '../math/keep.js?v=f10261f9';
-import { money } from '../math/fmt.js?v=f10261f9';
+import { h, btn, chip, math } from '../ui.js?v=8fbb2df4';
+import * as store from '../store.js?v=8fbb2df4';
+import { moneyLog, tagEvent, events, eventNames } from '../math/keep.js?v=8fbb2df4';
+import { money } from '../math/fmt.js?v=8fbb2df4';
 
 let picked = null; // the moves tapped so far; null while the fold is closed
 
@@ -58,7 +58,7 @@ export function eventsFold(p, again, now = new Date()) {
       'div',
       { class: 'chips' },
       rows.map(r =>
-        chip(r.text, r.ev ? `${r.at} · ${r.ev}` : r.at, on.includes(r.id), () => {
+        chip(r.text, r.ev ? `${r.day} · ${r.ev}` : r.day, on.includes(r.id), () => {
           picked = on.includes(r.id) ? on.filter(x => x !== r.id) : [...on, r.id];
           again();
         })

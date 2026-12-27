@@ -21,8 +21,10 @@ function ooOf(c) {
     H = (c.x || {}).home,
     home = !!(H && H.val > 0),
     rows = (L, g) => L.filter(r => r.amt > 0).map(r => ({ k: r.k, amt: r.amt, g, guess: !r.s })),
-    own = rows(N.reach, "cash").concat(rows(N.held, "held"), rows(N.invs, "inv")),
-    owe = rows(N.debts, "debt");
+    /* the numbers a new game starts from are not the player's answers: they are not in the picture */
+    k = { cash: balKnown(c, "cash"), inv: balKnown(c, "inv"), debt: balKnown(c, "debt") },
+    own = (k.cash ? rows(N.reach, "cash").concat(rows(N.held, "held")) : []).concat(k.inv ? rows(N.invs, "inv") : []),
+    owe = k.debt ? rows(N.debts, "debt") : [];
   if (home) {
     own.push({ k: "Your home", amt: H.val, g: "home", guess: true });
     if (H.bal > 0) owe.push({ k: "Home loan", amt: H.bal, g: "loan", guess: true });
@@ -35,6 +37,10 @@ function ooOf(c) {
     owe,
     ownSum,
     oweSum,
+    /* what is not answered yet, in words, and what each side can say: null is "not known yet" */
+    gaps: [k.cash ? "" : "your cash", k.inv ? "" : "your investments", k.debt ? "" : "your debts"].filter(Boolean),
+    ownKnown: own.length > 0 || (k.cash && k.inv),
+    oweKnown: owe.length > 0 || k.debt,
     diff: ownSum - oweSum,
     game: N.nw,
     held: N.heldSum,
@@ -70,17 +76,19 @@ function ooPicture(O) {
     low = Math.min(O.ownSum, O.oweSum),
     ly = (y0 - (low / top) * HT).toFixed(1);
   return (
-    `<svg class="oosvg" viewBox="0 0 340 296" role="img" aria-label="${esc(`What you own, ${money(O.ownSum)}, next to what you owe, ${money(O.oweSum)}, on one scale`)}">` +
+    `<svg class="oosvg" viewBox="0 0 340 296" role="img" aria-label="${esc(`What you own, ${O.ownKnown ? money(O.ownSum) : "not known yet"}, next to what you owe, ${O.oweKnown ? money(O.oweSum) : "not known yet"}, on one scale`)}">` +
     stack(O.own, X0[0], "a1") +
     stack(O.owe, X0[1], "n1") +
     `<line x1="4" x2="336" y1="${ly}" y2="${ly}" stroke="var(--muted)" stroke-dasharray="4 4" stroke-opacity=".55"></line>` +
     `<line x1="4" x2="336" y1="${y0}" y2="${y0}" stroke="var(--line)"></line>` +
-    lab(X0[0], "You own", money(O.ownSum)) +
-    lab(X0[1], "You owe", O.oweSum > 0 ? money(O.oweSum) : "Nothing here") +
+    lab(X0[0], "You own", O.ownKnown ? money(O.ownSum) : "Not known yet") +
+    lab(X0[1], "You owe", !O.oweKnown ? "Not known yet" : O.oweSum > 0 ? money(O.oweSum) : "Nothing here") +
     `</svg>`
   );
 }
 function ooWords(O) {
+  if (O.gaps.length)
+    return `The difference is not known yet: the game does not have ${O.gaps.length > 1 ? O.gaps.slice(0, -1).join(", ") + " and " + O.gaps[O.gaps.length - 1] : O.gaps[0]}.`;
   return O.diff >= 0
     ? `You own <b>${money(O.diff)}</b> more than you owe.`
     : `You owe <b>${money(-O.diff)}</b> more than you own. Each payment and each dollar saved moves the two closer.`;
@@ -88,13 +96,14 @@ function ooWords(O) {
 function ooSheet() {
   const c = C(),
     O = ooOf(c),
-    list = (t, L, sum) =>
-      `<div class="card stack" style="gap:6px"><div class="row between"><h3 style="margin:0">${t}</h3><b>${money(sum)}</b></div>${L.length ? igRows(L.map(r => [esc(r.k) + (r.guess ? ` <span class="tiny muted">· guess</span>` : ""), money(r.amt)])) : `<div class="small muted">Nothing here yet.</div>`}</div>`;
+    list = (t, L, sum, known, gap) =>
+      `<div class="card stack" style="gap:6px"><div class="row between"><h3 style="margin:0">${t}</h3><b>${known ? money(sum) : "Not known yet"}</b></div>${L.length ? igRows(L.map(r => [esc(r.k) + (r.guess ? ` <span class="tiny muted">· guess</span>` : ""), money(r.amt)])) : `<div class="small muted">${known ? "Nothing here." : "Not known yet."}</div>`}${L.length && gap ? `<div class="small muted">Not known yet: ${gap}.</div>` : ""}</div>`,
+    gap = L => O.gaps.filter(g => L.includes(g)).join(" and ");
   return (
     head("Money", "What you own next to what you owe") +
     (O.known
       ? `<div class="card stack" style="gap:8px" data-fid="oo:pic">${ooPicture(O)}<div class="small" style="text-align:center">${ooWords(O)}</div></div>` +
-        `<div class="oogrid">${list("You own", O.own, O.ownSum)}${list("You owe", O.owe, O.oweSum)}</div>` +
+        `<div class="oogrid">${list("You own", O.own, O.ownSum, O.ownKnown, gap(["your cash", "your investments"]))}${list("You owe", O.owe, O.oweSum, O.oweKnown, "")}</div>` +
         (O.home || O.held
           ? `<div class="tile small" data-fid="oo:diff">This picture counts ${[O.home ? "your home and its loan" : "", O.held ? "cash you set aside" : ""].filter(Boolean).join(" and ")}. Net worth on the other screens leaves that out: there it is ${money(O.game)}.</div>`
           : "") +
@@ -105,14 +114,16 @@ function ooSheet() {
     `<button class="primary wide" data-a="ledger" data-v="worth">Open every line</button>` +
     mathBox([
       "Each stack is a sum of its lines. Both stacks have the same scale, so their heights can be compared.",
-      "The difference: " +
-        money(O.ownSum) +
-        " - " +
-        money(O.oweSum) +
-        " = " +
-        (O.diff < 0 ? "-" : "") +
-        money(Math.abs(O.diff)) +
-        ".",
+      O.gaps.length
+        ? "The difference waits for the numbers that are not known yet."
+        : "The difference: " +
+          money(O.ownSum) +
+          " - " +
+          money(O.oweSum) +
+          " = " +
+          (O.diff < 0 ? "-" : "") +
+          money(Math.abs(O.diff)) +
+          ".",
       "A car and other things are not in the picture.",
     ]) +
     `<button class="ghost wide" data-a="close">Close</button>`

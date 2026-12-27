@@ -38,7 +38,7 @@ export function waysCard({ L, ref, hist, s, save, chip, btn }) {
   clearTimeout(kept.timer); kept.timer = null; // a redraw makes a new card: the old card's turn in the queue is dropped
   const setPicks = patch => { P = { ...P, ...patch }; ways = waysOf(P); save(P); rekey(); paint(); };
   const card = h('div.st-card', { id: 'ways' }, h('div.st-eyebrow', {}, 'Compare the ways'), h('h2', {}, 'Every way to take money out, side by side'),
-    h('p.st-soft.st-small', {}, `The same plan each time: your money, your spending, stopping at ${life.age}, Social Security and taxes. Only the way the money comes out changes.`));
+    h('p.st-soft.st-small', {}, `The same plan each time: your money, your spending, ${life.retired ? `from today, at ${life.age}` : `stopping at ${life.age}`}, Social Security and taxes. Only the way the money comes out changes.`));
   const body = h('div');
   const fold = h('details.st-fold.st-stmt', { open: kept.open ? true : null, onToggle: e => { kept.open = e.target.open; if (kept.open) paint(); else { body.replaceChildren(); clearTimeout(kept.timer); kept.timer = null; } } }, h('summary', {}, 'Open the comparison'), body);
   card.append(fold);

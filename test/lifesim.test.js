@@ -80,7 +80,7 @@ test('the Demo client: costs move the age later, money in moves it sooner, and t
   assert.ok(run([{ ...gift, year: 5 }]).moved <= run([gift]).moved, 'the same money sooner has longer to grow');
   assert.equal(JSON.stringify(doc), before, 'a what-if: nothing is written to the plan');
   const W = lsWords(R);
-  assert.match(W.lead, /^With these 2 events, work can be optional (a year|\d+ years) (later|sooner) than without them\.$/);
+  assert.match(W.lead, /^With these 2 events, work can be optional at \d+ on a steady market, (a year|\d+ years) (later|sooner) than without them\.$/);
   assert.match(W.rows.find(r => r.id === 'k').text, /later$/); assert.match(W.rows.find(r => r.id === 'in1').text, /sooner$/);
   assert.equal(W.rows.find(r => r.id === 'h').text, 'Needs an amount');
   assert.ok(W.rows.find(r => r.id === 'in1').parts[0].includes('$250,000 comes in in year 10'));
@@ -98,11 +98,11 @@ test('N15 by hand: each event is what it adds on top of the ones before it, and 
   // Then $40,000 inherited in year 3 (at 63). 63: 146,000 against 140,000, enough. 62: 126,000 against 160,000. So 63, a year sooner.
   const kid = { id: 'k', kind: 'kid', year: 1, monthly: 500 }, gift = { id: 'g', kind: 'inheritance', year: 3, once: 40000 }, R = lsRun(plain, ref, [gift, kid]);
   assert.equal(R.base.age, 63); assert.deepEqual(R.each.map(e => [e.id, e.moved]), [['k', 1], ['g', -1]]); assert.equal(R.moved, 0); assert.equal(R.adds, true);
-  assert.equal(lsWords(R).lead, 'With these 2 events, there is no change in whole years in when work can be optional.');
+  assert.equal(lsWords(R).lead, 'With these 2 events, work can still be optional at 63 on a steady market: no change in whole years.');
   assert.match(lsWords(R).sum, /Added up, they come to this\./);
   // Half a year off in year 2 at $5,000 a month: 30,000 less at 62. 63: 130,000 against 140,000, short. 64: 150,000 against 120,000. So 64.
   const off = lsRun(plain, ref, [{ id: 's', kind: 'sabbatical', year: 2, monthly: 5000, months: 6 }]);
-  assert.equal(off.moved, 1); assert.equal(lsWords(off).lead, 'With this event, work can be optional a year later than without it.'); assert.equal(lsWords(off).sum, null);
+  assert.equal(off.moved, 1); assert.equal(lsWords(off).lead, 'With this event, work can be optional at 64 on a steady market, a year later than without it.'); assert.equal(lsWords(off).sum, null);
   // The same half year in year 5: work can stop at 63, before it, so it changes nothing, and the line says so.
   const late = lsRun(plain, ref, [{ id: 's', kind: 'sabbatical', year: 5, monthly: 5000, months: 6 }]);
   assert.equal(late.moved, 0); assert.equal(lsWords(late).rows[0].text, 'It starts after work can stop, so it changes nothing');
@@ -113,7 +113,7 @@ test('a cost no age can carry, then money that undoes it: one line for the two t
   if (R.all.age == null) assert.equal(R.moved, null); else { assert.equal(R.groups.length, 1); assert.equal(R.groups[0].moved, R.moved); assert.equal(R.adds, true); assert.match(lsWords(R).groups[0], /^Buy a home and An inheritance together/); }
   const never = lsRun(plain, ref, [{ id: 'h', kind: 'home', year: 1, once: 5000000 }]);
   assert.equal(never.all.age, null); assert.equal(never.moved, null);
-  assert.equal(lsWords(never).lead, 'With this event, no stopping age up to 80 makes the money last to 69. Without it, work can become optional.');
+  assert.equal(lsWords(never).lead, 'With this event, no stopping age up to 80 makes the money last to 69. Without it, work can be optional at 63 on a steady market.');
 });
 test('someone retired: the answer is how long the money lasts', () => {
   // Retired at 60 with $120,000, no growth, $20,000 a year: 60 to 65 are paid, 66 is short. $30,000 in at 62 pays 66 too (and half of 67).

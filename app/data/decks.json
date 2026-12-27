@@ -1901,6 +1901,7 @@
           "calc": "split",
           "lines": {
             "none": "This needs your pay and your spending.",
+            "debts": "Your debts are what is missing here: this {needs} on the list of what you owe.",
             "short": "Needs, bills and debt payments take {needs} of {all} (take-home plus what goes to retirement from pay) and wants {wants}. More goes out than comes in right now, so nothing is saved yet.",
             "ok": "Needs, bills and debt payments take {needs} of {all} (take-home plus what goes to retirement from pay), wants {wants}, and {saved} is saved. The split beside each is yours to set. Tap a group below to call it a need or a want."
           },
@@ -1983,11 +1984,15 @@
           "title": "Four questions for this month",
           "calc": "four",
           "lines": {
-            "part": "What is not known yet fills in once your pay, spending and debts have amounts. You can answer the last two now.",
-            "open": "{left} {gap} in a usual month. Two answers are yours to tap.",
+            "part": "What is not known yet fills in once your pay, spending and debts have amounts. The last question does not need them.",
+            "open": "{left} is left over in a usual month. Two answers are yours to tap.",
+              "short": "In a usual month {left} more goes out than comes in. Closing that gap comes before putting money away, so one answer is yours to tap.",
+              "shortdone": "Next month the one thing is: {better}. What it frees goes to closing your {left} gap first.",
+              "draw": "Your savings cover {left} a month, as your plan counts on, so there is nothing more to put away. One answer is yours to tap.",
+              "drawdone": "Next month the one thing is: {better}. What it frees stays in your savings.",
             "done": "Next month you want to keep {save}, and the one thing is: {better}. What you keep goes to {place}."
           },
-          "how": "Goes out is spending ({out}) plus debt payments ({mins}). The amounts to tap are a quarter, half and all of what is left over, rounded; when nothing is left over they are shares of $200, SLAM's own guess at a start. Where it goes follows your path: starter emergency fund, high-interest debt, full emergency fund, then investing.",
+          "how": "Goes out is spending ({out}) plus debt payments ({mins}). The amounts to tap are a quarter, half and all of what is left over, rounded, and never more than there is. When nothing is left over there is nothing to keep yet, so that question is not asked. Where it goes follows your plan: starter emergency fund, high-interest debt, your goals, full emergency fund, then investing.",
           "by": "The four questions of the kakeibo, Hani Motoko's household account book"
         }
       ]
@@ -2006,9 +2011,9 @@
             "off": "For thirty days, spend only on what you planned: home, food at home, getting around and bills. One tick a day. What you keep goes to {place}.",
             "on": "Day {n} of {of}, {got} ticked. Did you spend only on what you planned today?",
             "ticked": "Day {n} of {of}, {got} ticked, today too. See you tomorrow.",
-            "over": "The {of} days are over: {got} ticked. What you kept goes to {place}. Which of these habits would you like to hold on to?"
+            "over": "The {of} days are over: {got} ticked. What you kept goes to {place}."
           },
-          "how": "{most} Food out inside your food group would come on top. A day with no tick is only a day with no tick.",
+          "how": "{most} {food} A day with no tick is only a day with no tick.",
           "by": "The Uber Frugal Month of Mrs. Frugalwoods (Frugalwoods)"
         }
       ]
@@ -2025,11 +2030,12 @@
           "calc": "moveDays",
           "lines": {
             "none": "This needs your pay, your spending and an amount on every debt.",
-            "ask": "This needs how often you are paid and your next payday. The payday is one tap on the calendar on Tasks.",
-            "ok": "Set up one transfer for the day after each payday: {each} to {place}. Then it happens without you.",
+            "ask": "This needs your next payday. It is one tap on the calendar on Tasks.",
+            "ok": "Set up a transfer for the day after each payday: {each}. Then it happens without you.",
+              "loose": "Your money has no fixed day, so work with a share: when an amount lands, set its tax aside if none was taken out, then move {share} of the rest to {place}. A slow month then asks for less by itself.",
             "tight": "Nothing is left over to move right now, so this map shows only what lands and what leaves."
           },
-          "how": "{left} is left over a month, and pay lands {per} times a month on average, so {each} a payday. The day after, so pay has landed first. Set every card to pay by itself, at least the minimum, so no date is missed. A day marked as a guess is the 1st for home and the 15th for debts until you give yours.",
+          "how": "{sum} Set every card to pay by itself, at least the minimum, so no date is missed. A day marked as a guess is the 1st for home and the 15th for debts until you give yours.",
           "to": "tasks",
           "go": "Open the calendar",
           "by": "Ramit Sethi, I Will Teach You to Be Rich, and David Bach, The Automatic Millionaire"
@@ -2049,9 +2055,14 @@
           "lines": {
             "none": "This needs your pay, your spending, your cash and an amount on every debt.",
             "moves": "{what} is a yes to one thing and a wait for these. {heavy}",
-            "same": "{what} does not move a date on your plan. {heavy}"
+            "same": "{what} does not move a date on your plan by a whole month. {heavy}",
+              "borrow": "{what} is {short} more than your cash, so that much would have to be borrowed or found. Every date here counts paying it back first. {heavy}",
+              "cannot": "{what} cannot be paid for as things are: {why}. So there is no date to show. Something else has to give first.",
+              "cash": "{what} fits in your cash, but more goes out than comes in each month, so your cash runs out sooner.",
+              "savings": "{what} comes out of your savings. After it you still take no more a year than the plan counts on lasting.",
+              "over": "{what} comes out of your savings. After it you take a bigger share a year than the plan counts on lasting, so something else would have to give."
           },
-          "how": "The same plan run twice: as it is, and with {what} {from}. Each line is the difference in months; a step known only by its age moves a year at a time. The hours are the amount over your real hourly wage, when you gave the hours and costs of your work. As close as the numbers in your plan.",
+          "how": "The same plan run twice: as it is, and with {what} {from}. Each line is the date with it and the date without it; a step known only by its age moves a year at a time. Money to borrow or find is paid back first, with no interest counted, so a loan makes each date later still. The hours are the amount over your real hourly wage, when you gave the hours and costs of your work. As close as the numbers in your plan.",
           "to": "sims/afford",
           "go": "Can I afford it?",
           "by": "Paula Pant, Afford Anything"

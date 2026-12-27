@@ -67,7 +67,15 @@ export function drillsOf(plan, doc, ref, priors, { life = null, now = new Date()
       rep: { text: 'For one week, spend as if the cut had happened. Notice the first thing you reach for and cannot have.', minutes: 0 } });
   }
   // 4. The crash (needs the whole-life plan)
-  if (life?.x && life.smooth?.age != null) {
+  if (life?.x && life.retired && life.run) { // no stopping age: how long the money lasts is what a fall can move
+    const X = life.x, drop = -0.35, today = X.start.taxable + X.start.pretax + X.start.roth, fall = lifetime({ ...X, retireAge: X.age }, ref, { returns: k => (k === 0 ? drop : X.realReturn) }), was = life.run.ranOutAge, is = fall.ranOutAge;
+    out.push({ id: 'crash', fear: 'The market falls by a third this year', calm: is === was,
+      headline: is == null ? `Your money would still last to ${X.planAge}` : was == null ? `Your money would run short at ${is}` : was === is ? 'It would not move the age your money runs short' : `Your money would run short at ${is}, in place of ${was}`,
+      lines: [`Your ${$(today)} invested would show as ${$(today * (1 + drop))}. That is the number you would see on the screen.`, 'You are living on this money, so spending less for a year or two after a fall helps more than anything else you can do.',
+        life.safe?.replay ? `From today, your plan already held through ${fmt.pct(life.safe.replay.success)} of history, including 1929, 1973 and 2008.` : null].filter(Boolean),
+      happens: ['Nothing is lost unless you sell. The shares are the same shares.', 'What you take out this year is sold at a low price, so take out as little as you can.', 'Falls of a third have happened several times in a century. Each one ended.'],
+      rep: { text: 'Next time the market is down for the day, open your account, look at the number, and close it without doing anything.', minutes: 2 } });
+  } else if (life?.x && life.smooth?.age != null) {
     const X = life.x, drop = -0.35, after = earliest(X, ref, k => (k === 0 ? drop : X.realReturn)), today = (X.start.taxable + X.start.pretax + X.start.roth);
     const shift = after == null ? null : after - life.smooth.age;
     out.push({ id: 'crash', fear: 'The market falls by a third this year', calm: shift !== null && shift <= 1,

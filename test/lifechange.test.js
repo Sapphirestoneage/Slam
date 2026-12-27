@@ -35,9 +35,9 @@ test('Social Security by hand: none, all of it, and 60% of it', () => {
   assert.deepEqual(C.rows.map(r => r.age), [62, 62, 63]); assert.equal(C.at, 63);
   near(C.rows[0].needed, 90000); near(C.rows[1].needed, 110000); near(C.rows[2].needed, 140000);
   const W = lcSsWords(C, money);
-  assert.equal(W.lead, 'Benefits as scheduled, about $830 a month from 65: work can be optional a year sooner than with no Social Security. Stopping at the same age takes about $50,000 less.');
-  assert.equal(W.rows[2].text, 'Benefits left out: work can be optional a year later than with benefits as scheduled. Stopping at the same age takes about $50,000 more.');
-  assert.match(W.basis, /to age 69\. This counts income tax, your Social Security answer and any pension\. The date at the top counts none of them/);
+  assert.equal(W.lead, 'Benefits as scheduled, about $830 a month from 65: work can be optional at 62 on a steady market, a year sooner than with no Social Security. Stopping at the same age takes about $50,000 less.');
+  assert.equal(W.rows[2].text, 'Benefits left out: work can be optional at 63 on a steady market, a year later than with benefits as scheduled. Stopping at the same age takes about $50,000 more.');
+  assert.match(W.basis, /to age 69\. This one also counts income tax, your Social Security answer and any pension\./);
 });
 test('a pension by hand: one that rises and one that does not', () => {
   // $1,000 a month from 65, five years of it: 60,000 when it rises. At 2% prices a flat one buys
@@ -47,7 +47,7 @@ test('a pension by hand: one that rises and one that does not', () => {
   assert.equal(of(true).blocks.length, 1); assert.equal(of(false).blocks.length, 5);
   const up = lcPension(plain, of(true), ref), flat = lcPension(plain, of(false), ref);
   near(up.with.needed, 80000); near(flat.with.needed, 82307); assert.equal(up.without.age, 63); assert.equal(up.with.age, 61); assert.equal(flat.with.age, 62);
-  assert.equal(lcPensionWords(up, money).text, 'With it, work can be optional 2 years sooner than without it. Stopping at the same age takes about $60,000 less.');
+  assert.equal(lcPensionWords(up, money).text, 'With it, work can be optional at 61 on a steady market, 2 years sooner than without it. Stopping at the same age takes about $60,000 less.');
   // It starts while they still work: 60 now, from 60, stop at 60. Ten years of 12,000 leave 8,000 a year to find: 80,000, and 100,000 is there today.
   const now = lcPension(plain, { ...plain, blocks: pensionBlocks({ ...P, startAge: 58, rises: true }, { age: 60, lastAge: 69 }) }, ref);
   assert.equal(now.with.age, 60);
@@ -111,7 +111,7 @@ test('a blank is never a zero: it names what is missing, or says what was not co
   const noAge = demo(); delete noAge.profile.age; delete noAge.profile.birthYear; assert.ok(SS(noAge).needs.includes('age'));
   // one of several blank: the rest is counted, and the note names it
   const some = demo(), first = some.records.find(r => r.kind === 'account' && r.values?.group === 'investment'); some.records.push({ ...first, id: 'blank1', name: 'Old 401(k)', values: { ...first.values, balance: null } });
-  assert.ok(SS(some).notes.some(t => t === 'Old 401(k): no balance yet, so it is not counted.'));
+  assert.equal(SS(some).left, 'Old 401(k): no balance yet, so it is not counted.');
   // no pay and no statement: no benefit is made up
   assert.match(lcSsWords(SS(persona('job-loss')), money).lead, /^No benefit is counted: there is no pay on file and no number from your Social Security statement\./);
 });

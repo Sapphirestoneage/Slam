@@ -4,7 +4,7 @@
                the player), then three payoff plans side by side.
    INPUT       The profile: c.x.dplan. The open sheet (W.kind): dbone, dbplan. The taps of the player
                (the actions in OUTPUT).
-   OUTPUT      16 functions. Parts of functions in other files: moneyTabDebtPlan. Actions (ACT):
+   OUTPUT      18 functions. Parts of functions in other files: moneyTabDebtPlan. Actions (ACT):
                debtplan, dbone, dbset, dbextra, dborder, dbpick.
    DEPENDS ON  core/engine.js, screens/ui.js, screens/planner.js, core/metrics.js.
    USES LATER  Names from files that the browser loads later. Behind a typeof test, thus safe while the
@@ -147,6 +147,19 @@ function dbPlan(c, order, extra) {
     paying: list.reduce((t, d) => t + d.pay, 0) + (extra || 0),
     series /* the total still owed at the start and after each month (for the balance chart) */,
   };
+}
+/* THE ONE DEBT-FREE DATE. Each screen that names it reads this run: every debt at the payment it has today, the order
+   and the extra a month that the player kept in the debt plan (c.x.dplan; none kept: the highest rate first, no extra).
+   more: a what-if on top. Before Dec 27 2026 Home left the kept extra out, and Check the math twice sent every dollar
+   left over to the debt, so one plan had three dates (docs/krug-game-all-1/SITTING-4.md, major 2). */
+function dbMine(c, more) {
+  const P = (c.x && c.x.dplan) || {};
+  return dbPlan(c, P.order || "avalanche", (P.extra || 0) + (more || 0));
+}
+/* The pace of that date in words. */
+function dbPace(c) {
+  const x = (c.x && c.x.dplan && c.x.dplan.extra) || 0;
+  return x > 0 ? "with the " + money(x) + " extra a month of your debt plan" : "at today's payments";
 }
 /* THE REVERSE: the extra a month that clears every debt in `months` months or fewer, in this order.
    The forward run is dbPlan. A search on whole dollars: the smallest extra whose run ends by then.

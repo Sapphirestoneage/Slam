@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=f10261f9';
-import { terms } from '../terms.js?v=f10261f9';
-import * as store from '../store.js?v=f10261f9';
-import { lineChart } from '../chart.js?v=f10261f9';
-import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=f10261f9';
-import { audit, HOW } from '../math/audit.js?v=f10261f9';
-import { forecast, monthOf } from '../math/forecast.js?v=f10261f9';
-import { runSim, mine, EFFECTS, breakWho } from '../math/sims.js?v=f10261f9';
-import { realDebts } from '../math/picture.js?v=f10261f9';
-import { homeAmounts } from '../math/homes.js?v=f10261f9';
-import { level } from '../math/levels.js?v=f10261f9';
-import { labelOf } from '../math/flow.js?v=f10261f9';
-import { GONE } from '../math/rules.js?v=f10261f9';
-import { money, pct, num, dayMonth, typed, localDay } from '../math/fmt.js?v=f10261f9';
-import { compare } from './outlook.js?v=f10261f9';
-import { library, scenCard, tryRow, graph, deckCard } from './decks.js?v=f10261f9';
-import { stillCard } from './keep.js?v=f10261f9';
+import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=8fbb2df4';
+import { terms } from '../terms.js?v=8fbb2df4';
+import * as store from '../store.js?v=8fbb2df4';
+import { lineChart } from '../chart.js?v=8fbb2df4';
+import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=8fbb2df4';
+import { audit, HOW } from '../math/audit.js?v=8fbb2df4';
+import { monthOf } from '../math/forecast.js?v=8fbb2df4';
+import { runSim, mine, EFFECTS, breakWho } from '../math/sims.js?v=8fbb2df4';
+import { realDebts } from '../math/picture.js?v=8fbb2df4';
+import { homeAmounts } from '../math/homes.js?v=8fbb2df4';
+import { level } from '../math/levels.js?v=8fbb2df4';
+import { labelOf } from '../math/flow.js?v=8fbb2df4';
+import { GONE } from '../math/rules.js?v=8fbb2df4';
+import { money, pct, num, dayMonth, typed, localDay } from '../math/fmt.js?v=8fbb2df4';
+import { compare } from './outlook.js?v=8fbb2df4';
+import { library, scenCard, tryRow, graph, deckCard } from './decks.js?v=8fbb2df4';
+import { stillCard } from './keep.js?v=8fbb2df4';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -205,13 +205,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
   );
 }
 
-const WHEN = [
-  [0, 'Now'],
-  [12, 'In a year'],
-  [24, 'In 2 years'],
-  [36, 'In 3 years'],
-  [60, 'In 5 years'],
-];
+const WHEN = [0, 1, 2, 3, 5].map(y => [y * 12, y > 1 ? `In ${y} years` : y ? 'In a year' : 'Now']);
 
 // The simulators. One list, then one screen each: tap the answers, the result redraws.
 const show = (i, v) => ({ money: money(v), pct: pct(v), pct1: pct(v, 1), n: String(v) })[i.f] ?? String(v);
@@ -266,14 +260,13 @@ export async function sims(root, go, id, now = new Date()) {
         })
       )
     );
-  // With this change in the plan from the month picked: the work-optional age the forecast gives.
+  // With this change in the plan from the month picked. One with its own debt (a car loan) keeps the dates that count it.
   const withIt = r => {
     const after = outlook(r.q ?? p, now);
     if (!canSave) return after;
-    const fc = forecast({ ...p, stretches: [...(p.stretches ?? []), stretch(r)] }, now);
-    // Starting later, the debt dates stay as they are today (the payoff plan does not look that far ahead yet).
-    const debtDates = when > 0 ? { heavyFree: base.heavyFree, debtFree: base.debtFree } : {};
-    return { ...after, ...debtDates, planAge: fc?.fiAge ?? null, fi: fc?.fi ?? after.fi };
+    const later = outlook({ ...p, stretches: [...(p.stretches ?? []), stretch(r)] }, now),
+      { heavyFree, debtFree } = (r.q?.debts?.length ?? 0) > (p.debts?.length ?? 0) ? after : later;
+    return { ...after, heavyFree, debtFree, planAge: later.planAge, fi: later.fi ?? after.fi };
   };
   const draw = () => {
     const r = runSim(p, sim, x, now),
@@ -299,7 +292,9 @@ export async function sims(root, go, id, now = new Date()) {
                 ? h(
                     'p',
                     { class: 'muted small' },
-                    'That is more than what is left over each month, so something else would have to give.'
+                    outlook(r.q, now).left >= base.left
+                      ? 'More still goes out than comes in each month, by less than it does today.'
+                      : 'More would go out than comes in each month, so something else would have to give.'
                   )
                 : null,
             ]
@@ -311,9 +306,9 @@ export async function sims(root, go, id, now = new Date()) {
               h('p', { class: 'muted small' }, `What you can do: ${sim.do}`),
             ]
           : null,
-        canSave && !added ? tryRow(() => ({ stretch: stretch(r) }), draw) : null,
+        canSave && !added && !r.to ? tryRow(() => ({ stretch: stretch(r) }), draw) : null,
         // This one does change the real plan, so it says so, says where the change lives, and offers Undo.
-        canSave && !added
+        canSave && !added && !r.to
           ? btn(
               'Use this in my plan',
               () => {

@@ -155,14 +155,18 @@ export class Store {
     return this.transaction('Edit', () => {
       const r = this.get(id);
       if (!r) throw new Error(`No record ${id}`);
+      let moved = false;
       for (const [field, value] of Object.entries(patch)) {
         const top = isRecordField(field);
         const from = top ? r[field] : r.values[field];
         if (JSON.stringify(from) === JSON.stringify(value)) continue;
         if (top) r[field] = clone(value); else r.values[field] = clone(value);
         this._log({ op: 'set', id, field, from: clone(from ?? null), to: clone(value ?? null) });
+        moved = true;
       }
-      r.updatedAt = this.now();
+      // The same value again is no change: a box sends it a second time when the list is redrawn, and that made an undo
+      // step with nothing in it, which Undo took back in place of the real one (sitting 4, major 18).
+      if (moved) r.updatedAt = this.now();
       return r;
     });
   }
@@ -297,6 +301,21 @@ export class Store {
   }
   // Open notes: not filed and not resolved.
   openNotes() { return (this.doc.parking || []).filter(n => !n.filedTo && !n.doneAt); }
+  // A row nothing was ever typed in goes away on its own, and is no undo step of its own: Undo then takes back the last
+  // real change (the amount typed before Enter opened this row). It is taken out of every kept step where it looks the
+  // way it does now, and a step with nothing left in it goes too. A row that once held a value keeps that step.
+  discard(id) {
+    const r = this.get(id);
+    if (!r) return false;
+    const face = q => { const { updatedAt, ...rest } = q; return JSON.stringify(rest); }, same = face(r), top = this.undoStack.at(-1);
+    this.remove([id]);
+    if (this.undoStack.at(-1) !== top) this.undoStack.pop();
+    const without = state => ({ ...state, records: state.records.filter(q => q.id !== id || face(q) !== same) });
+    const steps = this.undoStack.map(s => ({ ...s, before: without(s.before), after: without(s.after) }));
+    if (steps.length) steps.at(-1).after = this._state();
+    this.undoStack = steps.filter(s => JSON.stringify(s.before) !== JSON.stringify(s.after));
+    return true;
+  }
   removeNote(noteId) {
     return this.transaction('Deleted', () => { this.doc.parking = this.doc.parking.filter(n => n.id !== noteId); });
   }

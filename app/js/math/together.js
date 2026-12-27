@@ -5,11 +5,12 @@
 //  3. The read-only copy a share link shows: only what the person switched on is in it.
 //     And a card for one milestone, with no amount and no name on it.
 //  4. The changes the admin made to the questions, laid over the questions the app ships with.
-import { pathView, fourNumbers } from './today.js?v=f10261f9';
-import { thingsToDo } from './todo.js?v=f10261f9';
-import { milestones } from './life.js?v=f10261f9';
-import { realDebts } from './picture.js?v=f10261f9';
-import { money } from './fmt.js?v=f10261f9';
+import { pathView, fourNumbers } from './today.js?v=8fbb2df4';
+import { thingsToDo } from './todo.js?v=8fbb2df4';
+import { milestones } from './life.js?v=8fbb2df4';
+import { realDebts } from './picture.js?v=8fbb2df4';
+import { retiredDraw } from './flow.js?v=8fbb2df4';
+import { money } from './fmt.js?v=8fbb2df4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LISTS = ['debts', 'accounts', 'sources', 'goals'];
@@ -99,31 +100,35 @@ export function shareView(p, show = {}, now = new Date()) {
 // The milestone cards: one for each step of the road that is reached, and one for the step the person is on. The words are
 // fixed here, so no balance, name, age or date can be on a card. The newest step comes first.
 const CARD = {
-  cover: 'My money in covers my money out',
+  cover: 'My money in covers my money out', // living on savings after work has its own words (below)
   littlee: 'I have a starter emergency fund',
   match: 'I get the full match at work',
   heavy: 'I have no high-interest debt',
   bige: 'My full emergency fund is in place',
   invest: 'I am saving enough to retire on time',
-  quiet: 'I reached Quiet Quitting FI',
-  coast: 'I reached Coast FI',
+  quiet: 'From here, any job will do for me',
+  coast: 'I could stop saving and still retire on time',
   fi: 'Work is optional for me',
 };
+const LIVES = 'What I take from my savings is small enough to last';
 /** @param {Plan} p */
 export function shareCards(p, now = new Date()) {
   const road = /** @type {any[]} */ (pathView(p, now)),
-    here = road.find(s => s.state === 'now');
+    here = road.find(s => s.state === 'now'),
+    // Retired with more going out than coming in: what is true is that savings cover the rest, not that the month does.
+    lives = (retiredDraw(p)?.gap ?? 0) > 0,
+    now1 = { cover: 'Bringing in more than I spend', match: 'The full match at work' };
   return [
     ...road
       .filter(s => s.state === 'done' && CARD[s.id])
       .reverse()
-      .map(s => ({ id: s.id, top: 'Reached', words: CARD[s.id] })),
+      .map(s => ({ id: s.id, top: 'Reached', words: lives && s.id === 'cover' ? LIVES : CARD[s.id] })),
     ...(here
       ? [
           {
             id: 'now',
             top: 'Working on it',
-            words: here.id === 'match' ? 'The full match at work' : here.name.replace(/ \(.*\)/, ''),
+            words: now1[here.id] ?? here.sub ?? here.name.replace(/ \(.*\)/, ''),
           },
         ]
       : []),

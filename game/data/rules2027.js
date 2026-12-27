@@ -87,6 +87,41 @@ const TAX27 = {
    "url": "https://www.irs.gov/newsroom/working-families-tax-cuts",
    "checked": "2026-12-27",
    "standing": true
+  },
+  "match": {
+   "cite": "IRS Notice 2026-48 (Saver's Match)",
+   "url": "https://www.irs.gov/pub/irs-drop/n-26-48.pdf",
+   "checked": "2026-12-27"
+  },
+  "hsaPlans": {
+   "cite": "IRS, Working families tax cuts (page of Nov 10 2026), bronze and catastrophic plans",
+   "url": "https://www.irs.gov/newsroom/working-families-tax-cuts",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "child": {
+   "cite": "IRS page Child Tax Credit (page of Dec 15 2026)",
+   "url": "https://www.irs.gov/credits-deductions/individuals/child-tax-credit",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "p590a": {
+   "cite": "IRS Publication 590-A (page of Apr 30 2026)",
+   "url": "https://www.irs.gov/publications/p590a",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "p915": {
+   "cite": "IRS Publication 915 (page of Nov 20 2026)",
+   "url": "https://www.irs.gov/publications/p915",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "tc559": {
+   "cite": "IRS Topic no. 559, Net investment income tax (page of Sep 24 2026)",
+   "url": "https://www.irs.gov/taxtopics/tc559",
+   "checked": "2026-12-27",
+   "standing": true
   }
  },
  "rows": {
@@ -371,6 +406,101 @@ const TAX27 = {
     "head": 1000
    },
    "src": "cashGift"
+  },
+  "matchFrom": {
+   "v": {
+    "single": 20500,
+    "joint": 41000,
+    "head": 30750
+   },
+   "src": "match",
+   "sec": "page 5"
+  },
+  "matchTo": {
+   "v": {
+    "single": 35500,
+    "joint": 71000,
+    "head": 53250
+   },
+   "src": "match",
+   "sec": "page 5"
+  },
+  "matchRate": {
+   "v": 50,
+   "src": "match",
+   "sec": "page 18"
+  },
+  "matchUpTo": {
+   "v": 2000,
+   "src": "match",
+   "sec": "page 18"
+  },
+  "matchAge": {
+   "v": 18,
+   "src": "match",
+   "sec": "page 6"
+  },
+  "hsaPlansYear": {
+   "v": 2026,
+   "src": "hsaPlans"
+  },
+  "hsaOtherTax": {
+   "v": 20,
+   "src": "p969"
+  },
+  "hsaFreeAge": {
+   "v": 65,
+   "src": "p969"
+  },
+  "childUnder": {
+   "v": 17,
+   "src": "child"
+  },
+  "childEarned": {
+   "v": 2500,
+   "src": "child"
+  },
+  "eitcInvest": {
+   "v": 12600,
+   "src": "taxRead",
+   "sec": "Sec. 3.06(2)"
+  },
+  "lossApart": {
+   "v": 1500,
+   "src": "tc409"
+  },
+  "safetyAge": {
+   "v": 50,
+   "src": "early"
+  },
+  "gainExtra": {
+   "v": 3.8,
+   "src": "tc559"
+  },
+  "gainExtraFrom": {
+   "v": {
+    "single": 200000,
+    "joint": 250000,
+    "head": 200000
+   },
+   "src": "tc559"
+  },
+  "rothAddBack": {
+   "v": {},
+   "src": "p590a",
+   "sec": "Worksheet 2-1"
+  },
+  "newClock": {
+   "v": {},
+   "src": "p550"
+  },
+  "noUndo": {
+   "v": {},
+   "src": "p590b"
+  },
+  "ssTaxed": {
+   "v": {},
+   "src": "p915"
   }
  }
 };

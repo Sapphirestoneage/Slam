@@ -1216,6 +1216,9 @@ function cbIsView() {
   return (
     head("Your number", "What it is") +
     cbTop(c) +
+    (fxPlainNote(c, d)
+      ? `<div class="tiny muted" data-fid="fx:note">What it is: ${esc(fxPlainNote(c, d))}</div>`
+      : "") +
     cbSaid() +
     /* run 14, item 2: what the number means, the pace and the lifetime total are behind one tap */
     cbFold(

@@ -16,18 +16,18 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=f10261f9';
-import { retirement, returnOf } from './retire.js?v=f10261f9';
-import { debtPlan } from './moves.js?v=f10261f9';
-import { ladder, nameIn } from './flow.js?v=f10261f9';
-import { forecast } from './forecast.js?v=f10261f9';
-import { afterWork } from './later.js?v=f10261f9';
-import { goalPlans, afterGoals } from './goalplans.js?v=f10261f9';
-import { taxes } from './tax.js?v=f10261f9';
-import { isRetired } from './income.js?v=f10261f9';
-import { notCounted } from './waits.js?v=f10261f9';
-import { RULES, DEBT_KINDS } from './rules.js?v=f10261f9';
-import { money, pct, short, months as span, localDay } from './fmt.js?v=f10261f9';
+} from './picture.js?v=8fbb2df4';
+import { retirement, returnOf } from './retire.js?v=8fbb2df4';
+import { debtPlan } from './moves.js?v=8fbb2df4';
+import { ladder, nameIn } from './flow.js?v=8fbb2df4';
+import { forecast } from './forecast.js?v=8fbb2df4';
+import { afterWork } from './later.js?v=8fbb2df4';
+import { goalPlans, afterGoals } from './goalplans.js?v=8fbb2df4';
+import { taxes } from './tax.js?v=8fbb2df4';
+import { isRetired } from './income.js?v=8fbb2df4';
+import { notCounted } from './waits.js?v=8fbb2df4';
+import { RULES, DEBT_KINDS } from './rules.js?v=8fbb2df4';
+import { money, pct, short, months as span, localDay } from './fmt.js?v=8fbb2df4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -130,7 +130,7 @@ export function growth(p, now = new Date(), stopAt = null) {
   }
   const plan = ages.map((a, i) => (down && a > stop ? Math.round(down.median[a - stop]) : (fc.vals[i] ?? null))),
     marks = [
-      ...goalPlans(p, now).map(g => ({ age: Math.round(age + g.months / 12), name: g.name, cost: g.price })),
+      ...goalPlans(p, now).map(g => ({ age: Math.round(age + (g.at ?? Infinity) / 12), name: g.name, cost: g.price })),
       ...afterGoals(p).map(g => ({ age: Math.max(g.age, stop), name: g.name, cost: g.net })),
     ]
       .filter(m => m.age <= end)

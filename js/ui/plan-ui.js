@@ -137,6 +137,8 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
   const solve = solveFor(m, fiAge);
   const fiWhen = m.monthsToFi.value;
   const gate = fiGate(ctx);
+  // What the date at the top is, for the lines that give an age by another rule (js/math/lifechange.js lcBasis).
+  const topDate = gate.unlocked && fiWhen != null ? { rate: m.inputs.withdrawalRate, age: ageAt(m, fiWhen) } : null;
   const inflation = a.inflation ?? ref.presets.inflation.default;
   const nominal = (ctx.store.doc.settings.dollars || 'real') === 'nominal';
   const left = h('div.stack', { style: { gap: '12px' } },
@@ -188,8 +190,8 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
       (() => { let C = null; try { C = socialSecurityChange(ctx.store.doc, ref, m, { now: ctx.now() }); } catch { C = null; }
         if (!C) return null;
         if (!C.ready) return h('div.small.ss-changes', {}, 'To see what each answer changes: ', S.needLinks(ctx, C.needs));
-        const W = lcSsWords(C, v => money(Math.round(v)));
-        return h('div.nudge.ss-changes', { 'aria-live': 'polite' }, h('strong', {}, W.lead), W.basis ? h('div.muted.small.ss-card-note', {}, W.basis) : null,
+        const W = lcSsWords(C, v => money(Math.round(v)), { top: topDate });
+        return h('div.nudge.ss-changes', { 'aria-live': 'polite' }, h('strong', {}, W.lead), W.basis ? h('div.muted.small.ss-card-note', {}, W.basis) : null, C.left ? h('div.small.ss-left', {}, C.left) : null,
           W.rows.length ? S.moreBlock('goals:ss:each', () => h('div.stack.small', { style: { gap: '4px' } }, W.rows.map(r => h('span', { style: r.picked ? { fontWeight: 700 } : null }, r.text)), W.math.map(t => h('span.muted', {}, t)), C.notes.map(t => h('span.muted', {}, t))), { label: 'All three answers, and the math' }) : null); })(),
       // Spec F209: a pension the client expects. Their own number from the pension statement; the lifetime engine
       // counts it as income for life from its start age (js/math/pension.js, the same rule as the SLAM app).
@@ -200,9 +202,9 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
       (() => { const w = pensionWords(pensionOf(a, a.inflation ?? ref.presets.inflation.default), v => money(Math.round(v)), { defaultAge: ref.defaults.retireAge, toAge: a.lifeExpectancy ?? ref.defaults.lifeExpectancy, age: m.inputs.age }); if (!w) return null;
         // What it changes: the same plan without it and with it, on the Social Security answer above.
         let P = null; try { P = pensionChange(ctx.store.doc, ref, m, { now: ctx.now() }); } catch { P = null; }
-        const ch = P?.ready ? lcPensionWords(P, v => money(Math.round(v))) : null;
+        const ch = P?.ready ? lcPensionWords(P, v => money(Math.round(v)), { top: topDate }) : null;
         return h('div.nudge.pension-line', { 'aria-live': 'polite' }, w.text, ch ? h('strong.pension-change', { style: { display: 'block', marginTop: '4px' } }, ch.text) : null,
-          P && !P.ready ? h('div.small', {}, 'To see what it changes: ', S.needLinks(ctx, P.needs)) : null, ch ? h('div.muted.small', {}, ch.basis) : null,
+          P && !P.ready ? h('div.small', {}, 'To see what it changes: ', S.needLinks(ctx, P.needs)) : null, ch ? h('div.muted.small', {}, ch.basis) : null, P?.left ? h('div.small', {}, P.left) : null,
           S.moreBlock('goals:pension:math', () => h('div.stack.small', { style: { gap: '4px' } }, [...w.math, ...(ch?.math ?? []), ...(P?.notes ?? [])].map(t => h('span', {}, t))), { label: 'Show the math' })); })(),
       // Batch 48 (QUESTIONS 357, 360): the Lender's view reads this client's mortgage rate and taxes-and-insurance share.
       lenderTermsControls(ctx)), { label: 'More: inflation, life expectancy, worth doing, Social Security, pension, mortgage rate' }));
@@ -216,7 +218,7 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
   const dests = destinationSections(ctx, m, gate); // run of Nov 25 2026: the destination views, the stress table, the pod
   const enough = enoughSection(ctx); // run Not built, groups 1 to 5, Part 3: Enough and room for error (Housel)
   const curve = curveSection(ctx), rich = richSection(ctx); // run Finish everything partly built, Part 8: the fulfillment curve, the rich-life list
-  const sim = lifeSimSection(ctx); // spec F233: life events on the lifetime engine
+  const sim = lifeSimSection(ctx, { top: topDate }); // spec F233: life events on the lifetime engine
   return (reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, sim, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, sim, enough, curve, rich, ...dests, lens]).filter(Boolean);
 }
 

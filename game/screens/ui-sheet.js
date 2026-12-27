@@ -167,7 +167,11 @@ function skillSheetBase(id) {
       saved = c.saved.includes(id),
       b = Math.floor(i / (treeSize(t) / 5));
     return (
-      head(esc(trackN(t)) + " · Level " + (b + 1), i + 1 + ". " + esc(stepThemed(id) || s[0])) +
+      /* a short tree has one step for each level: the number is said once */
+      head(
+        esc(trackN(t)) + " · Level " + (b + 1),
+        (typeof treeShort === "function" && treeShort(t) ? "" : i + 1 + ". ") + esc(stepThemed(id) || s[0])
+      ) +
       (stepThemed(id) ? `<div class="tiny muted">${esc(s[0])}</div>` : "") +
       `${W && W.nudge && !done && !isBest && off && bm ? `<div class="banner small"><b>Sure about this one?</b> ${g ? esc(g.why) + " " : "This track isn't in your focus. "}Step 1 on your path is <b>${esc(bm.title)}</b>.<div class="row wrap" style="margin-top:8px"><button class="gold slim" data-a="best">Take me there</button><button class="ghost slim" data-a="nudgeoff">Stay here</button></div></div>` : ""}
  <div class="tile"><div class="tiny muted">What to do</div><div class="small">${esc(s[1])}</div></div>${s[3] ? `<div class="tile"><div class="tiny muted">Why it matters</div><div class="small">${esc(s[3])}</div></div>` : ""}
