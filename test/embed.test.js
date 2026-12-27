@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { linkGoes, isEmbed } from '../js/site/embed.js';
+import { TOOLS } from '../js/viz/tools.js';
 
 const block = readFileSync('tools/ghl/tools-page.html', 'utf8');
 
@@ -19,12 +20,8 @@ test('Next stays in the frame, every other link opens a tab', () => {
   assert.equal(linkGoes({ id: '' }), 'tab');
 });
 
-test('every tool on the website block is a page with the embed code', () => {
-  const pages = [...block.matchAll(/data-p="([a-z0-9-]+)"/g)].map(m => m[1]);
-  assert.ok(pages.length >= 12);
-  assert.equal(new Set(pages).size, pages.length);
-  for (const p of pages) {
-    assert.ok(existsSync(`${p}.html`), p);
-    assert.match(readFileSync(`${p}.html`, 'utf8'), /js\/site\/chrome\.js/, p);
-  }
+test('the website block shows every chart tool, once, by its own name', () => {
+  const tiles = [...block.matchAll(/data-p="([a-z0-9-]+)"[\s\S]*?<b>(.*?)<\/b>/g)].map(m => [m[1], m[2]]);
+  assert.deepEqual(tiles.sort(), TOOLS.map(t => [t.id, t.name]).sort());
+  for (const [p] of tiles) assert.ok(existsSync(`charts/${p}.html`), p);
 });

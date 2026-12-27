@@ -1,0 +1,38 @@
+/* The chart tools (charts/*.html): dark sapphire like the website, one big answer, one big chart, then the sliders. */
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #080d3f; color: #fff; font: 400 17px/1.5 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #fff; } h1, p { margin: 0; } [hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #eab9d2; outline-offset: 3px; }
+.si-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1120px; margin: 0 auto; padding: 14px 20px; }
+.si-top a:first-child { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; text-decoration: none; }
+.si-top img { width: 36px; height: 36px; border-radius: 50%; }
+.si-foot { max-width: 1120px; margin: 0 auto; padding: 24px 20px 40px; color: #c3cbf2; font-size: 15px; } .si-foot a { margin-right: 16px; }
+main { max-width: 1120px; margin: 0 auto; padding: 16px 20px 28px; }
+[data-embed] main { max-width: none; padding: 4px 4px 12px; }
+h1 { font: 350 clamp(28px, 4.4vw, 44px)/1.1 "Source Serif 4", Georgia, serif; letter-spacing: -.015em; text-wrap: balance; }
+#vz-app { display: grid; gap: 14px; margin-top: 14px; }
+#vz-lead { color: #c3cbf2; font-size: 18px; }
+#vz-big { font-size: clamp(42px, 8vw, 76px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; color: #63e0c0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+#vz-line { margin-top: 6px; min-height: 3em; max-width: 60ch; }
+#vz-chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+.vz-key { display: flex; flex-wrap: wrap; gap: 2px 18px; min-height: 46px; margin-top: 4px; color: #c3cbf2; font-size: 15px; font-variant-numeric: tabular-nums; } .vz-key b { color: #fff; }
+.vz-key i, .vz-in label i { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 3px; }
+#vz-inputs { display: grid; gap: 6px; }
+.vz-in { display: grid; grid-template-columns: minmax(0, 1fr) 112px; column-gap: 16px; align-items: center; } .vz-in label { grid-column: 1 / -1; font-size: 16px; font-weight: 500; line-height: 1.3; }
+.vz-box { display: flex; align-items: center; height: 40px; padding: 0 10px; border: 1.5px solid #6b7fe0; border-radius: 8px; background: #111a5c; font-weight: 600; } .vz-box:focus-within { border-color: #fff; }
+.vz-box input { width: 100%; border: 0; outline: 0; background: none; color: #fff; font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
+input[type=range] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 36px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #8ea2ff var(--at, 50%), #26317a var(--at, 50%)); }
+input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #8ea2ff var(--at, 50%), #26317a var(--at, 50%)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; }
+.vz-note { color: #c3cbf2; font-size: 15px; } .vz-share { display: grid; gap: 8px; margin-top: 10px; }
+.vz-acts, .vz-play { display: flex; flex-wrap: wrap; gap: 10px; }
+.vz-btn { min-height: 50px; padding: 12px 18px; border: 2px solid #fff; border-radius: 8px; background: #fff; color: #080d3f; font: 600 17px/1.2 "Schibsted Grotesk", system-ui, sans-serif; text-decoration: none; text-align: center; cursor: pointer; }
+.vz-btn.line { background: none; color: #fff; } .vz-btn.thin { border-color: #6b7fe0; background: #111a5c; color: #fff; } @media (hover: hover) { .vz-btn:hover { background: #eab9d2; border-color: #eab9d2; color: #080d3f; } }
+.vz-play .vz-btn { flex: 1 1 130px; min-height: 58px; font-size: 19px; } .vz-play .thin { flex-basis: 100%; min-height: 46px; font-size: 16px; }
+.vz-tick { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; } .vz-tick input { width: 22px; height: 22px; accent-color: #63e0c0; }
+.vz-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; color: #c3cbf2; font-size: 15px; }
+#vz-reset { min-height: 44px; padding: 0 14px; border: 1.5px solid #6b7fe0; border-radius: 8px; background: none; color: #fff; font: inherit; cursor: pointer; }
+.vz-end { display: grid; gap: 12px; justify-items: start; margin-top: 20px; }
+@media (min-width: 820px) { #vz-app.two { grid-template-columns: minmax(0, 1fr) 320px; gap: 14px 40px; } #vz-app.two .vz-say { grid-column: 1 / -1; } #vz-line { min-height: 1.5em; } }
