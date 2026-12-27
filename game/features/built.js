@@ -2324,14 +2324,15 @@ const WB = [
   [
     "in",
     "For a coach: Pays for itself, one number for the first call",
-    "p",
+    "b",
     () =>
       WB_HAS("pfi") &&
+      WB_HAS("pfisave") &&
       WB_FN("pfiRead") &&
+      WB_FN("pfiFee") &&
       WB_FN("coPaysForItself") &&
-      WB_FN("homePfiRow") &&
-      typeof COACH_OFFER !== "undefined",
-    "Run CC-1, item 21. Only a coach sees it, in the game of a client. The fees the fee X-ray found, the bank and card bonus moves that fit, and the interest the Debt plan saves, added up next to the coach's one fee. A part that was not found says Not found yet and is not counted. Not built: the fee itself. It is one setting that Eli fills, and until then the screen shows no headline number.",
+      WB_FN("homePfiRow"),
+    "Run CC-1, item 21. Only a coach sees it, in the game of a client. The fees the fee X-ray found, the bank and card bonus moves that fit, and the interest the Debt plan saves, added up next to the coach's one fee. A part that was not found says Not found yet and is not counted. The coach types the fee on the screen (Your fee, Save, then Change). It stays on the coach's device: it is not in the client's game, it is not sent, and no price is in the code.",
     null,
   ],
   [
