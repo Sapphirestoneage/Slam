@@ -13,7 +13,9 @@ import { outlook } from '../js/math/outlook.js';
 import { takeHome, leftOver } from '../js/math/picture.js';
 
 const NOW = new Date(2026, 11, 27, 12),
-  SIM = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims.find(s => s.id === 'break'),
+  SIM = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims.find(
+    s => s.id === 'break'
+  ),
   who = id => structuredClone(CLIENTS.find(c => c.id === id).plan),
   off = (p, x = {}, start = '2026-12') => ({
     ...p,
@@ -60,8 +62,14 @@ test('a home of three: your pay stops, or both, and the brother\u2019s share goe
   assert.equal(two.from, 'other money');
   assert.equal(timeOff(off(p, { who: 'both' }), NOW).say, 'Only $700 a month comes in until Jun 2027');
   // 1,083.33 x 6 = $6,500, and 5,200 x 6 = $31,200.
-  assert.match(lifeMarks(off(p, { who: 'me' }), NOW)[0].note, /about \$6,500, with the \$4,817 a month of the other pay/);
-  assert.match(lifeMarks(off(p, { who: 'both' }), NOW)[0].note, /about \$31,200, with the \$700 a month of other money/);
+  assert.match(
+    lifeMarks(off(p, { who: 'me' }), NOW)[0].note,
+    /about \$6,500, with the \$4,817 a month of the other pay/
+  );
+  assert.match(
+    lifeMarks(off(p, { who: 'both' }), NOW)[0].note,
+    /about \$31,200, with the \$700 a month of other money/
+  );
   assert.match(runSim(p, SIM, { months: 6, back: 0, who: 'both' }, NOW).how, /with pay from work stopped/);
 });
 
@@ -103,6 +111,9 @@ test('a usual month shown during time off says once pay is back, and in which mo
     read = f => readFileSync(new URL(`../js/screens/${f}`, import.meta.url), 'utf8');
   assert.equal(outlook(p, NOW).back, null);
   assert.equal(outlook(off(p, { who: 'me' }), NOW).back, 'Jun 2027');
-  assert.match(read('outlook.js'), /`Left over each month\$\{base\.back \? `, once pay is back in \$\{base\.back\}` : ''\}`/);
+  assert.match(
+    read('outlook.js'),
+    /`Left over each month\$\{base\.back \? `, once pay is back in \$\{base\.back\}` : ''\}`/
+  );
   assert.match(read('plan-cards.js'), /, once pay is back in \$\{off\.back\}/);
 });

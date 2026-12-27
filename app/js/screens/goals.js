@@ -232,7 +232,7 @@ export function goalForm(p, done, kind = null) {
     ageBox = () =>
       h(
         'label',
-        {},
+        { class: 'row' },
         h('span', { class: 'label' }, 'At what age'),
         h('input', { ...AGE, value: draft.age ?? '', oninput: typed, onchange: again })
       );

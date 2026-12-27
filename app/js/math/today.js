@@ -172,7 +172,8 @@ export function pathView(p, now = new Date()) {
       then: x.then ?? null,
       gap: first,
       waits: wait,
-      whenWhy: !dated || wait || first ? null : gap && s.id !== 'cover' ? `It gets one ${gap}.` : (x.why?.(s.state) ?? null),
+      whenWhy:
+        !dated || wait || first ? null : gap && s.id !== 'cover' ? `It gets one ${gap}.` : (x.why?.(s.state) ?? null),
       whenText:
         wait ??
         first ??

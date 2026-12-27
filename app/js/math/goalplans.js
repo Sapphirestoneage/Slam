@@ -201,8 +201,7 @@ export function goalPlans(p, now = new Date()) {
       starts = !rest && !waits ? 0 : runs[0]?.[0] ? main[0] : (runs[0]?.[0] ?? null),
       later = runs.slice(runs.indexOf(main) + 1, -1), // up to the last month, which takes what is left
       // At first: more goes in as debts end, or less while a goal ahead of it is paid.
-      putSay =
-        `${money(main?.[2] ?? 0)} a month` + (later.some(r => Math.abs(r[2] - main[2]) >= 1) ? ' at first' : ''),
+      putSay = `${money(main?.[2] ?? 0)} a month` + (later.some(r => Math.abs(r[2] - main[2]) >= 1) ? ' at first' : ''),
       from = starts > 0 ? monthYear(addMonths(now, starts)) : null,
       want = monthYear(addMonths(now, months)),
       fits = at != null && (asap || at <= months),
@@ -319,7 +318,8 @@ export function goalMonths(p, now = new Date()) {
     first = rows.findIndex(r => r.total > 0);
   return {
     // What the goals take together the first month something goes in.
-    together: first < 0 ? null : `${money(rows[first].total)} a month at first${first ? `, from ${rows[first].month}` : ''}`,
+    together:
+      first < 0 ? null : `${money(rows[first].total)} a month at first${first ? `, from ${rows[first].month}` : ''}`,
     // A page is twelve months; the last page holds what is left.
     pages: Array.from({ length: Math.ceil(shown.length / 12) }, (_, i) => shown.slice(i * 12, i * 12 + 12)),
     note: [

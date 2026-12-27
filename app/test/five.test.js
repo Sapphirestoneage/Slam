@@ -49,7 +49,14 @@ test('the five fill in one answer at a time, and each says how sure it is', () =
 // 2,150 x 26 / 12 = $4,658 in, $3,540 out: $1,118 before debt payments. A card tapped with no amount takes that number
 // back (its payment is not known), so the line on a phone says what the numbers wait for, not only that fewer are in.
 test('the line under a question: how many numbers are in, and what the others wait for', () => {
-  const p = fresh({ age: 28, work: 'job', pay_every: 'two_weeks', pay_amt: 2150, spend_total: 3540, accounts_done: true });
+  const p = fresh({
+    age: 28,
+    work: 'job',
+    pay_every: 'two_weeks',
+    pay_amt: 2150,
+    spend_total: 3540,
+    accounts_done: true,
+  });
   p.accounts = [{ id: 'k', kind: 'checking', bal: 2700 }];
   assert.equal(soFar(p, NOW), 'Your numbers so far: 3 of 5');
   p.debts = [{ id: 'c', kind: 'card' }];

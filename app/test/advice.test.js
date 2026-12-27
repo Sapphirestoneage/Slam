@@ -154,7 +154,10 @@ test('a rule that reads a blank answer needs that one answer first, with the way
     assert.deepEqual([age[id].kind, age[id].to], ['ask', 'q/age?from=skills'], id);
   // With every answer in, no rule asks for one.
   for (const c of CLIENTS)
-    assert.ok(readings(c.plan, RULES, WHO.rules, fw, now, HIST).rows.every(r => r.kind !== 'ask' && !r.to), c.id);
+    assert.ok(
+      readings(c.plan, RULES, WHO.rules, fw, now, HIST).rows.every(r => r.kind !== 'ask' && !r.to),
+      c.id
+    );
   assert.equal(READINGS.ask, 'Needs one answer');
 });
 

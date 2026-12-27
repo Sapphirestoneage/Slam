@@ -223,9 +223,7 @@ const away = (bal, more = {}) => {
   const p = plan();
   Object.assign(p.a, more);
   p.accounts[0].bal = bal;
-  p.stretches = [
-    { id: 's', sim: 'break', title: 'Time off', x: { who: 'me', months: 6, back: 0 }, start: '2026-12' },
-  ];
+  p.stretches = [{ id: 's', sim: 'break', title: 'Time off', x: { who: 'me', months: 6, back: 0 }, start: '2026-12' }];
   return p;
 };
 test('no pay, and savings carry the whole time off: the wants money is what the plan has for it', () => {

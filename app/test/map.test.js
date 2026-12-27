@@ -124,7 +124,10 @@ test('a step that waits for a blank balance lists each blank line as its own que
 // and $5,000 of it is there: 13,000 / 2,000 = 6.5, so it is in after seven months, Jul 2027. From then on the $2,000 goes
 // to investing, far more than step 6 asks for, so that month is step 6's date too.
 test('step 6 has the date the plan starts to put enough in, here and in the Goals list, or says why it has none', () => {
-  const step = p => map(p, NOW).sections.flatMap(s => s.steps).find(s => s.id === 'invest'),
+  const step = p =>
+      map(p, NOW)
+        .sections.flatMap(s => s.steps)
+        .find(s => s.id === 'invest'),
     says = p => [step(p).numbers.find(n => n.label === 'When').value, step(p).whenWhy],
     p = base();
   p.a.retire_monthly = 0;

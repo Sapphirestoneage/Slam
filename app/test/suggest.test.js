@@ -116,7 +116,12 @@ test('ranking, by hand: the weights of the areas, an ideal-life pick, the most c
 
 test('a trip already in the plan: no second trip is suggested', () => {
   const p = planOf('one-income'),
-    trips = q => suggest(q, DATA.rows.filter(r => r.kind === 'travel'), now).list.map(r => r.id);
+    trips = q =>
+      suggest(
+        q,
+        DATA.rows.filter(r => r.kind === 'travel'),
+        now
+      ).list.map(r => r.id);
   assert.ok(trips(p).length > 0);
   p.goals = [{ id: 'g1', kind: 'travel', cost: 3000, when: 'y2' }];
   assert.deepEqual(trips(p), []);

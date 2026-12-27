@@ -51,7 +51,11 @@ test('the card, the List, the map and the one-page plan show one price, and say 
   for (const [top, price, say] of [
     [{}, '$3,000', null],
     [{ skills }, '$2,475', `The Usual way, with the skills you have. ${full}`],
-    [{ skills, life: { ways: { g: 'comfortable' } } }, '$3,094', `The Comfortable way, with the skills you have. ${full}`],
+    [
+      { skills, life: { ways: { g: 'comfortable' } } },
+      '$3,094',
+      `The Comfortable way, with the skills you have. ${full}`,
+    ],
     [{ skills, life: { ways: { g: 'lean' } } }, '$1,856', `The Lean way, with the skills you have. ${full}`],
     [{ life: { ways: { g: 'lean' } } }, '$2,250', `The Lean way. ${full}`],
   ]) {
@@ -107,7 +111,10 @@ test('during time off, a goal has one monthly amount on Today, the one-page plan
   assert.deepEqual([g.put, g.starts, g.at, g.by, g.fits], [4000, 6, 14, 'Feb 2028', false]);
   assert.equal(g.each, '$4,000 a month from Jun 2027');
   // Today said $5,000 a month by Dec 2027, and the one-page plan about $3,333 a month under a step of another amount.
-  assert.match(focus(p, NOW, 'goal').line, /^The kids\u2019 tuition: once pay is back, \$4,000 a month from Jun 2027 gets you \$30,000 by Feb 2028\. It starts in Jun 2027: /);
+  assert.match(
+    focus(p, NOW, 'goal').line,
+    /^The kids\u2019 tuition: once pay is back, \$4,000 a month from Jun 2027 gets you \$30,000 by Feb 2028\. It starts in Jun 2027: /
+  );
   assert.equal(step.title, 'Set aside $4,000 a month for the kids\u2019 tuition');
   assert.equal(sheet.then.find(t => /tuition/.test(t.title)).when, 'Starts Jun 2027');
   assert.deepEqual(
@@ -119,7 +126,10 @@ test('during time off, a goal has one monthly amount on Today, the one-page plan
   // Without time off the same line has no month in it: it starts now. The cash above the full fund (54,900 - 36,000 =
   // 18,900) counts toward it, and 11,100 / 12 = 925, up to the next ten: $930.
   const q = { ...away(), stretches: [] };
-  assert.match(focus(q, NOW, 'goal').line, /^The kids\u2019 tuition: \$930 a month gets you \$30,000 by Dec 2027\. It fits/);
+  assert.match(
+    focus(q, NOW, 'goal').line,
+    /^The kids\u2019 tuition: \$930 a month gets you \$30,000 by Dec 2027\. It fits/
+  );
   // No page names what the date wanted would take, or an average.
   const said = JSON.stringify([focus(p, NOW, 'goal'), sheet.goals, sheet.then, sheet.steps, g.say, g.each, step]);
   assert.doesNotMatch(said, /\$5,000 a month|\$3,7\d\d a month|about \$/);
@@ -152,7 +162,10 @@ test('every client, with a goal and time off: the amount named is what the goal 
       for (const g of goalPlans(p, NOW).filter(x => x.at != null && x.monthly)) {
         const month = /from (\w+ \d+)$/.exec(g.each)?.[1] ?? 'Dec 2026',
           row = all.find(r => r.month === month);
-        assert.ok(row?.what.includes(`$${g.put.toLocaleString('en-US')} for ${g.name}`), `${c.id} ${start}: ${g.each}, ${row?.what}`);
+        assert.ok(
+          row?.what.includes(`$${g.put.toLocaleString('en-US')} for ${g.name}`),
+          `${c.id} ${start}: ${g.each}, ${row?.what}`
+        );
         assert.ok(g.put > 0, c.id);
       }
     }

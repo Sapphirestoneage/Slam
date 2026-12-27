@@ -80,7 +80,9 @@ export function lifeChanges(p, now = new Date()) {
     const end = s.goes === 'spend' ? 0 : Math.min(tempLeft(s, now), s.kind === 'unemp' ? job : Infinity);
     add(end, { months: null, income: -monthly(s) });
     // Time off stops it too (timeoff.js): in the months where it had ended anyway it is taken off once, not twice.
-    for (const e of offs.filter(x => end < x.to && forWork(s) && stopsPay([x.pause], s.who === 'partner' ? 'p_' : ''))) {
+    for (const e of offs.filter(
+      x => end < x.to && forWork(s) && stopsPay([x.pause], s.who === 'partner' ? 'p_' : '')
+    )) {
       const from = Math.max(end, e.from);
       add(from, { months: e.to - from, income: monthly(s) });
     }

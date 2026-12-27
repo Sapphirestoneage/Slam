@@ -237,12 +237,15 @@ test('someone short each month: no screen gives a date, an age or a pace until t
       for (const b of realLife(p, [], NOW).beats) if (!b.life) none(`what it takes at once, ${b.name ?? b.id}`, b.m);
       assert.deepEqual(page.dates, [], c.id);
       for (const g of page.goals) none(`one page, ${g.name}`, g.by);
-      // And in words. The month a goal is wanted by, or they move out, and the ages a rule names, are not the plan's dates.
-      const theirs = [when(0), when(moveOut(p)?.months ?? 0), ...goals.map(g => g.want), 'age 80', '59\u00bd'].filter(
-          Boolean
+      // And in words. The month a goal is wanted by (a suggested one too: M11 in mathcheck.test.js has it named), or they
+      // move out, and the ages a rule names, are not the plan's dates.
+      const rows = read('suggest').rows,
+        asked = suggest(p, rows, NOW).list.map(r =>
+          goalPlans({ ...p, goals: [r.goal] }, NOW).find(g => g.name === r.goal.name)
         ),
-        states = ['gap', 'debt', 'future', 'worth', ...goals.map(g => `goal:${g.id}`)],
-        rows = read('suggest').rows;
+        wants = [...goals, ...asked].map(g => g?.want),
+        theirs = [when(0), when(moveOut(p)?.months ?? 0), ...wants, 'age 80', '59\u00bd'].filter(Boolean),
+        states = ['gap', 'debt', 'future', 'worth', ...goals.map(g => `goal:${g.id}`)];
       for (const [at, t] of says({
         ...nowScreens(p),
         'the one-page plan': [page.line, page.top, page.steps, page.then, page.dates],
