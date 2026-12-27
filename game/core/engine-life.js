@@ -58,9 +58,10 @@ function endsOf(c) {
    step (dbStep). yrs Infinity: today's payment does not end it, so it counts for good. A debt that is gone: yrs 0.
    All payments together are never more than the spending they are a part of. */
 function debtEnds(c) {
-  const L = runDebts(c).filter(x => x.pay > 0),
+  /* a debt with no payment of its own stays in the list: the payments of the others go to it while it is a costly one */
+  const L = runDebts(c),
     all = L.reduce((a, x) => a + x.pay, 0);
-  if (!L.length) return [];
+  if (!(all > 0)) return [];
   const room = Math.max(0, (c.spend || 0) - endsOf(c).reduce((a, e) => a + e.amt, 0)),
     part = Math.min(1, room / all);
   for (let m = 1; m <= 1200 && L.some(x => x.off === null); m++) {

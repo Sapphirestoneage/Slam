@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 326. Lines: 150,222. Top-level functions: 3847. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 326. Lines: 150,223. Top-level functions: 3847. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -48,7 +48,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 34 | `core/engine-samples.js` | 165 | 1 | 0 | 0 | The sample characters. All persons are invented |
 | 35 | `core/engine-time.js` | 338 | 12 | 0 | 0 | Version 13: time is the currency |
 | 36 | `core/engine-timecost.js` | 180 | 14 | 0 | 0 | Version 13, the second part: what an hour and a debt cost |
-| 37 | `core/engine-life.js` | 713 | 37 | 0 | 0 | Version 14, the whole life: Social Security, income that does not need work, the FI need, the debts and the debt plan, the plan run month by month (go... |
+| 37 | `core/engine-life.js` | 714 | 37 | 0 | 0 | Version 14, the whole life: Social Security, income that does not need work, the FI need, the debts and the debt plan, the plan run month by month (go... |
 | 38 | `core/engine-whatif.js` | 299 | 9 | 0 | 0 | Version 14, what if: the moves (a change of income or spending and its result), the mentors, drawdown, taxes, and the bridge to the first account with... |
 | 39 | `core/engine-lifeqs.js` | 362 | 7 | 0 | 0 | Version 14: the life questions (LIFE) and their answers, the tax share of a profile, and the net worth with a home |
 | 40 | `core/engine-shapes.js` | 298 | 2 | 0 | 0 | Version 14: the conditions that come from the life questions, and the shapes (the forms of a household that change the path) |

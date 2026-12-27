@@ -182,6 +182,23 @@
       }) - 540000
     ) < 0.01
   );
+  {
+    /* found by the second engine: a costly debt with no payment of its own takes the payments of the ones that are gone,
+       so all of it is gone later. No interest: 1,200 at 100 a month and 600 at 0 a month: the first ends in month 12, the
+       100 clears the second in 6 more, and both ways the 100 a month ends when its own debt does, in month 12 */
+    const two = carl({
+        debts: [
+          row("Medical bills", 600, { rate: 0, high: true, pay: 0 }),
+          row("Card", 1200, { rate: 0, high: true, pay: 100 }),
+        ],
+      }),
+      E = debtEnds(two);
+    chk(
+      "a debt with a $0 payment is stepped with the rest",
+      E.length === 1 && E[0].amt === 100 && E[0].yrs === 1,
+      JSON.stringify(E)
+    );
+  }
   chk("Show the math says it", /only until each debt is gone/.test(runDebtWords(carl({}))));
 
   /* ---- 3. ONLY A TOTAL: $9,000 at the guess of 20%. The smallest card payment: 150 of interest + 90 = $240, inside
