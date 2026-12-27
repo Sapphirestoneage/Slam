@@ -436,3 +436,17 @@ test('14: short each month: no date on any screen, and no autopay checking canno
   p.accounts.find(a => a.kind === 'checking').bal = 1600;
   assert.ok(candidates(p, NOW).some(m => m.id === 'autopay'));
 });
+
+// 15. The couple keeps $4,226.67 a month: the tuition takes 2,000 from today, so 2,226.67 is what fills the fund.
+test('15: the one-page plan says where the left-over money goes, goals and fund in their real shares', () => {
+  const p = who('couple-kids'),
+    line = onePage(p, NOW).line;
+  assert.match(
+    line,
+    /\$2,000 a month of that goes to the kids’ tuition, and the other \$2,227 fills your emergency fund: /
+  );
+  assert.doesNotMatch(line, /emergency fund first|is set aside for/);
+  // No goal takes anything: all of it goes to the fund, and the sentence says so.
+  const q = who('three-adults');
+  assert.match(onePage(q, NOW).line, /It fills your emergency fund first: /);
+});

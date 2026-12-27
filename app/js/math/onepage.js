@@ -108,11 +108,24 @@ function bottomLine(p, now) {
   if (nc.n) out.push(`${nc.say}, so the dates wait for them.`);
   else if (left > 0 && heavy.length && dd.heavy != null)
     out.push(`It goes to your high-interest debt first, which is gone by ${when(dd.heavy)}.`);
-  else if (left > 0 && be.v != null && cu != null && cu < be.monthsOf)
-    out.push(`It fills your emergency fund first: ${num(cu)} of ${num(be.monthsOf)} months are there now.`);
-  const set = goalPlans(p, now).filter(g => g.monthly && g.starts === 0 && g.fits),
-    sum = set.reduce((s, g) => s + g.monthly, 0);
-  if (left > 0 && sum) out.push(`${money(sum)} a month is set aside for ${set.map(g => g.name).join(' and ')}.`);
+  else if (left > 0) {
+    // What goals take this month comes off before the fund: the same order as the dates (forecast.js walk).
+    const set = goalPlans(p, now)
+        .map(g => ({ name: g.name, put: g.runs.find(([from]) => from === 0)?.[2] ?? 0 }))
+        .filter(g => g.put),
+      sum = set.reduce((s, g) => s + g.put, 0),
+      names = set.map(g => g.name).join(' and '),
+      have = `${num(cu)} of ${num(be.monthsOf)} months are there now.`;
+    if (be.v == null || cu == null || cu >= be.monthsOf)
+      out.push(...(sum ? [`${money(sum)} a month is set aside for ${names}.`] : []));
+    else if (!sum) out.push(`It fills your emergency fund first: ${have}`);
+    else if (left - sum < 1)
+      out.push(`All of it goes to ${names} for now. Your emergency fund fills after that: ${have}`);
+    else
+      out.push(
+        `${money(sum)} a month of that goes to ${names}, and the other ${money(left - sum)} fills your emergency fund: ${have}`
+      );
+  }
   if (nc.n) return out.join(' ');
   if (ret.planAge != null && (left >= 0 || off))
     out.push(`On this plan, work is optional around age ${Math.round(ret.planAge)}.`);
