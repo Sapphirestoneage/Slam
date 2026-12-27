@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 296. Lines: 138,213. Top-level functions: 3507. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 297. Lines: 138,454. Top-level functions: 3515. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -115,7 +115,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 101 | `screens/ui-timeledger.js` | 149 | 12 | 15 | 0 | Version 13: the time ledger, and the sheet Is it safe to spend this? |
 | 102 | `screens/ui-paygoals.js` | 103 | 5 | 1 | 0 | Version 13: payday with goals. The goals join the split of a paycheck, and the dates move while the player changes the split |
 | 103 | `screens/ui-panels.js` | 369 | 7 | 5 | 0 | Version 13: the panel fixes on Home, Money and Me |
-| 104 | `screens/ui-life.js` | 205 | 9 | 9 | 0 | Version 14: survival, the questions that make the dates exact, the moves and their shapes |
+| 104 | `screens/ui-life.js` | 207 | 9 | 9 | 0 | Version 14: survival, the questions that make the dates exact, the moves and their shapes |
 | 105 | `screens/ui-machine.js` | 242 | 6 | 9 | 0 | Version 14, the second part: the money machine (what pays you against what charges you), growth, drawdown, the tax buckets, the deadlines, and the act... |
 | 106 | `screens/ui-start.js` | 36 | 0 | 0 | 0 | The start of the page. It listens for each tap, each key and each typed value, sends a tap to its action through soonTap(), and draws the page the fir... |
 | 107 | `screens/dash.js` | 520 | 29 | 7 | 0 | The one kit of view pieces for the dashboard look (DESIGN.md, "Reference: Tally"): a card, stat tiles, a sparkline, grouped bars, an area chart, a don... |
@@ -307,7 +307,8 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 293 | `features/worry.js` | 147 | 5 | 1 | 0 | Start from one worry (run SLAM-GAME-ALL-1, order item 2) |
 | 294 | `features/twophones.js` | 439 | 13 | 8 | 0 | The screen of "One plan, two phones": each person signs in to their own account, and both change the same plan |
 | 295 | `features/range.js` | 255 | 15 | 2 | 0 | Best case, likely, worst case on any plan (run SLAM-GAME-ALL-1, order item 3) |
-| 296 | `features/built.js` | 2,353 | 4 | 60 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 296 | `features/tradeoff.js` | 239 | 8 | 5 | 0 | The trade-off board (run SLAM-GAME-ALL-1, order item 3) |
+| 297 | `features/built.js` | 2,353 | 4 | 61 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 
@@ -325,7 +326,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1194 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1198 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

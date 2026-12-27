@@ -1255,7 +1255,7 @@ const WB = [
     "feel",
     "Theme blends",
     "b",
-    () => WB_FN("tbBlend") && WB_FN("tbVO") && WB_FN("tbPick") && WB_HAS("tbmix"),
+    () => WB_FN("tbBlend") && WB_FN("tbVO") && WB_FN("trdPick") && WB_HAS("tbmix"),
     "One theme's look with another's voice, and now a second voice mixed in: praise and whispers from both, and the step names the first voice lacks from the second. Theme, Blend two themes.",
     "themes",
   ],
@@ -1663,10 +1663,10 @@ const WB = [
   [
     "plan",
     "The trade-off board: one move across money, time, stress and people",
-    "n",
-    null,
-    "Thirteen measures were drafted.",
-    null,
+    "b",
+    () => WB_HAS("tboard") && WB_FN("trdBoard") && WB_FN("movesSheetTrade") && typeof TRD_GROUPS !== "undefined",
+    "Menu, The trade-off board (or the button in an open move of What if). One move across thirteen measures: three of money from your numbers (left over each month, when work is optional, your next era or goal) and ten of time, stress and people that you tap, because only you know them. No score, no total, no color on an answer.",
+    "tboard",
   ],
   [
     "plan",

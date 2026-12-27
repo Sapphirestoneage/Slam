@@ -137,6 +137,8 @@ function movesSheet() {
   if (typeof movesSheetDoor === "function") h = movesSheetDoor(h);
   /* range.js: the open move on three lines (lower growth, your plan, higher growth) */
   if (typeof movesSheetRange === "function") h = movesSheetRange(h);
+  /* tradeoff.js: the button from the open move to its trade-off board */
+  if (typeof movesSheetTrade === "function") h = movesSheetTrade(h);
   return h;
 }
 function movesSheetBase() {

@@ -466,6 +466,9 @@ body.welcome .topbar,body.welcome:not(:has(#ov .overlay)) nav.tabs{display:none}
 .kitcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 /* Career, Side by side (features/career.js): three columns across on a wide screen, in a wider sheet */
 @media (min-width:1000px){.sheet:has(.crside3){max-width:1040px}.crside3 .kitcols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* The trade-off board (features/tradeoff.js): the four sides next to each other on a wide screen, in a wider sheet */
+.trdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.trdchips .chip{padding:6px 12px;min-height:44px}.trdrows{display:flex;flex-direction:column;gap:8px}
+@media (min-width:1000px){.sheet:has(.trdgrid){max-width:1040px}.trdgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.trdmoney{grid-column:1/-1}.trdmoney .trdrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px}}
 .kitcol .igrows .row>span:last-child{white-space:normal!important;text-align:right}
 .homerow.frontrow,.less2>.homerow.frontrow{flex-direction:column;align-items:stretch}
 .homerow.coastcard,.less2>.homerow.coastcard{flex-direction:column;align-items:stretch}
@@ -823,7 +826,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="screens/ui-timeledger.js?v=446999b1"></script>
 <script src="screens/ui-paygoals.js?v=620f98d7"></script>
 <script src="screens/ui-panels.js?v=496b1a08"></script>
-<script src="screens/ui-life.js?v=74973d7e"></script>
+<script src="screens/ui-life.js?v=90a6f17a"></script>
 <script src="screens/ui-machine.js?v=fc3f44ef"></script>
 <script src="screens/ui-start.js?v=4fca6caa"></script>
 <script src="screens/dash.js?v=c8cee64e"></script>
@@ -1015,6 +1018,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/worry.js?v=7c9cc679"></script>
 <script src="features/twophones.js?v=7af71a2a"></script>
 <script src="features/range.js?v=241760d0"></script>
-<script src="features/built.js?v=ade895f8"></script>
+<script src="features/tradeoff.js?v=bee9e882"></script>
+<script src="features/built.js?v=4df31db7"></script>
 </body>
 </html>
