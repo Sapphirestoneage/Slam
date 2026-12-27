@@ -70,6 +70,12 @@ const TAX27 = {
    "checked": "2026-12-27",
    "standing": true
   },
+  "tc551": {
+   "cite": "IRS Topic no. 551, Standard deduction",
+   "url": "https://www.irs.gov/taxtopics/tc551",
+   "checked": "2026-12-27",
+   "standing": true
+  },
   "early": {
    "cite": "IRS, Exceptions to tax on early distributions (page of Nov 13 2026)",
    "url": "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions",
@@ -439,6 +445,43 @@ const TAX27 = {
    "v": 18,
    "src": "match",
    "sec": "page 6"
+  },
+  "matchAddBack": {
+   "v": {},
+   "src": "match",
+   "sec": "Q&A B-3, page 16"
+  },
+  "matchCash": {
+   "v": 100,
+   "src": "match",
+   "sec": "Q&A D-2, page 22"
+  },
+  "matchPlace": {
+   "v": {},
+   "src": "match",
+   "sec": "Q&A D-1, page 22"
+  },
+  "stdOlder": {
+   "v": {
+    "single": 2100,
+    "joint": 1700,
+    "head": 2100
+   },
+   "src": "taxRead",
+   "sec": "Sec. 3.15(3)"
+  },
+  "stdOlderAge": {
+   "v": 65,
+   "src": "tc551"
+  },
+  "washIra": {
+   "v": {},
+   "src": "p550",
+   "sec": "Wash Sales"
+  },
+  "soloPay": {
+   "v": 100,
+   "src": "solo"
   },
   "hsaPlansYear": {
    "v": 2026,

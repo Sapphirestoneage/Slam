@@ -82,7 +82,10 @@ function owSheet() {
   if (!O.rows.length)
     return (
       head("My Money", "What each debt costs you") +
-      `<div class="tile stack" style="text-align:center"><div class="bignum">$0</div><div class="small">You don't owe anything the game knows about, so there is nothing to price.</div></div><button class="ghost wide" data-a="rowadd" data-v="debts">Add a debt</button>`
+      (balKnown(c, "debt")
+        ? `<div class="tile stack" style="text-align:center"><div class="bignum">$0</div><div class="small">You don't owe anything the game knows about, so there is nothing to price.</div></div><button class="ghost wide" data-a="rowadd" data-v="debts">Add a debt</button>`
+        : `<div class="tile stack" style="text-align:center"><div class="bignum guess">?</div><div class="small">${BAL_OPEN}. Your debts are not in the game yet, so there is no price to show.</div></div>` +
+          balAsk("debt"))
     );
   return (
     head("My Money", "What each debt costs you") +

@@ -22,11 +22,14 @@
    ========================================================================= */
 /* What the answers say. All values come from the profile and from derive(). */
 function okCalc(c, d) {
-  const gut = !!(c.can1k && c.cover),
+  /* no cash on the profile: nothing here says what the bills are covered for */
+  const gut = !!(c.can1k && c.cover) && (!c.led || balKnown(c, "cash")),
     months = c.months || 0,
     ns = nextStep(c, d);
   return {
     gut,
+    cashOpen: !!c.led && !balKnown(c, "cash"),
+    debtOpen: !!c.led && !balKnown(c, "debt"),
     state: c.placed ? "Close" : "Guess",
     can1k: c.can1k || null,
     cover: c.cover || null,
@@ -44,6 +47,8 @@ function okCalc(c, d) {
 }
 /* The first sentence: what the player said, in the player's words. No verdict. */
 function okHead(o) {
+  if (o.cashOpen)
+    return "Your cash is not known yet, so this answer has no cushion in it. Put it in and the first two lines show here.";
   if (!o.gut) return "The three gut checks are not answered yet. They are the heart of this answer.";
   if (o.can1k === "Yes" && o.months >= 1)
     return `From your taps: a $1,000 surprise would not make you borrow, and your bills are covered for ${o.monthWords}.`;
@@ -62,7 +67,11 @@ function okSheet() {
     typ = o.state === "Guess" ? ", for a person with your answers." : ".",
     row = (label, text) => okRow(label, text).replace(kitPill("Guess"), kitPill(o.state)),
     rows = [
-      o.gut ? row("Cushion", "Your bills are covered for " + o.monthWords + ".") : "",
+      o.gut
+        ? row("Cushion", "Your bills are covered for " + o.monthWords + ".")
+        : o.cashOpen
+          ? okRow("Cushion", BAL_OPEN + ".")
+          : "",
       o.gut
         ? row(
             "A $1,000 surprise",
@@ -77,11 +86,13 @@ function okSheet() {
       ),
       row(
         "Debt",
-        o.high
-          ? "You have debt with a high rate (" + (o.debts.join(", ") || "a card or a loan") + "). It costs the most."
-          : o.debts.length
-            ? "You have debt (" + o.debts.join(", ") + "), and none of it looks like a high rate."
-            : "You tapped no debt."
+        o.debtOpen
+          ? "Not asked yet."
+          : o.high
+            ? "You have debt with a high rate (" + (o.debts.join(", ") || "a card or a loan") + "). It costs the most."
+            : o.debts.length
+              ? "You have debt (" + o.debts.join(", ") + "), and none of it looks like a high rate."
+              : "You tapped no debt."
       ),
       o.invest
         ? row(
@@ -98,7 +109,11 @@ function okSheet() {
     head("Your first answer", "Am I okay?") +
     `<div class="banner small" data-fid="ok:head">${esc(okHead(o))}</div>` +
     `<div class="tiny muted">${o.state === "Guess" ? "This is a Guess: it comes from your taps and from typical amounts for people like you, not from your real numbers." : "This is Close: it uses the real numbers you added so far."} No grade. Each real number you add recalculates it.</div>` +
-    (o.gut ? "" : `<button class="ghost wide" data-a="plater" data-v="gut">Answer the three gut checks</button>`) +
+    (o.gut
+      ? ""
+      : o.cashOpen
+        ? balAsk("cash")
+        : `<button class="ghost wide" data-a="plater" data-v="gut">Answer the three gut checks</button>`) +
     rows +
     `<div class="tile small"><b>Where that puts you</b><div>${esc(o.era)}, as a guess for people like you.</div></div>` +
     `<div class="tile small"><b>Your one next step</b><div>${esc(o.next.t)}</div>${o.next.s ? `<div class="tiny muted">${esc(o.next.s)}</div>` : ""}</div>` +

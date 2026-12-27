@@ -434,3 +434,23 @@ Read in full: the 5 chains and the 16 cards. Opened again on www.irs.gov: Notice
 - The rows for a coach and for the admin.
 - Only the first screen of each Menu row was opened on the empty games, with its closed parts opened. Buttons deeper inside were not pressed.
 - How the Saver's Match will be claimed: Notice 2026-48 says the final rules and the form are still to come.
+
+## Fixes after the re-test
+
+Done on Dec 27 2026. Every item has a check in `game/tests/after-the-retest.js`, run on the code of before first: 49 checks failed there, all pass now. The IRS pages were opened on Dec 27 2026.
+
+- **Blocker, Saver's Match.** The income now has pre-tax money into a plan at work and a deducted IRA in it (Notice 2026-48, Q&A B-3, page 16). Single $36,000 with $3,600: no match (was 11%). Couple $75,000 with $6,000: no match (was 4%). Single $30,000 with $2,400: 19%, up to $380 (was 27%).
+- **Major 1, one debt-free date and one Coast date.** The Map, the route, the journey and You and people like you read the debt plan and the plan run. Ana debt-free July 2035 everywhere (the Map said May 2038). The couple March 2028 everywhere (the Map said Feb 2027). Ben Coast Sep 2032 everywhere (the status said Feb 2031). The couple Coast March 2035 everywhere (the status said May 2033). Cora: Coast number reached, and the Map says that the era opens when her cushion is full. "With all the money left going there" is a what-if beside the date.
+- **Major 2, Ana's 75.** What it is and the FIRE dashboard say that 75 is for the plain number, that her own plan has no age yet, and why: it pays the card ($7,800) and fills the emergency fund first. Checked: without the card and with a full fund her plan has an age (65).
+- **Major 3, a blank is not a zero.** One helper, `balKnown` in `game/core/engine-profile.js`, says if cash, investments or debts were answered; `balTxt` writes the amount or "Not known yet". It now knows that the four opening taps do not ask about debts. Used by Home, My Money, Key numbers, Am I okay, Insurance needs, the daily challenge, What depends on what, Our household, Households together, If the pay stopped, Fire drills, Break in case of emergency, Which account next, What each debt costs you, the debt plan, the journey, Quest mode, Ledger, the statement, Got extra money, Life event blocks, Taking money out, One page for a planner. Net worth with a part missing is a Guess and names the part.
+- **Minor 1.** Renting well: the steps say to put the notice date in the calendar on your phone; the button says what it opens, your next few months. The game has no place that holds a date like this.
+- **Minor 2.** A loss bought back in an IRA or a Roth IRA is gone (Publication 550, Wash Sales).
+- **Minor 3.** The match cannot go straight into a Roth account (D-1); under $100 it can come as a refund (D-2).
+- **Minor 4.** The 401(k) total also stops at your pay (one-participant plan page), on both cards.
+- **Minor 5.** From 65 the standard deduction is $2,100 more for a single person and $1,700 more for each spouse (Rev. Proc. 2026-35, Sec. 3.15), on the card and in the chain.
+- **Minor 6.** Best case, likely, worst case: Show the math gives the amount needed on each line and says why they differ.
+- **What's built.** "The 10 levels"; one plan, two phones is built and waits on a database file that only the owner can run; city tax is in Your tax view.
+
+Two tests of before had the second Coast date in them (`fi-ratio-and-coast-card.js` 3 months, `fire-statuses.js` rcCoast). The sum is redone by hand in each: the emergency fund takes months 1 to 6, so 9 and 13 months.
+
+Still open: the plan run takes the smallest debt payment out of the money left although spending may hold it already, so an age of a player with debt can be later than the debt plan implies. Changing it moves the age of every player with debt, so it waits for the owner.

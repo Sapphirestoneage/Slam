@@ -129,12 +129,13 @@ const TXC_CHAINS = [
     links: [
       {
         move: "Count the standard deduction first",
-        know: f => `The first ${f("standardDeduction")} of income is taxed at nothing, for ${f("who")}.`,
+        know: f =>
+          `The first ${f("standardDeduction")} of income is taxed at nothing, for ${f("who")}. ${txcOlderRule(f)}`,
         opens:
           "Income up to this amount carries no federal income tax: a little work, interest, or money moved from a pre-tax account to a Roth account.",
         follow: "Add up the year's income before December ends. Room that is not used does not carry to the next year.",
         keep: "Your running total of the year's income.",
-        rows: ["standardDeduction"],
+        rows: ["standardDeduction", "stdOlder", "stdOlderAge"],
       },
       {
         move: "Then long-term gains at 0%",
@@ -279,6 +280,10 @@ const TXC_CHAINS = [
     ],
   },
 ];
+/* The larger standard deduction by age, in words. */
+function txcOlderRule(f) {
+  return `From the year you turn ${f("stdOlderAge", null, 1)} it is ${f("stdOlder")} more, and the same again for a husband or wife of ${f("stdOlderAge", null, 1)} or older.`;
+}
 /* THE PLAYER'S OWN INCOME FOR THE LINES, from Your tax view: income is pay before taxes less the pre-tax
    contributions; taxable is that less the 2027 standard deduction. given is false while pay before taxes is
    still the game's guess from the take-home pay. */
@@ -290,7 +295,9 @@ function txcYou(c) {
     report(e, "chains.js: txcYou");
   }
   const filing = T && TXC_FILING[T.filing] ? T.filing : "single",
-    std = txcFig("standardDeduction", filing),
+    /* from 65 the standard deduction is larger (for the player; a spouse of 65 or older adds the same again) */
+    older = c.age >= txcFig("stdOlderAge") ? txcFig("stdOlder", filing) : 0,
+    std = txcFig("standardDeduction", filing) + older,
     known = !!T && T.gross > 0,
     income = known ? Math.max(0, T.gross - T.pre) : null;
   return {
@@ -301,7 +308,10 @@ function txcYou(c) {
     gross: known ? T.gross : null,
     pre: known ? T.pre : null,
     income,
+    /* the income of the Saver's Match: pre-tax money into a plan at work and a deducted IRA count (Notice 2026-48, Q&A B-3) */
+    all: known ? T.gross : null,
     std,
+    older,
     taxable: income == null ? null : Math.max(0, income - std),
     age: c.age > 0 ? c.age : null,
   };
@@ -309,7 +319,7 @@ function txcYou(c) {
 /* ONE LINE next to the player's income. side: under, inside, over. gap: how far from the line, in dollars. */
 function txcLine(line, Y) {
   if (!line || !Y.known) return null;
-  const mine = line.on === "taxable" ? Y.taxable : Y.income;
+  const mine = line.on === "taxable" ? Y.taxable : line.on === "all" ? Y.all : Y.income;
   if (line.under) {
     const at = txcFig(line.under, Y.filing);
     return { on: line.on, mine, at, side: mine <= at ? "under" : "over", gap: Math.abs(at - mine) };
@@ -374,7 +384,12 @@ function txcOf(c) {
   return { year: TAX27.year, you: Y, chains };
 }
 function txcLineWords(L, Y) {
-  const what = L.on === "taxable" ? "Your taxable income for this line" : "Your income for this line",
+  const what =
+      L.on === "taxable"
+        ? "Your taxable income for this line"
+        : L.on === "all"
+          ? "Your income for this line, with your pre-tax retirement money counted in,"
+          : "Your income for this line",
     about = `${what} is about ${money(L.mine)}`,
     at = L.at != null ? L.at : L.side === "over" ? L.to : L.from;
   if (Math.round(L.gap) === 0)
@@ -448,7 +463,9 @@ function txcSheet() {
   b +=
     mathBox([
       "Income for a line: your pay before taxes for a year less what goes in before tax, both from Your tax view.",
-      "Taxable income for a line: that income less the " + K.year + " standard deduction for your filing status.",
+      "Taxable income for a line: that income less the " +
+        K.year +
+        " standard deduction for your filing status, with the larger one from 65.",
       "The lines are for " + K.year + ". Your pay is the pay you gave for this year.",
       "Each rule has its own exact way to count income. Other income (interest, a side job, a sale) counts only if it is in your pay before taxes here.",
       "Every figure is read from the rules file of SLAM, where each one has its source and the day it was checked.",

@@ -152,9 +152,12 @@ function moneyTabBase() {
     lv = depthLevel(c),
     nl = lv < 3 ? lv + 1 : null,
     dk = detailKeys(c);
-  const tot = (v, rows) => `<b class="${rows.every(x => x.s) ? "" : "guess"}">${money(v)}</b>`;
+  /* a list with nothing in it and no answer is not a zero */
+  const known = { cashes: "cash", invs: "inv", debts: "debt" },
+    tot = (v, rows, key) =>
+      `<b class="${rows.every(x => x.s) ? "" : "guess"}">${known[key] ? balTxt(c, known[key], v) : money(v)}</b>`;
   const sec = (title, key, rows, total, addLabel) =>
-    `<div class="card"><div class="row between"><h3>${title}</h3>${tot(total, rows)}</div>${typeof allocBar === "function" ? allocBar(c, ALLOC_BY_ROWS[key], null, { slim: true, end: true }) : ""}${typeof ledSortChips === "function" ? ledSortChips(c, key, rows) : ""}<div class="stack" style="margin-top:8px">${(typeof ledOrder === "function" ? ledOrder(c, key, rows) : rows.map((x, i) => ({ x, i }))).map(o => ledRow(key, o.i, o.x)).join("") || (typeof UX_ON !== "undefined" && UX_ON ? emptyState(key) : `<div class="small muted">Nothing here.</div>`)}${addLabel ? `<button class="ghost slim" data-a="rowadd" data-v="${key}">${addLabel}</button>` : ""}</div></div>`;
+    `<div class="card"><div class="row between"><h3>${title}</h3>${tot(total, rows, key)}</div>${typeof allocBar === "function" ? allocBar(c, ALLOC_BY_ROWS[key], null, { slim: true, end: true }) : ""}${typeof ledSortChips === "function" ? ledSortChips(c, key, rows) : ""}<div class="stack" style="margin-top:8px">${(typeof ledOrder === "function" ? ledOrder(c, key, rows) : rows.map((x, i) => ({ x, i }))).map(o => ledRow(key, o.i, o.x)).join("") || (typeof UX_ON !== "undefined" && UX_ON ? emptyState(key) : `<div class="small muted">Nothing here.</div>`)}${addLabel ? `<button class="ghost slim" data-a="rowadd" data-v="${key}">${addLabel}</button>` : ""}</div></div>`;
   const prow = (label, val, key) =>
     `<button class="rowbtn" data-a="detail" data-v="${key}"><span>${label}</span><span class="row"><b class="${val ? "" : "guess"}">${val || "Tap to answer"}</b><span class="caret"><i class=chev aria-hidden=true></i></span></span></button>`;
   const S =
@@ -167,13 +170,20 @@ function moneyTabBase() {
    "What you have and owe",
    "Each account and each debt. Tap a line to change it.",
    typeof lkNwText === "function" ? lkNwText(c, d).txt : money(d.nw),
-   `<div class="card next"><div class="row between"><span class="tiny muted">What you have, minus what you owe ${ib("term:ownowe")}</span>${allReal ? "" : `<span class="pill warn">Has guesses in it</span>`}</div><div class="big ${allReal ? "" : "guess"}" data-fid="v:nw">${typeof lkNwText === "function" ? lkNwText(c, d).txt : money(d.nw)}</div><div class="tiny muted">${money(cash + c.inv)} you have, minus ${money(c.debt)} you owe</div><button class="ghost slim" style="margin-top:6px" data-a="lkbrk" data-v="nw">See each account <i class=chev aria-hidden=true></i></button></div>
+   `<div class="card next"><div class="row between"><span class="tiny muted">What you have, minus what you owe ${ib("term:ownowe")}</span>${allReal ? "" : `<span class="pill warn">Has guesses in it</span>`}</div><div class="big ${allReal ? "" : "guess"}" data-fid="v:nw">${typeof lkNwText === "function" ? lkNwText(c, d).txt : money(d.nw)}</div><div class="tiny muted">${money(cash + c.inv)} you have, ${balKnown(c, "debt") ? "minus " + money(c.debt) + " you owe" : "what you owe is not known yet"}${balKnown(c, "cash") ? "" : ". Your cash is not known yet, so it is not in it"}</div><button class="ghost slim" style="margin-top:6px" data-a="lkbrk" data-v="nw">See each account <i class=chev aria-hidden=true></i></button></div>
  ${sec("Cash", "cashes", c.cashes, cash, "Add an account")}
  ${sec("Investments", "invs", c.invs, c.inv, "Add an account")}
  ${sec("What you owe", "debts", c.debts, c.debt, "Add a debt")}
  ${c.debt > 0 ? `<button class="ghost wide" data-a="flow" data-v="pay">Log a debt payment</button>` : ""}`,
    [
      "Net worth: " + money(cash + c.inv) + " you have − " + money(c.debt) + " you owe = " + money(d.nw) + ".",
+     BAL_KEYS.every(k => balKnown(c, k))
+       ? ""
+       : "Not in it, because it is not known yet: your " +
+         BAL_KEYS.filter(k => !balKnown(c, k))
+           .map(k => BAL_NAME[k])
+           .join(" and ") +
+         ".",
      "A range means some of it is still a guess or a range you tapped.",
    ]
  )}

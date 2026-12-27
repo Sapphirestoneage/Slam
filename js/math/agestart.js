@@ -122,13 +122,14 @@ export function filledOf(doc, ref, data, { now = new Date() } = {}) {
   const add = (p, kind = p.key) => { priors.push(p); filled = put(filled, kind, p.likely); };
   const knob = (id, label, kind, sides) => knobs.push({ id: `prior:${id}`, recId: `prior:${id === 'pay' ? 'income' : id === 'share' ? 'spending' : id}`, field: kind === 'balance' ? 'balance' : 'amount', kind, level: LEVELS.Missing, prior: true, label, route: null, apply: sides });
   const near = (p, kind) => { const q = { ...p, low: p.likely * (1 - w), high: p.likely * (1 + w), basis: `${p.basis}. Next to an answered ${kind === 'income' ? 'spending number' : 'take-home'}, it moves ${pct(w)} either way` }; add(q); knob(kind, p.label, kind, (d, side) => put(d, kind, q[side])); };
-  if (!done.income && !done.spending && P.income && P.spending) {
+  const noPay = doc.profile?.workSituation === 'Retired'; // someone who said they are retired has no pay to guess
+  if (!done.income && !done.spending && P.income && P.spending && !noPay) {
     add(P.income); add(P.spending);
     knob('pay', 'Pay and spending', 'income', (d, side) => put(put(d, 'income', P.income[side]), 'spending', P.spending[side]));
     knob('share', 'Share of pay spent', 'spending', (d, side) => put(d, 'spending', P.spending.likely * (side === 'low' ? 1 - w : 1 + w)));
   } else {
-    if (!done.income && P.income) near(P.income, 'income');
-    if (!done.spending && P.spending) near(P.spending, 'spending');
+    if (!done.income && P.income && !noPay) near(P.income, 'income');
+    if (!done.spending && P.spending) { if (noPay && !done.income) { add(P.spending); knob('spending', P.spending.label, 'spending', (d, side) => put(d, 'spending', P.spending[side])); } else near(P.spending, 'spending'); }
   }
   for (const k of ['cash', 'invested', 'card']) {
     if (done[k] || !P[k]) continue;

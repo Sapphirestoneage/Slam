@@ -17,19 +17,19 @@ import { paperGaps } from '../math/taxreturn.js';
 import { onFile } from '../journey.js';
 import { BUCKET_KIND } from '../sharpen.js';
 import { raSsReplace } from '../math/ratios.js';
+import { EARNED, stoppedWork as retiredFrom } from '../math/retired.js';
 
 export const DEFAULTS = { strategy: 'fixed', rate: 0.04, claimAge: 67, fill: 'none', stocks: 0.8, health: 0, eras: true, blocks: [], retireAge: null, target: 0.95, aca: true, partnerGap: null, partnerSs: 0 };
 // partnerGap: the second person's age less yours (null: planning for one). partnerSs: their benefit a month, today's
 // dollars (null: read from the plan's own answers). partnerFromFile: the second person is the partner on About you.
 const BUCKET = { 'Taxed later': 'pretax', 'Never taxed again': 'roth', 'Reachable any time': 'taxable' };
 
-// Pay that stops when its person stops working. Rent goes on, and so does a benefit with no end date.
-const EARNED = new Set(['Job', 'Partner job', 'Side hustle', 'Self-employed', 'Platform']);
 const LAST = 130; // "for life": past any plan's last year
 
-// Is this person done with work? No pay from work on file (a typical amount filled in for a blank is not theirs), and
-// either they said so or they are old enough for Social Security. Then the question is how long the money lasts.
-const retiredFrom = (income, p, age, ref) => !(income || []).some(i => !i.r?.prior && EARNED.has(i.r?.type)) && (p.workSituation === 'Retired' || (age ?? 0) >= ref.socialSecurity.earliestAge);
+// What this plan leaves out of state tax, by state. New York's tax is counted (its brackets), the others' is not yet; a
+// state's own breaks for people over 65 or on a pension are counted for none, so the real tax can be lower there.
+const stateNote = (p, ref) => (!p.state ? 'State income tax is not counted: no state is on About you.' : ref.tax.state?.[p.state] ? 'New York\'s own tax rules for people over 65 are not applied, so your state tax may be lower than what is counted here.'
+  : (ref.tax.noWageTax?.states || []).includes(p.state) ? null : `State income tax is not counted here for ${p.state}, and neither are its rules for people over 65.`);
 // Investment accounts with no balance yet: they are left out, and every screen that shows an age says so.
 const blankNote = held => { const b = held.filter(q => q.value == null); return b.length ? `${b.map(q => q.name).join(', ')}: no balance yet, so ${b.length === 1 ? 'it is' : 'they are'} not counted.` : null; };
 const heldOf = x => (x.accounts || []).filter(q => q.group === 'investment');
@@ -89,6 +89,7 @@ export function lifeInputOf(plan, doc, ref, settings = {}, { now = new Date() } 
   start.basis = start.taxable;
 
   // What goes on after work stops: rent, and the pension from its start age (it rises with prices or it does not).
+  { const st = stateNote(p, ref); if (st) notes.push(st); }
   const goesOn = [], rent = rows.filter(q => q.type === 'Rental').reduce((t, q) => t + q.yearly, 0);
   if (rent > 0) { goesOn.push({ id: 'rent', name: 'Rent', fromAge: plan.age, toAge: LAST, income: rent, when: 'free' }); notes.push('Rent you collect is counted as going on after work stops.'); }
   const planAge = Math.max(plan.age, a.lifeExpectancy ?? ref.defaults?.lifeExpectancy ?? 90), lastAge = planAge + Math.max(0, -(s.partnerGap ?? 0));

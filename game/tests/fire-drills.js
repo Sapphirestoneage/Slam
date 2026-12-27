@@ -176,12 +176,26 @@
   G.active = n0 + 1;
   save();
   go("home");
+  /* no line under cash is no answer (docs/krug-game-all-1/SITTING-4.md, Re-test, major 3): a line of $0 is the answer */
+  X("ladder");
+  chk(
+    "cash not answered: not known yet, and not a month count",
+    ov().includes("not known yet") &&
+      !ov().includes("Nothing set aside yet") &&
+      !ov().includes("under a month") &&
+      clean(ov()),
+    junk(ov())
+  );
+  C().cashes = [{ k: "Checking", amt: 0, s: true }];
+  syncAll(C());
   X("ladder");
   chk(
     "nothing saved: says so plainly, no junk",
     ov().includes("Nothing set aside yet") && ov().includes("just the basics") && clean(ov()),
     junk(ov())
   );
+  C().cashes = [];
+  syncAll(C());
   X("drills");
   chk("drills still run with empty rows", clean(ov()), junk(ov()));
   G.chars.pop();

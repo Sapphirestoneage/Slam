@@ -12,9 +12,10 @@ export const lcYears = n => (Math.abs(n) === 1 ? 'a year' : `${Math.abs(n)} year
 // One plan's answer: { age: the earliest stopping age (null: none up to LC_UNTIL), short: the age the money runs short
 // (retired only; null: it lasts), last: the plan's last year }.
 export function lcOutcome(x, ref, { retired = false } = {}) {
-  if (!retired) return { age: earliestFreedom(x, ref, { until: Math.max(LC_UNTIL, x.age) }).age, short: null, last: x.planAge };
+  const last = lcUntil(x).age;
+  if (!retired) return { age: earliestFreedom(x, ref, { until: Math.max(LC_UNTIL, x.age) }).age, short: null, last };
   const run = lifetime({ ...x, retireAge: x.age }, ref);
-  return { age: run.ok ? x.age : null, short: run.ranOutAge, last: x.planAge };
+  return { age: run.ok ? x.age : null, short: run.ranOutAge, last };
 }
 // What has to be there on the day work stops at `age` for the money to last: the least amount that works, to $100, in
 // the mix of accounts the plan would hold that day. mixOf: the plan whose mix is used, so two answers at one age are
@@ -41,17 +42,31 @@ export function lcSocialSecurity(plans, ref, { picked = 'Full scheduled', retire
   const rows = LC_SS.map(([choice, key]) => { const out = lcOutcome(plans[key], ref, { retired }); return { choice, key, picked: choice === picked, ...out, ...lcBenefit(plans[key], out.age ?? plans[key].age) }; });
   const [full, cut, none] = rows, at = retired ? plans.none.age : none.age ?? cut.age ?? full.age;
   for (const r of rows) r.needed = at == null ? null : lcNeeded(plans[r.key], ref, at, { mixOf: plans.none });
-  return { rows, at, retired, today: plans.none.age, counted: full.monthly > 0, eases: lcEases(plans.none) };
+  return { rows, at, retired, today: plans.none.age, counted: full.monthly > 0, eases: lcEases(plans.none), until: lcUntil(plans.none).text };
 }
 // SPEC F209. without and with: the same file, the pension left out and in.
 export function lcPension(without, with_, ref, { retired = false } = {}) {
   const a = lcOutcome(without, ref, { retired }), b = lcOutcome(with_, ref, { retired }), at = retired ? without.age : a.age ?? b.age;
   const needed = p => (at == null ? null : lcNeeded(p, ref, at, { mixOf: without }));
-  return { without: { ...a, needed: needed(without) }, with: { ...b, needed: needed(with_) }, at, retired, today: without.age, eases: lcEases(without) };
+  return { without: { ...a, needed: needed(without) }, with: { ...b, needed: needed(with_) }, at, retired, today: without.age, eases: lcEases(without), until: lcUntil(without).text };
 }
 
 // The age spending starts to ease on this plan, null when it stays the same all the way.
 export const lcEases = x => (x.eras && x.eras.slowGoAge != null && (x.eras.slowGo ?? 1) < 1 ? x.eras.slowGoAge : null);
+
+// The plan's last year, in the person's own age. With two people it runs until the younger one reaches the plan's last
+// age (js/math/lifetime.js), so the older one is past it. Words end where the picture ends.
+export function lcUntil(x) {
+  const gap = x.partner ? Math.max(0, x.age - x.partner.age) : 0, age = x.planAge + gap;
+  return { age, partnerAge: gap ? x.planAge : null, text: gap ? `age ${age}, when your partner is ${x.planAge}` : `age ${age}` };
+}
+// The line under the date at the top of Goals: the rule its age follows, and the two ages of the Lifetime plan by name.
+// top: { rate, age }. steady, history: those two ages (null: not known, or none works). last: lcUntil's text or an age.
+export function lcTopLine({ top, steady = null, history = null, last = null } = {}) {
+  if (!(top?.rate > 0) || top.age == null) return null;
+  const rule = `Age ${top.age} follows the ${Math.round(10 / top.rate) / 10} times rule, money that lasts for good.`;
+  return steady == null ? rule : `${rule} Spent down to ${typeof last === 'string' ? last : `age ${last}`}, it is ${steady} ${LC_MARKET}${history == null ? '' : ` and ${history} on market history`}.`;
+}
 
 // ---------- the words ----------
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -86,11 +101,12 @@ function amount(a, b, money, retired) {
 // spending over the withdrawal rate, 25 times at 4%, which can last for good. This one may spend the money down to the
 // plan's last year. Said wherever one of these results is shown. eases: the age spending starts to ease (lcEases).
 // top: { rate, age }, the FI date's withdrawal rate and the age it lands on, or null when no date is shown there.
-export function lcBasis(last, { retired = false, eases = null, top = null } = {}) {
+export function lcBasis(last, { retired = false, eases = null, top = null, until = null } = {}) {
+  const to = until ?? `age ${last}`; // a couple's last year is named by both ages (lcUntil)
   const counts = `income tax, your Social Security answer and any pension${eases == null ? '' : `, and spending that eases from age ${eases}`}`;
-  if (retired) return `This asks whether your money lasts to age ${last}, so it may be spent down by then. It counts ${counts}.`;
+  if (retired) return `This asks whether your money lasts to ${to}, so it may be spent down by then. It counts ${counts}.`;
   const times = top?.rate > 0 ? Math.round(10 / top.rate) / 10 : null;
-  return `This spends your money down to age ${last}.${times ? ` The date at the top${top.age != null ? ` (age ${top.age})` : ''} follows a different rule: ${times} times a year of spending, enough to last for good. That is why the two ages can differ.` : ''} This one also counts ${counts}. Your Lifetime plan tests the same plan on market history, which can ask for a later age.`;
+  return `This spends your money down to ${to}.${times ? ` The date at the top${top.age != null ? ` (age ${top.age})` : ''} follows a different rule: ${times} times a year of spending, enough to last for good. That is why the two ages can differ.` : ''} This one also counts ${counts}. Your Lifetime plan tests the same plan on market history, which can ask for a later age.`;
 }
 const ageLine = (r, name, retired) => (retired ? `${name}: ${r.short == null ? `lasts to ${r.last}` : `runs short at ${r.short}`}.` : `${name}: ${r.age == null ? `no stopping age up to ${LC_UNTIL} works` : `work can stop at ${r.age}`}.`);
 // The amounts at one age, side by side. list: [name, row].
@@ -105,7 +121,7 @@ export function lcSsWords(C, money, { top = null } = {}) {
       : `${SS_NAMES[r.key]}, ${pay(r)}: ${next(r, none, { than: 'with no Social Security', beside: 'no Social Security' }, o)}${amount(r, none, money, C.retired)}.`);
   const rows = C.rows.map(r => ({ ...r, text: text(r) })), mine = rows.find(r => r.picked) ?? rows[0];
   if (!C.counted) return { lead: mine.text, rows: [], math: [] };
-  return { lead: mine.text, rows, basis: lcBasis(full.last, { retired: C.retired, eases: C.eases, top }), math: [
+  return { lead: mine.text, rows, basis: lcBasis(full.last, { retired: C.retired, eases: C.eases, top, until: C.until }), math: [
     `The same plan is run three times, one year at a time from today, once for each answer. Whole years, ${LC_MARKET}.`,
     ...C.rows.map(r => ageLine(r, SS_NAMES[r.key], C.retired)),
     C.at == null ? null : needText(C.rows.map(r => [SS_NAMES[r.key].toLowerCase(), r]), C.at, C.retired, money),
@@ -114,7 +130,7 @@ export function lcSsWords(C, money, { top = null } = {}) {
 }
 export function lcPensionWords(E, money, { top = null } = {}) {
   const o = { retired: E.retired, today: E.today };
-  return { text: `With it, ${next(E.with, E.without, { than: 'without it', beside: 'the plan without it' }, o)}${amount(E.with, E.without, money, E.retired)}.`, basis: lcBasis(E.with.last, { retired: E.retired, eases: E.eases, top }), math: [
+  return { text: `With it, ${next(E.with, E.without, { than: 'without it', beside: 'the plan without it' }, o)}${amount(E.with, E.without, money, E.retired)}.`, basis: lcBasis(E.with.last, { retired: E.retired, eases: E.eases, top, until: E.until }), math: [
     `The same plan is run twice, one year at a time from today, without the pension and with it, on your Social Security answer. Whole years, ${LC_MARKET}.`,
     ageLine(E.without, 'Without it', E.retired), ageLine(E.with, 'With it', E.retired),
     E.at == null ? null : needText([['without it', E.without], ['with it', E.with]], E.at, E.retired, money),

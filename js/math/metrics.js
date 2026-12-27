@@ -20,6 +20,7 @@ import { LISTS, RULES } from '../registry/assumptions.js';
 import { FI_RANGE } from '../registry/program.js';
 import { cashLayers, layerOptions } from './layers.js';
 import { freedFlow, taxFreeRoom } from './flow.js';
+import { stoppedWork } from './retired.js';
 
 const PAYS = { week: 52, '2 weeks': 26, 'twice a month': 24, month: 12 };
 const HOUSING = new Set(LISTS.housing);
@@ -311,6 +312,7 @@ export function inputsOf(doc, ref, now = new Date(), { person = null } = {}) {
     hours: doc.profile.hours ?? {},
     roommates: doc.profile.roommates ?? 0,
   };
+  out.stoppedWork = stoppedWork(out.income, doc.profile, out.age, ref); // no pay from work, and retired: living on savings is the plan
   // Batch 15, items 6 and 13: known changes ahead (a covered bill that becomes yours, a line that starts on a date,
   // benefits that end). Today's spending leaves them out; the projections and retirement spending put them in.
   out.changes = datedChanges(out, { now });

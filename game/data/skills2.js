@@ -1018,11 +1018,11 @@ const SKILLS_SHORT = {
       [
         "Read your lease from start to end",
         "Find the end date, the notice you must give, and who pays for what.",
-        "Your notice date is on your calendar.",
+        "Your notice date is in the calendar on your phone.",
         "The notice date matters more than the end date.",
         "h",
         "S",
-        ["months", "", "Put it on the calendar"],
+        ["months", "", "See your next few months"],
       ],
       [
         "Take photos on the first day",
@@ -1044,12 +1044,12 @@ const SKILLS_SHORT = {
       ],
       [
         "Ask before you renew",
-        "Look up rents nearby, then ask for a lower raise or a longer lease. In your words: I would like to stay, could we do this amount for a year.",
+        "Your lease names the notice date: put it in the calendar on your phone. Look up rents nearby, then ask for a lower raise or a longer lease. In your words: I would like to stay, could we do this amount for a year.",
         "You asked before the notice date.",
         "A good tenant is worth something to a landlord.",
         "h",
         "A",
-        ["months", "", "See your notice date"],
+        ["months", "", "See your next few months"],
       ],
       [
         "Compare renting and buying on your own numbers",

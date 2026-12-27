@@ -227,8 +227,8 @@ function statementSheet(kind, ym) {
   let b = "";
   if (kind === "nw") {
     const base = c.base || c.hist[0];
-    b = `<div class="tile stack" style="gap:4px"><div class="eyebrow">What you have</div>${c.cashes.map(x => stRow(esc(x.k), money(x.amt), x.s ? "" : "guess")).join("")}${c.invs.map(x => stRow(esc(x.k), money(x.amt), x.s ? "" : "guess")).join("")}${stRow("<b>Total you have</b>", money(cash + c.inv))}</div>
-  <div class="tile stack" style="gap:4px"><div class="eyebrow">What you owe</div>${c.debts.length ? c.debts.map(x => stRow(esc(x.k) + (x.rate != null && x.rate > 0 ? " · " + x.rate + "%" : ""), money(x.amt), x.s ? "" : "guess")).join("") : `<div class="small muted">Nothing.</div>`}${stRow("<b>Total you owe</b>", money(c.debt))}</div>
+    b = `<div class="tile stack" style="gap:4px"><div class="eyebrow">What you have</div>${c.cashes.map(x => stRow(esc(x.k), money(x.amt), x.s ? "" : "guess")).join("")}${c.invs.map(x => stRow(esc(x.k), money(x.amt), x.s ? "" : "guess")).join("")}${stRow("<b>Total you have</b>", money(cash + c.inv))}${balKnown(c, "cash") ? "" : `<div class="small muted">Your cash is not known yet, so it is not in this total.</div>`}</div>
+  <div class="tile stack" style="gap:4px"><div class="eyebrow">What you owe</div>${c.debts.length ? c.debts.map(x => stRow(esc(x.k) + (x.rate != null && x.rate > 0 ? " · " + x.rate + "%" : ""), money(x.amt), x.s ? "" : "guess")).join("") : `<div class="small muted">${balKnown(c, "debt") ? "Nothing." : BAL_OPEN + "."}</div>`}${stRow("<b>Total you owe</b>", balTxt(c, "debt", c.debt))}</div>
   <div class="tile">${stRow("<b>What you have, minus what you owe</b>", `<span class="big">${money(d.nw)}</span>`)}${base ? `<div class="tiny muted" style="margin-top:4px">On ${nice(base.d)} it was ${money(base.nw)}. That's a change of ${signed(Math.round(d.nw - base.nw))}.</div>` : ""}</div><div class="tiny muted">Faded numbers are guesses that aren't exact yet yet.</div>`;
   } else if (kind === "cf") {
     const ms = c.moves.filter(m => m.d.slice(0, 7) === ym),

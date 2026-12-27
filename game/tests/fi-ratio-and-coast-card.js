@@ -109,12 +109,15 @@
     Math.abs(KB.below.by - (KB.coast - KB.inv)) < 1e-6,
     KB.below.by
   );
-  /* 2,000 a month goes in (5,000 - 3,000). The saving, counted back to today, covers the gap in month 3. */
+  /* 2,000 a month is left (5,000 - 3,000). Until Dec 27 2026 this test had all of it invested from today. That was a
+     second Coast date next to the plan's own on the Map (docs/krug-game-all-1/SITTING-4.md, Re-test, major 1).
+     By hand on the plan: the emergency fund comes first. It has 9,000 of 7 x 3,000 = 21,000, so months 1 to 6 fill it
+     and month 7 is the first that is invested. Each payment is counted back to today, as the Coast number grows too. */
   const gB = Math.pow(1 + R, 1 / 12),
-    cover = n => (2000 * (1 - Math.pow(gB, -n))) / (gB - 1);
+    cover = n => (2000 * (Math.pow(gB, -6) - Math.pow(gB, -n))) / (gB - 1);
   chk(
     "the new Coast date is the month the saving closes the gap",
-    KB.below.months === 3 && cover(2) < KB.below.by && cover(3) >= KB.below.by,
+    KB.below.months === 9 && cover(8) < KB.below.by && cover(9) >= KB.below.by,
     KB.below.months
   );
   go("home");
@@ -133,7 +136,7 @@
   X("coastbelowok");
   go("home");
   chk("one tap closes it for this month", !app().includes("coastbelow") && cstCalc(C()).below.show === false);
-  chk("the spreadsheet has the months back to Coast", cstBook(C()).rows.find(r => r.id === "fr_back").v === 3);
+  chk("the spreadsheet has the months back to Coast", cstBook(C()).rows.find(r => r.id === "fr_back").v === 9);
   delete C().x.coast.below;
   C().invs[0].s = false;
   syncAll(C());

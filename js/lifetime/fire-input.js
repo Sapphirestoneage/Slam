@@ -5,6 +5,7 @@
 // has (assumptions.lifeStrategy): a way added to STRATEGIES later flows in here with no change. Pure: no DOM.
 import { lifeInputOf, lifeSettingsOf, freedomOf, DEFAULTS } from './inputs.js';
 import { lifetime, STRATEGIES } from '../math/lifetime.js';
+import { lcEases } from '../math/lifechange.js';
 import { pensionOf, pensionYear, pensionOn } from '../math/pension.js';
 import { replay, shuffle } from '../math/stress.js';
 
@@ -60,7 +61,7 @@ export function fireInputOf(c, { hist = null } = {}) {
     contributions: [{ label: 'taxed later (401(k), traditional IRA)', amount: x.work.saving.pretax }, { label: 'Roth', amount: x.work.saving.roth }, { label: 'taxable', amount: x.work.saving.taxable }],
     realReturn: x.realReturn, safeRate: mx.withdrawalRate, other: x.ss.yearly(stopAge) * share, otherAge: Math.max(stopAge, x.ss.claimAge), otherLabel: `Your Social Security a year (today's dollars${cut})`,
     method: { id: method.id, name: method.name }, rate: s.rate,
-    app: run ? { from: 'app', note: `The app's lifetime plan counts income tax, the three kinds of account (taxed later, Roth, taxable), health cost and your way to take money out (${method.name}).`, years: run.years.map(y => ({ age: y.age, withdrawal: y.phase === 'free' ? y.withdraw : null, balance: y.total })) } : null,
+    app: run ? { from: 'app', note: `The app's lifetime plan counts income tax, the three kinds of account (taxed later, Roth, taxable), health cost and your way to take money out (${method.name}).${lcEases(x) == null ? '' : ` It also lets spending ease from age ${lcEases(x)}, which this sheet does not, so from then on the app takes out less.`}`, years: run.years.map(y => ({ age: y.age, withdrawal: y.phase === 'free' ? y.withdraw : null, balance: y.total })) } : null,
     carried,
     back: 'This tab is for trying numbers. To bring a change back into SLAM, change it on its own tab (You, Money in, Money out, Own and owe): the import reads those.',
   };

@@ -165,6 +165,14 @@ function goalSim(c, opt) {
     if (!(inv >= ret / Math.pow(1 + r, left))) return 6;
     return inv >= (now == null ? fiNeed(c, c.age + m / 12, opt) : now) ? 8 : 7;
   };
+  /* THE ONE COAST DATE: the first month the money invested reaches the Coast number of that month. No gate stands in
+     front of it. After the age the player picked to stop there is no Coast date. */
+  let coastAt = null;
+  const coasts = m => {
+    const left = toRet - m / 12;
+    if (coastAt == null && left > 0 && inv > 0 && inv >= needRet / Math.pow(1 + r, left)) coastAt = m;
+  };
+  coasts(0);
   const e0 = chain(0);
   for (let k = era + 1; k <= e0; k++) eraAt[k] = 0;
   era = Math.max(era, e0);
@@ -221,6 +229,7 @@ function goalSim(c, opt) {
     cash += u;
     rest -= u;
     inv = inv * (1 + rm) + rest;
+    coasts(m);
     const e = chain(m);
     if (e > era) {
       for (let k = era + 1; k <= e; k++) eraAt[k] = m;
@@ -230,7 +239,34 @@ function goalSim(c, opt) {
     /* a once cost still being paid (opt.once) keeps the run going: the month after it is paid, money is left again */
     if (s === 0 && inv <= 0 && owe <= 0 && m > lastEnd) break;
   }
-  return { M, eraAt, goalAt, share, runway };
+  return { M, eraAt, goalAt, share, runway, coastAt };
+}
+/* THE DATE EACH ERA SHOWS. One plan has one debt-free date and one Coast date, thus the two eras with those names read
+   them (docs/krug-game-all-1/SITTING-4.md, Re-test, major 1):
+   era 3: the month the last debt at 8% or more is paid in the player's own debt plan (dbMine in debts.js), at today's
+          payments and with the extra a month of that plan. The run above puts all the money left toward it, so the run
+          can end sooner: that is a what-if, not the date.
+   era 7: coastAt. When the Coast number is reached already but the cushion is not full, `reached` is true and the
+          month is the one the era opens.
+   Each other era: the run. Returns { at: [months or null, by era], reached, more: months to the end of every debt when
+   that is later than era 3, else null }. */
+function debtDates(c) {
+  if (!c.led || !(hiDebt(c) > 0) || typeof dbMine !== "function") return null;
+  const P = dbMine(c),
+    off = P.debts.filter(x => (c.debts[x.i] || {}).high).map(x => x.off);
+  return { high: !off.length || off.some(x => x == null) ? null : Math.max(...off), all: P.months };
+}
+function eraDates(c, d, sim) {
+  const at = ERAS.map((e, i) => (i <= d.era ? 0 : sim.eraAt[i] == null ? null : sim.eraAt[i])),
+    out = { at, reached: false, more: null };
+  const D = d.era < 3 ? debtDates(c) : null;
+  if (D) {
+    at[3] = D.high;
+    if (D.all != null && D.high != null && D.all > D.high) out.more = D.all;
+  }
+  if (d.era < 7 && sim.coastAt === 0) out.reached = true;
+  else if (d.era < 7 && at[7] != null && sim.coastAt != null) at[7] = sim.coastAt;
+  return out;
 }
 /* THE ONE DATE WORK IS OPTIONAL. Each screen that names this age, date or number of years reads it here (or from
    freeAt(), which is this function's mo). It is the plan run month by month: the emergency fund, the high-interest

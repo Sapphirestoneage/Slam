@@ -91,16 +91,19 @@ function coverCalc(c) {
       have,
       gap,
       per: "a month",
-      months: cash / sp,
+      months: balKnown(c, "cash") ? cash / sp : null,
       st: kitState([I.disab, has ? I.share : null, payRow].filter(Boolean)),
       why:
         "About 60% of your pay is " +
         money(Math.round(need)) +
-        " a month. Without it, your cushion of " +
-        money(Math.round(cash)) +
-        " lasts about " +
-        (cash / sp < 1 ? "less than a month" : Math.round((cash / sp) * 10) / 10 + " months") +
-        ".",
+        " a month. " +
+        (balKnown(c, "cash")
+          ? "Without it, your cushion of " +
+            money(Math.round(cash)) +
+            " lasts about " +
+            (cash / sp < 1 ? "less than a month" : Math.round((cash / sp) * 10) / 10 + " months") +
+            "."
+          : "How long your cash would last is not known yet."),
       next:
         I.disab.v === "unsure"
           ? ["Ask HR for the disability plan summary", "cover", ""]
@@ -379,7 +382,11 @@ function coverSheet() {
   h += mathBox([
     "Pay before taxes: " + money(Math.round(K.gross)) + " a year, from your key numbers.",
     "Disability: 60% of pay a month, minus what your cover pays. Most group plans pay 50% to 70% of pay.",
-    "Cushion with no pay: cash of " + money(Math.round(K.cash)) + " ÷ spending of " + money(c.spend || 0) + " a month.",
+    "Cushion with no pay: cash of " +
+      (balKnown(c, "cash") ? money(Math.round(K.cash)) : "(not known yet)") +
+      " ÷ spending of " +
+      money(c.spend || 0) +
+      " a month.",
     by("life")
       ? "Life: pay a year × years needed + debts + tuition goals − cash and investments, minus the cover you have."
       : "Life: no one depends on your income, so there is no need.",

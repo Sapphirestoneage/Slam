@@ -82,6 +82,27 @@ function fxPlainNote(c, d) {
   const list = L.length === 1 ? L[0] : L.slice(0, -1).join(", ") + " and " + L[L.length - 1];
   return `This is spending times ${Math.round(1 / SWR)}. It leaves out ${list}. With ${L.length === 1 ? "that" : "those"} counted, your retirement number is ${money(fi)}.`;
 }
+/* The plain way has an age and the game's own plan has none: the real reason, in words. The plan pays the costly debt
+   and fills the emergency fund before it invests; the plain way invests every dollar from today. "" when both have an
+   age, or neither has. plainAge: the age of the plain number (cbNumbers in couldbe.js). */
+function fxNoAge(c, d, plainAge) {
+  if (plainAge == null || workOptional(c).mo != null) return "";
+  d = d || derive(c);
+  const owe = hiDebt(c),
+    first = []
+      .concat(owe > 0 ? ["pays your costly debt (" + money(Math.round(owe)) + ")"] : [])
+      .concat(
+        (d.cash || 0) < d.target * c.spend
+          ? ["fills your emergency fund (" + knN1(d.target) + " months of spending)"]
+          : []
+      );
+  return (
+    `The age ${plainAge} is for the plain number, with every dollar you save invested from today. Your own plan has no age yet. ` +
+    (first.length
+      ? `It ${first.join(" and ")} before it invests, and what is left after that does not reach your number in the years the plan runs.`
+      : "What you save each month does not reach your number in the years the plan runs.")
+  );
+}
 /* Why the game's own FI age and the plain rows differ, as facts read from the engine (nothing is worked out here).
    { age (the game's own FI age, rounded), need (the FI number the game uses at that age), row (the plain row of that
    age), counts: the things the game's plan counts and the plain rows leave out, in words }. null when the game has
@@ -259,7 +280,7 @@ function fxOwn(c, F) {
   if (!Y)
     return box(
       [
-        `These rows use one FI number for every age: <b>${plain}</b>. The game's own plan has no FI age yet.`,
+        `These rows use one FI number for every age: <b>${plain}</b>. ${esc(fxNoAge(c, null, F.plainAge)) || "The game's own plan has no FI age yet."}`,
         esc(fxPlainNote(c)),
         fxPlainAgeWords(F),
         hand,
@@ -353,7 +374,9 @@ function fxReport(c) {
   return (
     `<div class="summarypage stack" style="gap:10px" data-fid="fx:report"><div class="card stack" style="gap:4px"><h2 style="margin:0">Plan report: ${esc(c.name)}</h2><div class="tiny muted">${esc(nice(todayISO()))} ${todayISO().slice(0, 4)}. ${typeof TRUST_LINE !== "undefined" ? esc(TRUST_LINE) : ""}</div></div>` +
     `<div class="card stack" style="gap:6px"><h3>Where you stand</h3>${dkStatRow([
-      dkTile("Net worth", money(Math.round(d.nw)), { sub: "own minus owe" }),
+      dkTile("Net worth", lkNwText(c, d).gap ? lkNwText(c, d).txt : money(Math.round(d.nw)), {
+        sub: lkNwText(c, d).gap || "own minus owe",
+      }),
       dkTile("Savings rate", Math.round(d.rate * 100) + "%", { sub: "of take-home pay" }),
       dkTile("FI age", F.own.at == null ? "Not yet" : "About " + F.own.at, { sub: "the game's own plan" }),
       dkTile("FI number", money(Math.round(d.fi)), { sub: "the game's own, to stop work today" }),

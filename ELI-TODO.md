@@ -328,7 +328,7 @@ To turn it off again: `on: false`, `node tools/csp.mjs`, commit. Sheets already 
   before can be connected again by pasting its link.
 - Staying signed in. Google's token lasts about an hour and is kept in memory only; after that, or after a reload,
   the next click on a Google button asks Google again (usually with no typing).
-- The SLAM app in `app/` does not have these buttons yet. The same module (`js/sheet/google.js`) can serve it.
+- The SLAM app in `app/` has the same buttons on Me, Export, built and switched off with the same switch (see 6b, step 3).
 
 
 ## 7. One plan, two phones: a second small file, to cancel an invite link

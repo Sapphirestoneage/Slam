@@ -123,6 +123,13 @@ export function foo(doc, ref, { now = new Date(), flags = [], person = ownPlanPe
   add({ id: '9', name: stepHeadline('9'), done: !low.length && fiN != null && invested >= fiN, started: !low.length, left: sum(low, d => d.balance) + (fiN == null ? 0 : Math.max(0, fiN - invested)),
     parts: [...sortDebt(low).map(d => ({ name: d.name, value: d.balance })), { name: 'FI', value: fiN, done: fiN != null && invested >= fiN }, { name: 'True FI (after tax)', value: fiN == null ? null : fiN / (1 - TRUE_FI_TAX), text: `The FI number grossed up for about ${TRUE_FI_TAX * 100}% tax on what you take out (a rough rate until retirement taxes are in).` }] });
 
+  // Someone who has stopped work: a match, a job-loss fund, a Roth IRA (it needs pay from work, IRC 219(b)) and saving
+  // toward the day work is optional are not theirs to do, so none of them is "where you are". Debt still is.
+  if (x.stoppedWork) for (const s of steps) {
+    if (['2', '4', '5', '6', '7'].includes(s.id) && !s.done) { s.optional = true; s.note = 'For people with pay from work.'; }
+    if (s.id === '9') { s.done = !low.length; s.left = sum(low, d => d.balance); }
+  }
+
   // Prerequisites (js/registry/foo.js): a step is reached when every step before it that counts is done; a locked step
   // shows its reason and is never where you are. A coach's override (doc.program.overrides, with a note) opens it.
   const overrides = doc.program?.overrides || {};

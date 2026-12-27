@@ -59,9 +59,11 @@ function rsDebtFree(c, extra) {
 }
 
 /* ---------- THE LEAD NUMBER ---------- */
+/* While the debts are not known, net worth is not known, thus it does not pick the debt-free date. */
+const rsLeadKind = (c, d) => fwLead({ worth: balKnown(c, "debt") ? d.nw : null, fire: rsFire(c) });
 function rsLead(c, d) {
   d = d || derive(c);
-  const kind = fwLead({ worth: d.nw, fire: rsFire(c) });
+  const kind = rsLeadKind(c, d);
   if (kind === "debtfree") {
     const m = rsDebtFree(c, 0).months;
     return {
@@ -105,8 +107,8 @@ function rsLead(c, d) {
     kind,
     label: "Your next stop",
     big: dest ? dest.n : "Past every stop",
-    sub: dest ? spWhen(dest.m) + spAllIn(dest) : "",
-    months: dest ? dest.m : 0,
+    sub: dest ? spStopWhen(dest) : "",
+    months: dest ? (dest.i === 3 ? dest.plan : dest.m) : 0,
     st: knSt(
       c.incs || [],
       c.spends || [],
@@ -173,14 +175,16 @@ function rsCard(c, d, id, M) {
     const m = rsMetric(M, "cushion"),
       rt = spRoute(c, d),
       s = rt.stops.find(x => x.i === 4),
-      mo = s ? s.m : 0;
+      open = !balKnown(c, "cash"),
+      mo = open ? null : s ? s.m : 0;
     return Object.assign(out, {
       label: "Months of cushion",
-      val: m.val,
+      val: open ? BAL_OPEN : m.val,
+      put: open ? "cash" : put,
       st: m.st,
       typ: m.st === "Guess",
       target: knN1(d.target) + " months",
-      time: mo == null ? "No date yet" : mo <= 0 ? "There now" : "about " + rcSpan(mo),
+      time: open ? "When your cash is in" : mo == null ? "No date yet" : mo <= 0 ? "There now" : "about " + rcSpan(mo),
       unlock: ERAS[4].n + ": a job loss is covered",
       act: "metric",
       v: "cushion",
@@ -269,7 +273,7 @@ function rsCards(c, d) {
    it brings closer. */
 function rsNextWin(c, d) {
   d = d || derive(c);
-  const lead = fwLead({ worth: d.nw, fire: rsFire(c) }),
+  const lead = rsLeadKind(c, d),
     ns = nextStep(c, d),
     dest = spDest(spRoute(c, d)),
     step = () => ({
@@ -340,7 +344,7 @@ function rsNextWin(c, d) {
    it is never the goal here. No formula of its own. */
 function rsGoal(c, d) {
   d = d || derive(c);
-  if (fwLead({ worth: d.nw, fire: rsFire(c) }) === "debtfree") {
+  if (rsLeadKind(c, d) === "debtfree") {
     const L = rsLead(c, d);
     return {
       kind: "debtfree",
@@ -359,7 +363,7 @@ function rsGoal(c, d) {
   return {
     kind: "stop",
     t: dest ? dest.n : "Past every stop",
-    s: dest ? spWhen(dest.m) + spAllIn(dest) : "",
+    s: dest ? spStopWhen(dest) : "",
     a: "tab",
     v: "map",
     go: "See the map",
@@ -526,7 +530,7 @@ function rsMonthCard(c, d) {
 }
 function rsRouteCard(c, d) {
   const R = rsRoute(c, d);
-  return `<button class="card dkcard rsq rsroute" data-a="tab" data-v="map" data-fid="rs:route"><span class="row between dkhead"><span class="dklabel">You are here</span><span class="caret"><i class=chev aria-hidden=true></i></span></span><span class="rsstrip" aria-hidden="true">${R.nodes.map(n => `<i class="${n.s}"></i>`).join("")}</span><b class="small">${esc(R.here)}</b><span class="tiny muted">${R.dest ? "Next: " + esc(R.dest.n) + ", " + esc(spWhen(R.dest.m) + spAllIn(R.dest)) : "Past every stop"}</span>${typeof rsRouteStatus === "function" ? rsRouteStatus(c, d) /* coast.js: the FIRE statuses reached, and the next one */ : ""}${typeof rsRouteLevel === "function" ? rsRouteLevel(c) /* levels.js: the web app's level, next to the era */ : ""}<span class="tiny rsgo">See the full map</span></button>`;
+  return `<button class="card dkcard rsq rsroute" data-a="tab" data-v="map" data-fid="rs:route"><span class="row between dkhead"><span class="dklabel">You are here</span><span class="caret"><i class=chev aria-hidden=true></i></span></span><span class="rsstrip" aria-hidden="true">${R.nodes.map(n => `<i class="${n.s}"></i>`).join("")}</span><b class="small">${esc(R.here)}</b><span class="tiny muted">${R.dest ? "Next: " + esc(R.dest.n) + ", " + esc(spStopWhen(R.dest)) : "Past every stop"}</span>${typeof rsRouteStatus === "function" ? rsRouteStatus(c, d) /* coast.js: the FIRE statuses reached, and the next one */ : ""}${typeof rsRouteLevel === "function" ? rsRouteLevel(c) /* levels.js: the web app's level, next to the era */ : ""}<span class="tiny rsgo">See the full map</span></button>`;
 }
 function rsTilesCard(c, d) {
   const T = rsTiles(c, d);

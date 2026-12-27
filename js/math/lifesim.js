@@ -8,7 +8,7 @@
 // A block: { id, kind, year (years from now, 1 or more), once, monthly, months, dir }. Every number is the person's own
 // tap or typed number. A block with no number yet counts nothing and says what it needs: a blank is never a zero.
 import { lifetime } from './lifetime.js';
-import { lcOutcome, lcYears, lcBasis, lcEases, LC_UNTIL, LC_MARKET } from './lifechange.js';
+import { lcOutcome, lcYears, lcBasis, lcEases, lcUntil, LC_UNTIL, LC_MARKET } from './lifechange.js';
 export const LS_YEARS = [1, 2, 3, 5, 10, 15, 20];
 export const LS_MAX = 8; // events at once: each one is another run of the plan
 // once: a one-time amount ('cost' goes out, 'in' comes in). monthly: a change a month ('spend' more going out,
@@ -117,7 +117,7 @@ export function lsRun(x, ref, events, { retired = false } = {}) {
       afterWork: ok && !retired && F[n] != null && blocks.length > 0 && blocks.every(b => b.when === 'work' && b.fromAge >= F[n]), noPay: ok && retired && blocks.length === 0 };
   });
   const moved = F[0] == null || F.at(-1) == null ? null : F.at(-1) - F[0];
-  return { retired, base, all, today: x.age, eases: lcEases(x), count: whole.length, moved, each, groups, adds: moved != null && share.reduce((t, v) => t + (v ?? 0), 0) + groups.reduce((t, g) => t + g.moved, 0) === moved };
+  return { retired, base, all, today: x.age, eases: lcEases(x), until: lcUntil(x).text, count: whole.length, moved, each, groups, adds: moved != null && share.reduce((t, v) => t + (v ?? 0), 0) + groups.reduce((t, g) => t + g.moved, 0) === moved };
 }
 
 const near = v => Math.round(v / 1000) * 1000;
@@ -152,7 +152,7 @@ export function lsWords(R, money = v => `$${Math.round(v).toLocaleString('en-US'
     // A plan that lasts covers its last year too, so 90 less 74 reads one year short of the 17 that are lost.
     years: R.retired && R.count && R.moved && (R.base.short == null || R.all.short == null) ? `Money that lasts to ${last} covers the year at ${last} too, and that year is counted here.` : null,
     groups: R.groups.map(g => `${g.labels.join(' and ')} together: ${moves(g.moved).toLowerCase()}. Partway through them no stopping age up to ${LC_UNTIL} works, so they have no share of their own.`),
-    rows: R.each.map(e => ({ ...e, text: text(e), parts: partsOf(e) })), basis: lcBasis(last, { retired: R.retired, eases: R.eases, top }),
+    rows: R.each.map(e => ({ ...e, text: text(e), parts: partsOf(e) })), basis: lcBasis(last, { retired: R.retired, eases: R.eases, top, until: R.until }),
     math: [`${R.retired ? 'How long your money lasts' : 'The first age at which work can stop and the money lasts'} is worked out one year at a time from today, ${LC_MARKET}, without the events and with them. In today's dollars.`,
       `Without them: ${ages(R.base)}.${R.count ? ` With them: ${ages(R.all)}.` : ''}`,
       'An event\'s own line is what it adds on top of the events before it, in the order they happen. The same event alone, or in another year, can move the age by a different amount. A change under a whole year shows as no change.',

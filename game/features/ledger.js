@@ -152,6 +152,24 @@ function ledgBook(c) {
     ],
   };
 }
+/* The two sides of net worth, with a side nobody answered named as not known. */
+function ledgKnown(c, N) {
+  const gap = BAL_KEYS.filter(k => !balKnown(c, k)),
+    owed = balKnown(c, "debt") ? "minus " + money(N.owe) + " you owe" : "what you owe is not known yet",
+    own = money(N.own) + " you own";
+  return (
+    own +
+    ", " +
+    owed +
+    (gap.some(k => k !== "debt")
+      ? ". Not in it: your " +
+        gap
+          .filter(k => k !== "debt")
+          .map(k => BAL_NAME[k])
+          .join(" and ")
+      : "")
+  );
+}
 /* A line that opens: a title, a total, and the rows inside. rows: [[label, value, isGuess]]. */
 function ledgGroup(title, total, rows, term, open, guess) {
   return `<details class="ledg" ${open ? "open" : ""}><summary><span class="row between" style="gap:8px;flex:1;min-width:0"><span>${esc(title)} <span class="tiny muted">(${rows.length})</span></span><b class="${guess ? "guess" : ""}">${total}</b></span></summary><div class="inner stack" style="gap:4px">${term ? `<div class="row between tiny muted"><span>What this line means</span>${kitInfo(term)}</div>` : ""}${
@@ -179,20 +197,14 @@ function ledgSheet() {
   if (tab === "worth") {
     const N = ledgWorth(c);
     h +=
-      kitTile(
-        "Net worth",
-        money(N.nw),
-        money(N.own) + " you own, minus " + money(N.owe) + " you owe",
-        N.st,
-        "lg_networth"
-      ) +
+      kitTile("Net worth", money(N.nw), ledgKnown(c, N), N.st, "lg_networth") +
       (typeof ledgSheetOwnOwe === "function" ? ledgSheetOwnOwe() : "") /* ownowe.js: the two stacks */ +
-      ledgGroup("Cash you can reach", money(N.cash), N.reach.map(row), "lg_reach", true, N.st === "Guess") +
+      ledgGroup("Cash you can reach", balTxt(c, "cash", N.cash), N.reach.map(row), "lg_reach", true, N.st === "Guess") +
       (N.held.length ? ledgGroup("Cash set aside", money(N.heldSum), N.held.map(row), "lg_held", false, false) : "") +
-      ledgGroup("Investments", money(N.inv), N.invs.map(row), "lg_invest", false, !isSharp(c, "inv")) +
+      ledgGroup("Investments", balTxt(c, "inv", N.inv), N.invs.map(row), "lg_invest", false, !isSharp(c, "inv")) +
       ledgGroup(
         "What you owe",
-        money(N.owe),
+        balTxt(c, "debt", N.owe),
         N.debts.map(r => [r.k + " (" + debtRate(r).r + "% a year)", money(r.amt), !r.s]),
         "lg_owe",
         false,
@@ -203,7 +215,9 @@ function ledgSheet() {
         : "") +
       mathBox([
         "Net worth = cash you can reach + investments - what you owe.",
-        money(N.cash) + " + " + money(N.inv) + " - " + money(N.owe) + " = " + money(N.nw) + ".",
+        BAL_KEYS.every(k => balKnown(c, k))
+          ? money(N.cash) + " + " + money(N.inv) + " - " + money(N.owe) + " = " + money(N.nw) + "."
+          : ledgKnown(c, N) + ".",
         N.held.length ? "Cash set aside (" + money(N.heldSum) + ") is not in the total, the same as on Home." : "",
         "A home, a car and other things are not in this game's net worth.",
       ]);

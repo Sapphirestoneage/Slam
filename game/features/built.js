@@ -770,7 +770,7 @@ const WB = [
     "Roth or traditional, account by account",
     "b",
     () => WB_HAS("ivroth") && WB_FN("ivRoth") && WB_FN("crRothTrad"),
-    "Federal + state marginal rate now next to an estimate for retirement, for each account with a choice, on the launch window's rule. City tax is in the web app only.",
+    "Federal + state marginal rate now next to an estimate for retirement, for each account with a choice, on the launch window's rule. City tax is not in these two rates: it is in Your tax view.",
     "ivroth",
   ],
   [
@@ -1380,7 +1380,7 @@ const WB = [
     "Money together as a household",
     "b",
     () => WB_HAS("pmode") && WB_FN("duoSync") && WB_FN("duoNoteLine") && WB_HAS("duouse") && WB_FN("homeTogetherNote"),
-    "A household can look at money together on Home. One plan that two people both change from their own phones: Menu, One plan, two phones. Each part of the plan (pay, spending, each list) is kept on its own, so two people who change two parts never write over each other. For one part the later change stays, the other phone says who changed it, and the earlier value is one tap away. With no connection the changes wait on the phone and go out after. Between accounts it needs the database file of 2026-12-27; until it is run, the screen says that it waits.",
+    "A household can look at money together on Home. One plan that two people both change from their own phones: Menu, One plan, two phones. Each part of the plan (pay, spending, each list) is kept on its own, so two people who change two parts never write over each other. For one part the later change stays, the other phone says who changed it, and the earlier value is one tap away. With no connection the changes wait on the phone and go out after. The game side is built. Between accounts it waits on one database file (2026-12-27) that only the owner can run; until then the screen says that it waits.",
     "duo",
   ],
   [
@@ -1457,10 +1457,10 @@ const WB = [
   ],
   [
     "slam",
-    "The 20 levels",
+    "The 10 levels",
     "b",
     () => WB_HAS("levels") && WB_FN("wlOf") && WB_FN("rsRouteLevel") && typeof WEB_LEVELS !== "undefined",
-    "Menu, Your level. The game keeps its eras, and shows the web app's level next to the era (also on the card You are here). The web app has 10 levels today, not 20: the same names, order and unlocks, copied by a tool. Where each level stands comes from what your game already knows. A level the game has no answer for asks one tap: a car, your health cover, the age work is optional, and between jobs when the next job starts.",
+    "Menu, Your level. The game keeps its eras, and shows the web app's level next to the era (also on the card You are here). The web app has 10 levels: the same names, order and unlocks, copied by a tool. Where each level stands comes from what your game already knows. A level the game has no answer for asks one tap: a car, your health cover, the age work is optional, and between jobs when the next job starts.",
     "levels",
   ],
   [
@@ -1938,7 +1938,7 @@ const WB = [
     "Each person signs in to their own account",
     "b",
     () => WB_HAS("duo") && WB_FN("duoShare") && WB_FN("duoJoin") && WB_FN("duoGateLine") && WB_FN("profSheetTogether"),
-    "Menu, One plan, two phones (also in the list of people). A person of your game gets their own sign-in by an invite link that works one time: they make their own account on their own phone, and the plan opens there. A game with no account works as before. Between accounts it needs the database file of 2026-12-27; until it is run, the screen says that it waits.",
+    "Menu, One plan, two phones (also in the list of people). A person of your game gets their own sign-in by an invite link that works one time: they make their own account on their own phone, and the plan opens there. A game with no account works as before. The game side is built. Between accounts it waits on one database file (2026-12-27) that only the owner can run; until then the screen says that it waits.",
     "duo",
   ],
   [

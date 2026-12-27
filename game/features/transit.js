@@ -173,7 +173,18 @@ function trTrips(c, T) {
   return TR_TRIP.map(t => {
     const level = t[0] * T.basic,
       at = T.gap > 0 ? (T.cash - level) / T.gap : null;
-    return { k: t[0], n: t[1], opts: t[2], level, at, now: T.cash <= level, pick: trX(c).trip[t[0]] || null };
+    /* no cash answer: a tripwire has no place yet */
+    const open = !balKnown(c, "cash");
+    return {
+      k: t[0],
+      n: t[1],
+      opts: t[2],
+      level,
+      at: open ? null : at,
+      open,
+      now: !open && T.cash <= level,
+      pick: trX(c).trip[t[0]] || null,
+    };
   });
 }
 /* One way of counting on the card: the months above count a month at what the card is set to (spending as now,
@@ -198,10 +209,12 @@ function trLadderPart(c, L) {
     R = trTrips(c, T),
     any = T.ui > 0 || T.fam > 0 || T.quick > 0 || T.sev > 0,
     pct = Math.round(T.share * 100);
+  /* no cash answer: neither the months nor a tripwire can be told */
+  const open = !balKnown(c, "cash") && T.gap > 0;
   return (
     `<div class="card stack" style="gap:8px" data-fid="ld:help"><b class="small">With unemployment pay and help from family</b>` +
     (any
-      ? `<div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Your cash lasts${T.st === "Guess" ? " · <b>Guess</b>" : ""}</div>${T.st === "Guess" && !T.real ? `<div class="tiny muted" data-fid="ld:whyguess">A Guess because your cash or your spending in My Money is still a guess, not because of the numbers you tapped here.</div>` : ""}<div class="bignum" data-fid="ld:helpbig">${T.gap > 0 ? trMo(T.runway) : "The whole time"}</div><div class="small">${T.gap > 0 ? "The gap is " + M(T.gap) + " a month, paid from " + M(T.cash) + " of cash" + (T.sev > 0 ? " (with the severance)" : "") + "." : "The money coming in covers " + (T.level === "lean" ? "the basics" : "your spending") + ", so the cash is not used."}</div></div>` +
+      ? `<div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Your cash lasts${T.st === "Guess" ? " · <b>Guess</b>" : ""}</div>${T.st === "Guess" && !T.real ? `<div class="tiny muted" data-fid="ld:whyguess">A Guess because your cash or your spending in My Money is still a guess, not because of the numbers you tapped here.</div>` : ""}<div class="bignum" data-fid="ld:helpbig">${open ? BAL_OPEN : T.gap > 0 ? trMo(T.runway) : "The whole time"}</div><div class="small">${open ? "The gap is " + M(T.gap) + " a month. Your cash is not in yet." : T.gap > 0 ? "The gap is " + M(T.gap) + " a month, paid from " + M(T.cash) + " of cash" + (T.sev > 0 ? " (with the severance)" : "") + "." : "The money coming in covers " + (T.level === "lean" ? "the basics" : "your spending") + ", so the cash is not used."}</div></div>` +
         `<div class="small">Money in each month: unemployment pay ${M(T.ui)}` +
         (T.fam > 0 ? ` + help from family ${M(T.famCount)} (${pct}% of ${M(T.fam)} is counted)` : "") +
         (T.quick > 0 ? ` + quick income ${M(T.quick)}` : "") +
@@ -216,20 +229,22 @@ function trLadderPart(c, L) {
     trTripNote(T) +
     R.map(
       r =>
-        `<div class="tile stack" style="gap:2px;width:100%;box-sizing:border-box" data-fid="ld:trip"><div class="row between" style="gap:8px"><b class="small">${esc(r.n)}: ${M(r.level)}</b><span class="tiny muted" style="text-align:right">${r.now ? "You are there now" : r.at == null ? "Not reached" : "About month " + Math.max(1, Math.ceil(r.at))}</span></div><div class="tiny muted">${r.pick ? "Your plan B: " + esc(r.pick) + "." : "No plan B picked yet."}</div></div>`
+        `<div class="tile stack" style="gap:2px;width:100%;box-sizing:border-box" data-fid="ld:trip"><div class="row between" style="gap:8px"><b class="small">${esc(r.n)}: ${M(r.level)}</b><span class="tiny muted" style="text-align:right">${r.open ? BAL_OPEN : r.now ? "You are there now" : r.at == null ? "Not reached" : "About month " + Math.max(1, Math.ceil(r.at))}</span></div><div class="tiny muted">${r.pick ? "Your plan B: " + esc(r.pick) + "." : "No plan B picked yet."}</div></div>`
     ).join("") +
     `<button class="ghost slim" data-a="trtripopen">${R.some(r => r.pick) ? "Change what you would do" : "Pick what you would do at each one"}</button>` +
     mathBox([
       "The gap a month: " + M(T.need) + " - " + M(T.inMo) + " = " + M(T.gap) + ".",
-      T.gap > 0
-        ? "Cash: " +
-          M(T.cash) +
-          " ÷ " +
-          M(T.gap) +
-          " = " +
-          trMo(T.runway) +
-          ". Investments are not in this number: they are the next rung above."
-        : "The gap is $0, so the cash is not used.",
+      open
+        ? "Cash: not known yet. Investments are not in this number: they are the next rung above."
+        : T.gap > 0
+          ? "Cash: " +
+            M(T.cash) +
+            " ÷ " +
+            M(T.gap) +
+            " = " +
+            trMo(T.runway) +
+            ". Investments are not in this number: they are the next rung above."
+          : "The gap is $0, so the cash is not used.",
       "Help from family is counted at " + pct + "%: how sure it is, on Break in case of emergency, Family.",
       "A tripwire: the months × your basic costs a month (" + M(T.basic) + "). When: (cash - the level) ÷ the gap.",
     ]) +
@@ -290,7 +305,7 @@ function trSheet() {
     `<div class="small muted">A layoff, from the last paycheck to the next job. This turns the fear into a number.</div>` +
     `<button class="ghost slim" data-a="ladder" data-fid="tr:toladder" style="align-self:flex-start;min-height:44px">What would I use first? Your money in order</button>` +
     kinds +
-    `<div class="grid2">${kitTile("Your cash lasts", T.runway == null ? "The whole time" : trMo(T.runway), T.runway == null ? "money in covers the costs" : "at a gap of " + M(T.gap) + " a month", T.st, "tr_gap")}${kitTile(T.covered ? "Left after " + T.months + " months" : "Short after " + T.months + " months", M(T.covered ? Math.max(0, T.left) : T.short), "the dip costs " + M(T.dip), T.st, "tr_dip")}</div>` +
+    `<div class="grid2">${kitTile("Your cash lasts", T.runway == null ? "The whole time" : balKnown(c, "cash") ? trMo(T.runway) : BAL_OPEN, T.runway == null ? "money in covers the costs" : "at a gap of " + M(T.gap) + " a month", T.st, "tr_gap")}${kitTile(T.covered ? "Left after " + T.months + " months" : "Short after " + T.months + " months", T.runway != null && !balKnown(c, "cash") ? BAL_OPEN : M(T.covered ? Math.max(0, T.left) : T.short), "the dip costs " + M(T.dip), T.st, "tr_dip")}</div>` +
     (gs ? `<div class="tiny muted">Some numbers are typical values, so this is a Guess. Tap yours below.</div>` : "") +
     kitTabs("trtab", tab, [
       ["dip", "Dip"],
@@ -332,10 +347,12 @@ function trSheet() {
         "The gap a month: " + M(T.need) + " - " + M(T.inMo) + " = " + M(T.gap) + ".",
         "The dip: " + M(T.gap) + " × " + T.months + " months = " + M(T.dip) + ".",
         "Cash: " +
-          M(T.cash) +
+          balTxt(c, "cash", T.cash) +
           (T.sev > 0 ? " (with the severance). " : " (no severance counted). ") +
           (T.gap > 0
-            ? "It lasts " + M(T.cash) + " ÷ " + M(T.gap) + " = " + trMo(T.runway) + "."
+            ? !balKnown(c, "cash")
+              ? ""
+              : "It lasts " + M(T.cash) + " ÷ " + M(T.gap) + " = " + trMo(T.runway) + "."
             : "The gap is $0, so the cash is not used."),
       ]) +
       (typeof ntLevels === "function" ? ntLevels(c, T) : "");
@@ -345,7 +362,7 @@ function trSheet() {
       `<div class="small muted">Decide now what you will do at each cash level. A choice made on a calm day is easier to keep on a hard one.</div>` +
       R.map(
         r =>
-          `<div class="tile stack" style="gap:6px"><div class="row between"><b class="small">${esc(r.n)}: ${M(r.level)}</b><span class="tiny muted">${r.now ? "You are there now" : r.at == null ? "Not reached" : r.at > T.months ? "After the " + T.months + " months" : "About month " + Math.max(1, Math.ceil(r.at))}</span></div><div class="chips">${r.opts.map(o => `<button class="chip ${r.pick === o ? "on" : ""}" data-a="trtrip" data-k="${r.k}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`
+          `<div class="tile stack" style="gap:6px"><div class="row between"><b class="small">${esc(r.n)}: ${M(r.level)}</b><span class="tiny muted">${r.open ? BAL_OPEN : r.now ? "You are there now" : r.at == null ? "Not reached" : r.at > T.months ? "After the " + T.months + " months" : "About month " + Math.max(1, Math.ceil(r.at))}</span></div><div class="chips">${r.opts.map(o => `<button class="chip ${r.pick === o ? "on" : ""}" data-a="trtrip" data-k="${r.k}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`
       ).join("") +
       mathBox([
         "A cash level: the months × your basic costs a month (" + M(T.basic) + ").",
@@ -387,7 +404,7 @@ function trSheet() {
         const cards = TR_SLOTS.filter(s => X.card[s[0]]).map(s => X.card[s[0]]),
           trips = trTrips(c, T).filter(r => r.pick);
         return cards.length || trips.length || X.adv.length
-          ? `<div class="tile stack small" style="gap:4px"><b>Your plan on one card</b><div>${T.runway == null ? "Money in covers the costs." : "Cash lasts " + trMo(T.runway) + "."} The dip costs ${M(T.dip)}.</div>${cards.map(k => `<div>Running: ${esc(k)}</div>`).join("")}${trips.map(r => `<div>At ${esc(r.n.toLowerCase())}: ${esc(r.pick)}</div>`).join("")}${X.adv.length ? `<div>Leaning on: ${esc(X.adv.join(", "))}</div>` : ""}</div>`
+          ? `<div class="tile stack small" style="gap:4px"><b>Your plan on one card</b><div>${T.runway == null ? "Money in covers the costs." : balKnown(c, "cash") ? "Cash lasts " + trMo(T.runway) + "." : "How long your cash lasts is not known yet."} The dip costs ${M(T.dip)}.</div>${cards.map(k => `<div>Running: ${esc(k)}</div>`).join("")}${trips.map(r => `<div>At ${esc(r.n.toLowerCase())}: ${esc(r.pick)}</div>`).join("")}${X.adv.length ? `<div>Leaning on: ${esc(X.adv.join(", "))}</div>` : ""}</div>`
           : "";
       })();
   }

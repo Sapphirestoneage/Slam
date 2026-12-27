@@ -11,7 +11,9 @@ import { fmt as fmt0 } from '../math/result.js';
 const fmt = { ...fmt0, pct: v => fmt0.pct(v).replace(/\.0%$/, '%') }; // 22%, not 22.0%: a whole percent reads as one
 import { LEVELS, levelsOf, sharpnessOf, levelOf } from '../sharpen.js';
 import { growthOf, flowOf, debtOf, timelineOf } from '../charts.js';
-import { growthChart, flowChart, debtChart, timelineChart } from './charts-ui.js';
+import { growthChart, flowChart, debtChart, timelineChart, AXIS_LEFT } from './charts-ui.js';
+import { retireeOf } from '../lifetime/retiree.js';
+import { planCards, sideRows, lastsPicture, monthPicture, yearTable, lastsWords } from './retired-ui.js';
 import { lifeScreen } from './life-ui.js';
 import { drillsOf, skillsOf, priceTagOf } from '../drills.js';
 import { lifeOf, lifeSettingsOf } from '../lifetime/inputs.js';
@@ -303,16 +305,23 @@ function you(p) {
 }
 
 // ---------- the plan so far (side card on Your numbers) ----------
+// Someone who has stopped work: the Lifetime plan's own run, read once for each change of the file (null: they work).
+let retKept = { key: null, out: null };
+function retiree(pl) {
+  if (!pl?.retired) return null;
+  const s = lifeOn(), key = JSON.stringify([s, store.doc._rev, store.doc.updatedAt, store.doc.id, pl.typical]);
+  if (retKept.key !== key) { const L = lifeOf(pl, store.doc, ref, hist, s), V = retireeOf(L, pl, ref, { profile: store.doc.profile }); retKept = { key, out: V ? { L, V } : null }; }
+  return retKept.out;
+}
 function planCard(pl, p) {
+  const T = retiree(pl), side = T ? sideRows(T.V, pl) : null;
   return h('div.st-card.st-sticky', {},
     h('div.st-eyebrow', {}, 'Your plan so far'),
-    h('div.st-soft.st-small', {}, 'Work becomes optional'),
-    h('div.st-big', {}, !p.done && /^Past /.test(pl.words.fi ?? '') ? 'Taking shape' : pl.words.fi ?? 'Not yet known'),
+    side ? [side[0], side[1], side[3]] : [h('div.st-soft.st-small', {}, 'Work becomes optional'),
+      h('div.st-big', {}, !p.done && /^Past /.test(pl.words.fi ?? '') ? 'Taking shape' : pl.words.fi ?? 'Not yet known')],
     basisTag(pl),
-    h('dl.st-kv', {},
-      h('dt', {}, 'Debt free'), h('dd', {}, pl.words.debtFree ?? 'Not yet known'),
-      h('dt', {}, 'Emergency cash'), h('dd', {}, pl.words.efMonths ?? 'Not yet known'),
-      h('dt', {}, 'Left each month'), h('dd', {}, pl.words.surplus ?? 'Not yet known')),
+    h('dl.st-kv', {}, (side ? side[2].rows : [['Debt free', pl.words.debtFree ?? 'Not yet known'], ['Emergency cash', pl.words.efMonths ?? 'Not yet known'], ['Left each month', pl.words.surplus ?? 'Not yet known']])
+      .map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
     h('p.st-soft.st-small', { style: { marginTop: '12px', marginBottom: 0 } }, p.done ? 'All five answered. These ranges come from your numbers.' : 'Wide ranges are normal at the start. Every answer narrows them.'),
     credit('quantum'));
 }
@@ -426,7 +435,7 @@ const STEP_DO = {
 function yourPlan(p, pl) {
   const off = /^Past /.test(pl.words.fi ?? '') && !(pl.fi.date && !pl.fi.far); // nothing left to invest yet, so there is no date
   const fiLine = off ? 'Not on this path yet' : pl.basis === 'yours' && pl.fi.date && !pl.fi.far ? `around ${pl.fi.date}` : pl.words.fi;
-  const tile = (label, n) => h('div.st-tile', {}, h('div.st-soft.st-small', {}, label), h('div.v', {}, n.value ?? 'Needs an answer'), n.idea ? credit(n.idea) : null);
+  const tile = (label, n) => h('div.st-tile', {}, h('div.st-soft.st-small', {}, label), h('div.v', {}, n?.value ?? 'Needs an answer'), n?.idea ? credit(n.idea) : null);
   const nums = numbersOf(pl, store.doc, ref), N = id => nums.find(n => n.id === id);
   const s = pl.step, B = pl.between;
   const gap = B ? h('div.st-card.hero', {},
@@ -474,11 +483,11 @@ function yourPlan(p, pl) {
     tiles: h('div.st-tiles', {}, tile('Left over each month', N('surplus')), tile('Savings rate', N('savingsRate')), tile('How long your cash lasts', N('runway')), tile('Net worth', N('netWorth'))),
     milestones: h(`div.st-card${ui.flash === 'milestones' ? '.flash' : ''}`, {},
       h('div.st-eyebrow', {}, 'Milestones'),
-      h('h2', {}, pl.wins ? `${pl.wins} already done. Here is what comes next.` : 'Wins on the way, soonest first'),
+      h('h2', {}, pl.wins && pl.wins === pl.milestones.length ? `${pl.wins} already done.` : pl.wins ? `${pl.wins} already done. Here is what comes next.` : 'Wins on the way, soonest first'),
       (() => { const li = x => h(`li${x.done ? '.done' : ''}`, {}, h('span.dot', {}, x.done ? '✓' : ''), h('span', {}, x.name, h('small', {}, x.what)), h('span.when', {}, x.date));
         const next = pl.milestones.filter(x => !x.done).slice(0, 3), rest = pl.milestones.filter(x => !next.includes(x));
         return [h('ul.st-list', {}, next.map(li)), rest.length ? h('details.st-fold', {}, h('summary', {}, `Show all ${pl.milestones.length}`), h('ul.st-list', {}, rest.map(li))) : null]; })(),
-      (() => { const C = climbOf(pl.m.netWorth?.value ?? null, pl.m.surplus?.value ?? 0); if (!C) return null; const next = C.find(x => !x.done);
+      (() => { const C = pl.retired ? null : climbOf(pl.m.netWorth?.value ?? null, pl.m.surplus?.value ?? 0); if (!C) return null; const next = C.find(x => !x.done);
         return h('details.st-fold', {}, h('summary', {}, next ? `Your climb: next is ${next.name.toLowerCase()}` : 'Your climb: past the first million'), h('ul.st-list', {}, C.map(x => h(`li${x.done ? '.done' : ''}`, {}, h('span.dot', {}, x.done ? '✓' : ''), h('span', {}, x.name), h('span.when', {}, x.done ? 'Done' : x.months == null ? 'Needs money left over' : x.months > 480 ? 'Growth gets you there' : monthWords(x.months))))), h('p.st-small.st-soft', {}, 'At what you keep each month, before any growth. Growth makes it sooner.')); })(),
       credit('milestones')),
     safe: h('div.st-card.hero', {}, h('div.st-eyebrow', {}, 'If something goes sideways'), h('div.st-soft', {}, 'Your cash covers'), h('div.st-big', {}, N2('runway')),
@@ -489,6 +498,7 @@ function yourPlan(p, pl) {
       h('p', {}, 'See what you love spending on and what you only put up with, and what any monthly cost takes from your date.'),
       h('div.st-row', {}, btn('What do I love spending on?', () => go('tune', { flash: 'values' }), 'primary'), btn('Price a monthly cost', () => go('tune', { flash: 'price' })))),
   };
+  const T = retiree(pl); if (T) Object.assign(cards, planCards(T.V, { L: T.L, pl, hist, go, btn, tag: basisTag(pl), tile, runway: N('runway'), netWorth: N('netWorth'), credit, flash: ui.flash })); // stopped work: how long it lasts, not a date
   // The answer first: the slim Next strip sits on top, the plan right under it, and the fuller "you are here" card after the first card.
   const order = mirrorOf(mine().mirror).order.map(k => cards[k]);
   return [
@@ -503,6 +513,7 @@ function yourPlan(p, pl) {
 
 // ---------- See it: the four pictures ----------
 function see(p, pl) {
+  const T = retiree(pl); if (T) return seeRetired(p, pl, T);
   const hold = h('div'), res = h('p.st-readout', { role: 'status' });
   const leanT = pl.milestones.find(x => x.id === 'lean')?.target ?? null;
   const draw = () => {
@@ -546,6 +557,22 @@ function see(p, pl) {
   ];
 }
 
+// See for someone who has stopped work: how long it lasts, what pays for a month, and any debt.
+function seeRetired(p, pl, { L, V }) {
+  const d = debtOf(pl.m), PICS = [['growth', 'How long it lasts'], ['flow', 'A month'], ...(d ? [['debt', 'Debt']] : [])], has = k => PICS.some(([x]) => x === k);
+  const pic = has(ui.flash) ? (ui.pic = ui.flash) : has(ui.pic) ? ui.pic : 'growth';
+  if (p.done) markSeen(pic);
+  const card = (eyebrow, title, body) => h(`div.st-card${ui.flash === pic ? '.flash' : ''}`, {}, h('div.st-eyebrow', {}, eyebrow), h('h2', {}, title), body);
+  return [
+    h('h1', {}, 'Your plan in pictures'),
+    h('div.st-chips', { style: { marginBottom: '12px' } }, PICS.map(([k, l]) => chip(l, pic === k, () => { ui.pic = k; ui.flash = null; render(); }))),
+    pic === 'growth' ? card('How long it lasts', 'Your money, year by year', lastsPicture(V, { L, hist, go, btn, views }))
+      : pic === 'flow' ? card('A month', 'What pays for each month', monthPicture(V, { views }))
+        : card('Debt', 'Your debt, falling to zero', debtChart(d, monthWords)),
+    h('div.st-row', {}, btn('Your lifetime plan', () => go('life'), 'primary big'), btn('Sharpen it', () => go('sharpen'))),
+  ];
+}
+
 // ---------- A statement, read in the browser: spending a month by category, next to the number from memory ----------
 function statementCard(p, pl) {
   const saved = mine().audit, a = ui.audit ?? saved, gut = onFile(store.doc, 'spending', { ref }).gut ?? pl.m.inputs.spending ?? null;
@@ -569,7 +596,7 @@ function linesPicture(pl) {
   const on = mine().lines || ['invested', 'putIn', 'growth'], shown = LINES.filter(([k]) => on.includes(k));
   const toggle = k => { const next = on.includes(k) ? on.filter(x => x !== k) : [...on, k]; remember({ lines: next.length ? next : [k] }); render(); };
   const legend = h('div.st-chips', { role: 'group', 'aria-label': 'Lines to show' }, LINES.map(([k, l], i) => h(`button.st-chip.st-lkey.l${i}`, { type: 'button', 'aria-pressed': on.includes(k) ? 'true' : 'false', onClick: () => toggle(k) }, h('i'), l)));
-  const chart = () => { const W = 360, H = 230, L = 46, R = 8, T = 10, B = 26, P = S.points, vals = shown.flatMap(([k]) => P.map(p => p[k]));
+  const chart = () => { const W = 360, H = 230, L = AXIS_LEFT, R = 8, T = 10, B = 26, P = S.points, vals = shown.flatMap(([k]) => P.map(p => p[k]));
     const max = Math.max(1, ...vals), min = Math.min(0, ...vals), X = i => L + (W - L - R) * (i / (P.length - 1)), Y = v => T + (H - T - B) * (1 - (v - min) / (max - min));
     const short = v => (Math.abs(v) >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : Math.abs(v) >= 1000 ? `$${Math.round(v / 1000)}k` : `$${Math.round(v)}`);
     const ticks = [min, min + (max - min) / 2, max], last = P.at(-1);
@@ -972,7 +999,7 @@ function allNumbers(p, pl) {
   return [
     h('div.st-card.hero', {}, h('div.st-eyebrow', {}, 'All your numbers'), h('h1', {}, `${nums.filter(n => n.value).length} numbers, each one explained`),
       h('p', { style: { marginBottom: 0 } }, 'Tap "How this is worked out" on any of them. A tag shows when a number still leans on a typical amount.')),
-    (() => { const snap = snapshotOf(pl); return snap ? h('div.st-card', {}, h('div.st-eyebrow', {}, 'One year at a glance'), h('div.st-rows', {}, snap.map(r => h(`div.st-srow.${r.kind}`, {}, h('span', {}, r.label), h('span.v', {}, `${r.sign ? `${r.sign} ` : ''}${r.value}`))))) : null; })(),
+    (() => { const T = retiree(pl); if (T) return h('div.st-card', {}, h('div.st-eyebrow', {}, 'One year at a glance'), yearTable(T.V)); const snap = snapshotOf(pl); return snap ? h('div.st-card', {}, h('div.st-eyebrow', {}, 'One year at a glance'), h('div.st-rows', {}, snap.map(r => h(`div.st-srow.${r.kind}`, {}, h('span', {}, r.label), h('span.v', {}, `${r.sign ? `${r.sign} ` : ''}${r.value}`))))) : null; })(),
     h(`div.st-card${ui.flash === 'statements' ? '.flash' : ''}`, {}, h('div.st-eyebrow', {}, 'Your statements'), h('h2', {}, 'The full picture, line by line'),
       statementsOf(pl, store.doc, ref).map(st => h('details.st-fold.st-stmt', { open: ui.flash === 'statements' ? true : null }, h('summary', {}, `${st.title} (${st.sub.toLowerCase()})`),
         h('div.st-rows', {}, st.rows.map(r => h(`div.st-srow.${r.kind}`, {}, h('span', {}, r.label), h('span.v', {}, `${r.sign ? `${r.sign} ` : ''}${r.value}`)))),
@@ -1091,23 +1118,23 @@ function drills(p, pl) {
 // ---------- One page, to print or save as a PDF ----------
 function summary(p, pl) {
   const nums = numbersOf(pl, store.doc, ref), N = id => nums.find(n => n.id === id)?.value ?? 'Needs an answer';
-  const W = worryOf(mine().worry), snap = snapshotOf(pl), s = pl.step, pct = pctToFi(pl);
+  const W = worryOf(mine().worry), T = retiree(pl), snap = T ? null : snapshotOf(pl), s = T ? T.V.step : pl.step, pct = T ? null : pctToFi(pl);
   const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   return [
     h('div.st-row.st-noprint', {}, btn('Print or save as a PDF', () => window.print(), 'primary big')),
     h('div.st-card.st-page', {},
       h('div.st-eyebrow', {}, `Stress Less About Money, ${today}`), h('h1', {}, 'My plan on one page'),
       h('dl.st-kv', {},
-        h('dt', {}, 'Work becomes optional'), h('dd', {}, pl.basis === 'yours' && pl.fi.date && !pl.fi.far ? pl.fi.date : pl.words.fi ?? 'Not yet known'),
+        T ? [h('dt', {}, 'My money lasts, on a steady market'), h('dd', {}, lastsWords(T.V))] : [h('dt', {}, 'Work becomes optional'), h('dd', {}, pl.basis === 'yours' && pl.fi.date && !pl.fi.far ? pl.fi.date : pl.words.fi ?? 'Not yet known')],
         pct != null ? [h('dt', {}, 'Of the way there'), h('dd', {}, fmt.pct(pct))] : null,
-        h('dt', {}, 'Left over each month'), h('dd', {}, N('surplus')),
-        h('dt', {}, 'Savings rate'), h('dd', {}, N('savingsRate')),
+        T ? null : [h('dt', {}, 'Left over each month'), h('dd', {}, N('surplus')), h('dt', {}, 'Savings rate'), h('dd', {}, N('savingsRate'))],
         h('dt', {}, 'How long my cash lasts'), h('dd', {}, N('runway')),
         h('dt', {}, 'Net worth'), h('dd', {}, N('netWorth'))),
       basisTag(pl),
-      s ? [h('h2', { style: { marginTop: '16px' } }, `My next step: ${s.name}`), h('p', {}, STEP_DO[s.id] ?? STEP_WHY[s.id] ?? '')] : null,
+      s ? [h('h2', { style: { marginTop: '16px' } }, T && s.id === 'done' ? `${s.name}. Once a year:` : `My next step: ${s.name}`), h('p', {}, T ? s.act ?? s.why : STEP_DO[s.id] ?? STEP_WHY[s.id] ?? '')] : null,
       W ? [h('h2', {}, W.label), h('ul', {}, W.steps.map((t, i) => h('li', {}, `${(mine().done || {})[`worry:${W.id}:${i}`] ? '✓ ' : ''}${t}`)))] : null,
-      h('h2', {}, 'What comes next'), h('ul', {}, pl.milestones.filter(x => !x.done).slice(0, 5).map(x => h('li', {}, `${x.name}: ${x.date}`))),
+      pl.milestones.some(x => !x.done) ? [h('h2', {}, 'What comes next'), h('ul', {}, pl.milestones.filter(x => !x.done).slice(0, 5).map(x => h('li', {}, `${x.name}: ${x.date}`)))] : null,
+      T ? [h('h2', {}, 'One year at a glance'), yearTable(T.V)] : null,
       snap ? [h('h2', {}, 'One year at a glance'), h('div.st-rows', {}, snap.map(r => h(`div.st-srow.${r.kind}`, {}, h('span', {}, r.label), h('span.v', {}, `${r.sign ? `${r.sign} ` : ''}${r.value}`))))] : null,
       h('p.st-small.st-soft', { style: { marginTop: '16px' } }, `${TRUST_LINE} Numbers marked typical are stand-ins until you answer them.`)),
     h('div.st-row.st-noprint', {}, h('a.st-btn', { href: 'https://stresslessaboutmoney.com', target: '_blank', rel: 'noopener' }, 'Talk it through with Eli')),

@@ -6,6 +6,7 @@ import { fmt as fmt0 } from '../math/result.js';
 const fmt = { ...fmt0, pct: v => fmt0.pct(v).replace(/\.0%$/, '%') }; // 22%, not 22.0%: a whole percent reads as one
 
 const NS = 'http://www.w3.org/2000/svg';
+export const AXIS_LEFT = 54; // room for the dollar amounts on the left ("$300k" in the 13 px axis type), so no $ is cut
 const s = (tag, attrs = {}, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v); for (const k of kids.flat(Infinity)) if (k != null) el.append(k); return el; };
 const short = v => (Math.abs(v) >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : Math.abs(v) >= 1000 ? `$${Math.round(v / 1000)}k` : `$${Math.round(v)}`);
 const money = v => fmt.money(Math.round(v));
@@ -14,7 +15,7 @@ const legend = items => h('div.st-legend', {}, items.map(([cls, text]) => h('spa
 
 // ---------- growth over time: what you put in, with what growth adds on top, and the FI line ----------
 export function growthChart(g, { onPick = null } = {}) {
-  const W = 360, H = 250, L = 44, R = 10, T = 14, B = 28, rows = g.rows;
+  const W = 360, H = 250, L = AXIS_LEFT, R = 10, T = 14, B = 28, rows = g.rows;
   const top = Math.max(g.target, rows.at(-1).total) * 1.06, n = rows.length - 1;
   const X = i => L + (W - L - R) * (n ? i / n : 0), Y = v => T + (H - T - B) * (1 - v / top);
   const area = f => `M${X(0)},${Y(0)} ${rows.map((r, i) => `L${X(i)},${Y(f(r))}`).join(' ')} L${X(n)},${Y(0)} Z`;
@@ -56,7 +57,7 @@ export function flowChart(f) {
 
 // ---------- debt payoff: each balance falling to zero ----------
 export function debtChart(d, monthWords) {
-  const W = 360, H = 210, L = 44, R = 10, T = 12, B = 28, n = d.months, top = Math.max(...d.total) * 1.05 || 1;
+  const W = 360, H = 210, L = AXIS_LEFT, R = 10, T = 12, B = 28, n = d.months, top = Math.max(...d.total) * 1.05 || 1;
   const X = k => L + (W - L - R) * (n ? k / n : 0), Y = v => T + (H - T - B) * (1 - v / top);
   const line = pts => pts.map((v, k) => `${k ? 'L' : 'M'}${X(k)},${Y(v)}`).join(' ');
   const ticks = [0.5, 1].map(t => top / 1.05 * t), yrs = Math.max(1, Math.ceil(n / 12 / 5));
@@ -82,7 +83,7 @@ export function timelineChart(t) {
 
 // ---------- whole life: the three kinds of money, stacked, from today to the plan's last year ----------
 export function lifeChart(run, retireAge, mark0 = 'Work optional') {
-  const W = 360, H = 250, L = 44, R = 10, T = 14, B = 28, rows = run.years, n = rows.length - 1;
+  const W = 360, H = 250, L = AXIS_LEFT, R = 10, T = 14, B = 28, rows = run.years, n = rows.length - 1;
   const top = Math.max(...rows.map(r => r.total), 1) * 1.06;
   const X = i => L + (W - L - R) * (n ? i / n : 0), Y = v => T + (H - T - B) * (1 - v / top);
   const area = f => `M${X(0)},${Y(0)} ${rows.map((r, i) => `L${X(i)},${Y(f(r))}`).join(' ')} L${X(n)},${Y(0)} Z`;
@@ -108,7 +109,7 @@ export function lifeChart(run, retireAge, mark0 = 'Work optional') {
 // dashed, dotted), so color is never the only cue, and the lowest and highest month of each line is said in words.
 const WAY_STROKES = [['n1', ''], ['n2', '9 6'], ['n3', '2 5']];
 export function waysChart(lines, year) {
-  const W = 360, H = 230, L = 48, R = 10, T = 14, B = 28, all = lines.flatMap(l => l.pts);
+  const W = 360, H = 230, L = AXIS_LEFT, R = 10, T = 14, B = 28, all = lines.flatMap(l => l.pts);
   if (!all.length) return null;
   const a0 = Math.min(...all.map(p => p[0])), a1 = Math.max(...all.map(p => p[0])), top = Math.max(...all.map(p => p[1] / 12), 1) * 1.08;
   const X = a => L + (W - L - R) * (a1 > a0 ? (a - a0) / (a1 - a0) : 0), Y = v => T + (H - T - B) * (1 - v / top);

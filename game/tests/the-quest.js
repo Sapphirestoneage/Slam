@@ -19,7 +19,8 @@
       take: 5000,
       spend: 4000,
       inv: 20000,
-      months: 0.5,
+      /* not the 0.5 of a new game: that one is a guess, and a guess is no answer */
+      months: 0.6,
       debt: 6000,
       high: "yes",
     });

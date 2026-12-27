@@ -66,8 +66,10 @@ function prMatch(Y) {
   const from = txcFig("matchFrom", Y.filing),
     to = txcFig("matchTo", Y.filing),
     rate = txcFig("matchRate"),
-    down = Y.income <= from ? 0 : Math.floor((rate * (Y.income - from)) / (to - from) + 1e-9),
-    pct = Y.income >= to ? 0 : Math.max(0, rate - down);
+    /* Q&A B-3: the income of the match has the pre-tax retirement money in it */
+    mine = Y.all,
+    down = mine <= from ? 0 : Math.floor((rate * (mine - from)) / (to - from) + 1e-9),
+    pct = mine >= to ? 0 : Math.max(0, rate - down);
   return { pct, most: Math.round((txcFig("matchUpTo") * pct) / 100) };
 }
 /* THE STRATEGIES. know: the rule, with figures read by f. test(Y, c): what the first test reads from the
@@ -103,7 +105,7 @@ const PR_LIST = [
     notFits:
       "Your plan has no after-tax choice. Many plans do not. Or the usual limit is not full yet: that comes first.",
     know: f =>
-      `In ${f("year")} your own pre-tax or Roth 401(k) money stops at ${f("k401")}. All the money into the plan, with your employer's part and after-tax money, stops at ${f("planTotal")}. The space between the two is what your employer's money and after-tax money share. ${prExtraRule(f)}`,
+      `In ${f("year")} your own pre-tax or Roth 401(k) money stops at ${f("k401")}. All the money into the plan, with your employer's part and after-tax money, stops at ${f("planTotal")}, or at your pay when that is less. The space between the two is what your employer's money and after-tax money share. ${prExtraRule(f)}`,
     steps: [
       'Ask the plan two questions: "Can I put in after-tax money?" and "Can I move it to Roth while I work here?"',
       "Take what your employer puts in off the space.",
@@ -160,7 +162,7 @@ const PR_LIST = [
     fits: "You have profit from your own work and no employees except a husband or wife.",
     notFits: "You have employees, or plan to hire: they come into the plan too. Or the profit is needed to live on.",
     know: f =>
-      `As the worker, up to ${f("k401")} in ${f("year")}. As the boss, up to ${f("soloShare", null, 1)}% of your pay from the business, worked out by the plan's own table. Both together stop at ${f("planTotal")}. ${prExtraRule(f)}`,
+      `As the worker, up to ${f("k401")} in ${f("year")}. As the boss, up to ${f("soloShare", null, 1)}% of your pay from the business, worked out by the plan's own table. Both together stop at ${f("planTotal")}. Neither one can be more than your pay from the business: the worker's part is up to ${f("soloPay", null, 1)}% of it, so a small profit fills up first. ${prExtraRule(f)}`,
     steps: [
       "Work out a year's profit after costs.",
       "Set aside the tax first.",
@@ -168,7 +170,7 @@ const PR_LIST = [
       "Decide the worker's part, then the boss's part when the year is known.",
     ],
     watch: "The worker's limit is for you as a person. What you put into a 401(k) at another job uses it up too.",
-    rows: ["k401", "soloShare", "planTotal"].concat(PR_EXTRA_ROWS),
+    rows: ["k401", "soloShare", "soloPay", "planTotal"].concat(PR_EXTRA_ROWS),
     you: Y => {
       const P = prPlan(Y);
       return P.extra
@@ -208,15 +210,16 @@ const PR_LIST = [
     notFits:
       "Your investments are all in retirement accounts: a loss there does nothing. Or your long-term gains are already taxed at 0%.",
     know: f =>
-      `Losses first cancel gains. If more is left, up to ${f("lossMost")} a year comes off other income, and the rest waits for the next years. The loss does not count if you buy the same thing within ${f("washDays", null, 1)} days before or after the sale: it is then added to the price of the new one, for later. Married and filing apart, the most a year is ${f("lossApart")}.`,
+      `Losses first cancel gains. If more is left, up to ${f("lossMost")} a year comes off other income, and the rest waits for the next years. The loss does not count if you buy the same thing within ${f("washDays", null, 1)} days before or after the sale: it is then added to the price of the new one, for later. When the new one is bought in an IRA or a Roth IRA, nothing is added: that loss is gone. Married and filing apart, the most a year is ${f("lossApart")}.`,
     steps: [
       "List what is down, in your regular account only.",
       "Turn off automatic buying of that fund, in every account you have.",
       "Sell, and buy a fund that is close but not the same.",
       `Write the date the wait ends.`,
     ],
-    watch: "Buying the same fund in your IRA, or your spouse buying it, can also break the rule.",
-    rows: ["lossMost", "washDays", "lossApart"],
+    watch:
+      "The same fund bought in your IRA breaks the rule too, and then the loss is gone for good. Your spouse buying it also breaks the rule.",
+    rows: ["lossMost", "washDays", "washIra", "lossApart"],
     line: { on: "taxable", under: "gainsZeroTo" },
     lineNote: "Under this line, long-term gains are taxed at 0% and a loss has less to lower.",
     also: ["gainsZeroTo"],
@@ -255,7 +258,7 @@ const PR_LIST = [
     notFits:
       "Your income this year is as high as it will ever be. Or you would have to pay the tax out of the money you move.",
     know: f =>
-      `The first ${f("standardDeduction")} of income carries no federal income tax in ${f("year")}, for ${f("who")}. The 12% band ends at ${f("twelveTo")} of taxable income. Money you move counts as income of that year. Each move has its own wait: taken out within ${f("convertYears", null, 1)} years and before age ${f("freeAge", null, 1)}, it can cost ${f("earlyTax", null, 1)}% extra.`,
+      `The first ${f("standardDeduction")} of income carries no federal income tax in ${f("year")}, for ${f("who")}. ${txcOlderRule(f)} The 12% band ends at ${f("twelveTo")} of taxable income. Money you move counts as income of that year. Each move has its own wait: taken out within ${f("convertYears", null, 1)} years and before age ${f("freeAge", null, 1)}, it can cost ${f("earlyTax", null, 1)}% extra.`,
     steps: [
       "Guess the year's income in the fall.",
       "Pick the band you want to stay in, and find the room.",
@@ -264,7 +267,17 @@ const PR_LIST = [
     ],
     watch:
       "A move cannot be undone. The money you move can make more of your Social Security taxed, and can raise the price of health cover from the marketplace or of Medicare. Check that first.",
-    rows: ["standardDeduction", "twelveTo", "convertYears", "freeAge", "earlyTax", "noUndo", "ssTaxed"],
+    rows: [
+      "standardDeduction",
+      "stdOlder",
+      "stdOlderAge",
+      "twelveTo",
+      "convertYears",
+      "freeAge",
+      "earlyTax",
+      "noUndo",
+      "ssTaxed",
+    ],
     line: { on: "taxable", under: "twelveTo" },
     test: (Y, c) => prBoth(prHolds(c, "pre"), Y.known ? Y.taxable <= txcFig("twelveTo", Y.filing) : null),
     need: "your pay, or which of your accounts holds pre-tax money",
@@ -450,16 +463,17 @@ const PR_LIST = [
     notFits:
       "You are a full-time student, someone claims you on their return, or your income is over the last line. Or high-interest debt comes first.",
     know: f =>
-      `From ${f("year")} the match is ${f("matchRate", null, 1)}% of what you put in, counted on up to ${f("matchUpTo")} for each person. That is the full match with income up to ${f("matchFrom")}, for ${f("who")}. Above it the match gets smaller, and it ends at ${f("matchTo")}. You have to be ${f("matchAge", null, 1)} or older at the end of the year.`,
+      `From ${f("year")} the match is ${f("matchRate", null, 1)}% of what you put in, counted on up to ${f("matchUpTo")} for each person. That is the full match with income up to ${f("matchFrom")}, for ${f("who")}. Above it the match gets smaller, and it ends at ${f("matchTo")}. Income here has your pre-tax money into a plan at work and a deducted IRA in it: putting more in does not bring you under the line. You have to be ${f("matchAge", null, 1)} or older at the end of the year.`,
     steps: [
       "Put money into an IRA or your plan at work during the year.",
       "Keep the statement that shows what went in.",
       "Ask for the match on your tax return. It has its own form.",
-      "Say which account the match goes to. It is paid into the account and not to you.",
+      "Say which account the match goes to: a traditional IRA or the pre-tax side of your plan at work. It cannot go straight into a Roth account.",
     ],
     watch: "Money you took out of a retirement account in the last years can make the match smaller.",
-    rows: ["matchRate", "matchUpTo", "matchFrom", "matchTo", "matchAge"],
-    line: { on: "income", from: "matchFrom", to: "matchTo" },
+    watchFig: f => `A match under ${f("matchCash")} can come as a refund with your return, if you ask for that.`,
+    rows: ["matchRate", "matchUpTo", "matchFrom", "matchTo", "matchAge", "matchAddBack", "matchPlace", "matchCash"],
+    line: { on: "all", from: "matchFrom", to: "matchTo" },
     you: Y => {
       const M = prMatch(Y);
       return !M

@@ -1219,6 +1219,12 @@ function cbIsView() {
     (fxPlainNote(c, d)
       ? `<div class="tiny muted" data-fid="fx:note">What it is: ${esc(fxPlainNote(c, d))}</div>`
       : "") +
+    (fxNoAge(c, d, N.is.age)
+      ? `<div class="tile stack" style="gap:6px" data-fid="fx:noage">${fxNoAge(c, d, N.is.age)
+          .split(/(?<=\.) (?=[A-Z])/)
+          .map(t => `<div class="small">${esc(t)}</div>`)
+          .join("")}</div>`
+      : "") +
     cbSaid() +
     /* run 14, item 2: what the number means, the pace and the lifetime total are behind one tap */
     cbFold(

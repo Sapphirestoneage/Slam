@@ -281,7 +281,10 @@ function dbSheetBase() {
   if (!L.length)
     return (
       head("My Money", "Debt plan") +
-      `<div class="tile stack" style="text-align:center"><div class="bignum">$0</div><div class="small">You don't owe anything the game knows about. Keeping it that way is the plan.</div></div><button class="ghost wide" data-a="rowadd" data-v="debts">Add a debt</button>`
+      (balKnown(c, "debt")
+        ? `<div class="tile stack" style="text-align:center"><div class="bignum">$0</div><div class="small">You don't owe anything the game knows about. Keeping it that way is the plan.</div></div><button class="ghost wide" data-a="rowadd" data-v="debts">Add a debt</button>`
+        : `<div class="tile stack" style="text-align:center"><div class="bignum guess">?</div><div class="small">${BAL_OPEN}. Your debts are not in the game yet. Add them, or say that you have none.</div></div>` +
+          balAsk("debt"))
     );
   const plans = DB_ORD.map(o => dbPlan(c, o[0], extra)),
     ok = plans.filter(p => p.months != null),

@@ -502,3 +502,50 @@ December 27, 2026. Each fix has a test in `app/test/retest4.test.js`. All 14 tes
 Left: with time off now, the math under Safe to spend on Today still starts from the usual month's pay. The amount itself (the plan's fun money) is what the dates count. `safe.js` is being changed on branch everything-1, so it was not touched here. Today's sentence and tile for a short month still show the debt date with "That counts on closing the gap first": an older test pins that wording.
 
 QA.md, screens touched (days your money moves, four questions, Tasks, one-page plan, After work stops, Goals and life, Statements, road, call, two simulators, Today), at 390 and 1280: Works, Looks right, Obvious, Easy and Plain words: no finding where I looked. Right and One answer: one minor, the Safe to spend math named above. Not looked at in this round: speed, a screen reader, a real phone, printing.
+
+## Fixes after the re-test (web app)
+
+Dec 27 2026. The older web app only. Each fix has a test in `test/retiredstart.test.js` that failed on the code before it.
+The date at the top of Goals is as it was (question 803 is still open).
+
+| Item | Before | After |
+|---|---|---|
+| Major 4, Plan, retired (69) | "Work becomes optional 2041 to 2059", 28.6% of the way there, "Left over each month", a savings rate below zero | "From today, at 69, on a steady market, your money lasts to age 90. Run through every stretch of market history since 1871, it held in 100% of them": the Lifetime plan's own answer. Social Security $2,288 a month, $1,212 a month from savings, cash for 8.6 months, net worth $330,000. No dates about work among the milestones |
+| Major 4, See, retired | "You put in $228,237", a freedom number, "Earn more" | The money year by year to 90 (the Lifetime plan's picture), and what pays for a month: $2,288 and $1,212 make the $3,500 spent |
+| Major 4, other pages with the same words | The side card, the one-page summary and "One year at a glance" gave the date, a savings rate and made-up pay | How long it lasts, and a year: $27,456 in, $14,544 from savings, $42,000 spent |
+| Major 5, the next step, retired | "Stop going backwards", "move your first $100", $291 to go, with $30,000 saved | "You are past every step that fits you": a match, a job-loss fund and a Roth IRA need pay from work. It says debt has no answer yet, so none is counted. With $200 in cash the cushion comes first; money that runs short gets "Make your money last longer" with the age |
+| M14 and minor 9, the top card of Goals | "At 56 · 21.2 years from now", no reason | Under it: "Age 56 follows the 25 times rule, money that lasts for good. Spent down to age 90, it is 49 on a steady market and 53 on market history." Couple: 60, 53 and 56, "down to age 93, when your partner is 90" |
+| Minor 15, FIRE sheet, retired | The note beside the app's $8,244 from 75 did not say why it is lower | "It also lets spending ease from age 75, which this sheet does not, so from then on the app takes out less." |
+| Minor 16, the dollar signs | "$757k" cut on the left of the chart | Whole at 390, 1280 and 1440, on every chart of the start pages |
+| State tax | Nothing said | By state: New York is counted, its rules for people over 65 are not; another state's tax is not counted at all, and neither are those rules; nothing in a state with no income tax |
+| Couple, the last year | Words to 90, chart to 93 | Both to 93: "to age 93, when your partner is 90". Goals says the same year |
+
+**The rules used.** Someone who has stopped work and has savings is living on them as planned, so a month that draws on
+savings is not a short month (with nothing saved, it still is). An IRA needs pay from work (IRC 219(b)). One rule says who
+has stopped work, for every screen (`js/math/retired.js`): no pay from work on file, and either they said so or they are
+62 or older. When they did not say so, Plan, See and the side card say "No pay from work is on file, so this counts you as
+retired", and Plan and See have a button to put in pay.
+
+**Left.**
+- Goals, retired: the top card still gives a date (May 2063 for the person with the benefit on the Income list). It waits on question 803.
+- A couple on market history: the years past 90 use the steady return, because the replay is as long as the first
+  person's years to 90. A change here moves ages in both engines.
+- The FIRE sheet for a couple still ends at 90.
+- A retired person is still asked "How much lands in your bank account each month?" ("No pay right now" is there), and the
+  strip says "Answer question 4" for the question the page calls 2 of 5.
+- Not looked at for a retired person: Practice, What if, Design my life, Sharpen.
+
+**Checks.** `npm test`: 2,836 tests, 2,810 pass, none fail, 7 skipped, 19 not built yet; that was before the line for
+people 62 or older was added, after which only the single test files were run. `tools/audit/run.mjs`: the two engines
+agree on all 1,740,159 numbers in 99,527 cases. `csp.cjs web`: 147 pages, nothing refused. The layout walk did not finish
+(a time limit of 580 seconds stopped it), so it says nothing either way. No file the game copies changed. Looked at:
+Goals, Plan, See, the Lifetime plan, the summary, All your numbers and Your numbers, at 390, 1280 and 1440, for a
+single, a couple, a retired person and two people with blanks.
+
+| Screen | Works | Right | One answer | Looks right | Obvious | Findable | Easy | Plain words | Tells you | Fits everywhere | Fast | Coachable |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Start, Plan | pass | pass | pass | pass | pass | pass | minor: asks a retired person for pay | pass | pass | pass | pass | pass |
+| Start, See | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| Lifetime plan | pass | minor: a couple's last years on market history | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| Plan, Goals | pass | pass | minor: a date at the top for a retired person (question 803) | pass | pass | minor: m30 | pass | minor: m31 | pass | pass | minor: the two ages come a moment after the screen | pass |
+| FIRE sheet | pass | pass | minor: a couple ends at 90 | pass | pass | pass | pass | pass | pass | pass | pass | pass |
