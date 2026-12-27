@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
-// money-feeling check-in. Pure: screens only lay these out.
+// Looking ahead: key dates, the curves for the charts, What if, the safety net score and the money-feeling check-in.
 import {
   val,
   bucket,
@@ -16,18 +15,18 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=5b3d6728';
-import { retirement, returnOf } from './retire.js?v=5b3d6728';
-import { debtPlan } from './moves.js?v=5b3d6728';
-import { ladder, nameIn } from './flow.js?v=5b3d6728';
-import { forecast, thisMonth } from './forecast.js?v=5b3d6728';
-import { afterWork } from './later.js?v=5b3d6728';
-import { goalPlans, afterGoals } from './goalplans.js?v=5b3d6728';
-import { taxes } from './tax.js?v=5b3d6728';
-import { isRetired } from './income.js?v=5b3d6728';
-import { notCounted, gapFirst } from './waits.js?v=5b3d6728';
-import { RULES, DEBT_KINDS } from './rules.js?v=5b3d6728';
-import { money, pct, short, months as span, localDay } from './fmt.js?v=5b3d6728';
+} from './picture.js?v=d9f27b4d';
+import { retirement, returnOf } from './retire.js?v=d9f27b4d';
+import { debtPlan } from './moves.js?v=d9f27b4d';
+import { ladder, nameIn, incomeCovers } from './flow.js?v=d9f27b4d';
+import { forecast, thisMonth } from './forecast.js?v=d9f27b4d';
+import { afterWork } from './later.js?v=d9f27b4d';
+import { goalPlans, afterGoals } from './goalplans.js?v=d9f27b4d';
+import { lifePay } from './gaps.js?v=d9f27b4d';
+import { isRetired } from './income.js?v=d9f27b4d';
+import { notCounted, gapFirst, DATE_READS, ageWaits } from './waits.js?v=d9f27b4d';
+import { RULES, DEBT_KINDS } from './rules.js?v=d9f27b4d';
+import { money, pct, short, months as span, localDay } from './fmt.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -96,7 +95,7 @@ export function keyDates(p, now = new Date()) {
     .filter(Boolean)
     .map(d => {
       // A date that reads a line with no amount yet is not a date: it says what it needs (math/waits.js).
-      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'paid') ?? gap;
+      const waits = nc.needs(DATE_READS[d.id] ?? 'paid') ?? gap;
       return waits ? { ...d, m: null, waits } : { ...d, waits: null };
     });
 }
@@ -111,11 +110,13 @@ export function growth(p, now = new Date(), stopAt = null) {
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
   const fc = forecast(p, now),
+    waits = ageWaits(p), // a line with no amount: no age is read off the plan
     R = returnOf(p),
     G = (1 + R) ** (1 / 12),
     first = Math.floor(age),
     // stopAt: the age work stops, held from another version of the plan so two are compared like with like.
-    stop = stopAt ?? Math.min(90, Math.round(Math.max(age, isRetired(p) ? age : (fc.fiAge ?? ret.stop)))),
+    stop =
+      stopAt ?? Math.min(90, Math.round(Math.max(age, isRetired(p) ? age : ((waits ? null : fc.fiAge) ?? ret.stop)))),
     n = RULES.planToAge - stop,
     flat = { first: now.getFullYear(), stocks: Array(n).fill(R), bonds: Array(n).fill(R) },
     start = fc.vals[stop - first],
@@ -131,7 +132,8 @@ export function growth(p, now = new Date(), stopAt = null) {
     vals.push(down && a > paceEnd ? null : Math.round(b));
     for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly;
   }
-  const plan = ages.map((a, i) => (down && a > stop ? Math.round(down.median[a - stop]) : (fc.vals[i] ?? null))),
+  const cover = incomeCovers(p), // retired, and nothing to reach: no line to cross, and no age
+    plan = ages.map((a, i) => (down && a > stop ? Math.round(down.median[a - stop]) : (fc.vals[i] ?? null))),
     marks = [
       ...goalPlans(p, now).map(g => ({ age: Math.round(age + (g.at ?? Infinity) / 12), name: g.name, cost: g.price })),
       ...afterGoals(p).map(g => ({ age: Math.max(g.age, stop), name: g.name, cost: g.net })),
@@ -142,7 +144,7 @@ export function growth(p, now = new Date(), stopAt = null) {
   const how =
     `Starts with ${money(ret.invested)} invested. ` +
     (isRetired(p)
-      ? ''
+      ? (cover?.say ?? '')
       : `Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds what is left over once each step ` +
         `before investing is done. Both grow ${pct(R)} a year after inflation. ` +
         `The dashed line is your retirement number, ${money(fc.fi)}: ${ret.fiSay}.`) +
@@ -171,9 +173,10 @@ export function growth(p, now = new Date(), stopAt = null) {
           `along the top: it goes on up to ${money(Math.max(...plan))}.`
         : '',
     retired: isRetired(p),
-    fi: fc.fi,
-    fiAge: ret.fiAge,
-    planAge: fc.fiAge,
+    fi: cover ? null : fc.fi,
+    fiAge: cover || waits ? null : ret.fiAge,
+    planAge: cover || waits ? null : fc.fiAge,
+    say: cover?.say ?? waits,
     how,
   };
 }
@@ -237,6 +240,7 @@ export function outlook(p, now = new Date()) {
     fiEveryday: ret.fiEveryday ?? null,
     ...{ stop: ret.stop ?? null, need: ret.need ?? null, onTrack: ret.onTrack },
     ...{ debtFree: dd.all, heavyFree: dd.heavy },
+    retired: isRetired(p), // work has stopped: no age to compare
   };
 }
 
@@ -289,9 +293,8 @@ export function safety(p) {
     debts = realDebts(p),
     nc = notCounted(p),
     a = p.a ?? {};
-  // A year of pay: before tax when the tax questions are answered, else take-home.
-  const pay = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
-    need = pay * RULES.lifeTimes;
+  const pay = lifePay(p),
+    need = pay.year * RULES.lifeTimes;
   const items = [
     ['Health coverage', a.health && a.health !== 'idk' ? a.health !== 'none' : null],
     ld.hold
@@ -305,8 +308,8 @@ export function safety(p) {
       : null,
     bucket(p, 'retire') > 0 ? ['Beneficiaries named', a.benef ? a.benef === 'yes' : null] : null,
     // From the protection questions (Level 4). Each shows once it is answered.
-    a.life_amt != null && pay
-      ? [`Life insurance of ${RULES.lifeTimes} times your pay (${money(need)})`, a.life_amt >= need]
+    a.life_amt != null && need
+      ? [`Life insurance of ${RULES.lifeTimes} times your ${pay.name} (${money(need)})`, a.life_amt >= need]
       : null,
     a.disability ? ['Income covered if you cannot work', a.disability === 'yes'] : null,
     a.will ? ['A will, up to date', a.will === 'yes'] : null,
@@ -380,16 +383,8 @@ export function checkin(p, now = new Date()) {
     last = h[h.length - 1],
     prev = h[h.length - 2],
     days = last ? Math.floor((now.getTime() - new Date(last.at).getTime()) / 864e5) : null;
-  const moved =
-    last && prev
-      ? {
-          since: prev.at,
-          nw: last.nw - prev.nw,
-          owe: last.owe - prev.owe,
-          cash: last.cash - prev.cash,
-          inv: last.inv - prev.inv,
-        }
-      : null;
+  const by = k => last[k] - prev[k],
+    moved = last && prev ? { since: prev.at, nw: by('nw'), owe: by('owe'), cash: by('cash'), inv: by('inv') } : null;
   return { count: h.length, days, due: days == null || days >= 30, moved, history: h };
 }
 // The snapshots after a check-in. The first one also keeps the numbers as they stood before it (was), so "what

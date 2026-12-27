@@ -3,10 +3,10 @@
 // take money out, Roth conversions, required withdrawals, and the one change that gets the plan to 90 of 100.
 // Every number comes from math/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { terms } from '../terms.js?v=5b3d6728';
-import { lineChart } from '../chart.js?v=5b3d6728';
+import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { terms } from '../terms.js?v=d9f27b4d';
+import { lineChart } from '../chart.js?v=d9f27b4d';
 import {
   factsOf,
   runPlan,
@@ -16,10 +16,10 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../math/retireplan.js?v=5b3d6728';
-import { stopAges } from '../math/fi.js?v=5b3d6728';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=5b3d6728';
-import { money, short } from '../math/fmt.js?v=5b3d6728';
+} from '../math/retireplan.js?v=d9f27b4d';
+import { stopAges } from '../math/fi.js?v=d9f27b4d';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=d9f27b4d';
+import { money, short } from '../math/fmt.js?v=d9f27b4d';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.
@@ -115,18 +115,21 @@ export async function markets(root, go, now = new Date()) {
         xs: base.bands.map(b => b.age),
         ys: base.bands.map(b => b.p50),
         ys2: base.bands.map(b => b.p10),
-        names: ['A middle market', 'A poor market (the 10th of 100)'],
+        names: ['A middle market', 'One of the weakest 1 in 10 markets'],
         cap: Math.max(...base.bands.map(b => b.p50)) * 1.5,
         xLabel: a => String(a),
         yLabel: short,
-        tip: i => `Age ${base.bands[i].age}: ${short(base.bands[i].p50)} middle, ${short(base.bands[i].p10)} poor`,
-        title: 'Your money by age, in a middle market and in a poor one',
+        tip: i =>
+          `Age ${base.bands[i].age}: ${short(base.bands[i].p50)} middle, ${short(base.bands[i].p10)} weakest 1 in 10`,
+        title: 'Your money by age, in a middle market and in one of the weakest 1 in 10',
       }),
       h(
         'ul',
         { class: 'list stmt' },
         f.retired ? null : row(`Money at ${f.stop}, a middle market`, money(base.atStop)),
-        f.retired ? null : row(`Money at ${f.stop}, a poor market to a strong one`, bandAt(base, f.stop)),
+        f.retired
+          ? null
+          : row(`Money at ${f.stop}, from the weakest 1 in 10 markets to the strongest`, bandAt(base, f.stop)),
         row(`Money left at ${f.end}, a middle market`, money(base.atEnd)),
         row('Spending in the first year, with health costs', money(base.first))
       ),
@@ -159,7 +162,7 @@ export async function markets(root, go, now = new Date()) {
                 'ul',
                 { class: 'list stmt' },
                 row('First year', money(w.first)),
-                row('Leanest year, a poor market', w.leanSay)
+                row('Leanest year, in one of the weakest 1 in 10 markets', w.leanSay)
               ),
               math(w.how)
             )
@@ -276,7 +279,7 @@ export async function markets(root, go, now = new Date()) {
   );
 }
 
-// The money at one age, from a poor market to a strong one.
+// The money at one age, from the 10th of 100 markets to the 90th.
 const bandAt = (r, age) => {
   const b = r.bands.find(x => x.age === age) ?? r.bands[0];
   return `${short(b.p10)} to ${short(b.p90)}`;

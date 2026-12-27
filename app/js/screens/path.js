@@ -3,21 +3,21 @@
 // its details: each step holds the cards that belong to it (money flow under step 1, debts under heavy debt, taxes
 // under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount } from '../ui.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { road, besideRoad } from './road.js?v=5b3d6728';
-import { mapView, openStep } from './map.js?v=5b3d6728';
-import { placeBlanks } from './openbars.js?v=5b3d6728';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=5b3d6728';
-import { returnOf, drawOf } from '../math/retire.js?v=5b3d6728';
-import { pathView } from '../math/today.js?v=5b3d6728';
-import { nextMoves } from '../math/moves.js?v=5b3d6728';
-import { safety } from '../math/outlook.js?v=5b3d6728';
-import { sharpenCard } from './outlook.js?v=5b3d6728';
-import { overTime } from './charts.js?v=5b3d6728';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=5b3d6728';
-import { moveCard } from './plan.js?v=5b3d6728';
-import { money, pct } from '../math/fmt.js?v=5b3d6728';
+import { h, btn, tile, rail, mount } from '../ui.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { road, besideRoad } from './road.js?v=d9f27b4d';
+import { mapView, openStep } from './map.js?v=d9f27b4d';
+import { placeBlanks } from './openbars.js?v=d9f27b4d';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=d9f27b4d';
+import { returnOf, drawOf } from '../math/retire.js?v=d9f27b4d';
+import { pathView, allDone } from '../math/today.js?v=d9f27b4d';
+import { nextMoves } from '../math/moves.js?v=d9f27b4d';
+import { safety } from '../math/outlook.js?v=d9f27b4d';
+import { sharpenCard } from './outlook.js?v=d9f27b4d';
+import { overTime } from './charts.js?v=d9f27b4d';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=d9f27b4d';
+import { moveCard } from './plan.js?v=d9f27b4d';
+import { money, pct } from '../math/fmt.js?v=d9f27b4d';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),
@@ -94,7 +94,7 @@ export function pathScreen(root, data, go) {
           { class: 'muted' },
           cur
             ? `Four sections, nine steps, in order. You are on step ${steps.indexOf(cur) + 1}. Tap a box to open it.`
-            : 'Every step is done. Work is a choice.'
+            : allDone(p, now)
         )
       ),
       road(steps, s => {

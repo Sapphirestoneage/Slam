@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The slim lines about what the plan does not know yet: questions still open or skipped, numbers that are still
 // guesses, and lines of the lists with no amount. Each is one sentence and the buttons that fix it.
-import { h, btn } from '../ui.js?v=5b3d6728';
-import { stillOpen } from '../flow.js?v=5b3d6728';
-import { roughLine } from '../math/rough.js?v=5b3d6728';
-import { labelOf } from '../math/flow.js?v=5b3d6728';
-import { notCounted } from '../math/waits.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
+import { h, btn } from '../ui.js?v=d9f27b4d';
+import { stillOpen, shortOf } from '../flow.js?v=d9f27b4d';
+import { roughLine } from '../math/rough.js?v=d9f27b4d';
+import { labelOf } from '../math/flow.js?v=d9f27b4d';
+import { notCounted } from '../math/waits.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
 
 // Jumped ahead of the questions, or skipped some: one line that says how many are open, the way back to where the
 // person left off, and one button for each area with something open or skipped. Gone once all are answered.
@@ -15,7 +15,7 @@ export function openBar(p, data, go) {
   if (!so.areas.length) return null;
   const n = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`,
     said = [so.open ? `${n(so.open, 'question')} still open` : '', so.skipped ? `${so.skipped} skipped for now` : ''],
-    name = k => data.questions.find(q => q.id === k)?.short ?? 'the number',
+    name = k => shortOf(data.questions.find(q => q.id === k) ?? {}, p) ?? 'the number',
     tag = r => [r.open ? `${r.open} open` : '', r.skipped ? `${r.skipped} skipped` : ''].filter(Boolean).join(', ');
   return h(
     'section',
@@ -42,7 +42,7 @@ export function roughBar(p, data, go, now) {
   const name = g =>
     g.item
       ? `${labelOf(g.item)} ${g.field === 'rate' ? 'rate' : 'balance'}`
-      : (data.questions.find(q => q.id === g.key)?.short ?? g.key);
+      : (shortOf(data.questions.find(q => q.id === g.key) ?? {}, p) ?? g.key);
   const to = g => (g.item ? `q/${g.path[0]}?from=plan&open=${g.item.id}` : `q/${g.key}?from=plan`);
   return h(
     'section',

@@ -2,26 +2,26 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=5b3d6728';
-import { savingsRate, business, soFar, usableCash } from './picture.js?v=5b3d6728';
-import { notCounted } from './waits.js?v=5b3d6728';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=5b3d6728';
-import { goalPlans } from './goalplans.js?v=5b3d6728';
-import { retirement, returnOf, drawOf } from './retire.js?v=5b3d6728';
-import { retiredDraw } from './flow.js?v=5b3d6728';
-import { forecast, timeOff } from './forecast.js?v=5b3d6728';
-import { keyDates, debtDates, safety } from './outlook.js?v=5b3d6728';
-import { ratios } from './ratios.js?v=5b3d6728';
-import { taxes } from './tax.js?v=5b3d6728';
-import { rothLean } from './accounts.js?v=5b3d6728';
-import { candidates, setAside, payday } from './moves.js?v=5b3d6728';
-import { pieces } from './pieces.js?v=5b3d6728';
-import { sized } from './todo.js?v=5b3d6728';
-import { unnamed, cashCovers } from './gaps.js?v=5b3d6728';
-import { afterLines } from './stopwork.js?v=5b3d6728';
-import { isRetired } from './income.js?v=5b3d6728';
-import { DEBT_KINDS } from './rules.js?v=5b3d6728';
-import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap } from './fmt.js?v=5b3d6728';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=d9f27b4d';
+import { savingsRate, business, soFar, usableCash } from './picture.js?v=d9f27b4d';
+import { notCounted, retireBlank } from './waits.js?v=d9f27b4d';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=d9f27b4d';
+import { goalPlans } from './goalplans.js?v=d9f27b4d';
+import { retirement, returnOf, drawOf } from './retire.js?v=d9f27b4d';
+import { retiredDraw, incomeCovers } from './flow.js?v=d9f27b4d';
+import { forecast, timeOff } from './forecast.js?v=d9f27b4d';
+import { keyDates, debtDates, safety } from './outlook.js?v=d9f27b4d';
+import { ratios } from './ratios.js?v=d9f27b4d';
+import { taxes } from './tax.js?v=d9f27b4d';
+import { rothLean } from './accounts.js?v=d9f27b4d';
+import { candidates, setAside, payday } from './moves.js?v=d9f27b4d';
+import { pieces } from './pieces.js?v=d9f27b4d';
+import { sized } from './todo.js?v=d9f27b4d';
+import { unnamed, cashCovers } from './gaps.js?v=d9f27b4d';
+import { afterLines } from './stopwork.js?v=d9f27b4d';
+import { isRetired } from './income.js?v=d9f27b4d';
+import { DEBT_KINDS } from './rules.js?v=d9f27b4d';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap, listed } from './fmt.js?v=d9f27b4d';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -86,11 +86,13 @@ function bottomLine(p, now) {
     return `${money(t)} a month comes in. ${nc.say}, so what is left and the dates wait for them.`;
   if (left == null) return 'Add what comes in and what goes out, and this page fills in.';
   if (isRetired(p)) {
-    const d = retiredDraw(p);
-    return d && d.gap > 0
+    const d = retiredDraw(p),
+      cover = incomeCovers(p);
+    return !cover
       ? `${money(t)} a month comes in and ${money(t - left)} goes out. The other ${money(d.gap)} comes from savings: ` +
           `${pct(d.share, 1)} of what is invested a year, ${d.ok ? 'inside' : 'above'} the ${pct(drawOf(p))} this plan is built on.`
-      : `${money(t)} a month comes in, and it covers the ${money(t - left)} that goes out. Savings can stay where they are.`;
+      : `${money(t)} a month comes in, and it covers the ${money(t - left)} that goes out` +
+          `${Math.round(left) > 0 ? `, with ${money(left)} left over` : ''}. ${cover.use}`.trim();
   }
   if (off?.short)
     out.push(`${off.say}, and ${money(off.out)} a month goes out.${cash == null ? '' : ` ${cashCovers(off, cash)}`}`);
@@ -106,11 +108,24 @@ function bottomLine(p, now) {
   if (nc.n) out.push(`${nc.say}, so the dates wait for them.`);
   else if (left > 0 && heavy.length && dd.heavy != null)
     out.push(`It goes to your high-interest debt first, which is gone by ${when(dd.heavy)}.`);
-  else if (left > 0 && be.v != null && cu != null && cu < be.monthsOf)
-    out.push(`It fills your emergency fund first: ${num(cu)} of ${num(be.monthsOf)} months are there now.`);
-  const set = goalPlans(p, now).filter(g => g.monthly && g.starts === 0 && g.fits),
-    sum = set.reduce((s, g) => s + g.monthly, 0);
-  if (left > 0 && sum) out.push(`${money(sum)} a month is set aside for ${set.map(g => g.name).join(' and ')}.`);
+  else if (left > 0) {
+    // What goals take this month comes off before the fund: the same order as the dates (forecast.js walk).
+    const set = goalPlans(p, now)
+        .map(g => ({ name: g.name, put: g.runs.find(([from]) => from === 0)?.[2] ?? 0 }))
+        .filter(g => g.put),
+      sum = set.reduce((s, g) => s + g.put, 0),
+      names = listed(set.map(g => g.name)),
+      have = `${num(cu)} of ${num(be.monthsOf)} months are there now.`;
+    if (be.v == null || cu == null || cu >= be.monthsOf)
+      out.push(...(sum ? [`${money(sum)} a month is set aside for ${names}.`] : []));
+    else if (!sum) out.push(`It fills your emergency fund first: ${have}`);
+    else if (left - sum < 1)
+      out.push(`All of it goes to ${names} for now. Your emergency fund fills after that: ${have}`);
+    else
+      out.push(
+        `${money(sum)} a month of that goes to ${names}, and the other ${money(left - sum)} fills your emergency fund: ${have}`
+      );
+  }
   if (nc.n) return out.join(' ');
   if (ret.planAge != null && (left >= 0 || off))
     out.push(`On this plan, work is optional around age ${Math.round(ret.planAge)}.`);
@@ -201,7 +216,7 @@ function retire(p, now) {
   return [
     ['Invested today', nc.total('invested', ret.invested)],
     ['Needed to stop working', money(ret.fi)],
-    ['Going in each month now', money(ret.monthly)],
+    ['Going in each month now', retireBlank(p) ? 'not counted yet' : money(ret.monthly)],
     ['Work optional, on this plan', age(ret.planAge)],
     [`If returns run ${CAREFUL * 100} points lower`, age(slow)],
     // The age asked for: how much sooner the plan gets there or, only when it falls short, what that age takes.
@@ -271,6 +286,7 @@ export function onePage(p, now = new Date()) {
     sr = savingsRate(away?.plan ?? p),
     off = away?.short ? away : null, // with a pay stopped and nothing left over: what has to be covered until it is back
     left = leftOver(away?.plan ?? p).v,
+    comes = takeHome(away?.plan ?? p).v,
     dd = debtDates(p, now),
     debts = realDebts(p).filter(d => !d.pif && !DEBT_KINDS[d.kind]?.inSpending),
     be = bigE(p),
@@ -282,7 +298,11 @@ export function onePage(p, now = new Date()) {
     who: who(p),
     line: bottomLine(p, now),
     top: [
-      { label: 'Net worth', value: nc.total('nw', netWorth(p).v), sub: nc.say || 'What you have less what you owe' },
+      {
+        label: 'Net worth',
+        value: nc.total('nw', netWorth(p).v),
+        sub: nc.why('nw') || 'What you have less what you owe',
+      },
       {
         label: off
           ? 'To cover each month'
@@ -292,7 +312,7 @@ export function onePage(p, now = new Date()) {
               : 'Short each month'
             : 'Left each month',
         value: nc.needs('left') ?? money(left == null ? null : Math.abs(left)),
-        sub: `of ${money(takeHome(away?.plan ?? p).v)} coming in${away ? ` until ${away.back}` : ''}`,
+        sub: comes == null ? nc.why('left') : `of ${money(comes)} coming in${away ? ` until ${away.back}` : ''}`,
       },
       {
         label: 'Emergency fund',
@@ -302,8 +322,8 @@ export function onePage(p, now = new Date()) {
       draw
         ? {
             label: 'Taken from savings',
-            value: Number.isFinite(draw.share) ? pct(draw.share, 1) : UNKNOWN,
-            sub: 'a year, of what is invested',
+            value: !draw.gap ? 'Nothing' : Number.isFinite(draw.share) ? pct(draw.share, 1) : UNKNOWN,
+            sub: draw.gap ? 'a year, of what is invested' : 'What comes in covers it',
           }
         : {
             label: 'Savings rate',

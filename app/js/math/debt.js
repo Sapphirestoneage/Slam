@@ -2,7 +2,7 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=5b3d6728';
+import { RULES } from './rules.js?v=d9f27b4d';
 import {
   minimumOf,
   rateOf,
@@ -12,14 +12,14 @@ import {
   promoLeft,
   isHeavy,
   blankDebts,
-  blankAccounts,
   leftOver,
   val,
-} from './picture.js?v=5b3d6728';
-import { money } from './fmt.js?v=5b3d6728';
-import { ladder, retiredDraw } from './flow.js?v=5b3d6728';
+} from './picture.js?v=d9f27b4d';
+import { money } from './fmt.js?v=d9f27b4d';
+import { ladder, retiredDraw } from './flow.js?v=d9f27b4d';
 // forecast.js reads this file too: each uses the other only inside a function, never while loading.
-import { walk, lifeChanges, timeOff } from './forecast.js?v=5b3d6728';
+import { walk, lifeChanges, timeOff } from './forecast.js?v=d9f27b4d';
+import { notCounted } from './waits.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // debts: [{ id, bal, rate, min }]. extra: a month (or a list, one amount for each month). delay: months before the
@@ -93,11 +93,11 @@ export function payoff(
 
 // The one debt plan every screen shows. The standard order (the one a planner gives): the hub buffer and the starter
 // emergency fund first, then every dollar left over goes to high-interest debt, highest rate first, minimums on the
-// rest. A debt or a cash line with no amount: the order and every date wait (waits), and nothing is dated.
+// rest. A debt, a cash line or money coming in with no amount: the order and every date wait (waits), and nothing is dated.
 /** @param {Plan} p */
 export function debtPlan(p, now = new Date()) {
   const debts = toPay(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) }));
-  if (blankDebts(p).length || blankAccounts(p, ['cash']).length)
+  if (notCounted(p).needs('paid'))
     return { waits: true, months: null, interest: null, owed: [], debts: debts.map(d => ({ id: d.id, doneAt: null })) };
   // The one walk through the months (forecast.js): a life change saved in the plan, such as time off, moves these dates.
   const { open } = walk(p, { changes: lifeChanges(p, now), heavyGone: Infinity });

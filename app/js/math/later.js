@@ -3,16 +3,16 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=5b3d6728';
-import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=5b3d6728';
-import { val, couple, both, payOf, takeHome } from './picture.js?v=5b3d6728';
-import { drawOf, returnOf, basics } from './retire.js?v=5b3d6728';
-import { taxes, taxOn } from './tax.js?v=5b3d6728';
-import { isRetired } from './income.js?v=5b3d6728';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=5b3d6728';
-import { forecast } from './forecast.js?v=5b3d6728';
-import { afterGoals, goalPile, goalYears } from './goalplans.js?v=5b3d6728';
-import { money, pct } from './fmt.js?v=5b3d6728';
+import { REF } from './ref.js?v=d9f27b4d';
+import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=d9f27b4d';
+import { val, couple, both, payOf, takeHome } from './picture.js?v=d9f27b4d';
+import { drawOf, returnOf, basics } from './retire.js?v=d9f27b4d';
+import { taxes, taxOn } from './tax.js?v=d9f27b4d';
+import { isRetired } from './income.js?v=d9f27b4d';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=d9f27b4d';
+import { forecast } from './forecast.js?v=d9f27b4d';
+import { afterGoals, goalPile, goalYears } from './goalplans.js?v=d9f27b4d';
+import { money, pct } from './fmt.js?v=d9f27b4d';
 import {
   benchmarkAt,
   healthChoices,
@@ -25,12 +25,12 @@ import {
   fiSay,
   pensionAt,
   lifeIncome,
-} from './after.js?v=5b3d6728';
+} from './after.js?v=d9f27b4d';
 export { benchmarkAt, healthChoices };
 /** @typedef {import('../types.js').Plan} Plan */
 
-import { needsOf } from './fi.js?v=5b3d6728';
-export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=5b3d6728';
+import { needsOf } from './fi.js?v=d9f27b4d';
+export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=d9f27b4d';
 
 export const WAYS = [
   ['steady', 'The same every year'],

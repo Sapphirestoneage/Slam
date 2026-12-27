@@ -3,16 +3,16 @@
 // once the saved life changes (p.stretches) are in. Could be: with the open Sim (the first of p.scen that holds
 // something) on top. Each state is a copy of the plan handed to the math the screens already show, so a number that
 // waits, waits in all three. All in today's dollars. The retirement number comes from the whole plan run forward. Pure.
-import { takeHome, spending, netWorth } from './picture.js?v=5b3d6728';
-import { timeline, forecast, worthAt, timeOff } from './forecast.js?v=5b3d6728';
-import { simPlan, openSim, what } from './scen.js?v=5b3d6728';
-import { five } from './five.js?v=5b3d6728';
-import { debtDates } from './outlook.js?v=5b3d6728';
-import { debtPlan } from './moves.js?v=5b3d6728';
-import { goalPlans, afterGoals } from './goalplans.js?v=5b3d6728';
-import { isRetired } from './income.js?v=5b3d6728';
-import { money, short, cap, monthYear, addMonths } from './fmt.js?v=5b3d6728';
-import { gapFirst } from './waits.js?v=5b3d6728';
+import { takeHome, spending, netWorth } from './picture.js?v=d9f27b4d';
+import { timeline, forecast, worthAt, timeOff } from './forecast.js?v=d9f27b4d';
+import { simPlan, openSim, what } from './scen.js?v=d9f27b4d';
+import { five } from './five.js?v=d9f27b4d';
+import { debtDates } from './outlook.js?v=d9f27b4d';
+import { debtPlan } from './moves.js?v=d9f27b4d';
+import { goalPlans, afterGoals } from './goalplans.js?v=d9f27b4d';
+import { isRetired } from './income.js?v=d9f27b4d';
+import { money, short, cap, monthYear, addMonths } from './fmt.js?v=d9f27b4d';
+import { gapFirst, noDate } from './waits.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STATE_KEYS = ['gap', 'cushion', 'debt', 'future', 'worth', 'income', 'spending'];
@@ -85,7 +85,7 @@ const READ = {
     const x = fiveRow(s.whole, 'debt', now);
     if (!x || x.value === 'None') return x ? 'None' : null;
     const m = debtDates(s.whole, now).heavy;
-    return m == null ? cap(gapFirst(s.whole, now) ?? 'No end date yet') : `Gone ${monthYear(addMonths(now, m))}`;
+    return m == null ? cap(noDate(s.whole, 'paid', now) ?? 'No end date yet') : `Gone ${monthYear(addMonths(now, m))}`;
   },
   // The retirement number with the age the plan reaches it. Already retired: the share taken from savings.
   future: (s, now) => {
@@ -99,10 +99,11 @@ const READ = {
     return short(fc.fi) + (x.state === 'solid' ? age : '');
   },
   // Net worth m months on (s.far; 0 is today): today's, plus what cash and investments grow by, plus what the debts
-  // come down by (the same sum the life view's net worth marks use, math/life.js). A short month has only today's.
+  // come down by (the same sum the life view's net worth marks use, math/life.js). With a month that is short, or a line
+  // with no amount, there is only today's.
   worth: (s, now, m = s.far) => {
     const nw = fiveRow(s.whole, 'worth', now) ? netWorth(s.whole).v : null,
-      gap = m ? gapFirst(s.whole, now) : null,
+      gap = m ? noDate(s.whole, 'fi', now) : null,
       fc = nw == null || !m ? null : forecast(s.whole, now),
       owed = debtPlan(s.whole, now).owed ?? [0];
     if (nw == null || gap) return nw == null ? null : cap(gap);
@@ -162,7 +163,7 @@ export function threeStates(p, key, now = new Date(), t = three(p, now)) {
         : `read for ${monthYear(addMonths(now, s.at))}` +
           (s.at ? ', the month the last change has begun' : '') +
           ` (${signed(s.inc)} in and ${signed(s.out)} out a month)`) +
-      (key === 'worth' && !gapFirst(p, now) ? `. With nothing changed it would be ${read(t.now, now, s.far)}` : ''),
+      (key === 'worth' && !noDate(p, 'fi', now) ? `. With nothing changed it would be ${read(t.now, now, s.far)}` : ''),
     how =
       `Now: your saved answers, ${monthYear(now)}. ${t.off && !run ? `${t.off.say}. ` : ''}` +
       (t.planned

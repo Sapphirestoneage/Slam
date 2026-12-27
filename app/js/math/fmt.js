@@ -24,6 +24,8 @@ export const addDays = (now, n) => new Date(now.getFullYear(), now.getMonth(), n
 // The device's own day, 'YYYY-MM-DD': a day starts at local midnight, not at midnight in London.
 export const localDay = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Names in one sentence: "a", "a and b", "a, b and c".
+export const listed = xs => [xs.slice(0, -1).join(', '), ...xs.slice(-1)].filter(Boolean).join(' and ');
 export const monthYear = d => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 export const dayMonth = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 

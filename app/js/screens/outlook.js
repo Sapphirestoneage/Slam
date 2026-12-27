@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, math } from '../ui.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { terms } from '../terms.js?v=5b3d6728';
-import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=5b3d6728';
-import { steps, answered, laterLevels } from '../flow.js?v=5b3d6728';
-import { money, monthYear, addMonths, UNKNOWN } from '../math/fmt.js?v=5b3d6728';
-import { appHome } from '../math/invite.js?v=5b3d6728';
+import { h, btn, math } from '../ui.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { terms } from '../terms.js?v=d9f27b4d';
+import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=d9f27b4d';
+import { steps, answered, laterLevels } from '../flow.js?v=d9f27b4d';
+import { money, monthYear, addMonths, UNKNOWN } from '../math/fmt.js?v=d9f27b4d';
+import { appHome } from '../math/invite.js?v=d9f27b4d';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -31,22 +31,27 @@ export function compare(base, after, now = new Date()) {
           date
         )
       : null,
-    h(
-      'li',
-      {},
-      h('span', {}, 'Work optional, following your plan'),
-      h('strong', {}, agesSay(base.planAge, after.planAge))
-    ),
-    h(
-      'li',
-      {},
-      h('span', {}, 'Work optional, at today\u2019s pace'),
-      h('strong', {}, agesSay(base.fiAge, after.fiAge))
-    ),
-    base.stop === after.stop
+    // Already retired: no age to compare.
+    base.retired
+      ? null
+      : [
+          h(
+            'li',
+            {},
+            h('span', {}, 'Work optional, following your plan'),
+            h('strong', {}, agesSay(base.planAge, after.planAge))
+          ),
+          h(
+            'li',
+            {},
+            h('span', {}, 'Work optional, at today\u2019s pace'),
+            h('strong', {}, agesSay(base.fiAge, after.fiAge))
+          ),
+        ],
+    base.stop === after.stop || base.retired
       ? null
       : h('li', {}, h('span', {}, 'To stop at the age you picked'), h('strong', {}, pickedSay(after))),
-    row('Retirement number', base.fi, after.fi, v => (v == null ? UNKNOWN : money(v))),
+    row('Retirement number', base.fi, after.fi, v => (v == null ? UNKNOWN : v ? money(v) : 'none, income covers it')),
     fiMoved(base, after) ? h('li', {}, h('small', { class: 'muted' }, fiMoved(base, after))) : null
   );
 }

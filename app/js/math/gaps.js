@@ -2,15 +2,25 @@
 // Things to do that come from a gap a planner would point at: tax nobody takes out, spending with no name on it, a
 // move out that would leave the month short, too little insurance, papers not signed, and money left over with no
 // job. moves.js puts them in the list beside the steps of the road. Pure.
-import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, netWorth, blankDebts } from './picture.js?v=5b3d6728';
-import { RULES, GONE } from './rules.js?v=5b3d6728';
-import { hsaLimit } from './accounts.js?v=5b3d6728';
-import { REF } from './ref.js?v=5b3d6728';
-import { TOTAL, fill } from './guess.js?v=5b3d6728';
-import { afterMove } from './edges.js?v=5b3d6728';
-import { isRetired } from './income.js?v=5b3d6728';
-import { taxes, setAside } from './tax.js?v=5b3d6728';
-import { money, pct, addDays, addMonths, mo } from './fmt.js?v=5b3d6728';
+import {
+  val,
+  takeHome,
+  leftOver,
+  spending,
+  couple,
+  SPEND_KEYS,
+  netWorth,
+  blankDebts,
+  usableCash,
+} from './picture.js?v=d9f27b4d';
+import { RULES, GONE } from './rules.js?v=d9f27b4d';
+import { hsaLimit } from './accounts.js?v=d9f27b4d';
+import { REF } from './ref.js?v=d9f27b4d';
+import { TOTAL, fill } from './guess.js?v=d9f27b4d';
+import { afterMove } from './edges.js?v=d9f27b4d';
+import { isRetired } from './income.js?v=d9f27b4d';
+import { taxes, setAside } from './tax.js?v=d9f27b4d';
+import { money, pct, addDays, addMonths, mo } from './fmt.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -26,12 +36,18 @@ export function unnamed(p) {
   ).rest;
 }
 
-// Life insurance: ten times a year of pay (RULES.lifeTimes) when someone counts on it. A year of pay is before tax
-// when the tax questions are answered, else take-home.
+// A year of pay, as planners measure life insurance: before tax when the tax questions are answered, else take-home, and
+// the words say so.
+/** @param {Plan} p */
+export const lifePay = p => {
+  const gross = taxes(p)?.gross;
+  return { year: gross ?? (takeHome(p).v ?? 0) * 12, name: gross ? 'pay' : 'take-home pay' };
+};
+// Life insurance: ten times a year of pay (RULES.lifeTimes) when someone counts on it.
 /** @param {Plan} p */
 export function lifeNeed(p) {
   const counts = [].concat(p.a?.dependents ?? []).some(x => !['none', 'pet'].includes(x)),
-    year = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12;
+    { year } = lifePay(p);
   return counts && year > 0 && !isRetired(p) ? Math.round((year * RULES.lifeTimes) / 50000) * 50000 : 0;
 }
 
@@ -43,7 +59,7 @@ export function lifeMove(p, now = new Date()) {
   if (!need || (kind === 'yes' && have == null) || (have != null && have >= need)) return null;
   const two = couple(p) && !['none', 'student', 'between'].includes(p.a?.p_work),
     size =
-      `A planner's starting point is ${RULES.lifeTimes} times a year of pay: about ${money(need)}` +
+      `A planner's starting point is ${RULES.lifeTimes} times a year of ${lifePay(p).name}: about ${money(need)}` +
       `${two ? ', split between the two of you by who earns what' : ''}.`,
     date = addDays(now, 30);
   if (have != null)
@@ -169,6 +185,33 @@ export function spareMove(p, ret, spare, now = new Date()) {
         : 'You can invest it, put it toward a goal, or enjoy it. ') +
       'Set it to move by itself on payday.',
     date: addDays(now, 14),
+  };
+}
+
+// Every minimum on autopay, when the account the bills come out of holds a month of them (the hub, else the checking
+// accounts, else all the cash). With less in there autopay can bounce, and the coach's answer is a reminder for each due
+// date until it does not. home: the part of it that is the mortgage.
+/** @param {Plan} p */
+export function autopayMove(p, due, home, now = new Date()) {
+  const mine = (p.accounts ?? []).filter(x => !x.biz && !x.rough && !GONE.includes(x.status)),
+    hub = mine.filter(x => x.role === 'hub'),
+    from = hub.length ? hub : mine.filter(x => x.kind === 'checking'),
+    holds = from.length ? from.reduce((s, x) => (s == null || x.bal == null ? null : s + x.bal), 0) : usableCash(p),
+    ends = 'A missed payment costs a fee and hurts your credit.';
+  if (holds == null || holds >= due)
+    return {
+      id: 'autopay',
+      title: 'Put every minimum on autopay',
+      why: `${money(due)} a month${home ? `, ${money(home)} of it your mortgage` : ''}. ${ends}`,
+      date: addDays(now, 7),
+    };
+  return {
+    id: 'autopay-wait',
+    title: 'Set a reminder for each minimum’s due date',
+    why:
+      `They come to ${money(due)} a month and ${from.length ? 'checking' : 'your cash'} holds ${money(holds)}, so autopay ` +
+      `could bounce and cost a fee. Pay each one when money lands. Autopay is next, once a month of them stays in there.`,
+    date: addDays(now, 7),
   };
 }
 

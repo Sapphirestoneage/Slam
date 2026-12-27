@@ -140,11 +140,11 @@ test('more goes out than comes in: no debt date until the gap closes, and no "ke
   );
   // Changed Dec 27 2026: the tile showed a date with "That counts on closing the gap first" under it. A payoff date counts
   // on every payment being made, and this month cannot make them, so no screen shows one (waits.js gapFirst).
-  assert.equal(tile(p, 'Debt-free date').value, 'No date yet');
-  assert.match(tile(p, 'Debt-free date').sub, /^Its date comes once the \$[\d,]+ gap closes$/);
+  assert.equal(tile(p, 'Debt-free date').value, 'Not yet');
+  assert.match(tile(p, 'Debt-free date').sub, /^The date comes once the \$[\d,]+ monthly gap closes$/);
   assert.match(
     focus(p, NOW, 'debt').line,
-    /Its end date comes once the \$[\d,]+ gap closes: for now more goes out than comes in\./
+    /^Your debt-free date comes once the \$[\d,]+ monthly gap closes: for now more goes out/
   );
   assert.ok(!candidates(p, NOW).some(m => m.id === 'buffer'));
 });

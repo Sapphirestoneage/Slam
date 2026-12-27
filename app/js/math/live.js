@@ -2,15 +2,18 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=5b3d6728';
-import { forecast, worthAt, timeOff } from './forecast.js?v=5b3d6728';
-import { retirement } from './retire.js?v=5b3d6728';
-import { debtPlan } from './moves.js?v=5b3d6728';
-import { path, currentStep } from './path.js?v=5b3d6728';
-import { thingsToDo } from './todo.js?v=5b3d6728';
-import { pickedSay } from './outlook.js?v=5b3d6728';
-import { labelOf } from './flow.js?v=5b3d6728';
-import { money, monthYear, addMonths } from './fmt.js?v=5b3d6728';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=d9f27b4d';
+import { forecast, worthAt, timeOff } from './forecast.js?v=d9f27b4d';
+import { retirement } from './retire.js?v=d9f27b4d';
+import { debtPlan } from './moves.js?v=d9f27b4d';
+import { path, currentStep } from './path.js?v=d9f27b4d';
+import { thingsToDo } from './todo.js?v=d9f27b4d';
+import { pickedSay } from './outlook.js?v=d9f27b4d';
+import { labelOf } from './flow.js?v=d9f27b4d';
+import { isRetired } from './income.js?v=d9f27b4d';
+import { drawTile } from './retired.js?v=d9f27b4d';
+import { money, cap, monthYear, addMonths } from './fmt.js?v=d9f27b4d';
+import { noDate, notCounted } from './waits.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).
@@ -118,31 +121,42 @@ export function netWorthPath(p, now = new Date(), years = [0, 5, 10, 20]) {
     fc = forecast(p, now),
     owed = debtPlan(p, now).owed;
   if (nw == null || !fc) return null;
-  return years.map(y => ({ years: y, v: Math.round(worthAt(nw, fc, owed, y * 12)) }));
+  return years.map(y => ({ years: y, v: y ? Math.round(worthAt(nw, fc, owed, y * 12)) : nw }));
 }
 
 // The real plan and a what-if side by side: the FI date, the money left each month, and net worth along the way.
 /** @param {Plan} p @param {Plan} q */
 export function sideBySide(p, q, now = new Date()) {
-  const fiWords = x => {
-      const fc = forecast(x, now);
-      return fc?.fiAt == null
-        ? 'Not in view yet'
-        : `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.round(fc.fiAge)})`; // rounded, as on every screen
+  // A line with no amount yet, or a month that is short, has what it waits for in place of a date or a later balance.
+  const until = (x, reads = 'fi') => {
+      const w = noDate(x, reads, now);
+      return w && cap(w);
     },
-    picked = x => pickedSay(retirement(x, now)), // the age picked: its own row, apart from the age the plan reaches
+    fiWords = x => {
+      const fc = forecast(x, now);
+      if (isRetired(x)) return drawTile(x)?.value ?? 'Not yet';
+      return (
+        until(x) ??
+        (fc?.fiAt == null ? 'Not in view yet' : `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.round(fc.fiAge)})`) // rounded, as on every screen
+      );
+    },
+    // The age picked: its own row, apart from the age the plan reaches.
+    picked = x => (notCounted(x).needs('invested') ? until(x, 'invested') : pickedSay(retirement(x, now))),
     surplus = x => (leftOver(x).v == null ? null : leftOver(x).v + (x.a?.adj_invest ?? 0)),
     a = netWorthPath(p, now),
     b = netWorthPath(q, now);
   return [
-    { label: 'Work optional, following your plan', real: fiWords(p), what: fiWords(q) },
+    {
+      label: isRetired(p) ? 'Taken from savings each year' : 'Work optional, following your plan',
+      ...{ real: fiWords(p), what: fiWords(q) },
+    },
     { label: 'To stop at the age you picked', real: picked(p), what: picked(q) },
     { label: `Left each month${timeOff(p, now) ? ' with pay' : ''}`, real: say(surplus(p)), what: say(surplus(q)) },
     ...(a && b
       ? a.map((x, i) => ({
           label: x.years ? `Net worth in ${x.years} years` : 'Net worth today',
-          real: money(x.v),
-          what: money(b[i].v),
+          real: (x.years ? until(p) : null) ?? money(x.v),
+          what: (x.years ? until(q) : null) ?? money(b[i].v),
         }))
       : []),
   ];

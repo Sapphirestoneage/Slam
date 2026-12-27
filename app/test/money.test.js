@@ -149,7 +149,7 @@ test('Level 4 asks about protection and papers, and the answers show in the safe
   assert.equal(item('Health care proxy').ok, true);
   assert.equal(item('Income covered').ok, false);
   // No tax answers: a year of take-home, 62,400, times 10.
-  assert.match(item('Life insurance of').label, /10 times your pay \(\$624,000\)/);
+  assert.match(item('Life insurance of').label, /10 times your take-home pay \(\$624,000\)/);
   assert.equal(item('Life insurance of').ok, false);
   assert.equal(safety(base({ life: 'yes', life_amt: 1000000 })).items.find(i => /10 times/.test(i.label)).ok, true);
 });

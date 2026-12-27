@@ -989,7 +989,7 @@
         "whole"
       ],
       "ask": "All together, about how much goes out in a month?",
-      "i": "One rough number for everything you spend in a month, not counting debt payments. It stays your total until the groups you fill in add up to more.",
+      "i": "One rough number for everything you spend in a month, with your rent or mortgage in it. Card and loan payments come later, with what you owe, so nothing is counted twice. It stays your total until the groups you fill in add up to more.",
       "chips": [
         [
           1500,
@@ -1031,7 +1031,7 @@
         ]
       ],
       "alt": "I'd rather go group by group",
-      "sub": "A rough total is fine. Leave out debt payments: those come later."
+      "sub": "A rough total is fine. Keep your rent or mortgage in. Leave card and loan payments out: those come later."
     },
     {
       "id": "home",
@@ -1106,7 +1106,7 @@
       "round": "split",
       "type": "amount",
       "ask": "Home: rent plus utilities",
-      "i": "Everything it costs to live where you live: the rent or mortgage, electric, gas, water, and home or renters insurance.",
+      "i": "Everything it costs to live where you live: the rent or mortgage, electric, gas, water, and home or renters insurance. Keep your rent or mortgage in. Leave card and loan payments out: those come with what you owe.",
       "chips": [
         [
           0,
@@ -1319,6 +1319,29 @@
         ]
       ],
       "covers": "debts"
+    },
+    {
+      "id": "home_loan_in",
+      "short": "Mortgage payment in Home",
+      "round": "debt",
+      "type": "pick",
+      "if": [
+        "spend_home",
+        "leftout"
+      ],
+      "ask": "Is your mortgage payment in the spending you gave?",
+      "i": "A rent or mortgage payment goes in Home. If yours was left out, the plan adds it there, so it is counted once.",
+      "options": [
+        [
+          "yes",
+          "Yes, it is in there"
+        ],
+        [
+          "no",
+          "No, I left it out",
+          "The plan adds it to Home"
+        ]
+      ]
     },
     {
       "id": "debts_amt",
@@ -1619,7 +1642,7 @@
         "told"
       ],
       "ask": "About where does it go?",
-      "sub": "Typical amounts, in grey, that add up to your total. Tap a row to change it.",
+      "sub": "Typical amounts, in grey, that add up to your total. Tap a row to change it. Rent or mortgage goes in Home. Card and loan payments stay out.",
       "i": "The grey amounts are what is typical for your total. \"About right\" keeps them as guesses, and you can change any one later.",
       "parts": [
         "spend_home",
@@ -1675,7 +1698,7 @@
       "round": "split",
       "type": "amount",
       "ask": "Getting around",
-      "i": "Car payment, gas, car insurance, parking, transit, rides.",
+      "i": "Gas, car insurance, parking, transit, rides, and a lease if you have one. Leave card and loan payments out, a car loan too: those come with what you owe.",
       "chips": [
         [
           0,
@@ -1715,7 +1738,7 @@
       "round": "split",
       "type": "amount",
       "ask": "Bills and subscriptions",
-      "i": "Phone, internet, streaming, gym, other insurance, memberships. Not debt payments: those come next.",
+      "i": "Phone, internet, streaming, gym, other insurance, memberships. Leave card and loan payments out: those come with what you owe.",
       "chips": [
         [
           100,
@@ -1755,7 +1778,7 @@
       "round": "split",
       "type": "amount",
       "ask": "Fun and everything else",
-      "i": "Going out, shopping, hobbies, gifts, the rest. Guess high: it's usually more than it feels.",
+      "i": "Going out, shopping, hobbies, gifts, the rest. Guess high: it's usually more than it feels. Leave card and loan payments out: those come with what you owe.",
       "chips": [
         [
           150,

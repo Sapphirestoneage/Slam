@@ -2,19 +2,19 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { STATUSES, GONE } from '../math/rules.js?v=5b3d6728';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=5b3d6728';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=5b3d6728';
-import { itemName } from '../flow.js?v=5b3d6728';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=5b3d6728';
-import { money } from '../math/fmt.js?v=5b3d6728';
-import { whoseTaps } from '../math/income.js?v=5b3d6728';
-import { homeAmounts } from '../math/homes.js?v=5b3d6728';
+import { h, btn, chip, status } from '../ui.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { STATUSES, GONE } from '../math/rules.js?v=d9f27b4d';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=d9f27b4d';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=d9f27b4d';
+import { itemName } from '../flow.js?v=d9f27b4d';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=d9f27b4d';
+import { money } from '../math/fmt.js?v=d9f27b4d';
+import { whoseTaps } from '../math/income.js?v=d9f27b4d';
+import { homeAmounts } from '../math/homes.js?v=d9f27b4d';
 
-import { field, fieldPickers } from './ledger-fields.js?v=5b3d6728';
-import { missing } from '../math/gather.js?v=5b3d6728';
+import { field, fieldPickers } from './ledger-fields.js?v=d9f27b4d';
+import { missing } from '../math/gather.js?v=d9f27b4d';
 
 // Amounts to tap for a balance. A home and its mortgage get amounts their own size (math/homes.js).
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
@@ -200,7 +200,7 @@ export function lineEditor(page) {
                 ? h(
                     'p',
                     { class: 'muted small' },
-                    'Its payment is already in your Home spending, so it is not counted twice.'
+                    'Its payment is part of Home spending, with your other home costs, so it is not counted again here.'
                   )
                 : null,
             ],

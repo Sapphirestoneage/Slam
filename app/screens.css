@@ -18,6 +18,9 @@
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
+.typed > .row + .btn {
+  margin-top: 10px;
+}
 .qsub {
   margin: 4px 0 12px;
 }

@@ -7,18 +7,28 @@ import { isNeed, needKeys } from '../js/math/rules.js';
 import { goalMoves } from '../js/math/goalmoves.js';
 import { realLife } from '../js/math/heartbeat.js';
 import { freeToSpend } from '../js/math/safe.js';
-import { spending } from '../js/math/picture.js';
+import { spending, netWorth } from '../js/math/picture.js';
 import { retirement } from '../js/math/retire.js';
 import { CLIENTS } from './clients.js';
 import { needsOf } from '../js/math/fi.js';
-import { lifeMarks } from '../js/math/life.js';
+import { lifeMarks, milestones } from '../js/math/life.js';
+import { sideBySide } from '../js/math/live.js';
+import { five, partGraph, PARTS } from '../js/math/five.js';
+import { growth, debtDates } from '../js/math/outlook.js';
 import { runSim } from '../js/math/sims.js';
 import { goalMonths, goalPlans } from '../js/math/goalplans.js';
 import { afterWork } from '../js/math/later.js';
-import { threeStates } from '../js/math/states.js';
+import { threeStates, STATE_KEYS } from '../js/math/states.js';
+import { map } from '../js/math/map.js';
+import { suggest } from '../js/math/suggest.js';
+import { allDone } from '../js/math/today.js';
+import { money } from '../js/math/fmt.js';
 import { afterLines } from '../js/math/stopwork.js';
 
-const SIMS = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims;
+const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8')),
+  SIMS = read('sims').sims,
+  DATA = read('questions'),
+  AGENT = read('suggest').rows;
 const HISTORY = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url), 'utf8')),
   client = id => structuredClone(CLIENTS.find(c => c.id === id).plan);
 const NOW = new Date(2026, 11, 15, 12),
@@ -174,4 +184,68 @@ test('a goal says what it moves in a few words, and the life line can say what l
   assert.match(m.short, /^(does not fit yet|work optional .+ (later|sooner)|retirement number .+|moves no date)/);
   const b = realLife(p, [], NOW).beats.find(x => x.kind === 'spend');
   assert.deepEqual([b.id, b.text, b.when], ['g', '$20,000 leaves at once', 'Dec 2029']);
+});
+
+// Fix round 5 (Dec 27 2026) on the screens only this version has. The couple of 68 has $5,550 in and $4,500 out.
+test('income covers a retired couple: the map says what Steps says, and a step that does not apply names no amount', () => {
+  const p = client('retired-couple'),
+    m = map(p, NOW, DATA),
+    steps = m.sections.flatMap(s => s.steps);
+  assert.equal(m.line, 'Every step is done. What comes in covers what goes out, with $1,050 a month left over.');
+  assert.equal(m.line, allDone(p, NOW));
+  for (const id of ['match', 'invest', 'quiet', 'coast']) {
+    const s = steps.find(x => x.id === id);
+    assert.deepEqual([s.state, s.have, s.need, s.share, s.figure, s.how], ['skip', null, null, null, null, ''], id);
+    assert.deepEqual(s.numbers, [{ label: 'When', value: 'Doesn\u2019t apply' }], id);
+  }
+  // The three states and the travel agent: what comes out of savings, never an age to get to.
+  assert.equal(threeStates(p, 'future', NOW).now.say, 'Nothing');
+  const said = JSON.stringify([m, STATE_KEYS.map(k => threeStates(p, k, NOW).now), suggest(p, AGENT, NOW).list]);
+  assert.doesNotMatch(said, /[Ww]ork (is |becomes )?optional (around|at|by)|Work optional: age/);
+});
+
+// A renter of 27 who never said what goes to retirement: a blank, so the step says that, and not $0.
+test('what goes to retirement was never given: the step on the map says so', () => {
+  const p = { v: 1, st: {}, done: {}, log: [], debts: [], accounts: [{ id: 'c', kind: 'checking', bal: 1800 }] };
+  p.a = { age: 27, work: 'job', pay_every: 'two_weeks', pay_amt: 1900, spend_total: 2700, debts_done: true };
+  const step = q =>
+      map(q, NOW, DATA)
+        .sections.flatMap(s => s.steps)
+        .find(s => s.id === 'invest'),
+    need = money(retirement(p, NOW).need);
+  assert.equal(step(p).figure, `Not counted yet, of ${need} a month`);
+  assert.equal(step(p).share, null);
+  assert.equal(
+    step({ ...p, a: { ...p.a, retire_monthly: 0 } }).figure,
+    `$0 of ${need} a month`,
+    'a real nothing is $0'
+  );
+});
+
+// A card client of 28 with a gig line and no amount on it: what it brings in is not known, so no screen gives a date.
+test('an income line with no amount: Goals and life, Charts, What if and the states give no date, and say why', () => {
+  const p = client('cards');
+  p.sources = [...(p.sources ?? []), { id: 'x1', kind: 'gig' }];
+  const said = JSON.stringify([
+    milestones(p, NOW),
+    STATE_KEYS.map(k => threeStates(p, k, NOW).now),
+    sideBySide(p, p, NOW),
+    PARTS.map(x => partGraph(p, x, NOW)?.line),
+    five(p, NOW).map(x => x.sub),
+    debtDates(p, NOW),
+  ]);
+  assert.doesNotMatch(said, /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20|optional around|not known yet/);
+  assert.ok(milestones(p, NOW).every(m => m.can == null && m.canText === 'Needs 1 amount'));
+  assert.equal(growth(p, NOW).say, 'The age work becomes optional needs 1 amount: 1 income line has no amount yet.');
+  assert.equal(threeStates(p, 'debt', NOW).now.say, 'Needs 1 amount');
+  assert.match(suggest(p, AGENT, NOW).how, /your place on it needs 1 amount first/);
+  // Net worth is known today, and only today. The amount goes in: the dates are back.
+  const worth = q => sideBySide(q, q, NOW).filter(r => /^Net worth/.test(r.label));
+  assert.deepEqual(
+    worth(p).map(r => r.real),
+    [money(netWorth(p).v), ...Array(3).fill('Needs 1 amount')]
+  );
+  p.sources.at(-1).amt = 100;
+  assert.ok(milestones(p, NOW).every(m => m.canText !== 'Needs 1 amount'));
+  assert.ok(growth(p, NOW).planAge > 28);
 });

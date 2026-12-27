@@ -17,16 +17,16 @@ import {
   rateOf,
   promoLeft,
   listed,
-} from './picture.js?v=5b3d6728';
-import { RULES } from './rules.js?v=5b3d6728';
-import { typicalFill } from './rough.js?v=5b3d6728';
-import { retirement } from './retire.js?v=5b3d6728';
-import { debtDates, debtCurve, growth } from './outlook.js?v=5b3d6728';
-import { moneyFlow, retiredDraw } from './flow.js?v=5b3d6728';
-import { waiting, notCounted, gapFirst } from './waits.js?v=5b3d6728';
-import { isRetired } from './income.js?v=5b3d6728';
-import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=5b3d6728';
-import { timeOff, thisMonth } from './forecast.js?v=5b3d6728';
+} from './picture.js?v=d9f27b4d';
+import { RULES } from './rules.js?v=d9f27b4d';
+import { typicalFill } from './rough.js?v=d9f27b4d';
+import { retirement } from './retire.js?v=d9f27b4d';
+import { debtDates, debtCurve, growth } from './outlook.js?v=d9f27b4d';
+import { moneyFlow, retiredDraw, incomeCovers } from './flow.js?v=d9f27b4d';
+import { waiting, notCounted, gapFirst } from './waits.js?v=d9f27b4d';
+import { isRetired } from './income.js?v=d9f27b4d';
+import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=d9f27b4d';
+import { timeOff, thisMonth } from './forecast.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const about = v => `About ${money(v)}`;
@@ -100,6 +100,7 @@ export function five(p, now = new Date()) {
   // High-interest debt: a month of its interest. A 0% promo costs nothing while it runs.
   const heavy = [...realDebts(p), ...mineToPay(p)].filter(isHeavy),
     cost = heavy.reduce((t, d) => t + (promoLeft(d, now) ? 0 : (d.bal * rateOf(d)) / 12), 0),
+    paid = notCounted(p).needs('paid'),
     // While the month comes up short there is no honest end date: a payoff date assumes every minimum gets paid (waits.js).
     gone = heavy.length && !owes && s != null ? debtDates(p, now).heavy : null;
   out.push(
@@ -118,7 +119,7 @@ export function five(p, now = new Date()) {
             value: `${money(cost)}/mo`,
             sub:
               gone == null
-                ? `In interest. No end date ${gapFirst(p, now) ? 'until the month balances' : 'at these numbers yet'}`
+                ? `In interest. ${paid ? `Its end date ${paid}` : `No end date ${gapFirst(p, now) ? 'until the month balances' : 'at these numbers yet'}`}`
                 : `In interest. Gone around ${monthYear(addMonths(now, gone))}`,
             how: heavy.map(d => `${money(d.bal)} at ${pct(rateOf(d), 1)}`).join(' + '),
           }
@@ -148,6 +149,7 @@ export function five(p, now = new Date()) {
 // short: the month comes first (Eli, Dec 25 2026).
 function future(p, now, { wait, g, s, retired }) {
   if (retired) {
+    if (incomeCovers(p)) return { id: 'future', state: 'solid', value: 'Nothing', sub: 'What comes in covers it' };
     const d = wait.includes('invested') || wait.includes('debt') ? null : retiredDraw(p),
       most = p.assume?.withdrawal ?? RULES.withdrawal;
     return !d || !Number.isFinite(d.share)
@@ -266,11 +268,13 @@ export function partGraph(p, part, now = new Date()) {
         growth: gr,
         rest: known && g.v < 0,
         title: 'Growing over time',
-        line: gr.planAge
-          ? `Following the plan, work is optional around age ${Math.round(gr.planAge)}.`
-          : gapFirst(p, now)
-            ? `The age work becomes optional shows ${gapFirst(p, now)}.`
-            : 'The line stays under the retirement number for now.',
+        line:
+          gr.say ??
+          (gr.planAge
+            ? `Following the plan, work is optional around age ${Math.round(gr.planAge)}.`
+            : gapFirst(p, now)
+              ? `The age work becomes optional shows ${gapFirst(p, now)}.`
+              : 'The line stays under the retirement number for now.'),
       }
     : null;
 }

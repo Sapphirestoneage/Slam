@@ -2,29 +2,30 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, rail, mount, math, status, back } from '../ui.js?v=5b3d6728';
-import { library, leversCard, loadDecks } from './decks.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { peopleCard, linkCard } from './together.js?v=5b3d6728';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=5b3d6728';
-import { leftOver } from '../math/picture.js?v=5b3d6728';
-import { money } from '../math/fmt.js?v=5b3d6728';
-import { statesOf } from './states.js?v=5b3d6728';
-import { floorCard } from './values.js?v=5b3d6728';
-import { five } from '../math/five.js?v=5b3d6728';
-import { placeBlanks } from './openbars.js?v=5b3d6728';
-import { trueWage } from '../math/joy.js?v=5b3d6728';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=5b3d6728';
-import { goalsCard } from './goals.js?v=5b3d6728';
-import { lifeView } from './life.js?v=5b3d6728';
-import { lifeCard } from './outlook.js?v=5b3d6728';
-import { overTime } from './charts.js?v=5b3d6728';
-import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=5b3d6728';
-import { setup } from './setup.js?v=5b3d6728';
-import { wholeList } from './plan.js?v=5b3d6728';
-import { accountCard } from './account.js?v=5b3d6728';
-import { mileCard } from './milecard.js?v=5b3d6728';
-import { shareNote } from './kept.js?v=5b3d6728';
+import { h, btn, rail, mount, math, status, back } from '../ui.js?v=d9f27b4d';
+import { library, leversCard, loadDecks } from './decks.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { peopleCard, linkCard } from './together.js?v=d9f27b4d';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=d9f27b4d';
+import { leftOver } from '../math/picture.js?v=d9f27b4d';
+import { money } from '../math/fmt.js?v=d9f27b4d';
+import { statesOf } from './states.js?v=d9f27b4d';
+import { floorCard } from './values.js?v=d9f27b4d';
+import { five } from '../math/five.js?v=d9f27b4d';
+import { placeBlanks } from './openbars.js?v=d9f27b4d';
+import { trueWage } from '../math/joy.js?v=d9f27b4d';
+import { notCounted } from '../math/waits.js?v=d9f27b4d';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=d9f27b4d';
+import { goalsCard } from './goals.js?v=d9f27b4d';
+import { lifeView } from './life.js?v=d9f27b4d';
+import { lifeCard } from './outlook.js?v=d9f27b4d';
+import { overTime } from './charts.js?v=d9f27b4d';
+import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=d9f27b4d';
+import { setup } from './setup.js?v=d9f27b4d';
+import { wholeList } from './plan.js?v=d9f27b4d';
+import { accountCard } from './account.js?v=d9f27b4d';
+import { mileCard } from './milecard.js?v=d9f27b4d';
+import { shareNote } from './kept.js?v=d9f27b4d';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -141,7 +142,14 @@ const PAGES = {
     lifeCard(p, go),
     edgeCard(p, go),
   ],
-  charts: p => [overTime(p)],
+  charts: p => [
+    overTime(p) ??
+      h(
+        'p',
+        { class: 'muted' },
+        `Your charts draw once ${notCounted(p).n ? 'the amounts above are in' : 'your age, your pay and your spending are in'}.`
+      ),
+  ],
   math: p => {
     const st = statesOf(p);
     return allMath(p).map(x =>
@@ -189,10 +197,8 @@ export async function section(root, go, id) {
     [title, sub] = SECTIONS[id];
   // A redraw in place keeps the bar of blank lines (openbars.js).
   const parts = await PAGES[id](p, go, () => section(root, go, id).then(() => placeBlanks(root, go, id)));
-  // The pages of My money and of Plan open from a list, so each has a way back to it.
-  const up = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'tasks'].includes(id)
-    ? btn('\u2190 Back', back, 'ghost small')
-    : null;
+  // Each of these pages opens from a list or a link, so each has a way back to it.
+  const up = btn('\u2190 Back', back, 'ghost small');
   mount(
     root,
     rail(go),

@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=5b3d6728';
-import { PAYS_A_MONTH } from './rules.js?v=5b3d6728';
+import { money } from './fmt.js?v=d9f27b4d';
+import { PAYS_A_MONTH } from './rules.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
@@ -100,6 +100,10 @@ export const sourceName = s =>
   s.name ||
   (s.kind === 'school' && SCHOOL.find(([k]) => k === s.sub)?.[1]) ||
   (SOURCE_KINDS[s.kind] ?? SOURCE_KINDS.other).name;
+
+// The lines of money coming in with no amount yet: not zero, so nothing that reads the month is settled before they are.
+/** @param {Plan} p */
+export const blankSources = p => sources(p).filter(s => monthly(s) == null);
 
 // What the sources bring in a month, for you ('me') or a partner. null while a source has no amount yet.
 /** @param {Plan} p */

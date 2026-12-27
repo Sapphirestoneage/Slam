@@ -2,15 +2,15 @@
 // The travel agent: three stops to suggest on Goals, from data/suggest.json. A row shows only when every one of its
 // conditions holds for this plan, so nothing written for parents reaches someone without kids. The rows left are
 // ranked by what matters to the person (math/values.js), each with what it would move (math/goalmoves.js). Pure.
-import { val, leftOver } from './picture.js?v=5b3d6728';
-import { isRetired } from './income.js?v=5b3d6728';
-import { pathView } from './today.js?v=5b3d6728';
-import { notCounted } from './waits.js?v=5b3d6728';
-import { weights } from './values.js?v=5b3d6728';
-import { everyGoal } from './goalplans.js?v=5b3d6728';
-import { goalMoves } from './goalmoves.js?v=5b3d6728';
-import { money, pct, cap } from './fmt.js?v=5b3d6728';
-import { thisMonth } from './forecast.js?v=5b3d6728';
+import { val, leftOver } from './picture.js?v=d9f27b4d';
+import { isRetired } from './income.js?v=d9f27b4d';
+import { pathView } from './today.js?v=d9f27b4d';
+import { notCounted } from './waits.js?v=d9f27b4d';
+import { weights } from './values.js?v=d9f27b4d';
+import { everyGoal } from './goalplans.js?v=d9f27b4d';
+import { goalMoves } from './goalmoves.js?v=d9f27b4d';
+import { money, pct, cap } from './fmt.js?v=d9f27b4d';
+import { thisMonth } from './forecast.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What the conditions are checked against. step: the step of the path the plan is on, 10 once all nine are done.
@@ -26,7 +26,7 @@ export function factsOf(p, now = new Date()) {
   return {
     age: val(p, 'age'),
     step: lost ? null : cur ? i + 1 : 10,
-    needs: lost ? nc.needs('nw') : null,
+    needs: lost ? nc.needs('fi') : null,
     kids: [].concat(p.a?.dependents ?? []).includes('kids'),
     partner: p.a?.couple === 'yes',
     home: p.a?.home ?? null,

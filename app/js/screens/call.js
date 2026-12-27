@@ -2,13 +2,13 @@
 // On a call: one page for a coach and a client talking. The top says where the plan stands. "Ask next" is the short
 // list of what to ask, the most useful first (math/coach.js askNext). Under it, everything they have told you, by
 // area: tap an area, then Change on a line. Every question opened from here comes back here.
-import { h, btn, rail, mount, status } from '../ui.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { askNext } from '../math/coach.js?v=5b3d6728';
-import { profile } from '../math/audit.js?v=5b3d6728';
-import { standing } from '../math/today.js?v=5b3d6728';
-import { fiveList } from './five.js?v=5b3d6728';
-import { stillOpen } from '../flow.js?v=5b3d6728';
+import { h, btn, rail, back, mount, status } from '../ui.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { askNext } from '../math/coach.js?v=d9f27b4d';
+import { profile } from '../math/audit.js?v=d9f27b4d';
+import { standing } from '../math/today.js?v=d9f27b4d';
+import { fiveList } from './five.js?v=d9f27b4d';
+import { stillOpen } from '../flow.js?v=d9f27b4d';
 
 const here = to => to.replace(/from=\w+/, 'from=call');
 // One line with one button: the whole row is the target (ui.js).
@@ -32,6 +32,7 @@ export function call(root, go, data, now = new Date()) {
     h(
       'main',
       { class: 'place call' },
+      btn('\u2190 Back', back, 'ghost small'),
       h('h1', {}, 'On a call'),
       h('p', { class: 'lead' }, standing(p, now).line),
       h('section', { class: 'card five across', 'aria-label': 'The five numbers' }, fiveList(p, go)),

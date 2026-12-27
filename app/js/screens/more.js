@@ -2,18 +2,18 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=5b3d6728';
-import { loadDecks } from './decks.js?v=5b3d6728';
-import { loadTree } from './skills.js?v=5b3d6728';
-import { blanksBar } from './openbars.js?v=5b3d6728';
-import { moreRatios } from '../math/depth.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { ratios } from '../math/ratios.js?v=5b3d6728';
-import { bestFold } from './bestcard.js?v=5b3d6728';
-import { cardFit } from '../math/cardfit.js?v=5b3d6728';
-import { realDebts, isHeavy } from '../math/picture.js?v=5b3d6728';
-import { money, dayMonth } from '../math/fmt.js?v=5b3d6728';
-import { timeOff } from '../math/forecast.js?v=5b3d6728';
+import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=d9f27b4d';
+import { loadDecks } from './decks.js?v=d9f27b4d';
+import { loadTree } from './skills.js?v=d9f27b4d';
+import { blanksBar } from './openbars.js?v=d9f27b4d';
+import { moreRatios } from '../math/depth.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { ratios } from '../math/ratios.js?v=d9f27b4d';
+import { bestFold } from './bestcard.js?v=d9f27b4d';
+import { cardFit } from '../math/cardfit.js?v=d9f27b4d';
+import { realDebts, isHeavy } from '../math/picture.js?v=d9f27b4d';
+import { money, dayMonth } from '../math/fmt.js?v=d9f27b4d';
+import { timeOff } from '../math/forecast.js?v=d9f27b4d';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -53,7 +53,8 @@ export const ratioRows = rows =>
           { class: 'r' },
           h('strong', {}, r.show),
           // A badge marks the exception: a number in range needs none.
-          r.ok === false ? h('span', { class: 'pill guess' }, 'Room to grow') : null
+          r.ok === false ? h('span', { class: 'pill guess' }, 'Room to grow') : null,
+          r.to ? h('a', { class: 'btn ghost small', href: `#/${r.to}?from=ratios` }, 'Add it') : null
         )
       )
     )
@@ -100,8 +101,8 @@ export async function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=5b3d6728'),
-    import('../../../js/quiz/skins/index.js?v=5b3d6728'),
+    import('../../../js/math/quizcore.js?v=d9f27b4d'),
+    import('../../../js/quiz/skins/index.js?v=d9f27b4d'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {

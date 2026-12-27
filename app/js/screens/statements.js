@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=5b3d6728';
+import { h, btn, chip, bar, back, mount, math } from '../ui.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=d9f27b4d';
 import {
   takeHome,
   leftOver,
@@ -14,16 +14,16 @@ import {
   soFar,
   business,
   couple,
-} from '../math/picture.js?v=5b3d6728';
-import { payRows } from '../math/tax.js?v=5b3d6728';
-import { keyDates } from '../math/outlook.js?v=5b3d6728';
-import { notCounted } from '../math/waits.js?v=5b3d6728';
-import { rankFor } from '../math/sharpen.js?v=5b3d6728';
-import { answers } from '../flow.js?v=5b3d6728';
-import { labelOf, nameIn } from '../math/flow.js?v=5b3d6728';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=5b3d6728';
-import { logCard, investCard } from './keep.js?v=5b3d6728';
-import { timeOff } from '../math/forecast.js?v=5b3d6728';
+} from '../math/picture.js?v=d9f27b4d';
+import { payRows } from '../math/tax.js?v=d9f27b4d';
+import { keyDates } from '../math/outlook.js?v=d9f27b4d';
+import { notCounted } from '../math/waits.js?v=d9f27b4d';
+import { rankFor } from '../math/sharpen.js?v=d9f27b4d';
+import { answers } from '../flow.js?v=d9f27b4d';
+import { labelOf, nameIn } from '../math/flow.js?v=d9f27b4d';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=d9f27b4d';
+import { logCard, investCard } from './keep.js?v=d9f27b4d';
+import { timeOff } from '../math/forecast.js?v=d9f27b4d';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -58,7 +58,7 @@ export function statements(root, go, data) {
 
   mount(
     root,
-    bar('Your statements', () => go('plan')),
+    bar('Your statements', back),
     h(
       'main',
       { class: 'plan' },

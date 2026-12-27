@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=5b3d6728';
-import { edgeLines } from '../math/edges.js?v=5b3d6728';
-import { terms } from '../terms.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { answers, debtName, itemName } from '../flow.js?v=5b3d6728';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=5b3d6728';
+import { h, btn, math } from '../ui.js?v=d9f27b4d';
+import { edgeLines } from '../math/edges.js?v=d9f27b4d';
+import { terms } from '../terms.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { answers, debtName, itemName } from '../flow.js?v=d9f27b4d';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=d9f27b4d';
 import {
   business,
   annualFees,
@@ -18,21 +18,24 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=5b3d6728';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=5b3d6728';
-import { rankGuesses } from '../math/sharpen.js?v=5b3d6728';
-import { notCounted, gapFirst } from '../math/waits.js?v=5b3d6728';
-import { debtPlan } from '../math/moves.js?v=5b3d6728';
-import { taxes } from '../math/tax.js?v=5b3d6728';
-import { rothLean, nextDollar } from '../math/accounts.js?v=5b3d6728';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=5b3d6728';
-import { timeOff } from '../math/forecast.js?v=5b3d6728';
+} from '../math/picture.js?v=d9f27b4d';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=d9f27b4d';
+import { rankGuesses } from '../math/sharpen.js?v=d9f27b4d';
+import { shareSay } from '../math/guess.js?v=d9f27b4d';
+import { notCounted, gapFirst } from '../math/waits.js?v=d9f27b4d';
+import { debtPlan } from '../math/moves.js?v=d9f27b4d';
+import { taxes } from '../math/tax.js?v=d9f27b4d';
+import { rothLean, nextDollar } from '../math/accounts.js?v=d9f27b4d';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=d9f27b4d';
+import { timeOff } from '../math/forecast.js?v=d9f27b4d';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function debtCard(p, left) {
-  // A debt with no amount yet is on the list too: it is not counted, and the order and the dates wait for it.
-  const ds = [...realDebts(p), ...bareDebts(p)];
+  // A debt with no amount yet is on the list too: it is not counted, and the order and the dates wait for it. One that a
+  // part of the rough total stands in for (guess.js) is there once, as that guess.
+  const real = realDebts(p),
+    ds = [...real, ...bareDebts(p).filter(d => !real.some(x => x.rough && x.kind === d.kind))];
   if (!ds.length) return null;
   const plan = debtPlan(p),
     nc = notCounted(p);
@@ -75,11 +78,11 @@ export function debtCard(p, left) {
             h(
               'small',
               {},
-              plan.waits
-                ? d.bal == null
-                  ? 'not counted'
-                  : `its date ${nc.needs('paid')}`
-                : (gapFirst(p) ??
+              d.bal == null
+                ? 'not counted'
+                : plan.waits
+                  ? `its date ${nc.needs('paid')}`
+                  : (gapFirst(p) ??
                     (when(d.id) ? `gone ${monthYear(addMonths(new Date(), when(d.id)))}` : 'needs a bigger payment'))
             )
           )
@@ -108,7 +111,7 @@ export function debtCard(p, left) {
             ? `full, everything left over each month goes to the high-interest debt in order. ${nc.say}, so the order, the ` +
               'dates and the interest are not worked out yet.'
             : `full, ${money(Math.max(0, left ?? 0))} a month extra goes to each high-interest debt in order, and ` +
-              `each payment that frees up rolls to the next. Total interest: ${money(plan.interest)}.`)
+              `each payment that frees up rolls to the next. Total interest: ${money(plan.interest)}. ${shareSay(p)}`)
       )
     )
   );

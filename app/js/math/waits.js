@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts, soFar, business, leftOver, usableCash, invested } from './picture.js?v=5b3d6728';
-import { lifeChanges } from './forecast.js?v=5b3d6728'; // each uses the other only inside a function
-import { nameIn } from './flow.js?v=5b3d6728';
-import { money, months, monthYear, addMonths } from './fmt.js?v=5b3d6728';
-import { isRetired } from './income.js?v=5b3d6728';
+import {
+  blankDebts,
+  blankAccounts,
+  soFar,
+  business,
+  leftOver,
+  val,
+  usableCash,
+  invested,
+} from './picture.js?v=d9f27b4d';
+import { lifeChanges } from './forecast.js?v=d9f27b4d'; // each uses the other only inside a function
+import { nameIn } from './flow.js?v=d9f27b4d';
+import { money, months, monthYear, addMonths, listed } from './fmt.js?v=d9f27b4d';
+import { isRetired, blankSources, sourceName } from './income.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of
@@ -25,6 +34,9 @@ export function waiting(p) {
   if (blankAccounts(p, ['home']).length) out.push('home');
   return out;
 }
+// What goes to retirement before pay lands, for someone with pay who has not said: a blank, so not a zero.
+/** @param {Plan} p */
+export const retireBlank = p => ['job', 'gigs', 'self'].includes(p.a?.work) && val(p, 'retire_monthly') == null;
 const WAITS_FOR = {
   debt: 'what you owe',
   cash: 'your cash',
@@ -61,20 +73,23 @@ const few = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export function notCounted(p) {
   const debts = blankDebts(p),
     accts = blankAccounts(p),
+    pay = blankSources(p), // money coming in with no amount: what is left each month waits for it, and so do the dates
     cash = blankAccounts(p, ['cash']),
-    all = [...debts, ...accts],
+    lists = [...debts, ...accts],
+    all = [...lists, ...pay],
     invested = blankAccounts(p, ['retire', 'invest']),
-    both = [...debts, ...cash],
+    // With nothing owed the debt date needs no month.
+    paid = [...debts, ...cash, ...((p.debts ?? []).length ? pay : [])],
     on = {
       owed: debts,
-      left: debts,
+      left: [...debts, ...pay],
       have: accts,
       cash,
       starter: cash,
-      paid: both,
-      full: both,
+      paid,
+      full: [...debts, ...cash, ...pay],
       invested,
-      nw: all,
+      nw: lists,
       fi: all,
     },
     // What is counted so far, for "at least": the lines that do have an amount.
@@ -86,18 +101,27 @@ export function notCounted(p) {
     },
     of = what => on[what] ?? blankAccounts(p, [what]); // or one bucket by its name
   // Two lines of one name ("Credit card") are told apart the way their list numbers them: #1, #2.
-  const listOf = x => (debts.includes(x) ? 'debts' : 'accounts'),
-    named = x => nameIn(p[listOf(x)], x);
+  const listOf = x => (pay.includes(x) ? 'sources' : debts.includes(x) ? 'debts' : 'accounts'),
+    named = x => (pay.includes(x) ? sourceName(x) : nameIn(p[listOf(x)], x));
+  // "2 debts and 1 income line have no amount yet", or '' for none.
+  const tell = xs =>
+    listed(
+      [
+        [debts, 'debt'],
+        [accts, 'account'],
+        [pay, 'income line'],
+      ]
+        .map(([l, w]) => [/** @type {any[]} */ (l).filter(x => xs.includes(x)).length, w])
+        .filter(([n]) => n)
+        .map(([n, w]) => few(n, w))
+    ) + (xs.length ? ` ${xs.length === 1 ? 'has' : 'have'} no amount yet` : '');
   const needs = what => (of(what).length ? `needs ${few(of(what).length, 'amount')}` : null);
   return {
     n: all.length,
     // One line each, to tap: the list it is on and its id open that line.
     lines: all.map(x => ({ id: x.id, list: listOf(x), label: named(x) })),
-    say: all.length
-      ? [debts.length && few(debts.length, 'debt'), accts.length && few(accts.length, 'account')]
-          .filter(Boolean)
-          .join(' and ') + ` ${all.length === 1 ? 'has' : 'have'} no amount yet`
-      : '',
+    say: tell(all),
+    why: what => tell(of(what)), // the same, only the lines that one number waits for
     needs,
     // A total in words: v when every line is in. With a line missing it is "at least" what is counted so far. Net
     // worth with a blank debt has no floor, so it waits; so does a total with nothing in it, and what is left a month.
@@ -107,6 +131,23 @@ export function notCounted(p) {
       return (what === 'nw' ? !debts.length : sum > 0) ? `at least ${money(sum)}` : needs(what);
     },
   };
+}
+// The lines a date reads, by its id: a step of the road, a key date, a milestone. One not named here is a debt or a goal.
+export const DATE_READS = {
+  ...{ littlee: 'starter', heavy: 'paid', bige: 'full', invest: 'invested', quiet: 'fi', coast: 'fi', fi: 'fi' },
+  ...{ heavyfree: 'paid', debtfree: 'paid', half: 'paid', nw0: 'fi', nw100: 'fi' },
+};
+// Why a date is not given: a line it reads has no amount yet, or the month is short. null: it can be given.
+/** @param {Plan} p */
+export const noDate = (p, reads, now = new Date()) => notCounted(p).needs(reads) ?? gapFirst(p, now);
+// The age work becomes optional, while a line has no amount: the sentence every screen has in its place, or null.
+/** @param {Plan} p */
+export function ageWaits(p) {
+  const nc = notCounted(p);
+  if (!nc.n) return null;
+  return isRetired(p)
+    ? `${nc.say}, so the line is drawn without ${nc.n === 1 ? 'it' : 'them'}.`
+    : `The age work becomes optional ${nc.needs('fi')}: ${nc.say}.`;
 }
 // A month that is short closes its gap first: until then no debt, fund, goal or age has a date (the one-page plan's rule).
 // The one check: forecast.js, debtDates and goalPlans leave their dates out by it, and these are the words in their place.

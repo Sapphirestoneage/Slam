@@ -2,8 +2,8 @@
 // The lines behind the "your stuff" tabs of the plan (ticket 28): what comes in, what goes out, what you have, and
 // the main numbers with their math. Each gives rows a screen shows as they are: a label, an amount, and where a tap
 // on Change goes.
-import { money, pct, mo } from './fmt.js?v=5b3d6728';
-import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=5b3d6728';
+import { money, pct, mo } from './fmt.js?v=d9f27b4d';
+import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=d9f27b4d';
 import {
   val,
   couple,
@@ -16,15 +16,16 @@ import {
   bigE,
   savingsRate,
   business,
-} from './picture.js?v=5b3d6728';
-import { sources, sourceName, monthly } from './income.js?v=5b3d6728';
-import { fill, fillSay, TOTAL } from './guess.js?v=5b3d6728';
-import { GROUPS } from './actual.js?v=5b3d6728';
-import { nameIn } from './flow.js?v=5b3d6728';
-import { notCounted } from './waits.js?v=5b3d6728';
-import { retirement } from './retire.js?v=5b3d6728';
-import { taxes, setAside } from './tax.js?v=5b3d6728';
-import { timeOff, thisMonth } from './forecast.js?v=5b3d6728';
+} from './picture.js?v=d9f27b4d';
+import { sources, sourceName, monthly, isRetired } from './income.js?v=d9f27b4d';
+import { drawTile } from './retired.js?v=d9f27b4d';
+import { fill, fillSay, TOTAL } from './guess.js?v=d9f27b4d';
+import { GROUPS } from './actual.js?v=d9f27b4d';
+import { nameIn } from './flow.js?v=d9f27b4d';
+import { notCounted } from './waits.js?v=d9f27b4d';
+import { retirement } from './retire.js?v=d9f27b4d';
+import { taxes, setAside } from './tax.js?v=d9f27b4d';
+import { timeOff, thisMonth } from './forecast.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const EVERY = { week: 'a week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'a month' };
@@ -122,7 +123,9 @@ export function have(p) {
 
 // "Work optional" is one answer on every screen: the age the plan followed gets there (reveal, one-page plan, five
 // numbers, road, key dates). Today's pace is a second row with its own name, shown when it is another age.
-const workOptional = (ret, nc) => {
+// Already retired, the row is what comes out of savings instead (retired.js).
+const workOptional = (p, ret, nc) => {
+  if (isRetired(p)) return [drawTile(p)];
   if (!ret?.how) return [];
   if (nc.needs('fi')) return [{ label: 'Work optional', value: nc.needs('fi'), how: `${nc.say}.` }];
   const age = x => (x == null ? 'Not yet' : `Age ${Math.round(x)}`),
@@ -172,6 +175,6 @@ export function allMath(p, now = new Date()) {
     tax
       ? { label: 'Taxes a year', value: `${money(tax.total)}, ${pct(tax.effective)} of your pay`, how: tax.how }
       : null,
-    ...workOptional(ret, nc),
+    ...workOptional(p, ret, nc),
   ].filter(Boolean);
 }

@@ -4,17 +4,17 @@
 // date puts it. A life change that takes cash and investments down is a step back, with the month they are back.
 // A stop has three ways there (RULES WAYS), each with its price and date. `moved` says what moved between two maps.
 // The steps themselves are math/today.js pathView. Pure.
-import { RULES, WAYS } from './rules.js?v=5b3d6728';
-import { pathView } from './today.js?v=5b3d6728';
-import { forecast, monthsUntil, thisMonth } from './forecast.js?v=5b3d6728';
-import { everyGoal, wayOf } from './goalplans.js?v=5b3d6728';
-import { leftOver, bigE, littleE, val } from './picture.js?v=5b3d6728';
-import { retirement } from './retire.js?v=5b3d6728';
-import { EFFECTS } from './sims.js?v=5b3d6728';
-import { notCounted, gapFirst } from './waits.js?v=5b3d6728';
-import { isRetired } from './income.js?v=5b3d6728';
-import { steps as asked, answered, laterLevels } from '../flow.js?v=5b3d6728';
-import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=5b3d6728';
+import { RULES, WAYS } from './rules.js?v=d9f27b4d';
+import { pathView, allDone } from './today.js?v=d9f27b4d';
+import { forecast, monthsUntil, thisMonth } from './forecast.js?v=d9f27b4d';
+import { everyGoal, wayOf } from './goalplans.js?v=d9f27b4d';
+import { leftOver, bigE, littleE, val } from './picture.js?v=d9f27b4d';
+import { retirement } from './retire.js?v=d9f27b4d';
+import { EFFECTS } from './sims.js?v=d9f27b4d';
+import { notCounted, gapFirst } from './waits.js?v=d9f27b4d';
+import { isRetired } from './income.js?v=d9f27b4d';
+import { steps as asked, answered, laterLevels } from '../flow.js?v=d9f27b4d';
+import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The four sections of the road, in order, and the steps each one holds.
@@ -51,7 +51,7 @@ export function topLayer(view) {
 const LIST_OF = { littlee: 'accounts', bige: 'accounts', heavy: 'debts' };
 
 // The math behind a step, in one sentence, from the function that owns the number. ret(): the sentence the four
-// last steps share. The match has none.
+// last steps share. The match has none, and neither has a step that does not apply.
 const HOWS = {
   cover: (p, now) => leftOver(thisMonth(p, now)).how,
   littlee: p =>
@@ -62,7 +62,7 @@ const HOWS = {
     'the highest rate first.',
   bige: p => bigE(p).how,
 };
-const howOf = (p, s, ret, now) => (s.id === 'match' ? '' : (HOWS[s.id]?.(p, now) ?? ret()));
+const howOf = (p, s, ret, now) => (s.id === 'match' || s.state === 'skip' ? '' : (HOWS[s.id]?.(p, now) ?? ret()));
 
 // A date as months from now and in words, for a step: null when it has no date.
 const until = (d, now) => (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth();
@@ -228,9 +228,7 @@ export function map(p, now = new Date(), data = null) {
   return {
     sections,
     here: cur?.id ?? null,
-    line: cur
-      ? `You are on step ${view.indexOf(cur) + 1} of ${view.length}: ${cur.act}.`
-      : 'Every step is done. Work is a choice.',
+    line: cur ? `You are on step ${view.indexOf(cur) + 1} of ${view.length}: ${cur.act}.` : allDone(p, now),
     // Goals after work stops come after the last step: the retirement money pays them.
     after: goals.filter(g => g.side === 'after').map(stopOf),
   };

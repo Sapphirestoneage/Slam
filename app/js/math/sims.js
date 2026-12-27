@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { GONE, RULES, SIM } from './rules.js?v=5b3d6728';
-import { val, usableCash, bucket, hasPay, takeHome, spending, minimums, couple, payOf } from './picture.js?v=5b3d6728';
-import { realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=5b3d6728';
-import { retirement, returnOf } from './retire.js?v=5b3d6728';
-import { payoff, drawTax, noDebt } from './debt.js?v=5b3d6728';
-import { MONEY } from './sims-money.js?v=5b3d6728';
-import { taxes } from './tax.js?v=5b3d6728';
-import { stopAge } from './goalplans.js?v=5b3d6728';
-import { labelOf } from './flow.js?v=5b3d6728';
-import { typicalHome, moveTax } from './homes.js?v=5b3d6728';
-import { money, pct, num, UNKNOWN } from './fmt.js?v=5b3d6728';
-import { simWaits, whenIn } from './waits.js?v=5b3d6728';
-import { putsIn } from './forecast.js?v=5b3d6728';
+import { GONE, RULES, SIM, levelPayment } from './rules.js?v=d9f27b4d';
+import { val, usableCash, bucket, hasPay, takeHome, spending, minimums, couple, payOf } from './picture.js?v=d9f27b4d';
+import { realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=d9f27b4d';
+import { retirement, returnOf } from './retire.js?v=d9f27b4d';
+import { payoff, drawTax, noDebt } from './debt.js?v=d9f27b4d';
+import { MONEY } from './sims-money.js?v=d9f27b4d';
+import { taxes } from './tax.js?v=d9f27b4d';
+import { stopAge } from './goalplans.js?v=d9f27b4d';
+import { labelOf } from './flow.js?v=d9f27b4d';
+import { typicalHome, moveTax } from './homes.js?v=d9f27b4d';
+import { money, pct, num, UNKNOWN } from './fmt.js?v=d9f27b4d';
+import { simWaits, whenIn } from './waits.js?v=d9f27b4d';
+import { putsIn } from './forecast.js?v=d9f27b4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -22,7 +22,6 @@ const copy = p => {
   q.a ??= {};
   return q;
 };
-const pmt = (loan, rate, n) => (rate ? (loan * rate) / 12 / (1 - (1 + rate / 12) ** -n) : loan / n);
 const fv = (amount, years, r) => amount * (1 + r) ** Math.max(0, years);
 /** @param {Plan} p */
 const yearsLeft = p => Math.max(0, stopAge(p) - (val(p, 'age') ?? 30));
@@ -115,7 +114,7 @@ export const RUN = {
   car(p, x) {
     const q = copy(p),
       n = { l48: 48, l72: 72 }[x.how],
-      pay = n ? pmt(x.price, x.rate, n) : 0;
+      pay = n ? levelPayment(x.price, x.rate, n) : 0;
     if (n)
       q.debts = [...(q.debts ?? []), { id: 'sim-car', kind: 'car', bal: x.price, rate: x.rate, min: Math.round(pay) }];
     else once(x.price, q);
@@ -369,7 +368,7 @@ export const EFFECTS = {
   ],
   car: (p, x) => {
     const n = { l48: 48, l72: 72 }[x.how];
-    return n ? [{ months: n, spend: pmt(x.price, x.rate, n) }] : [{ once: x.price }];
+    return n ? [{ months: n, spend: levelPayment(x.price, x.rate, n) }] : [{ once: x.price }];
   },
 };
 

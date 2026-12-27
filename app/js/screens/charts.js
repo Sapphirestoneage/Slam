@@ -2,14 +2,14 @@
 // The Charts page (ticket 27): four charts, one at a time. Growth over time leads, then where your money goes, the
 // milestone timeline and debt payoff. Each uses the person's own numbers and opens "Show the math". The numbers
 // come from math/outlook.js and math/flow.js; this file lays them out.
-import { h, math } from '../ui.js?v=5b3d6728';
-import { lineChart, flowChart } from '../chart.js?v=5b3d6728';
-import { turnIt } from './turn.js?v=5b3d6728';
-import { keyDates, growth, debtCurve } from '../math/outlook.js?v=5b3d6728';
-import { moneyFlow } from '../math/flow.js?v=5b3d6728';
-import { gapFirst } from '../math/waits.js?v=5b3d6728';
-import { rangeFor } from '../math/sharpen.js?v=5b3d6728';
-import { short, money, cap, monthYear, addMonths } from '../math/fmt.js?v=5b3d6728';
+import { h, math } from '../ui.js?v=d9f27b4d';
+import { lineChart, flowChart } from '../chart.js?v=d9f27b4d';
+import { turnIt } from './turn.js?v=d9f27b4d';
+import { keyDates, growth, debtCurve } from '../math/outlook.js?v=d9f27b4d';
+import { moneyFlow } from '../math/flow.js?v=d9f27b4d';
+import { gapFirst } from '../math/waits.js?v=d9f27b4d';
+import { rangeFor } from '../math/sharpen.js?v=d9f27b4d';
+import { short, money, cap, monthYear, addMonths } from '../math/fmt.js?v=d9f27b4d';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
@@ -24,7 +24,7 @@ export const growthChart = g =>
     names: ['Following your plan', 'At today\u2019s pace'],
     xLabel: a => `Age ${a}`,
     yLabel: short,
-    target: g.retired ? null : { y: g.fi, label: `Retirement number: ${short(g.fi)}` },
+    target: g.retired || g.fi == null ? null : { y: g.fi, label: `Retirement number: ${short(g.fi)}` },
     cap: g.cap,
     capSay: g.capSay && 'Cut here: the line goes on higher',
     marks: g.marks.map(m => ({ x: m.age, y: m.v, n: m.n })),
@@ -81,16 +81,17 @@ export function overTime(p, now = new Date()) {
     growth: () => [
       growthChart(g),
       growthMarks(g),
-      g.retired
-        ? note(`The line is your savings paying for life, year by year, to age ${g.end}.`)
-        : note(
-            g.planAge
+      note(
+        g.say ??
+          (g.retired
+            ? `The line is your savings paying for life, year by year, to age ${g.end}.`
+            : g.planAge
               ? `Follow your plan and work is optional around age ${Math.round(g.planAge)}` +
-                  (g.fiAge
-                    ? `. At today\u2019s pace: age ${Math.round(g.fiAge)}.`
-                    : '. Today\u2019s pace alone does not get there.')
-              : 'The line stays under your retirement number for now. The What if tab shows what moves it.'
-          ),
+                (g.fiAge
+                  ? `. At today\u2019s pace: age ${Math.round(g.fiAge)}.`
+                  : '. Today\u2019s pace alone does not get there.')
+              : 'The line stays under your retirement number for now. The What if tab shows what moves it.')
+      ),
       !g.retired && g.end > g.stop + 5
         ? note(`From ${g.stop} the line is the money paying for life after work, to age ${g.end}.`)
         : null,

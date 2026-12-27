@@ -3,14 +3,15 @@
 //   group  several short questions on one screen, one row of taps each (the three quick checks, what is in place)
 //   split  the rough total for spending as its groups, typical amounts in grey that add up to it (math/guess.js)
 //   pad    one balance at a time over every account and debt that has none, on the "Read it to me" number pad
-import { h, btn, chip } from '../ui.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { terms } from '../terms.js?v=5b3d6728';
-import { money, typed } from '../math/fmt.js?v=5b3d6728';
-import { splitOf } from '../math/guess.js?v=5b3d6728';
-import { labelOf } from '../math/flow.js?v=5b3d6728';
-import { GONE } from '../math/rules.js?v=5b3d6728';
-import { tapKey, keyPad } from './docs-call.js?v=5b3d6728';
+import { h, btn, chip } from '../ui.js?v=d9f27b4d';
+import * as store from '../store.js?v=d9f27b4d';
+import { terms } from '../terms.js?v=d9f27b4d';
+import { shortOf } from '../flow.js?v=d9f27b4d';
+import { money, typed } from '../math/fmt.js?v=d9f27b4d';
+import { splitOf } from '../math/guess.js?v=d9f27b4d';
+import { labelOf } from '../math/flow.js?v=d9f27b4d';
+import { GONE } from '../math/rules.js?v=d9f27b4d';
+import { tapKey, keyPad } from './docs-call.js?v=d9f27b4d';
 
 const UNSURE = ['idk', 'unsure'];
 const has = (p, k) => p.a[k] != null || p.st?.[k] === 'skip';
@@ -20,6 +21,7 @@ export function group(step, p, done, next) {
   const wrap = h('div', { class: 'qrows' });
   const draw = () => {
     const now = store.get(),
+      wait = step.of.filter(m => !has(now, m.id)),
       set = (m, v, st) => {
         store.answer(m.id, v, st, `answer to "${m.short}"`);
         draw();
@@ -34,13 +36,16 @@ export function group(step, p, done, next) {
             'div',
             { class: 'chips wrap' },
             m.options.map(([v, label]) => chip(label, null, now.a[m.id] === v, () => set(m, v))),
-            m.options.some(o => UNSURE.includes(o[0]))
+            m.options.some(o => UNSURE.includes(o[0]) || /not sure/i.test(o[1]))
               ? null
               : chip('Not sure', null, now.a[m.id] == null && now.st?.[m.id] === 'skip', () => set(m, null, 'skip'))
           )
         )
       ),
-      btn('Next', next, 'primary wide', { disabled: step.of.every(m => has(now, m.id)) ? null : true })
+      btn('Next', next, 'primary wide', { disabled: wait.length ? true : null }),
+      wait.length
+        ? h('p', { class: 'muted small' }, `Next opens after a tap on: ${wait.map(m => m.short).join(', ')}.`)
+        : ''
     );
   };
   draw();
@@ -50,10 +55,11 @@ export function group(step, p, done, next) {
 // The rough total, split. Grey rows are typical amounts, not saved yet. "About right" saves them all as guesses.
 export function split(step, p, done, next, sharpening, data) {
   const wrap = h('div', { class: 'qrows' }),
-    name = k => {
-      const q = data.questions.find(x => x.id === k);
-      return q.shortBy?.[store.get().a.home] ?? q.short;
-    };
+    name = k =>
+      shortOf(
+        data.questions.find(x => x.id === k),
+        store.get()
+      );
   let open = null;
   const draw = () => {
     const s = splitOf(store.get()),
