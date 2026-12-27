@@ -125,7 +125,7 @@ export function mapView(p, data, go, again, parts = {}) {
       head(
         s.lit === 'done' ? '\u2713' : String(s.no),
         s.act,
-        [stepName(s), s.sub ? ` \u00b7 ${s.sub}` : ''],
+        [stepName(s), s.sub ? ` \u00b7 ${s.sub}` : '', s.needs ? ` \u00b7 ${s.needs}` : ''],
         s.whenText,
         s.lit === 'here' ? herePill('You are here') : null
       ),

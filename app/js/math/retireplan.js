@@ -6,7 +6,8 @@
 // His engine counts in future dollars. The adapter sets his fixed-inflation mode, so every number can be turned
 // back into today's dollars exactly. The seed is fixed, so the same plan gives the same answer.
 import { RULES } from './rules.js?v=2290ca62';
-import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=2290ca62';
+import { WAYS, strategy, mixOf, factsOf, startSay, incomeSay } from './retireways.js?v=2290ca62';
+import { rmdAge } from './taxrules.js?v=2290ca62';
 import { money } from './fmt.js?v=2290ca62';
 
 export const CREDIT = 'Random markets by the retirement engine of Zack Williams (MIT license).';
@@ -31,7 +32,8 @@ export function scenarioOf(E, f, o = {}) {
       // His engine taxes tax-free (Roth) money once more has come out than went in. From 59 and a half, with the
       // account five years old, the IRS taxes none of it. So for a stop age of 60 or later the amount that went in
       // is set far above anything that can come out. A plan that stops sooner keeps his rule (the careful side).
-      costBasis: type === 'roth_ira' && f.stop >= 60 ? QUALIFIED : balance,
+      // Money placed at the stop age has grown until then: half of it is growth, as the replay counts it.
+      costBasis: type === 'roth_ira' && f.stop >= 60 ? QUALIFIED : balance * (f.placed ? 1 - RULES.gainShare : 1),
       annualContribution: yearly,
       employerMatch: match,
       contributionEndAge: f.stop,
@@ -144,7 +146,7 @@ export function scenarioOf(E, f, o = {}) {
         enabled: f.benefit > 0,
         fraMonthlyBenefit: Math.round(f.benefit),
         claimingAge: f.claim,
-        fra: D.fraForBirthYear(birth),
+        fra: D.fraForBirthYear(f.born ?? birth),
       },
       spouse: null,
     },
@@ -228,13 +230,10 @@ export function runPlan(E, f, o = {}) {
     s = summaryOf(E.runSimulation(scn), scn);
   return {
     ...s,
+    market: scn.simulationConfig.capitalMarketAssumptions,
     v: s.of100,
     how:
-      `Start today with ${money(f.have.pre + f.have.free + f.have.taxable)}` +
-      (f.age < f.stop
-        ? `, add ${money((f.add.pre + f.add.free + f.add.taxable + f.match) / 12)} a month (the pace of your plan)`
-        : '') +
-      (f.retired ? '. ' : ` and stop work at ${f.stop}. `) +
+      startSay(f) +
       `From then the money pays for ${money(f.spend)} a year of everyday spending (less as you age), health costs` +
       `${f.goals?.length ? ', your goals after work stops' : ''} and tax${incomeSay(f)}. ` +
       `In ${s.of100} of 100 markets the money lasted. ${sayRuns(scn)}`,
@@ -307,15 +306,17 @@ export function tryConversions(E, f, o = {}) {
 
 // REQUIRED WITHDRAWALS: what the IRS makes you take from pre-tax money each year, in the middle market.
 export function requiredOut(E, f, o = {}) {
-  const s = runPlan(E, f, o);
+  // By their own year of birth. A run that starts at 67 or later would read an older one from the age.
+  const from = f.born == null ? 0 : rmdAge(f.born),
+    rows = runPlan(E, f, o).required.filter(r => r.age >= from);
   return {
-    rows: s.required,
-    from: s.requiredFrom,
-    v: s.required[0]?.mid ?? 0,
-    how: s.required.length
-      ? `From ${s.requiredFrom} the IRS makes you take a share of pre-tax money each year, by its table. ` +
-        `The first year is about ${money(s.required[0].mid)} and the largest is about ` +
-        `${money(Math.max(...s.required.map(r => r.mid)))} (the middle market).`
+    rows,
+    from: rows[0]?.age ?? null,
+    v: rows[0]?.mid ?? 0,
+    how: rows.length
+      ? `From ${rows[0].age} the IRS makes you take a share of pre-tax money each year, by its table. ` +
+        `The first year is about ${money(rows[0].mid)} and the largest is about ` +
+        `${money(Math.max(...rows.map(r => r.mid)))} (the middle market).`
       : 'There is no pre-tax money in this plan, so nothing has to come out.',
   };
 }

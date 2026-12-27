@@ -126,8 +126,8 @@ export function stops(p) {
   };
 }
 
-// Keeps the plan in step after each change (the store runs this): the main work state from the picks, and a plan
-// saved with between_in moved to a real source.
+// Keeps the plan in step after each change (the store runs this): the main work state from the picks, a plan saved
+// with between_in moved to a real source, and a date picked for work optional moved to its one home.
 /** @param {Plan} p */
 export function settleIncome(p) {
   if (!p.a) return p;
@@ -146,6 +146,18 @@ export function settleIncome(p) {
     }
     p.a.sources_done = true;
   }
+  // When work is optional is the answer retire_age. Goals and life kept a date of its own for it before Dec 27 2026: an
+  // age already said stands, and with none said that date becomes the age.
+  const want = p.life?.wants?.fi;
+  if (want == null) return p;
+  const [, kind, n] = /^(age:|y|)(\d+)/.exec(want) ?? [],
+    years = kind === 'y' ? Number(n) : Number(n) - new Date().getFullYear(), // 'y5', or a month like '2031-12'
+    age = kind === 'age:' ? Number(n) : n && p.a.age != null ? p.a.age + years : null;
+  if (p.a.retire_age == null && age != null) {
+    p.a.retire_age = age;
+    (p.st ??= {}).retire_age = 'guess';
+  }
+  delete p.life.wants.fi;
   return p;
 }
 

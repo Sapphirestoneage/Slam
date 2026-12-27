@@ -333,7 +333,7 @@ test('6: what goals still take comes off before "then invest"', () => {
 // $500 more a month takes off the difference between the same plan with and without it.
 test('7: how much sooner more a month brings a date is said in years and months', () => {
   const p = who('cards');
-  p.life = { wants: { fi: 'y5' } };
+  p.a.retire_age = p.a.age + 5; // one answer for when work is optional since joined-a-1 (was life.wants.fi)
   const fi = q => milestones(q, NOW).find(x => x.id === 'fi'),
     m = fi(p),
     more = structuredClone(p);

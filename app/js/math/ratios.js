@@ -180,9 +180,9 @@ function allRatios(p, mode) {
         of(ret.invested, ret.coast),
         pct(of(ret.invested, ret.coast)),
         ret.coastDone,
-        ret.coast == null ? 'Not counted yet' : `100% = ${money(ret.coast)} invested`,
-        'SLAM road, step 8',
-        ret.how,
+        ret.coast == null ? 'Not counted yet' : `100% = ${money(ret.coast)} invested today`,
+        'SLAM road, \u201cSaving can stop\u201d',
+        ret.coastHow ?? ret.how,
         1
       ),
       row(
@@ -192,12 +192,12 @@ function allRatios(p, mode) {
         pct(qq),
         ret.quietDone,
         ret.quiet
-          ? `100% = ${money(ret.quiet)} invested`
+          ? `100% = ${money(ret.quiet)} invested today`
           : ret.quiet === 0
             ? 'A full Roth IRA each year already gets you there'
             : 'Not counted yet',
-        'SLAM road, step 7',
-        ret.how,
+        'SLAM road, \u201cAny job will do\u201d',
+        ret.quietHow ?? ret.how,
         1
       ),
       row(

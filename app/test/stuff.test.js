@@ -270,7 +270,9 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
   assert.equal(rankCost(p, ['g2', 'g1'], NOW), 'A car: 2 months sooner. The trip: 2 months later.');
   // No guesses left: months. A new rank and two Wants sooner than the pace: the gap in words, with one fix each.
   p.st = {};
-  p.life = { rank: ['g2', 'g1'], wants: { fi: 'age:40', g1: '2027-03' } };
+  // The Want of the retirement number is the answer to its own question: at 40, 10 years after Dec 2026.
+  p.life = { rank: ['g2', 'g1'], wants: { g1: '2027-03' } };
+  p.a.retire_age = 40;
   assert.deepEqual(
     rankedGoals(p, NOW).map(g => g.id),
     ['g2', 'g1']
@@ -280,7 +282,7 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
   assert.equal(by('g1').wantText, 'Mar 2027');
   assert.equal(by('g1').gapLine, 'You want this 11 months sooner than your current pace.');
   assert.match(by('g1').fix, /^Putting \$\d+ more a month toward it gets you (all|\d+) of those 11 months back\.$/);
-  assert.equal(by('fi').wantText, 'Dec 2036');
+  assert.equal(by('fi').wantText, 'At 40, Dec 2036');
   assert.ok(by('fi').gap > 0);
   // The FI number counts health and insurance too, so work is optional at 55 (it was 52 on everyday spending alone).
   // The plan gets there before 65, so the years of your own cover from then to 65 are in the number, each year

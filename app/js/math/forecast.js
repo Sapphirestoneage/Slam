@@ -260,12 +260,13 @@ export function forecast(p, now = new Date()) {
     fiFor = m => Math.max(0, everyday + more + health(m).v + goalPile(later, age + m / 12, R));
   const little = littleE(p),
     big = bigE(p).v ?? 0;
-  // liquid: cash and investments together at the start of each month, for the net worth marks (math/life.js). missing:
-  // the most that has to be found or borrowed along the way.
+  // liquid: cash and investments together at the start of each month, for the net worth marks (math/life.js). inv: what is
+  // invested at the start of each month, less any money still to be paid back. missing: the most that has to be found
+  // or borrowed along the way.
   /** @type {any} */
   const out = {
     ...{ fi: null, more: 0, goals: 0, paceAge: null, littleAt: null, bigAt: null, fiAt: null },
-    ...{ ages: [], vals: [], liquid: [], missing: 0 },
+    ...{ ages: [], vals: [], liquid: [], inv: [], missing: 0 },
   };
   const lastMonth = Math.min(RULES.maxMonths, Math.round((90 - age) * 12));
   out.missing = walk(p, {
@@ -275,6 +276,7 @@ export function forecast(p, now = new Date()) {
       if (out.bigAt == null && !s.owed && s.cash >= big) out.bigAt = m;
       if (out.fiAt == null && !s.owed && s.invested >= fiFor(m)) out.fiAt = m;
       out.liquid.push(s.kept + s.cash + s.invested - s.owed);
+      out.inv.push(s.invested - s.owed);
       if (m % 12 === 0) {
         out.ages.push(Math.floor(age) + m / 12);
         out.vals.push(Math.round(s.invested));

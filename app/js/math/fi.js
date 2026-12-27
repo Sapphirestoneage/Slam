@@ -2,12 +2,12 @@
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
 import { RULES, needKeys, ownNeeds, RETIRE_SPEND } from './rules.js?v=2290ca62';
-import { val, spending } from './picture.js?v=2290ca62';
+import { val, spending, invested, blankAccounts } from './picture.js?v=2290ca62';
 import { drawOf, returnOf, basics } from './retire.js?v=2290ca62';
 import { moveOut } from './edges.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
 import { forecast } from './forecast.js?v=2290ca62';
-import { noDate } from './waits.js?v=2290ca62';
+import { noDate, notCounted } from './waits.js?v=2290ca62';
 import { money, pct } from './fmt.js?v=2290ca62';
 import { healthPile, healthPlan, fiSay } from './after.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
@@ -42,6 +42,54 @@ export function stopAges(p, now = new Date()) {
       : said != null && said !== plan
         ? `Your plan gets there at ${plan}. You said ${said}.`
         : null,
+  };
+}
+
+// What both tests need before there is a plan to run, and only that. asks: the questions still open, as [button,
+// question]. A line with no amount has its own button in the bar at the top of the page (math/waits.js notCounted).
+/** @param {Plan} p */
+export function testNeeds(p) {
+  const { n } = notCounted(p),
+    noList = invested(p) == null && !blankAccounts(p, ['retire', 'invest']).length,
+    open = [
+      val(p, 'age') == null && ['your age', 'Add my age', 'age'],
+      spending(p).v == null && ['what goes out each month', 'Add what goes out', 'spend_total'],
+      noList && ['what you have invested', 'Add what I have', 'accounts'],
+    ].filter(Boolean),
+    words = open.map(x => x[0]);
+  if (n) words.push(n === 1 ? 'the amount still blank' : `the ${n} amounts still blank`);
+  const last = words.pop();
+  return last
+    ? {
+        say: `This page needs ${words.length ? `${words.join(', ')} and ` : ''}${last}.`,
+        asks: open.map(x => x.slice(1)),
+      }
+    : { say: 'Nothing is invested yet, so there is no money to test.', asks: [['Add what I have', 'accounts']] };
+}
+
+// THE START OF BOTH TESTS (After work stops and Random markets) in words, for the replay r (math/later.js afterWork).
+// name: what the amount is, the retirement number or the size picked to try. say: what the plan has at that age, when it
+// is not the age the plan gets there, so a test of the number is not read as a test of the plan. less: the plan has less,
+// so the count names the amount it starts with. To the nearest $1,000: it can be decades away.
+/** @param {Plan} p */
+export function startWords(p, r, now = new Date()) {
+  const fc = forecast(p, now),
+    ages = stopAges(p, now),
+    own = r.draw === drawOf(p),
+    name = own
+      ? 'your retirement number for stopping then'
+      : `${Math.round(1 / r.draw)} times a year of spending, plus health costs`;
+  if (!fc || !ages || (own && fc.fiAge != null && r.stop === ages.plan)) return { name, say: '', less: false };
+  const age = Math.round(val(p, 'age') ?? 0),
+    has = Math.round((fc.vals[r.stop - age] ?? 0) / 1000) * 1000,
+    [who, when] = r.stop > age ? ['Your plan has', 'by then'] : ['You have', 'now'],
+    less = has < r.start;
+  return {
+    name,
+    less,
+    say: less
+      ? `${who} ${has ? `about ${money(has)}` : 'nothing invested'} ${when}, so this tests that amount and not yet your plan.`
+      : `${who} more ${when}: about ${money(has)}.`,
   };
 }
 

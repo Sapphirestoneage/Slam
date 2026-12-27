@@ -42,7 +42,7 @@ const setOn = (q, g, f) => {
 function snapshot(p, now) {
   const r = retirement(p, now);
   return {
-    step: currentStep(path(p))?.id,
+    step: currentStep(path(p, now))?.id,
     first: nextMoves(p, now)[0]?.id,
     debtFree: debtPlan(p, now).months,
     fiAge: r.fiAge,

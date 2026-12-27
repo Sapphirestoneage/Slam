@@ -26,7 +26,8 @@ export const SECTIONS = [
   sec('free', 'Free', 'Work is a choice', 'fi'),
 ];
 // The top layer, from the steps alone (pathView, or the copy a share link shows): each section with how many steps
-// it spans, how many are done, and whether you are in it. The nine steps always come in the same order.
+// it spans, how many are done, and whether you are in it. Counted by place: "Any job will do" and "Saving can stop" change
+// places in some plans (math/path.js), inside one section.
 export function topLayer(view) {
   const cur = view.find(s => s.state === 'now') ?? view.find(s => s.state === 'unknown') ?? null;
   let at = 0;
@@ -50,8 +51,9 @@ export function topLayer(view) {
 // Which blank lines a step waits for (math/waits.js), so each can be opened on its own line.
 const LIST_OF = { littlee: 'accounts', bige: 'accounts', heavy: 'debts' };
 
-// The math behind a step, in one sentence, from the function that owns the number. ret(): the sentence the four
-// last steps share. The match has none, and neither has a step that does not apply.
+// The math behind a step, in one sentence, from the function that owns the number. ret(): what the four last steps
+// share (math/retire.js). The two whose amount goes up each year say that first. The match has none, and neither has a
+// step that does not apply.
 const HOWS = {
   cover: (p, now) => leftOver(thisMonth(p, now)).how,
   littlee: p =>
@@ -62,7 +64,13 @@ const HOWS = {
     'the highest rate first.',
   bige: p => bigE(p).how,
 };
-const howOf = (p, s, ret, now) => (s.id === 'match' || s.state === 'skip' ? '' : (HOWS[s.id]?.(p, now) ?? ret()));
+const howOf = (p, s, ret, now) => {
+  if (s.id === 'match' || s.state === 'skip') return '';
+  const own = HOWS[s.id]?.(p, now);
+  if (own != null) return own;
+  const { how, [`${s.id}How`]: first } = ret();
+  return first ? `${first} ${how.replace(` ${first}`, '')}` : how;
+};
 
 // A date as months from now and in words, for a step: null when it has no date.
 const until = (d, now) => (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth();
@@ -181,9 +189,9 @@ export function map(p, now = new Date(), data = null) {
     between = [...goals.filter(g => g.side === 'before').map(stopOf), ...lifeEvents(p, now)].sort(
       (a, b) => (a.m ?? Infinity) - (b.m ?? Infinity)
     );
-  // The sentence of the four last steps (math/retire.js): worked out once, when first asked for.
+  // The four last steps share one sum: worked out once, when first asked for.
   let said = null;
-  const retHow = () => (said ??= retirement(p, now).how);
+  const retHow = () => (said ??= retirement(p, now));
   const steps = view.map((s, i) => {
     const lit = s.state === 'done' ? 'done' : s === cur ? 'here' : 'ahead',
       // data.feeds: the questions whose answers feed each step. Only the ones this person is asked show.
@@ -202,7 +210,7 @@ export function map(p, now = new Date(), data = null) {
       m: lit === 'done' ? -1 : monthsOf(p, s, now),
       numbers: [
         s.have != null && s.need > 0 ? { label: 'So far', value: money(s.have) } : null,
-        s.have != null && s.need > 0 ? { label: 'Target', value: money(s.need) } : null,
+        s.have != null && s.need > 0 ? { label: s.today ? 'Enough today' : 'Target', value: money(s.need) } : null,
         s.figure && !(s.have != null && s.need > 0) ? { label: 'Where it stands', value: s.figure } : null,
         { label: 'When', value: s.whenText || 'No date yet' },
       ].filter(Boolean),
@@ -228,7 +236,9 @@ export function map(p, now = new Date(), data = null) {
   return {
     sections,
     here: cur?.id ?? null,
-    line: cur ? `You are on step ${view.indexOf(cur) + 1} of ${view.length}: ${cur.act}.` : allDone(p, now),
+    line: cur
+      ? `You are on step ${view.indexOf(cur) + 1} of ${view.length}: ${cur.said ?? cur.act}.`
+      : allDone(p, now),
     // Goals after work stops come after the last step: the retirement money pays them.
     after: goals.filter(g => g.side === 'after').map(stopOf),
   };

@@ -15,23 +15,34 @@ export const learnsToSpend = p =>
   (val(p, 'age') != null && (val(p, 'retire_age') ?? RULES.retireAge) - val(p, 'age') <= RULES.spendNear);
 
 // Practice spends: shares of the safe amount (RULES.practiceShares), none larger than RULES.practiceCap of a
-// month's spending. Both are SLAM's own guess.
+// month's spending. Both are SLAM's own guess. When the cap holds the medium one too, it would be the same amount as the
+// large one: then the two smaller ones are sized from the large one, in the same proportions, so there are still three.
 /** @param {Plan} p */
 export function practice(p, now = new Date()) {
   const safe = freeToSpend(p, now);
   if (!safe.v) return { state: safe.v == null ? 'none' : 'zero', math: safe.how };
   const cap = RULES.practiceCap * spending(p).v,
     names = ['A small one', 'A medium one', 'A large one'],
-    held = s => (s * safe.v > cap ? `, held at ${pct(RULES.practiceCap)} of a month\u2019s spending` : ''),
-    sizes = RULES.practiceShares.map(s => Math.round(Math.min(s * safe.v, cap)));
+    shares = RULES.practiceShares,
+    [mid, top] = shares.slice(-2),
+    even = mid * safe.v >= cap,
+    of = s =>
+      even && s < top
+        ? `${pct(s / top)} of the large one`
+        : `${pct(s)} of the safe amount` +
+          (s * safe.v > cap ? `, held at ${pct(RULES.practiceCap)} of a month\u2019s spending` : ''),
+    sizes = shares.map(s => Math.round(even ? (cap * s) / top : Math.min(s * safe.v, cap)));
   return {
     state: 'ok',
     safe: money(safe.v),
     sizes,
-    rows: RULES.practiceShares.map((s, i) => [`${names[i]}: ${pct(s)} of the safe amount${held(s)}`, money(sizes[i])]),
+    rows: shares.map((s, i) => [`${names[i]}: ${of(s)}`, money(sizes[i])]),
     math:
       `The safe amount: ${safe.how} Each practice spend is a share of it. None is larger than ${money(cap)}: ` +
-      `${pct(RULES.practiceCap)} of a month's spending of ${money(spending(p).v)}. That cap is SLAM\u2019s own guess.`,
+      `${pct(RULES.practiceCap)} of a month's spending of ${money(spending(p).v)}. That cap is SLAM\u2019s own guess.` +
+      (even
+        ? ' It would hold the medium one at the same amount, so the two smaller ones are shares of the large one.'
+        : ''),
   };
 }
 

@@ -51,10 +51,8 @@ function cans(p, now) {
   const until = d => (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth();
   for (const s of pathView(p, now)) {
     const m = s.when ? until(s.when) : s.age != null && age != null ? Math.round((s.age - age) * 12) : null;
-    // An amount that grows with age is named as it stands on its date, with today's beside it.
-    const label =
-      s.then > s.need ? `${s.act.replace(money(s.need), `${money(s.then)} by then`)} (${money(s.need)} today)` : s.act;
-    if (m > 0 || s.gap) out.push({ id: s.id, label, kind: 'road', can: m });
+    const note = s.needs && `You get there ${s.needs}.`;
+    if (m > 0 || s.gap) out.push({ id: s.id, label: s.act, note, kind: 'road', can: m });
   }
   const owed = plan.owed ?? [0];
   if (fc && nw != null) {
@@ -106,8 +104,11 @@ export function milestones(p, now = new Date()) {
     }));
   return base
     .map(ms => {
-      const pick = wants[ms.id] ?? ms.when ?? null,
+      // When work is optional is an answer of its own (retire_age), read and changed here as on After work stops.
+      const own = ms.id === 'fi' ? val(p, 'retire_age') : null,
+        pick = ms.id === 'fi' ? (own == null ? null : `age:${own}`) : (wants[ms.id] ?? ms.when ?? null),
         want = wantMonths(p, pick, now),
+        day = want == null ? null : monthYear(addMonths(now, want)),
         gap = want != null && ms.can != null && want < ms.can ? ms.can - want : null;
       let fix = null;
       if (gap) {
@@ -126,7 +127,7 @@ export function milestones(p, now = new Date()) {
         year: ms.can == null ? null : addMonths(now, ms.can).getFullYear(),
         canText: ms.canText ?? dateWords(ms.can, rough, now),
         pick,
-        wantText: pick === 'asap' ? 'As soon as you can' : want == null ? null : monthYear(addMonths(now, want)),
+        wantText: pick === 'asap' ? 'As soon as you can' : own != null ? `At ${own}, ${day}` : day,
         gap,
         gapLine: gap ? `You want this ${span(gap)} sooner than your current pace.` : null,
         fix,

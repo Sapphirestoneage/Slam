@@ -7,8 +7,8 @@ import { basics, monthlyFor } from './retire.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
 import { forecast } from './forecast.js?v=2290ca62';
 import { socialSecurity, payFacts } from './social.js?v=2290ca62';
-import { healthChoices } from './later.js?v=2290ca62';
-import { money } from './fmt.js?v=2290ca62';
+import { healthChoices, pileMix } from './later.js?v=2290ca62';
+import { money, pct } from './fmt.js?v=2290ca62';
 import { medicareMonth, onTop, pensionAt } from './after.js?v=2290ca62';
 import { afterGoals, goalYears } from './goalplans.js?v=2290ca62';
 
@@ -85,7 +85,8 @@ export const mixOf = stocks => ({
 });
 
 /** @typedef {any} Facts */
-// THE PLAN AS PLAIN FACTS, all in today's dollars. x can set stop, spend (a year), monthly, claim, stocks.
+// THE PLAN AS PLAIN FACTS, all in today's dollars. x can set stop, spend (a year), monthly, claim, stocks, health (your
+// own cover a month).
 // Returns null until the plan has an age, spending and investments. Someone who has already stopped work starts
 // today with the money they have, and what comes in now (after tax, as it lands) keeps coming every year: their
 // benefit is in it, so none is added. Pay before tax is a guess until filing status and state are answered.
@@ -118,6 +119,8 @@ export function factsOf(p, x = {}, now = new Date()) {
   return {
     name: 'Your plan',
     age,
+    // The year of birth stays theirs in a run that starts at a later age: two of the rules go by it.
+    born: now.getFullYear() - age,
     stop,
     end: RULES.planToAge,
     retired,
@@ -137,7 +140,7 @@ export function factsOf(p, x = {}, now = new Date()) {
     // Goals after work stops: [[from age, to age, a year, name]] (math/goalplans.js).
     goals: goalYears(afterGoals(p), stop),
     // Health: your own cover until Medicare, then Medicare premiums and out-of-pocket costs for each person.
-    cover: Number(healthChoices(p, stop)?.[1]?.[0] ?? 0) * 12,
+    cover: Number(x.health ?? healthChoices(p, stop)?.[1]?.[0] ?? 0) * 12,
     medicare: medicareMonth(p) * 12 * onTop(p, stop).length,
     benefit: ss ? ss.people.reduce((sum, who) => sum + who.full + (who.topUp ?? 0), 0) : 0,
     claim,
@@ -147,7 +150,83 @@ export function factsOf(p, x = {}, now = new Date()) {
     stocks: x.stocks ?? 0.75,
     inflation: SIM.inflation,
     fixed: x.fixed ?? null,
+    // What the plan itself has at the stop age, and the one steady return it counts on until then.
+    plan: fc?.vals[stop - age] ?? null,
+    grow: b.R,
   };
+}
+
+export const totalOf = f => f.have.pre + f.have.free + f.have.taxable;
+const yearly = f => f.add.pre + f.add.free + f.add.taxable + f.match;
+
+// FROM THE DAY WORK STOPS: the same facts with the years until then behind them. After work stops (real history) and
+// Random markets start here, so both are asked one question: this balance, at this age. start: the balance the replay
+// starts from (math/later.js afterWork), split by tax kind as it splits it. name: what that amount is (math/fi.js
+// startWords). Already retired: today is that day.
+export function fromStop(p, f, start, name) {
+  if (f.retired) return f;
+  const mix = pileMix(p, f.stop),
+    have = { pre: start * mix.pre, free: start * mix.free, taxable: start * mix.taxable };
+  return { ...f, age: f.stop, have, add: { pre: 0, free: 0, taxable: 0 }, match: 0, placed: name };
+}
+
+// What was picked on After work stops that random markets do not count, in words: the one reason left why the two could
+// differ. '' when there is none. x: the picks (p.later).
+export function leftOut(x = {}) {
+  const not = [
+    x.way && x.way !== 'steady' && 'how you take the money',
+    x.part > 0 && 'part-time pay',
+    x.scene && x.scene !== 'full' && 'a smaller Social Security',
+    x.care > 0 && 'long-term care',
+  ].filter(Boolean);
+  if (!not.length) return '';
+  const last = not.pop();
+  return `Picked on After work stops and not counted here: ${not.length ? `${not.join(', ')} and ` : ''}${last}.`;
+}
+
+// Why the two tests can still differ from one start, in words: what an average year adds after inflation, in the made-up
+// markets (market: the engine's own numbers for each kind of stock and bond) and in real history, for the same mix.
+export function harderSay(market, history, stocks) {
+  const made = Object.entries(mixOf(stocks)).reduce((sum, [kind, part]) => sum + part * market[kind].arithmeticMean, 0),
+    years = history.stocks.map((s, i) => stocks * s + (1 - stocks) * history.bonds[i]),
+    real = years.reduce((sum, y) => sum + y, 0) / years.length;
+  return (
+    `An average year adds ${pct(made, 1)} after inflation in these markets. In real history it added ${pct(real, 1)}, ` +
+    `so this is the ${made < real ? 'harder' : 'easier'} test of the two.`
+  );
+}
+
+// Where a run starts, in words.
+export const startSay = f =>
+  f.placed
+    ? `Start at ${f.stop} with ${money(totalOf(f))} (${f.placed}), as After work stops does. `
+    : `Start today with ${money(totalOf(f))}` +
+      (f.age < f.stop ? `, add ${money(yearly(f) / 12)} a month (the pace of your plan)` : '') +
+      (f.retired ? '. ' : ` and stop work at ${f.stop}. `);
+
+// The steady growth a year that takes what is there now, with the same amount added each month, to `end`.
+export function growthOf(have, monthly, years, end) {
+  const at = r =>
+    have * r ** years + (r === 1 ? monthly * years * 12 : (monthly * (r ** years - 1)) / (r ** (1 / 12) - 1));
+  let [lo, hi] = [0.7, 1.3];
+  for (let i = 0; i < 40; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (at(mid) < end) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2 - 1;
+}
+
+// THE YEARS BEFORE WORK STOPS, in words. s: what a run from today gave (runPlan). The plan counts on one steady return.
+// In the middle one of the made-up markets the same money grew at another pace, and that is why the two differ.
+export function beforeSay(f, s) {
+  const years = f.stop - f.age;
+  if (years <= 0 || !(s.atStop > 0) || !(f.plan > 0)) return '';
+  const grew = growthOf(totalOf(f), yearly(f) / 12, years, s.atStop);
+  return (
+    `Your plan counts on ${pct(f.grow)} a year after inflation, every year. In the middle one of these markets the same ` +
+    `money grew about ${pct(grew, 1)} a year, so it has ${s.atStop < f.plan ? 'less' : 'more'} at ${f.stop}.`
+  );
 }
 
 const pensionIncome = p => ({

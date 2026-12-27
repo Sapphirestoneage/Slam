@@ -30,6 +30,7 @@ export function reveal(root, go) {
     rw = candidates(p).find(m => m.id === 'runway');
   const steps = path(p),
     cur = currentStep(steps),
+    next = cur ? (cur.said ?? cur.act) : null,
     done = steps.filter(s => s.state === 'done').length;
   const stat = (label, value, sub, i) =>
     h(
@@ -133,7 +134,7 @@ export function reveal(root, go) {
               ? `You've already done ${done} of ${steps.length} steps.`
               : 'Every plan starts at step 1.'
         ),
-        cur ? h('p', {}, `Next up: ${cur.act[0].toLowerCase()}${cur.act.slice(1)}.`) : null,
+        cur ? h('p', {}, `Next up: ${next[0].toLowerCase()}${next.slice(1)}.`) : null,
         btn(
           'See what to do first',
           () => {

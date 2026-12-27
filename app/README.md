@@ -127,11 +127,11 @@ The parts you will meet most:
 | `js/math/rules.js` | Every assumption in one place, with its source. Change a number here and every screen follows. |
 | `js/math/picture.js` | Where you stand: take-home, spending, left over, net worth, cushion, big e. |
 | `js/math/debt.js` | Debt payoff month by month, highest rate first. |
-| `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
+| `js/math/retire.js` | The FI number, the age you reach it, Coast FI and Quiet Quitting FI: what each takes today, and what it takes the month the plan gets there. |
 | `js/math/rough.js` | Typical numbers that stand in, greyed, until each answer is in. |
-| `js/math/waits.js` | What still waits for a balance: a blank line is never counted as zero. `notCounted` names the blank debts and accounts, says a total as "at least", and says "needs N amounts" where a date would be. |
+| `js/math/waits.js` | What still waits for a balance: a blank line is never counted as zero. `notCounted` names the blank debts and accounts, says a total as "at least", and says "needs N amounts" where a date would be. A month that is short comes first (`gapFirst`): `gapNote` is what After work stops and Random markets say then. |
 | `js/math/five.js` | The five numbers beside the questions (left each month, cushion, high-interest debt, retirement number, net worth), each typical, rough, solid or waiting, and the graph that closes each part of the questions. |
-| `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. |
+| `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. “Any job will do” and “Saving can stop” stand in the order this plan reaches them. |
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
 | `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |
 | `js/math/shared/enough.js` | Shared core (a copy, do not edit): joy per dollar, the fulfillment curve, the Enough number. |
@@ -168,9 +168,9 @@ The parts you will meet most:
 | `js/math/tax.js` | Taxes for a year, with deductions and credits. Gross pay from take-home. |
 | `js/math/accounts.js` | Pre-tax or Roth, and which account the next dollar goes to, by tax saved. |
 | `js/math/later.js` | After work stops: the test against market history, tax on what comes out. Someone already retired starts from the money they have and what comes in now. |
-| `js/math/fi.js` | The kinds of FI (Lean, Barista, FI, Fat) with the age the plan reaches each, and the ages work could stop that the two tests offer. |
+| `js/math/fi.js` | The kinds of FI (Lean, Barista, FI, Fat) with the age the plan reaches each, the ages work could stop that the two tests offer, the words for the amount both start from (`startWords`), and what is still missing when there is no plan to test (`testNeeds`). |
 | `js/math/retireplan.js` | The one adapter to the retirement engine of Zack Williams (`game/vendor`, MIT): a plan in, SLAM numbers in today's dollars out. Nothing else calls the engine. |
-| `js/math/retireways.js` | The eight ways to take money out that the engine knows, with its settings for each, and the plan as the plain facts the adapter starts from. |
+| `js/math/retireways.js` | The eight ways to take money out that the engine knows, with its settings for each, and the plan as the plain facts the adapter starts from. `fromStop` starts it at the age work stops with the amount After work stops starts from. The words for why the two tests can differ are here too. |
 | `js/math/habits.js` | Small habits as deck cards: the four monthly questions, a careful month with one tick a day, the days money moves, and where the next spare dollar goes. |
 | `js/math/homes.js` | Home amounts to tap: $100,000 to $2,000,000, starting from the typical price where the person lives. |
 | `js/math/after.js` | Spending after work stops as two lines: everyday spending by age, and health and insurance by age (own cover, then Medicare), with long-term care as a what-if. The health part of the FI number for any stopping age. |
@@ -279,8 +279,8 @@ The parts you will meet most:
 | `js/screens/decks.js` | A deck on screen, the library of every calculator and deck in its eight groups, the card of Main and the sims, and the levers for a goal. |
 | `js/screens/keep.js` | On Statements: the money log and the investments statement. On Today: "Here's where you're up to". On Tasks: what to do by when, and the cash flow calendar. On Money out: the budget passes. At a check-in: "Still true?". |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
-| `js/screens/later-top.js` | The top of After work stops and Random markets: what is not counted yet with the taps that fix it in place, and the ages work could stop. |
-| `js/screens/markets.js` | Random markets (`#/markets`): "X of 100 work" in 1,000 made-up markets, other ways to take money out, Roth conversions, required withdrawals, the one change to 90 of 100. |
+| `js/screens/later-top.js` | The top of After work stops and Random markets: what is not counted yet with the taps that fix it in place, and the ages work could stop. The age you said opens its own question here and on Goals and life: one answer, `retire_age`. The cards both pages show when the month is short or an answer is missing are here too. |
+| `js/screens/markets.js` | Random markets (`#/markets`): "X of 100 work" in 1,000 made-up markets, from the same start as After work stops. On a tap: the same from today with the years before made up too, other ways to take money out, Roth conversions, required withdrawals, the one change to 90 of 100. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, before and after work stops: each with what it moves, its three prices, the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |

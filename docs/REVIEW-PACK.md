@@ -178,7 +178,7 @@ Source file: `app/data/payroll-2026.json`. Every rule in it has the date 2026-12
 | Engine | The retirement engine of Zack Williams, MIT license, commit 09f6a13 of github.com/boatbomber/RetirementPlanner | `game/vendor/RETIRE-ENGINE-LICENSE.txt` | `game/vendor/retire-engine.js` |
 | Number of runs and seed | 1,000 runs. Seed 20261123, so the same plan gives the same answer | SLAM rule | `RUNS`, `SEED` in `app/js/math/retireplan.js` |
 | Inflation | Fixed at 2% | `SIM.inflation` | `scenarioOf` in `retireplan.js` |
-| Market returns | The engine's own defaults. The adapter treats them as returns before inflation. US large companies: mean 5.5% a year, spread 18.5%. US small companies: 6.5%, 22%. Developed markets abroad: 6.5%, 19%. US bonds: 1.75%, 6.5%. Inflation-protected bonds: 1.8%, 5% | The engine's `DEFAULT_CMA`. SLAM did not choose these numbers | `E.defaults` |
+| Market returns | The engine's own defaults, as returns after inflation: the engine adds the 2% on top. US large companies: mean 5.5% a year, spread 18.5%. US small companies: 6.5%, 22%. Developed markets abroad: 6.5%, 19%. US bonds: 1.75%, 6.5%. Inflation-protected bonds: 1.8%, 5% | The engine's `DEFAULT_CMA`. SLAM did not choose these numbers | `E.defaults` |
 | Mix | Stocks: 70% US large, 15% US small, 15% abroad. The rest: 85% bonds, 15% inflation-protected bonds. Default 75% stocks | SLAM rule | `mixOf` in `app/js/math/retireways.js` |
 | Target in the solver | 90 of 100 | SLAM rule | `TARGET` |
 
@@ -328,9 +328,9 @@ File: `app/js/math/later.js`. Data: `app/data/history.json`.
 File: `app/js/math/retireplan.js`. It is the one adapter to the MIT-licensed retirement engine of Zack Williams in `game/vendor`.
 
 - The adapter turns the plan into the engine's scenario. The engine runs 1,000 random markets with a fixed seed. X = the share of runs in which the money lasted to 95, as a count out of 100.
-- **The market assumptions are the engine's own defaults (3.8). They differ from SLAM's 7% after inflation.** The engine's mean for US large companies is 5.5% a year before inflation. With inflation at 2%, that is about 3.4% after inflation.
+- **The market assumptions are the engine's own defaults (3.8). They differ from SLAM's 7% after inflation.** The engine's mean for US large companies is 5.5% a year after inflation, and an average year has a spread around it (18.5%), so money left alone grows more slowly than that mean. Checked on 2026-12-27: with inflation set to 0%, 2% and 5%, the money in today's dollars is nearly the same, so the 5.5% is not reduced by inflation. (An earlier copy of this page said "before inflation". That was wrong.)
 - Inflation is fixed at 2%, so every result can be turned back into today's dollars.
-- This test starts from today's money and saves until the stop age. The replay in 4.9 starts with the full FI number at the stop age. So the two counts answer different questions, and they can differ a lot (see section 5).
+- This test starts where the replay in 4.9 starts: the same amount at the same stop age (for someone retired, what is invested today). The count from today, with the years of saving until the stop age made up too, is one tap below it. The two tests can still differ, because these markets grow less in an average year than history did (see section 5).
 - On a fixed return, a test pins the engine and the replay to agree within 1% at every age (`app/test/retireplan.test.js`).
 - The engine taxes Roth withdrawals over the amount put in. The adapter switches this off for a stop age of 60 or later.
 
@@ -559,7 +559,7 @@ One thing to check here. In the replay, the Social Security counted for this hou
 ### What the six show
 
 - On tax, paychecks, W-2 boxes, net worth, Social Security start ages and the required withdrawal, the app and the hand answers agree, with one known difference.
-- The replay and the random markets give very different counts for the same plan. Household 2: 113 of 113, and 53 of 100. The reasons we know are in 4.10: the engine's lower market returns, and the years of saving that the random markets include.
+- The replay and the random markets can give different counts for the same plan. The two now start from the same amount at the same age, so the reason that is left is in 4.10: the engine's lower market returns. The count for Household 2 on this page (53 of 100) was worked out when the random markets still started from today.
 - The FI number is 25 times spending plus health, less income for life. Reaching it is not the same as a count of 90 of 100 in random markets. A planner may want to say which figure a client should lean on.
 
 ## 6. Proof summary and mismatch log

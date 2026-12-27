@@ -175,6 +175,16 @@ export function gapFirst(p, now = new Date()) {
   }
   return (usableCash(p) ?? 0) + (invested(p) ?? 0) >= -left * closes ? null : 'once your monthly gap closes';
 }
+// Someone short each month has no money building up, so After work stops and Random markets have no plan to test yet:
+// what both say in place of a count. null: no gap.
+/** @param {Plan} p */
+export const gapNote = (p, now = new Date()) =>
+  gapFirst(p, now) && {
+    title: `First, close the ${money(-(leftOver(p).v ?? 0))} gap.`,
+    line:
+      'That much more goes out than comes in each month, so no money builds up yet and there is no plan to test. Once ' +
+      'the gap closes, this page shows how long your money would last.',
+  };
 // A month from now, as a date. For someone short each month it is a length, counted from when the gap closes: bare leaves
 // that part to the end of a longer line.
 /** @param {Plan} p */

@@ -8,6 +8,7 @@ import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=2290c
 import { steps, answered, laterLevels } from '../flow.js?v=2290ca62';
 import { money, monthYear, addMonths, UNKNOWN } from '../math/fmt.js?v=2290ca62';
 import { appHome } from '../math/invite.js?v=2290ca62';
+import { isRetired } from '../math/income.js?v=2290ca62';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -191,7 +192,13 @@ export function lifeCard(p, go) {
             )
           )
         )
-      : h('p', { class: 'muted small' }, 'A kid, a move, time off: try one, then add it so your dates count it.'),
+      : h(
+          'p',
+          { class: 'muted small' },
+          isRetired(p)
+            ? 'A move, a car, a big one-time cost: try one, then add it so your plan counts it.'
+            : 'A kid, a move, time off: try one, then add it so your dates count it.'
+        ),
     btn(list.length ? 'Add another' : 'Try a life change', () => go('sims'), 'ghost small')
   );
 }
