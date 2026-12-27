@@ -391,3 +391,91 @@ skipped, 19 not built yet. `tools/audit/run.mjs`: the two engines agree on all 1
 | Lifetime plan | pass | pass | pass | pass | pass | pass | pass | pass | minor: state rules from 65 not said | pass | pass | pass |
 | FIRE sheet | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | What you have | pass | pass | pass | minor: m32 | pass | pass | pass | minor: m31 | pass | minor: m32 | pass | pass |
+
+## Re-test
+
+December 27, 2026. A second tester who built none of it. Clean checkout `clean9` (commit `afce9b9e`), port 8818, at 390 and 1280, the same made-up clients and the same taps. Everything off this machine was blocked. Pictures: `/tmp/claude-0/s/858274643774/scratchpad/apptest5/`.
+
+### 1. The 3 blockers and 18 majors
+
+| | Fixed | Partly | Not fixed |
+|---|---|---|---|
+| Blockers (3) | 3 | 0 | 0 |
+| Majors (18) | 17 | 1 (M14) | 0 |
+
+| Item | Now | What I saw |
+|---|---|---|
+| B1 | Fixed | $65 and $120 logged from accounts with no amount. Checking and Savings stay "Not yet", the plan stays on step 4, also after a reload |
+| B2 | Fixed | By hand: 20,000 - 2,700 = $17,300; 17,300 / 574 = 31 months. It says "$17,300, 2 years 7 months". High-interest debt Mar 2030 (was Jan 2028), full fund Apr 2032, work optional 63 (was 62) |
+| B3 | Fixed, with new problem 1 | Couple: tuition Jan 2028, was Dec 2027; full fund Feb 2029; work optional 57. By hand from June 2027: (58,444 + 24,000) / 4,227 = 19.5 months, Feb 2029. Cards client: high-interest debt Jan 2031 in the simulator and on the line. By hand 21,804 / 574 = 38 months to pay back, then the cards |
+| M1 | Fixed | Short: "$1,518 more goes out than comes in", nothing to keep is asked. Retired: "Your savings cover $400 a month" |
+| M2, M3 | Fixed | $553 + $616 from one paycheck, $369 + $411 from the partner's. By hand a month: $1,998 to tuition, $2,225 to the fund. Tasks says $2,000 |
+| M4 | Fixed | Retired, freelancer (11%) and changing pay (19%): no dead end |
+| M5 | Fixed | Trip Dec 2028 on the line, Tasks, one-page plan and calendar. The calendar starts Jan 2028 |
+| M6 | Fixed | Car: "Not in view yet", "needs 4 amounts first", no months shown |
+| M7, M8 | Fixed | Bronze and catastrophic plans are named. The move says when Medicare stops it, and opens |
+| M9 | Fixed | $200 a month: 66, was 62; the two steps before it say "only once work is optional" |
+| M10 | Fixed | "Cannot be paid for as things are", with how much is short. Retired: $600, was $400; 2.8%, was 1.8% |
+| M11 | Fixed | "Not known yet", a button for how you file, then the state, then back. After both answers the sums show |
+| M12 | Fixed | The retired person is not offered the untrue line |
+| M13 | Fixed | "Work can be optional at 49 on a steady market". The reason names 25 times spending and age 56 |
+| M14 | Partly | Lifetime plan 53 (49 beside it) and FIRE sheet 53 (49 in the note): clear. Goals says market history "can ask for a later age" but not which (53). See 3 |
+| M15 | Fixed | "The least that lasts: about $122,000". By hand $122,447 |
+| M16 | Fixed | Couple's sheet: $36,928 from 67 and $23,122 from your age 70 |
+| M17 | Fixed | Both guesses are named with their amount and a button |
+| M18 | Fixed | 26,500 typed over 22,000. One Undo after Enter or Tab, from the message or the keys: 22,000 and no empty row, also after a reload |
+
+The retired web client with no Social Security: by hand, year by year with both extra deductions, short at 78 with about $4,000 left. With only the first deduction, 77. The page says 78.
+
+### 2. Side effects
+
+**Dates.** Cards client with a trip, couple with children, home buyer, single parent, one income, near retired, high spender and retired: the debt, goal, fund and work optional dates agree on Today, the road, Your goals, the one-page plan, Statements, Tasks, After work stops, Kinds of FI and the timeline, wherever a screen shows one. Also with six months off for the cards client and the couple. The person who is short each month is a ninth, and there the screens do not agree (2 and 3 below).
+
+**Short each month.** Four questions, A careful month, One choice and The days your money moves are right. Three other places are not (1, 5 and 6 below).
+
+### 3. Does each web app screen say why its age differs?
+
+| Screen | Single | Couple | Retired |
+|---|---|---|---|
+| Top card of Goals | No. 56, with no word on the rule; the reason is two folds away | No. 60 | Date locked, "unlocks when income is in" |
+| Goals, inside | Yes, but history's age (53) is not given | Yes, not 56 | Yes: lasts to 90, no age needed |
+| Lifetime plan | Yes: 53, and 49. The 56 is there only as $1,020,000 | Yes: 56, and 53 | Yes |
+| FIRE sheet | Yes: 53, and 49 | Yes: 56, and 53 | Yes: 69, your age today |
+
+The Plan page of start.html is a fifth place. It gives a retired person of 69 "Work becomes optional 2041 to 2059" (4 below).
+
+### 4. Anywhere
+
+No console error, no NaN or "undefined", no em dash, no red, and no blank shown as $0 on the screens I opened. Sideways scroll on one app screen (8 below). "Poor market" on Random markets is about markets, not the person.
+
+### New or left, ranked
+
+Blockers: none.
+
+Majors:
+
+1. **Time off that starts now: the dates count it, this month's advice does not (new, beside B3).** The timeline says no pay until June 2027. For the couple, The days your money moves says to move $1,170 and $780 from January's paychecks, and the one-page plan says $4,227 is left. For the cards client, Tasks says to put $574 a month on the card. `brk-couple-kids-390.png`
+2. **After work stops, short each month: "65 (your plan gets there)" is picked, while Kinds of FI lower down says "Past your plan" and the one-page plan "Not in view yet".** Also the person with no income. `short-negative-later-390.png`
+3. **Goals and life, short each month: "Pay off high-interest debt: Can Sep 2028" with no word that the $1,518 gap comes first.** Today and Tasks say it, the one-page plan holds the date back. Statements has the same bare date.
+4. **start.html, Plan, retired: "Work becomes optional 2041 to 2059", "FI Jul 2047", and See says "You put in $228,237" by 89.** The Lifetime plan says the money lasts to 90. `w8-plan-retired-390.png`, `w8-see-retired-390.png`
+5. **start.html, Plan, retired and short: "Stop going backwards" and "move your first $100" into savings.** The person has $30,000 in savings, and the words judge. `w8-plan-retired-390.png`
+6. **"Pay extra on a debt, or invest it", no debts: "every spare dollar can go to investing".** Said to the person $2,450 short each month and to the retired person. `payoff-no-income-390.png`
+7. **Goals and life: today's amount beside a later date.** Cards client: net worth reaches $100,000 in 2036, but "Invest $7,500, so any job will do" is 2038 and "Invest $99,469" is 2047. The amount needed grows with age; the line does not say so. `b3tl-cards-1280.png`
+
+Numbers 2 and 4 to 7 look older than these fixes; I did not run the old code to check.
+
+Minors:
+
+8. On a call, "About you" open at 390: scrolls sideways, 407 to 563 wide, and Change is off the screen. `call-no-income-390.png`
+9. The top card of Goals does not say which rule gives 56 (the rest of M14).
+10. Time off, couple: $22,640 of it comes from investments, and all of theirs are retirement accounts. The simulator says "from investments", the timeline says nothing, and neither names tax or the 10% extra.
+11. Today, retired: Safe to spend says "The month is short right now", while Four questions says savings cover it.
+12. One-page plan, no income: the savings rate reads "not known yet, is possible," and stops.
+13. Today, couple: the math of "Debt-free Dec 2031" says $4,227 a month goes on the debt. That would clear $14,500 in 4 months.
+14. One choice, retired, $20,000 once: "Share of your savings 1.8%, was 1.8%". The share leaves cash out and does not say so.
+15. FIRE sheet, retired: $14,544 a year taken out beside the app's $8,244 from 75. The note does not say the app lets spending ease.
+16. Lifetime plan at 1280: the dollar signs on the left of the chart are cut. `w-life-retired-1280.png`
+
+### Not tested
+
+The live database, signing in, a real phone, printing, a screen reader, the Google side, and the FIRE sheet opened in Excel (I read the saved file from 390 only). The web app was not walked with debts on file. The old code was not run beside the new.
