@@ -9,6 +9,8 @@ import { settle, shareSay, leftOut } from '../js/math/guess.js';
 import { minimums, leftOver, spending, realDebts, isHeavy, minimumOf, rateOf } from '../js/math/picture.js';
 import { path, currentStep, beside } from '../js/math/path.js';
 import { candidates } from '../js/math/moves.js';
+import { goalPlans } from '../js/math/goalplans.js';
+import { forecast } from '../js/math/forecast.js';
 import * as FL from '../js/math/flow.js';
 import { focus } from '../js/math/focus.js';
 import { pathView, standing, fourNumbers } from '../js/math/today.js';
@@ -286,4 +288,28 @@ test('3: every spending question and the mortgage line say one rule', () => {
   p.a.autopay = 'no';
   const m = candidates(p, NOW).find(x => x.id === 'autopay');
   assert.match(m.why, new RegExp(`^\\${money(minimums(p).v + 2071.68)} a month, \\$2,072 of it your mortgage\\.`));
+});
+
+// 6. The same dollar is never given out twice. The couple keeps $4,226.67 a month; tuition takes 2,000 of it for 12
+// months, a car of $15,120 takes 420 for 36. The full fund is there before month 36, so from then 4,226.67 - 420 = 3,806.67
+// is free to invest, in steps of $25: 3,800.
+test('6: what goals still take comes off before "then invest"', () => {
+  const p = who('couple-kids');
+  p.goals = [{ id: 'car2', kind: 'car', cost: 15120, when: 'y3', at: '' }];
+  const m = candidates(p, NOW).find(x => x.id === 'invest'),
+    at = forecast(p, NOW).bigAt,
+    takes = g => g.runs.find(([from, to]) => at >= from && at < to)?.[2] ?? 0;
+  assert.deepEqual(goalPlans(p, NOW).map(takes), [0, 420], `the fund is full in month ${at}`);
+  assert.equal(m.title, 'Then invest $3,800 a month');
+  assert.match(m.why, /that much is free each month, after the \$420 a month your goals still take\./);
+  // For every made-up person: what is invested and what goals take that month fit in what is free.
+  for (const c of CLIENTS) {
+    const q = settle(structuredClone(c.plan)),
+      inv = candidates(q, NOW).find(x => x.id === 'invest'),
+      when = inv?.waits ? forecast(q, NOW)?.bigAt : 0;
+    if (!inv || when == null) continue;
+    const taken = goalPlans(q, NOW).reduce((s, g) => s + (g.runs.find(([a, b]) => when >= a && when < b)?.[2] ?? 0), 0),
+      freed = inv.waits ? realDebts(q).filter(isHeavy).reduce((s, d) => s + minimumOf(d), 0) : 0;
+    assert.ok(+inv.title.replace(/\D/g, '') + taken <= leftOver(q).v + freed + 0.01, c.id);
+  }
 });
