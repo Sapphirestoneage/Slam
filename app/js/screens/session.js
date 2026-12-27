@@ -2,16 +2,16 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { localDay } from '../math/fmt.js?v=ae7b4221';
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=ae7b4221';
-import * as auth from '../auth.js?v=ae7b4221';
-import { agenda, recap, sheet } from '../math/coach.js?v=ae7b4221';
-import { thingsToDo } from '../math/todo.js?v=ae7b4221';
-import { calLink } from './outlook.js?v=ae7b4221';
-import { appHome } from '../math/invite.js?v=ae7b4221';
-import * as store from '../store.js?v=ae7b4221';
-import { sessionCard } from './setup.js?v=ae7b4221';
-import { gatherCard } from './gather.js?v=ae7b4221';
+import { localDay } from '../math/fmt.js?v=47eb4481';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=47eb4481';
+import * as auth from '../auth.js?v=47eb4481';
+import { agenda, recap, sheet } from '../math/coach.js?v=47eb4481';
+import { thingsToDo } from '../math/todo.js?v=47eb4481';
+import { calLink } from './outlook.js?v=47eb4481';
+import { appHome } from '../math/invite.js?v=47eb4481';
+import * as store from '../store.js?v=47eb4481';
+import { sessionCard } from './setup.js?v=47eb4481';
+import { gatherCard } from './gather.js?v=47eb4481';
 
 const WHEN = [
   [14, 'In 2 weeks'],

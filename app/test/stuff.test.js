@@ -88,7 +88,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
   assert.equal(four[0].value, '$300');
   assert.match(
     four[0].how,
-    /\$3,650 came in - \$1,750 needs \(home, food, getting around\) - \$100 bills .* - \$60 debt payments - \$1,440 your plan/
+    /\$3,650 came in - \$1,750 for home, food and getting around - \$100 bills .* - \$60 debt payments - \$1,440 your plan/
   );
   assert.match(four[0].how, /This is for wants: fun and everything else\. Nothing is logged yet this month, so /);
   // Nothing is logged yet this month, so it shows the full amount, with the days to go (the 12th of 31).
@@ -248,13 +248,13 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
   const p = plan();
   p.sources = [];
   p.goals = [
-    { id: 'g1', kind: 'travel', cost: 3000, when: 'y1' },
-    { id: 'g2', kind: 'car', cost: 6000, when: 'y1' },
+    { id: 'g1', kind: 'travel', cost: 4000, when: 'y1' },
+    { id: 'g2', kind: 'car', cost: 9000, when: 'y1' },
   ];
   // One guess in the plan: every Can date is a rough window, never a month.
   let list = milestones(p, NOW);
   const by = id => list.find(m => m.id === id);
-  assert.equal(by('g1').canText, 'Around early 2027');
+  assert.equal(by('g1').canText, 'Around late 2027');
   // Soonest first. Net worth is above zero, so "reaches zero" is not a milestone; $100,000 is.
   assert.deepEqual(
     list.map(m => m.can),
@@ -263,11 +263,11 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
   assert.equal(by('nw0'), undefined);
   assert.equal(by('nw100').label, 'Net worth reaches $100,000');
   assert.ok(by('half').can <= by('debtfree').can);
-  // A goal's Want starts as its own "when". Goals are funded one after the other, in rank order.
+  // A goal's Want starts as its own "when". Both do not fit by then, so the one ranked first keeps its date.
   assert.equal(by('g1').wantText, 'Dec 2027');
   assert.equal(by('g1').gap, null);
   assert.ok(by('g1').can < by('g2').can);
-  assert.equal(rankCost(p, ['g2', 'g1'], NOW), 'A car: 3 months sooner. The trip: 6 months later.');
+  assert.equal(rankCost(p, ['g2', 'g1'], NOW), 'A car: 2 months sooner. The trip: 2 months later.');
   // No guesses left: months. A new rank and two Wants sooner than the pace: the gap in words, with one fix each.
   p.st = {};
   p.life = { rank: ['g2', 'g1'], wants: { fi: 'age:40', g1: '2027-03' } };
@@ -276,10 +276,10 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
     ['g2', 'g1']
   );
   list = milestones(p, NOW);
-  assert.equal(by('g2').canText, 'Jun 2027');
+  assert.equal(by('g2').canText, 'Dec 2027');
   assert.equal(by('g1').wantText, 'Mar 2027');
-  assert.equal(by('g1').gapLine, 'You want this 6 months sooner than your current pace.');
-  assert.match(by('g1').fix, /^Putting \$\d+ more a month toward it gets you (all|\d+) of those 6 months back\.$/);
+  assert.equal(by('g1').gapLine, 'You want this 11 months sooner than your current pace.');
+  assert.match(by('g1').fix, /^Putting \$\d+ more a month toward it gets you (all|\d+) of those 11 months back\.$/);
   assert.equal(by('fi').wantText, 'Dec 2036');
   assert.ok(by('fi').gap > 0);
   // The FI number counts health and insurance too, so work is optional at 55 (it was 52 on everyday spending alone).

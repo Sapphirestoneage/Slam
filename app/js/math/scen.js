@@ -2,17 +2,17 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=ae7b4221';
-import { returnOf, drawOf } from './retire.js?v=ae7b4221';
-import { RULES, ACCOUNT_KINDS, GONE } from './rules.js?v=ae7b4221';
-import { EFFECTS } from './sims.js?v=ae7b4221';
-import { monthOf, forecast } from './forecast.js?v=ae7b4221';
-import { milestones } from './life.js?v=ae7b4221';
-import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=ae7b4221';
-import { trueWage } from './joy.js?v=ae7b4221';
-import { GROUPS } from './actual.js?v=ae7b4221';
-import { ladder } from './flow.js?v=ae7b4221';
-import { money, pct, num, months } from './fmt.js?v=ae7b4221';
+import { whatIf, outlook } from './outlook.js?v=47eb4481';
+import { returnOf, drawOf } from './retire.js?v=47eb4481';
+import { RULES, ACCOUNT_KINDS, GONE } from './rules.js?v=47eb4481';
+import { EFFECTS } from './sims.js?v=47eb4481';
+import { monthOf, forecast } from './forecast.js?v=47eb4481';
+import { milestones } from './life.js?v=47eb4481';
+import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=47eb4481';
+import { trueWage } from './joy.js?v=47eb4481';
+import { GROUPS } from './actual.js?v=47eb4481';
+import { ladder, retiredDraw } from './flow.js?v=47eb4481';
+import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=47eb4481';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
@@ -184,48 +184,121 @@ export function levers(p, list, goal, now = new Date()) {
 }
 
 // The levers turned round: what one choice costs elsewhere (Afford anything, not everything). The same plan with the money
-// gone, once out of cash or every month, and how much later each milestone and work optional come.
-/** @param {Plan} p @param {{amt: number, how: string}} x */
+// gone, once out of cash or every month, and how much later each milestone and work optional come. What is more than the
+// cash there is has to be borrowed or found (short): the walk through the months pays it back before anything else, so
+// every date counts it. A choice nothing can pay for has no dates (cannot): a monthly one over what is left over, or money
+// to pay back with nothing left over to do it from.
+/** @param {Plan} p @param {{amt: number, how: string}} x @returns {any} */
 export function elsewhere(p, { amt, how }, now = new Date()) {
   const every = how === 'monthly',
     cash = usableCash(p),
     left = leftOver(p).v;
   // A line with no amount is not zero, so nothing is worked out from it.
   if (left == null || cash == null || blankDebts(p).length) return null;
-  const q = every ? withMonthly(p, { spend: -amt }) : structuredClone(p);
-  let owed = every ? 0 : amt;
-  for (const x of every ? [] : (q.accounts ?? []))
-    if (
-      ACCOUNT_KINDS[x.kind]?.bucket === 'cash' &&
-      !x.biz &&
-      x.status !== 'locked' &&
-      !GONE.includes(x.status) &&
-      owed > 0
-    ) {
-      const take = Math.min(owed, x.bal ?? 0);
-      x.bal = (x.bal ?? 0) - take;
-      owed -= take;
-    }
+  const q = every ? withMonthly(p, { spend: -amt }) : structuredClone(p),
+    short = every ? Math.max(0, amt - Math.max(0, left)) : Math.max(0, amt - cash),
+    w = trueWage(p),
+    base = { short, cash, left, hours: w?.real > 0 ? amt / w.real : null, moved: [], fi: 0, wait: null };
+  if (short > 0 && (every || left <= 0)) return { ...base, cannot: true };
+  if (!every) takeCash(q, amt - short);
+  if (short) q.a.adj_owed = (q.a.adj_owed ?? 0) + short;
   const was = milestones(p, now),
     then = milestones(q, now),
     at = [forecast(p, now)?.fiAge, forecast(q, now)?.fiAge],
-    w = trueWage(p);
+    age = val(p, 'age'),
+    fiAt = at[1] == null ? null : (at[1] - age) * 12;
+  // Both dates, so they can be read side by side: months when both are near, ages when one is far.
+  const says = (m, far) =>
+      far && age != null ? `about age ${Math.round(age + m / 12)}` : monthYear(addMonths(now, m)),
+    pair = (from, to) => {
+      const far = Math.max(from ?? 0, to ?? 0) >= 120;
+      if (to == null) return 'out of view';
+      if (from == null) return `ahead again: ${says(to, far)}`;
+      return says(to, far) === says(from, far)
+        ? `${months(to - from)} later`
+        : `${says(to, far)}, was ${says(from, far)}`;
+    };
   const moved = was
     .filter(m => m.can != null && !['half', 'nw0', 'fi'].includes(m.id))
     .map(m => {
-      const to = then.find(x => x.id === m.id)?.can;
-      return { label: m.label, gap: to == null ? null : to - m.can };
+      const to = then.find(x => x.id === m.id)?.can,
+        // A step that now comes only when work is optional says so: the two are then one date.
+        late = ['quiet', 'coast'].includes(m.id) && to != null && fiAt != null && to >= Math.round(fiAt);
+      return {
+        label: m.label,
+        gap: to == null ? null : to - m.can,
+        say: late ? `only once work is optional, was ${says(m.can, m.can >= 120)}` : pair(m.can, to),
+      };
     })
     // A milestone that is behind you today and comes back ahead shows too: the emergency fund a big buy empties.
-    .concat(then.filter(m => m.can > 0 && !was.some(x => x.id === m.id)).map(m => ({ label: m.label, gap: m.can })))
+    .concat(
+      then
+        .filter(m => m.can > 0 && !was.some(x => x.id === m.id))
+        .map(m => ({ label: m.label, gap: m.can, say: pair(null, m.can) }))
+    )
     .filter(m => m.gap == null || m.gap > 0);
+  const fi = at[0] == null ? 0 : at[1] == null ? null : Math.round((at[1] - at[0]) * 12);
   return {
+    ...base,
     moved,
-    short: owed,
-    wait: owed > 0 && left > 0 ? Math.ceil(owed / left) : null,
-    fi: at[0] != null && at[1] != null ? Math.round((at[1] - at[0]) * 12) : at[0] != null ? null : 0,
-    hours: w?.real > 0 ? amt / w.real : null,
-    cash,
+    wait: short > 0 ? Math.ceil(short / left) : null,
+    fi,
+    fiSay: fi == null ? 'out of view' : pair(Math.round((at[0] - age) * 12), Math.round(fiAt)),
+  };
+}
+// A one-time amount out of the cash that can be reached, on a copy of the plan.
+function takeCash(q, amt) {
+  let owed = amt;
+  for (const x of (q.accounts ?? []).filter(
+    x => ACCOUNT_KINDS[x.kind]?.bucket === 'cash' && !x.biz && x.status !== 'locked' && !GONE.includes(x.status)
+  )) {
+    const take = Math.min(owed, x.bal ?? 0);
+    x.bal = (x.bal ?? 0) - take;
+    owed -= take;
+  }
+}
+// A choice when a month already takes more than comes in: what it does to the money that covers the month. Retired and
+// living on savings, it is the share taken from savings a year; otherwise, how many months the cash lasts.
+/** @param {Plan} p */
+function onSavings(p, { amt, how }, e) {
+  const rd = retiredDraw(p),
+    out = Math.max(0, -e.left),
+    every = how === 'monthly';
+  if (rd && rd.invested > 0) {
+    const gap = Math.max(0, (every ? amt : 0) - e.left),
+      pot = rd.invested - (every ? 0 : e.short),
+      most = drawOf(p);
+    if (pot > 0)
+      return {
+        state: (gap * 12) / pot <= most ? 'savings' : 'over',
+        rows: [
+          ...(every
+            ? [['From your savings each month', `${money(gap)}, was ${money(out)}`]]
+            : [
+                ['Out of your cash', money(amt - e.short)],
+                ...(e.short ? [['Out of your investments', `${money(e.short)}, before any tax on it`]] : []),
+              ]),
+          ['Share of your savings a year', `${pct((gap * 12) / pot, 1)}, was ${pct(rd.share, 1)}`],
+          ['The most the plan counts on lasting', pct(most, 1)],
+        ],
+      };
+  }
+  const lasts = (cash, gone) => (cash < gone ? 'less than a month' : mo(cash / gone)),
+    gone = every ? amt - e.left : out;
+  return {
+    state: e.short > 0 ? 'cannot' : 'cash',
+    rows: [
+      ...(every ? [['Short each month', `${money(gone)}, was ${out ? money(out) : 'nothing'}`]] : []),
+      ...(e.short && !every ? [['To borrow or find', `${money(e.short)}: your cash is ${money(e.cash)}`]] : []),
+      ...(gone > 0
+        ? [
+            [
+              'Your cash lasts',
+              lasts(every ? e.cash : Math.max(0, e.cash - amt), gone) + (out ? `, was ${lasts(e.cash, out)}` : ''),
+            ],
+          ]
+        : []),
+    ],
   };
 }
 
@@ -246,24 +319,37 @@ export const CHOICES = {
       ];
     const e = elsewhere(p, { amt, how }, now);
     if (!e) return { state: 'none' };
-    const later = m => (m == null ? 'Out of view' : `${months(m)} later`);
+    const what = `${money(amt)} ${how === 'once' ? 'once' : 'a month'}`,
+      hours = e.hours
+        ? [['Hours of work', `${num(Math.round(e.hours))} hours${how === 'once' ? '' : ' a month'}`]]
+        : [],
+      from = how === 'once' ? `out of your ${money(e.cash)} in cash` : 'out of what is left over each month';
+    // Nothing left over to carry it: what it does to the money the month already leans on, and no dates.
+    if (e.cannot || e.left <= 0) {
+      const s = onSavings(p, { amt, how }, e);
+      return {
+        ...{ state: s.state, taps, what, from, heavy: '' },
+        rows: [...s.rows, ...hours],
+        why:
+          how === 'once'
+            ? `${money(e.short)} of it is more than your cash, and nothing is left over each month to pay that back`
+            : e.left > 0
+              ? `it is ${money(e.short)} a month more than what is left over`
+              : 'nothing is left over each month to pay for it',
+      };
+    }
     return {
-      state: e.moved.length || e.fi !== 0 ? 'moves' : 'same',
-      taps,
-      what: `${money(amt)} ${how === 'once' ? 'once' : 'a month'}`,
+      state: e.short ? 'borrow' : e.moved.length || e.fi !== 0 ? 'moves' : 'same',
+      ...{ taps, what, from },
+      short: money(e.short),
       rows: [
-        ...e.moved.slice(0, 5).map(m => [m.label, later(m.gap)]),
-        ...(e.fi
-          ? [['Work optional', e.fi > 0 ? later(e.fi) : `${months(-e.fi)} sooner`]]
-          : e.fi == null
-            ? [['Work optional', later(null)]]
-            : []),
-        ...(e.hours ? [['Hours of work', `${num(Math.round(e.hours))} hours${how === 'once' ? '' : ' a month'}`]] : []),
         ...(e.short
-          ? [['More than your cash by', `${money(e.short)}${e.wait ? `, ${months(e.wait)} of what is left over` : ''}`]]
+          ? [['To borrow or find', `${money(e.short)}, ${months(e.wait)} of what is left over to pay back`]]
           : []),
+        ...e.moved.slice(0, 5).map(m => [m.label, m.say]),
+        ...(e.fi === 0 ? [] : [['Work optional', e.fiSay]]),
+        ...hours,
       ],
-      from: how === 'once' ? `out of your ${money(e.cash)} in cash` : 'out of what is left over each month',
       heavy: realDebts(p).some(isHeavy)
         ? 'With high-interest debt open, that debt is what waits, so the choice costs its interest too.'
         : '',
@@ -302,7 +388,7 @@ export const CHOICES = {
           : []),
       ],
       left: money(left),
-      invest: money(left - amt),
+      invest: money(Math.max(0, left - amt)),
       base: says(base),
       amt: money(amt),
     };

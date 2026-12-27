@@ -137,7 +137,10 @@ test("here's where you're up to: no check-in yet, then what moved since the last
 test('the cash flow calendar: paydays, home and minimums on their days, the low point, and what is assumed', () => {
   const p = plan();
   p.accounts[0].role = 'hub';
-  assert.equal(calendar(p, NOW).needsPayday, true);
+  assert.deepEqual(
+    calendar(p, NOW).asks.map(x => x.key),
+    ['payday']
+  );
   p.a.payday = '2026-12-18';
   const c = calendar(p, NOW);
   assert.equal(c.hub, 'Checking');

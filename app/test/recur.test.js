@@ -117,7 +117,7 @@ test('another state: the same pay taxed there less taxed here, and health cover,
   const old = { rent: -400, other: 0, pay: 0, move: 5000 };
   assert.deepEqual(EFFECTS.city(p, old)[1], { months: null, income: 0, spend: -400 });
   const unknown = { ...p, a: { ...p.a, state: undefined } };
-  assert.match(runSim(unknown, sim('city'), x, NOW).rows[2][1], /^Needs how you file/);
+  assert.match(runSim(unknown, sim('city'), x, NOW).rows[2][1], /^Not known yet$/);
 });
 
 test('pre-tax and Roth tie when the rate later equals the rate now; the payoff choice names a winner', () => {

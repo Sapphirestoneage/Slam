@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, math } from '../ui.js?v=ae7b4221';
-import * as store from '../store.js?v=ae7b4221';
-import { leftOver } from '../math/picture.js?v=ae7b4221';
-import { goalPlans, goalMonths, GOALS } from '../math/goalplans.js?v=ae7b4221';
-import { money } from '../math/fmt.js?v=ae7b4221';
+import { h, btn, chip, math } from '../ui.js?v=47eb4481';
+import * as store from '../store.js?v=47eb4481';
+import { goalPlans, goalMonths, GOALS } from '../math/goalplans.js?v=47eb4481';
+import { money } from '../math/fmt.js?v=47eb4481';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const WHENS = [
@@ -18,7 +17,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 
 // The goal calendar, closed: twelve months at a time, what to set aside for which goal and the month each is paid.
 function monthsFold(p) {
-  const { pages, how } = goalMonths(p),
+  const { pages, note, how } = goalMonths(p),
     box = h('div');
   const show = i =>
     box.replaceChildren(
@@ -48,13 +47,19 @@ function monthsFold(p) {
       ),
       math(how)
     );
-  show(0);
-  return h('details', { class: 'math' }, h('summary', {}, 'Month by month'), box);
+  if (pages.length) show(0);
+  else box.append(math(how));
+  return h(
+    'details',
+    { class: 'math' },
+    h('summary', {}, 'Month by month'),
+    note ? h('p', { class: 'muted small' }, note) : null,
+    box
+  );
 }
 
 export function goalsCard(p, go, redraw) {
   const list = goalPlans(p),
-    left = leftOver(p).v,
     total = list.reduce((n, g) => n + g.monthly, 0),
     draft = {},
     form = h('div', { class: 'hide' });
@@ -120,8 +125,16 @@ export function goalsCard(p, go, redraw) {
               h(
                 'div',
                 {},
-                h('strong', {}, `${cap(g.name)}: ${money(g.cost)} by ${g.by}`),
-                h('small', {}, `${money(g.monthly)} a month, in its own savings account`)
+                h('strong', {}, `${cap(g.name)}: ${money(g.cost)}${g.at == null ? '' : ` by ${g.by}`}`),
+                h(
+                  'small',
+                  {},
+                  [
+                    g.at != null && g.monthly ? `${money(g.put)} a month, in its own savings account.` : '',
+                    g.fits ? '' : `Wanted by ${g.want}.`,
+                    g.say,
+                  ].join(' ')
+                )
               ),
               g.id === 'goal'
                 ? btn('Change', () => go('q/goal_kind?from=plan'), 'ghost small')
@@ -130,16 +143,14 @@ export function goalsCard(p, go, redraw) {
           )
         )
       : null,
-    list.length > 1 || (list.length && left != null && total > left)
+    list.length > 1 && list.every(g => g.at != null)
       ? h(
           'p',
           { class: 'muted small' },
           `Together: ${money(total)} a month. `,
-          left == null
-            ? ''
-            : total <= left
-              ? `It fits in the ${money(left)} left over.`
-              : `That is more than the ${money(Math.max(0, left))} left over, so a date or a cost may need to move.`
+          list.every(g => g.fits)
+            ? 'Every date fits.'
+            : 'That is more than what is free each month, so a date comes later. Rank them under List above.'
         )
       : null,
     list.length ? monthsFold(p) : null,

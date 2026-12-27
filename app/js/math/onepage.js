@@ -2,26 +2,26 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=ae7b4221';
-import { savingsRate, business, soFar } from './picture.js?v=ae7b4221';
-import { notCounted } from './waits.js?v=ae7b4221';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=ae7b4221';
-import { goalPlans } from './goalplans.js?v=ae7b4221';
-import { retirement, returnOf, drawOf } from './retire.js?v=ae7b4221';
-import { retiredDraw } from './flow.js?v=ae7b4221';
-import { forecast } from './forecast.js?v=ae7b4221';
-import { keyDates, debtDates, safety } from './outlook.js?v=ae7b4221';
-import { ratios } from './ratios.js?v=ae7b4221';
-import { taxes } from './tax.js?v=ae7b4221';
-import { rothLean } from './accounts.js?v=ae7b4221';
-import { candidates, setAside, payday } from './moves.js?v=ae7b4221';
-import { pieces } from './pieces.js?v=ae7b4221';
-import { sized } from './todo.js?v=ae7b4221';
-import { unnamed } from './gaps.js?v=ae7b4221';
-import { afterLines } from './stopwork.js?v=ae7b4221';
-import { isRetired } from './income.js?v=ae7b4221';
-import { DEBT_KINDS } from './rules.js?v=ae7b4221';
-import { money, pct, num, monthYear, addMonths, UNKNOWN, mo } from './fmt.js?v=ae7b4221';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=47eb4481';
+import { savingsRate, business, soFar } from './picture.js?v=47eb4481';
+import { notCounted } from './waits.js?v=47eb4481';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=47eb4481';
+import { goalPlans } from './goalplans.js?v=47eb4481';
+import { retirement, returnOf, drawOf } from './retire.js?v=47eb4481';
+import { retiredDraw } from './flow.js?v=47eb4481';
+import { forecast } from './forecast.js?v=47eb4481';
+import { keyDates, debtDates, safety } from './outlook.js?v=47eb4481';
+import { ratios } from './ratios.js?v=47eb4481';
+import { taxes } from './tax.js?v=47eb4481';
+import { rothLean } from './accounts.js?v=47eb4481';
+import { candidates, setAside, payday } from './moves.js?v=47eb4481';
+import { pieces } from './pieces.js?v=47eb4481';
+import { sized } from './todo.js?v=47eb4481';
+import { unnamed } from './gaps.js?v=47eb4481';
+import { afterLines } from './stopwork.js?v=47eb4481';
+import { isRetired } from './income.js?v=47eb4481';
+import { DEBT_KINDS } from './rules.js?v=47eb4481';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo } from './fmt.js?v=47eb4481';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -103,7 +103,7 @@ function bottomLine(p, now) {
     out.push(`It goes to your high-interest debt first, which is gone by ${when(dd.heavy)}.`);
   else if (left > 0 && be.v != null && cu != null && cu < be.monthsOf)
     out.push(`It fills your emergency fund first: ${num(cu)} of ${num(be.monthsOf)} months are there now.`);
-  const set = goalPlans(p, now).filter(g => g.monthly && !g.starts && g.fits),
+  const set = goalPlans(p, now).filter(g => g.monthly && g.starts === 0 && g.fits),
     sum = set.reduce((s, g) => s + g.monthly, 0);
   if (left > 0 && sum) out.push(`${money(sum)} a month is set aside for ${set.map(g => g.name).join(' and ')}.`);
   if (nc.n) return out.join(' ');
@@ -233,7 +233,7 @@ function dates(p, now) {
   out.push(
     ...keyDates(p, now).filter(d => !loose.has(d.id) && !(d.id === 'debtfree' && loose.size)),
     ...(loose.size && all.length > loose.size + 1 ? [{ label: 'All but the mortgage gone', m: dd.rest }] : []),
-    ...goalPlans(p, now).map(g => ({ label: `Money for ${g.name}`, m: g.fits ? g.months : null }))
+    ...goalPlans(p, now).map(g => ({ label: `Money for ${g.name}`, m: g.at }))
   );
   return out
     .filter(d => d.m > 0 && d.m <= 45 * 12)
@@ -331,7 +331,7 @@ export function onePage(p, now = new Date()) {
       name: g.name.replace(/^(a|the|your) /, '').replace(/^./, c => c.toUpperCase()),
       cost: money(g.cost),
       by: g.by,
-      month: g.monthly ? `${money(g.monthly)} a month` : 'Covered',
+      month: g.at == null ? 'Not in view yet' : g.monthly ? `${money(g.put)} a month` : 'Covered',
       fits: g.fits,
     })),
     protect: net.items.map(i => ({

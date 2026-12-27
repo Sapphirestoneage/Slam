@@ -6,7 +6,7 @@ export const UNKNOWN = 'not known yet';
 export const money = n => {
   if (n == null || !Number.isFinite(n)) return UNKNOWN;
   const s = '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
-  return n < 0 ? '-' + s : s;
+  return n < 0 && s !== '$0' ? '-' + s : s;
 };
 // Money for a chart's axis: $870k, $2.5M.
 // Dollars with cents, for a pay stub line: $1,234.50.

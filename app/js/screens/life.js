@@ -2,12 +2,21 @@
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
 // age. List: each with Can, Want and the gap, and where the goals are ranked. Road: the nine steps with "you are
 // here". It opens on the view last picked. The math is js/math/life.js.
-import { h, btn, chip } from '../ui.js?v=ae7b4221';
-import * as store from '../store.js?v=ae7b4221';
-import { milestones, lifeMarks, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=ae7b4221';
-import { pathView } from '../math/today.js?v=ae7b4221';
-import { road } from './road.js?v=ae7b4221';
-import { reorder } from './jobs.js?v=ae7b4221';
+import { h, btn, chip } from '../ui.js?v=47eb4481';
+import * as store from '../store.js?v=47eb4481';
+import {
+  milestones,
+  lifeMarks,
+  rankedGoals,
+  rankCost,
+  noDates,
+  wantTaps,
+  VIEWS,
+  CAN_NOTE,
+} from '../math/life.js?v=47eb4481';
+import { pathView } from '../math/today.js?v=47eb4481';
+import { road } from './road.js?v=47eb4481';
+import { reorder } from './jobs.js?v=47eb4481';
 
 const setLife = (change, label) =>
   store.change(pp => {
@@ -17,6 +26,8 @@ const setLife = (change, label) =>
 export function lifeView(p, go, again) {
   const now = new Date(),
     list = milestones(p, now),
+    // The life changes in the plan stand between the milestones, in the month they start.
+    dated = [...list, ...lifeMarks(p, now)].sort((a, b) => (a.can ?? Infinity) - (b.can ?? Infinity)),
     view = VIEWS.includes(p.life?.view) ? p.life.view : VIEWS[0];
   const pickView = v => () => {
     setLife(l => (l.view = v), null);
@@ -58,14 +69,12 @@ export function lifeView(p, go, again) {
       : h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), dates(m), gap(m), want(m));
 
   const timeline = () => {
-    // The life changes in the plan stand between the milestones, in the month they start.
-    const all = [...list, ...lifeMarks(p, now)].sort((a, b) => (a.can ?? Infinity) - (b.can ?? Infinity)),
-      years = [...new Set(all.map(m => m.year))];
+    const years = [...new Set(dated.map(m => m.year))];
     const line = h(
       'ol',
       { class: 'tline' },
       years.map(y => {
-        const here = all.filter(m => m.year === y),
+        const here = dated.filter(m => m.year === y),
           age = here[0].age;
         return h(
           'li',
@@ -91,7 +100,7 @@ export function lifeView(p, go, again) {
         g => `${g.name[0].toUpperCase()}${g.name.slice(1)}`,
         ids => {
           order = ids;
-          cost.textContent = rankCost(p, ids, now) || 'Same order as before.';
+          cost.textContent = rankCost(p, ids, now) || 'No date moves with this order.';
         },
         () => {
           setLife(l => (l.rank = order), 'Your goals are ranked');
@@ -104,7 +113,7 @@ export function lifeView(p, go, again) {
   };
   const body = {
     Timeline: timeline,
-    List: () => [ranking(), h('ul', { class: 'list' }, list.map(item))],
+    List: () => [ranking(), h('ul', { class: 'list' }, dated.map(item))],
     Road: () => [
       road(pathView(p, now), () => go('path')),
       h('ul', { class: 'list' }, list.filter(m => m.kind === 'road').map(item)),
@@ -130,7 +139,7 @@ export function lifeView(p, go, again) {
         )
       )
     ),
-    list.length ? body : h('p', { class: 'muted' }, 'Your milestones show here once your numbers are in.'),
+    list.length ? body : h('p', { class: 'muted' }, noDates(p)),
     list.length ? h('p', { class: 'muted small cannote' }, CAN_NOTE) : null
   );
 }

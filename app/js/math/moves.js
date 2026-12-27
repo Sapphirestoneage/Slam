@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=ae7b4221';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=47eb4481';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=ae7b4221';
-import { goalPlans } from './goalplans.js?v=ae7b4221';
-import { retirement } from './retire.js?v=ae7b4221';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=ae7b4221';
-import { debtPlan, cashToDebt } from './debt.js?v=ae7b4221';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=ae7b4221';
-import { checkMoves } from './checks.js?v=ae7b4221';
-import { soloWork } from './income.js?v=ae7b4221';
-import { slowCheck } from './edges.js?v=ae7b4221';
-import { REF } from './ref.js?v=ae7b4221';
-import { forecast } from './forecast.js?v=ae7b4221';
+} from './picture.js?v=47eb4481';
+import { goalPlans } from './goalplans.js?v=47eb4481';
+import { retirement } from './retire.js?v=47eb4481';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=47eb4481';
+import { debtPlan, cashToDebt } from './debt.js?v=47eb4481';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=47eb4481';
+import { checkMoves } from './checks.js?v=47eb4481';
+import { soloWork } from './income.js?v=47eb4481';
+import { slowCheck } from './edges.js?v=47eb4481';
+import { REF } from './ref.js?v=47eb4481';
+import { forecast } from './forecast.js?v=47eb4481';
 import {
   taxMove,
   namesMove,
@@ -33,12 +33,12 @@ import {
   paperMoves,
   spareMove,
   gapWhy,
-  goalWhy,
+  goalMove,
   feeMoves,
   accountMoves,
   hsaMove,
-} from './gaps.js?v=ae7b4221';
-import { undated } from './waits.js?v=ae7b4221';
+} from './gaps.js?v=47eb4481';
+import { undated } from './waits.js?v=47eb4481';
 export { debtPlan };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -226,16 +226,7 @@ export function candidates(p, now = new Date()) {
     });
   if (names) add(names);
   // Each goal with a cost and a year becomes a monthly amount, set aside on its own.
-  for (const goal of goals)
-    add({
-      id: goal.id,
-      title: goal.monthly
-        ? `Set aside ${money(goal.monthly)} a month for ${goal.name}`
-        : `Keep ${money(goal.mine)} aside for ${goal.name}`,
-      why: goalWhy(goal, left),
-      date: goal.starts ? at(goal.starts) : addDays(now, 14),
-      waits: goal.starts > 0,
-    });
+  for (const goal of goals) add(goalMove(goal, now));
   if (heavy.length && !heavy.some(d => d.rough)) {
     const plan = debtPlan(p, now);
     const first = [...heavy].sort((a, b) => rateOf(b) - rateOf(a))[0];
@@ -315,7 +306,7 @@ export function candidates(p, now = new Date()) {
   const ret = retirement(p, now);
   // The same dollar is never sent to two places: investing waits for the heavy debt and big e, and what goals take
   // each month comes off first.
-  const aside = goals.reduce((s, g) => s + (g.starts ? 0 : g.monthly), 0),
+  const aside = goals.reduce((s, g) => s + (g.starts === 0 ? g.monthly : 0), 0),
     waits = heavy.length > 0 || ld.bige.gap > 0,
     free = !spare ? 0 : waits ? spare + heavy.reduce((s, d) => s + minimumOf(d), 0) : Math.max(0, spare - aside),
     more = Math.min(waits ? Infinity : up25(ret.gap ?? 0), Math.floor(free / 25) * 25),

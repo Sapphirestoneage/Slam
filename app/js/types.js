@@ -139,9 +139,9 @@
  *   stage it is at, who added it, and what it is waiting on with a day to check back.
  * @property {{n: number, at: string, done: Record<string, boolean>}} [session] The session checklist both people
  *   see: which session, the day it started, and what was ticked by hand.
- * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string, ev?: string}[]} [flows] The money log: each
- *   move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the
- *   spending group it was for in g). Newest first.
+ * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string, ev?: string, open?: string[]}[]} [flows]
+ *   The money log: each move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the
+ *   spending group it was for in g, and in open the places that had no amount yet). Newest first.
  * @property {Record<string, {from: string, to: string, amt: number}[]>} [covers] This month's covers ('2026-12'): money
  *   moved from one spending group's amount to another's, for this month only (math/safe.js).
  * @property {Record<string, string>} [gather] What to gather: the person's own tick on a line, by item id: 'have' or 'na'.

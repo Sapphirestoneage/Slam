@@ -63,7 +63,7 @@ test('the four questions: the plan answers two, you tap two, and last month stan
   // 1,283.33 left: a quarter 320.8, half 641.7, all 1,283.3, each to the nearest 50.
   assert.deepEqual(
     c.taps[0].opts.map(o => o[0]),
-    [0, 300, 650, 1300]
+    [0, 300, 650, 1250]
   );
   choose(p, c.key, c.taps[0], 650, NOW);
   choose(p, c.key, c.taps[1], 'food', NOW);

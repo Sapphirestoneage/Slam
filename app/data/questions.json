@@ -2328,6 +2328,7 @@
     {
       "id": "save_now",
       "short": "Put away monthly",
+      "if": ["work", "working"],
       "level": 2,
       "round": "sharpen",
       "type": "amount",
@@ -2754,7 +2755,7 @@
       "type": "pick",
       "moves": "Which account comes next",
       "ask": "Does your health plan come with a health savings account (HSA)?",
-      "i": "Only high-deductible plans do. It is the one account with no tax going in or coming out.",
+      "i": "High-deductible plans can have one. From January 1, 2026, so can bronze and catastrophic plans from the marketplace. It is the one account with no tax going in or coming out for health costs.",
       "options": [
         [
           "yes",

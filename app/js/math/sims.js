@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { RULES, SIM } from './rules.js?v=ae7b4221';
+import { RULES, SIM } from './rules.js?v=47eb4481';
 import {
   val,
   usableCash,
@@ -14,15 +14,15 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=ae7b4221';
-import { retirement, returnOf } from './retire.js?v=ae7b4221';
-import { payoff } from './debt.js?v=ae7b4221';
-import { MONEY } from './sims-money.js?v=ae7b4221';
-import { taxes } from './tax.js?v=ae7b4221';
-import { labelOf } from './flow.js?v=ae7b4221';
-import { typicalHome, moveTax } from './homes.js?v=ae7b4221';
-import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=ae7b4221';
-import { simWaits } from './waits.js?v=ae7b4221';
+} from './picture.js?v=47eb4481';
+import { retirement, returnOf } from './retire.js?v=47eb4481';
+import { payoff } from './debt.js?v=47eb4481';
+import { MONEY } from './sims-money.js?v=47eb4481';
+import { taxes } from './tax.js?v=47eb4481';
+import { labelOf } from './flow.js?v=47eb4481';
+import { typicalHome, moveTax } from './homes.js?v=47eb4481';
+import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=47eb4481';
+import { simWaits } from './waits.js?v=47eb4481';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -50,6 +50,9 @@ function shift(q, dIn, dOut) {
   }
   return q;
 }
+const leftBy = v =>
+  v == null ? 'Not known yet' : v ? `${money(Math.abs(v))} ${v < 0 ? 'less' : 'more'} left over` : 'The same left over';
+const more = v => (v ? `${money(v)} a month` : 'The same');
 // A one-time cost: from cash first (biggest account first), then from investments.
 function once(
   q,
@@ -64,6 +67,7 @@ function once(
       a.bal -= take;
       amount -= take;
     }
+  if (amount > 0) q.a.adj_owed = (q.a.adj_owed ?? 0) + amount; // still to find: every date pays it back first
   return q;
 }
 /** @param {Plan} p */
@@ -181,10 +185,7 @@ export const RUN = {
   },
   break(p, x) {
     const out = (spending(p).v ?? 0) + (minimums(p).v ?? 0),
-      make = m => {
-        const q = shift(once(copy(p), m * out + m * (retirement(p).monthly ?? 0)), x.back * (takeHome(p).v ?? 0), 0);
-        return q;
-      };
+      make = m => shift(once(copy(p), m * out + m * (retirement(p).monthly ?? 0)), x.back * (takeHome(p).v ?? 0), 0);
     const cost = x.months * out,
       cash = usableCash(p) ?? 0,
       short = cost - cash,
@@ -256,27 +257,26 @@ export const RUN = {
   },
   city(p, x) {
     const dOut = moveCosts(p, x),
-      tax = moveTax(p, x.tax);
+      tax = moveTax(p, x.tax),
+      net = tax == null ? null : x.pay - tax - dOut,
+      first = p.a?.filing ? 'state' : 'filing';
     return {
-      q: once(shift(copy(p), x.pay - (tax ?? 0), dOut), x.move),
+      // An unknown tax is not zero: no "with this" until it is known, and one tap to the answer it needs.
+      ...(net == null
+        ? { to: `q/${first}?from=sims/city`, go: first === 'state' ? 'Add your state' : 'Add how you file' }
+        : { q: once(shift(copy(p), x.pay - tax, dOut), x.move) }),
       rows: [
-        ['Spending change', `${money(dOut)} a month`],
-        ['Pay change', `${money(x.pay)} a month`],
-        ['Income tax change', tax == null ? 'Needs how you file and your state' : `${money(tax)} a month`],
-        [
-          'All of it, each month',
-          tax == null
-            ? 'Needs the tax first'
-            : `${money(Math.abs(x.pay - tax - dOut))} ${x.pay - tax < dOut ? 'less' : 'more'} left over`,
-        ],
+        ['Spending change', more(dOut)],
+        ['Pay change', more(x.pay)],
+        ['Income tax change', tax == null ? 'Not known yet' : more(tax)],
+        ['All of it, each month', leftBy(net)],
         ['Cost to move', money(x.move)],
       ],
       line:
-        dOut < 0
-          ? 'Lower costs help twice: more left over now, and a smaller FI number.'
-          : dOut > 0
-            ? 'Higher costs count twice: less left over now, and a bigger FI number.'
-            : 'Same costs: only the pay changes.',
+        net == null
+          ? 'What is left over after a move depends on the income tax there, which needs how you file and your state.'
+          : `${dOut ? `${dOut < 0 ? 'Lower' : 'Higher'} costs make your FI number ${dOut < 0 ? 'smaller' : 'bigger'}` : 'Same costs'}.` +
+            ` With pay and tax counted, ${net ? `${net < 0 ? 'less' : 'more'} is` : 'the same is'} left over each month.`,
       how:
         'Spending is housing, everything else and health cover. It stays for good, so it moves your FI number. The tax is ' +
         'today\u2019s pay taxed there less taxed here: New York by its own tables, another state by the one rate you tapped. ' +

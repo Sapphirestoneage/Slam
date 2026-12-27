@@ -196,7 +196,9 @@ test('two debt dates: the tile is named for the date it shows, and one next thin
   const heavy = candidates(p, NOW).find(m => m.id === 'heavy');
   assert.match(heavy.title, /^Pay off the credit card \(\$2,300, 29%\) first$/);
   // Under Later, a thing says when in the words Today uses for it.
-  const later = tasksBy(p, { items: [], stages: [], wait: [] }, NOW).find(g => g.name === 'Later').items;
+  const later = tasksBy(p, { items: [], stages: [], wait: [] }, NOW)
+    .find(g => g.name === 'Later')
+    .items.map(t => t.title);
   assert.ok(
     later.some(t => /^Pay off the credit card .* first: paid off by \w+ \d{4}$/.test(t)),
     later.join(' | ')

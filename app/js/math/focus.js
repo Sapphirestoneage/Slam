@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=ae7b4221';
-import { notCounted } from './waits.js?v=ae7b4221';
-import { goalPlan } from './goalplans.js?v=ae7b4221';
-import { retirement, paceLine } from './retire.js?v=ae7b4221';
-import { forecast } from './forecast.js?v=ae7b4221';
-import { path, currentStep } from './path.js?v=ae7b4221';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=ae7b4221';
-import { thingsToDo } from './todo.js?v=ae7b4221';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=ae7b4221';
-import { retiredDraw } from './flow.js?v=ae7b4221';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=ae7b4221';
+import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=47eb4481';
+import { notCounted } from './waits.js?v=47eb4481';
+import { goalPlan } from './goalplans.js?v=47eb4481';
+import { retirement, paceLine } from './retire.js?v=47eb4481';
+import { forecast } from './forecast.js?v=47eb4481';
+import { path, currentStep } from './path.js?v=47eb4481';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=47eb4481';
+import { thingsToDo } from './todo.js?v=47eb4481';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=47eb4481';
+import { retiredDraw } from './flow.js?v=47eb4481';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=47eb4481';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -147,11 +147,9 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
   const gp = goalPlan(p, now);
   if (why === 'goal' && gp)
     return say(
-      `${gp.name.charAt(0).toUpperCase()}${gp.name.slice(1)}: ${money(gp.monthly)} a month ` +
-        `gets you ${money(gp.cost)} by ${gp.by}. ` +
-        (gp.fits
-          ? `You have ${money(left)} left over, so it fits.`
-          : `That's more than the ${money(Math.max(0, left ?? 0))} left over now.`)
+      `${gp.name.charAt(0).toUpperCase()}${gp.name.slice(1)}: ` +
+        (gp.at == null ? money(gp.cost) : `${money(gp.monthly)} a month gets you ${money(gp.cost)} by ${gp.want}`) +
+        `. ${gp.say}`
     );
   if (why === 'goal')
     return say(

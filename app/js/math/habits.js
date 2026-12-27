@@ -6,33 +6,57 @@ import {
   spending,
   minimums,
   leftOver,
-  realDebts,
+  toPay,
   blankDebts,
   isHeavy,
   rateOf,
   val,
-} from './picture.js?v=ae7b4221';
-import { wantKeys } from './rules.js?v=ae7b4221';
-import { moneyFlow, ladder, labelOf } from './flow.js?v=ae7b4221';
-import { paydays, PERS } from './keep.js?v=ae7b4221';
-import { money, num, dayMonth, monthYear, localDay } from './fmt.js?v=ae7b4221';
+  both,
+} from './picture.js?v=47eb4481';
+import { wantKeys } from './rules.js?v=47eb4481';
+import { moneyFlow, ladder, labelOf, retiredDraw } from './flow.js?v=47eb4481';
+import { paydays, payers } from './keep.js?v=47eb4481';
+import { goalPlans } from './goalplans.js?v=47eb4481';
+import { money, num, pct, dayMonth, monthYear, localDay } from './fmt.js?v=47eb4481';
 /** @typedef {import('../types.js').Plan} Plan */
 
-// Where the next spare dollar goes, in words: the starter emergency fund, then high-interest debt, then the full fund,
-// then investing (the order of the path, math/path.js). null while an amount it depends on is not known yet.
-/** @param {Plan} p */
-export function nextPlace(p) {
-  const l = ladder(p);
-  if (l.hold || l.littlee.done == null || blankDebts(p).length) return null;
-  if (!l.littlee.done) return 'your starter emergency fund';
-  const heavy = realDebts(p)
+// Where this month's left-over money goes: the one plan (the walk in forecast.js), read by every card that names a place.
+// The starter emergency fund, then high-interest debt, then each goal's monthly amount and, with what is left of it, the
+// full fund or investing. null while an amount it depends on is not known yet; [] when nothing is left over.
+/** @param {Plan} p @returns {{to: string, amt: number}[] | null} */
+export function placesNow(p, now = new Date()) {
+  const l = ladder(p),
+    left = leftOver(p).v,
+    all = to => [{ to, amt: left }];
+  if (left == null || l.littlee.done == null || blankDebts(p).length) return null;
+  if (left <= 0) return [];
+  if (!l.littlee.done) return all('your starter emergency fund');
+  const heavy = toPay(p)
     .filter(isHeavy)
     .sort((a, b) => rateOf(b) - rateOf(a))[0];
-  if (heavy) return `your high-interest debt, ${labelOf(heavy)} first`;
+  if (heavy) return all(`your high-interest debt, ${labelOf(heavy)} first`);
   if (l.bige.done == null) return null;
-  return l.bige.done ? 'investing' : 'your full emergency fund';
+  const goals = goalPlans(p, now)
+      .map(g => ({ to: g.name, amt: g.runs.find(([from]) => from === 0)?.[2] ?? 0 }))
+      .filter(g => g.amt > 0),
+    rest = left - goals.reduce((s, g) => s + g.amt, 0);
+  return [...goals, ...(rest >= 1 ? [{ to: l.bige.done ? 'investing' : 'your full emergency fund', amt: rest }] : [])];
 }
-const PLACE = p => nextPlace(p) ?? 'the next step on your path';
+// The same in words. A short month has no spare dollar: what is kept closes the gap, or (retired, living on savings as
+// planned) stays in savings.
+/** @param {Plan} p */
+export function nextPlace(p, now = new Date()) {
+  const at = placesNow(p, now);
+  if (!at) return null;
+  if (!at.length)
+    return leftOver(p).v === 0
+      ? 'the first bit of room in your month'
+      : retiredDraw(p)?.ok
+        ? 'your savings: that much less to take out'
+        : `closing your ${money(-leftOver(p).v)} gap`;
+  return at.length === 1 ? at[0].to : at.map(x => `${x.to} (${money(x.amt)} a month)`).join(' and ');
+}
+const PLACE = (p, now) => nextPlace(p, now) ?? 'the next step on your path';
 
 const known = v => (v == null ? 'not known yet' : money(v));
 
@@ -59,28 +83,42 @@ export const HABITS = {
         .sort()
         .at(-1),
       then = p.reflect?.[was],
-      top = left > 0 ? left : 200,
-      round = v => (v >= 200 ? Math.round(v / 50) * 50 : Math.max(5, Math.round(v / 5) * 5)),
-      sizes = [...new Set([0, ...[0.25, 0.5, 1].map(x => round(top * x))])],
+      short = left != null && left <= 0,
+      lives = short && retiredDraw(p)?.ok,
+      // Never more than there is: the last size is rounded down.
+      round = (v, to = Math.round) => (v >= 200 ? to(v / 50) * 50 : Math.max(5, to(v / 5) * 5)),
+      sizes = [...new Set([0, round(left / 4), round(left / 2), round(left, Math.floor)])].filter(v => v <= left),
       say = x => BETTER.find(b => b[0] === x)?.[1];
     return {
-      state: t == null || left == null ? 'part' : mine.save != null && mine.better ? 'done' : 'open',
+      // A month that is short has nothing to put away, so it is never asked how much to keep.
+      state:
+        t == null || left == null
+          ? 'part'
+          : short
+            ? `${lives ? 'draw' : 'short'}${mine.better ? 'done' : ''}`
+            : mine.save != null && mine.better
+              ? 'done'
+              : 'open',
       rows: [
         ['1. Comes in', t == null ? 'Not known yet' : `${money(t)} a month`],
         ['2. Goes out', left == null || t == null ? 'Not known yet' : `${money(t - left)} a month`],
         ...(left == null ? [['3. To keep next month', 'Waits for what comes in and goes out']] : []),
+        ...(lives ? [['3. From your savings', `${money(-left)} a month, as your plan counts on`]] : []),
+        ...(short && !lives ? [['3. The gap to close first', `${money(-left)} a month`]] : []),
         ...(then
           ? [
               [
                 `Said in ${monthYear(new Date(`${was}-15T12:00:00`))}`,
-                [then.save != null && `keep ${money(then.save)}`, say(then.better)].filter(Boolean).join(', '),
+                [then.save != null && !short && `keep ${money(then.save)}`, say(then.better)]
+                  .filter(Boolean)
+                  .join(', '),
               ],
             ]
           : []),
       ],
       taps: [
         // The sizes to tap are parts of what is left over, so they wait until that is known.
-        ...(left == null
+        ...(left == null || short
           ? []
           : [
               {
@@ -102,10 +140,9 @@ export const HABITS = {
         },
       ],
       left: money(Math.abs(left ?? 0)),
-      gap: left < 0 ? 'more goes out than comes in' : 'is left over',
       save: mine.save ? money(mine.save) : 'nothing extra yet',
       better: (say(mine.better) ?? '').toLowerCase(),
-      place: PLACE(p),
+      place: PLACE(p, now),
       out: known(spending(p).v),
       mins: known(minimums(p).v),
     };
@@ -127,11 +164,12 @@ export const HABITS = {
       n: num(Math.min(n, CAREFUL_DAYS)),
       got: `${num(got)} ${got === 1 ? 'day' : 'days'}`,
       of: num(CAREFUL_DAYS),
-      place: PLACE(p),
+      place: PLACE(p, now),
       most:
         most == null
           ? 'Your wants have no amount yet.'
           : `At most about ${money(most)}: a month of what you call wants.`,
+      food: wantKeys(p).includes('spend_food') ? '' : 'Food out inside your food group would come on top.',
       acts: [
         ...(!c || over ? [{ set: 'careful', k: 'start', v: 1, label: c ? 'Start another month' : 'Start today' }] : []),
         ...(c && !over
@@ -146,27 +184,40 @@ export const HABITS = {
     };
   },
 
-  // The automation map: the days money moves in the next month, and the transfer that makes saving happen by itself the
-  // day after pay lands (pay yourself first). A day nobody told is marked "a guess".
+  // The automation map: the days money moves in the next month, and the transfers that make saving happen by itself the day
+  // after pay lands (pay yourself first), to the places the plan sends it. With two paychecks each carries its share. A day
+  // nobody told is marked "a guess". Money with no fixed day has no map of days: a share of each amount that lands instead.
   moveDays(p, now) {
     const f = moneyFlow(p),
       left = leftOver(p).v,
-      per = PERS[p.a?.pay_every];
+      who = payers(p),
+      dated = who.filter(x => x.day);
     if (!f) return { state: 'none' };
-    if (!p.a?.payday || !per) return { state: 'ask', bare: true };
+    if (who.length && !dated.length) return { state: 'ask', bare: true };
     const from = new Date(`${localDay(now)}T12:00:00Z`),
       add = (d, k) => new Date(d.getTime() + k * 864e5),
       to = add(from, 30),
       iso = d => d.toISOString().slice(0, 10),
-      each = Math.floor(Math.max(0, left) / per),
-      place = nextPlace(p),
+      spots = placesNow(p, now) ?? (left > 0 ? [{ to: 'savings', amt: left }] : []),
+      sum = dated.reduce((s, x) => s + x.pay * x.per, 0),
       rows = [];
     const put = (day, label, v) => iso(day) <= iso(to) && rows.push({ day: iso(day), label, v });
-    for (const d of paydays(p, from, to)) {
-      put(new Date(`${d}T12:00:00Z`), 'Pay lands', `${money(val(p, 'pay_amt') ?? 0)} in ${f.hub}`);
-      if (each > 0)
-        put(add(new Date(`${d}T12:00:00Z`), 1), 'Set up: move on its own', `${money(each)} to ${place ?? 'savings'}`);
-    }
+    const shares = dated.map(x => {
+      const part = (x.pay * x.per) / sum,
+        moves = spots.map(s => ({ to: s.to, amt: Math.floor((s.amt * part) / x.per) })).filter(m => m.amt > 0),
+        each = Math.floor((Math.max(0, left) * part) / x.per);
+      for (const d of paydays(p, from, to, x.pre)) {
+        const day = new Date(`${d}T12:00:00Z`);
+        put(day, x.label, `${money(x.pay)} in ${f.hub}`);
+        for (const m of moves) put(add(day, 1), 'Set up: move on its own', `${money(m.amt)} to ${m.to}`);
+      }
+      return {
+        say: moves.map(m => `${money(m.amt)} to ${m.to}`).join(' and ') + (x.pre ? ' from your partner\u2019s' : ''),
+        sum:
+          `${money(Math.max(0, left))}${dated.length > 1 ? ` x ${pct(part)}` : ''} / ${num(x.per, 2)} paydays a month = ` +
+          `${money(each)}${dated.length > 1 ? (x.pre ? ' from your partner\u2019s pay' : ' from yours') : ''}`,
+      };
+    });
     for (let d = from; iso(d) <= iso(to); d = add(d, 1))
       for (const [key, day, label, v] of [
         ['rent_day', 1, 'Home', val(p, 'spend_home')],
@@ -175,20 +226,31 @@ export const HABITS = {
         if (v > 0 && d.getUTCDate() === +(p.a?.[key] ?? day))
           put(d, p.a?.[key] == null ? `${label} (day is a guess)` : label, `${money(v)} from ${f.hub}`);
     const bills = f.outs.find(o => o.label === 'Bills and subscriptions'),
-      toRetire = val(p, 'retire_monthly');
+      toRetire = both(p, 'retire_monthly'),
+      loose = Math.round(f.inflow - who.reduce((s, x) => s + x.pay * x.per, 0)),
+      tight = !(left > 0);
     return {
-      state: each > 0 ? 'ok' : 'tight',
+      state: tight ? 'tight' : dated.length ? 'ok' : 'loose',
+      to: who.length ? undefined : null, // nothing to set on the calendar when no paycheck has a fixed day
       rows: [
         ...(toRetire > 0 ? [['Before pay lands', `${money(toRetire)} a month to retirement`]] : []),
+        ...(loose > 0 ? [['With no fixed day: money in', `about ${money(loose)} a month in ${f.hub}`]] : []),
+        ...who.filter(x => !x.day).map(x => [x.label, 'No payday yet: one tap on the calendar']),
         ...rows
           .sort((a, b) => a.day.localeCompare(b.day))
           .map(r => [`${dayMonth(new Date(`${r.day}T12:00:00`))}: ${r.label}`, r.v]),
         ...(bills ? [['Through the month: bills', `${money(bills.amt)} from ${bills.via}`]] : []),
       ],
-      each: money(each),
-      left: money(Math.max(0, left)),
-      per: num(per, 2),
-      place: place ?? 'savings',
+      each: shares.map(x => x.say).join(', and '),
+      share: pct(Math.max(0, left) / f.inflow),
+      place: PLACE(p, now),
+      sum: tight
+        ? left < 0
+          ? `${money(-left)} more goes out than comes in a month, so there is no transfer to set up.`
+          : 'Nothing is left over a month, so there is no transfer to set up.'
+        : dated.length
+          ? `${money(left)} is left over a month: ${shares.map(x => x.sum).join('; ')}. The day after, so pay has landed first.`
+          : `${money(left)} left over / ${money(f.inflow)} coming in a month.`,
     };
   },
 };
