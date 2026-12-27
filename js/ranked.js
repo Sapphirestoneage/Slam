@@ -7,7 +7,7 @@ import { rkFund, rkRemove, rkCover, rkFacts } from './math/ranked.js';
 import { tagsOf } from './math/portfolio.js';
 import { goalFundingOf } from './goalfund.js';
 import { yearItems, sinkingOf } from './year.js';
-import { tagLinesOf, mattersOf } from './tags.js';
+import { tagLinesOf, lineDebtsOf, mattersOf } from './tags.js';
 import { MILESTONES } from './plan.js';
 
 // The goals money can be put toward: a milestone at a date, and an event you save for each month. A money milestone (FI,
@@ -28,8 +28,8 @@ export function rankGoalsOf(records, now = new Date()) {
 }
 
 export function rankedOf(doc, m, records, { now = new Date() } = {}) {
-  const lines = tagLinesOf(m), matters = mattersOf(doc), goals = rankGoalsOf(records, now), kept = doc.settings?.ranked ?? null;
-  const fund = rkFund({ lines, matters, goals, kept: kept?.fund ?? null }), remove = rkRemove({ lines, matters, kept: kept?.remove ?? null });
-  return { lines: lines.length, matters, fund, remove, kept: !!kept, cover: rkCover({ fund: fund.rows, remove: remove.rows, surplus: m.surplus?.value ?? null }), facts: rkFacts({ lines, matters }),
+  const lines = tagLinesOf(m), owed = lineDebtsOf(doc, m), matters = mattersOf(doc), goals = rankGoalsOf(records, now), kept = doc.settings?.ranked ?? null;
+  const fund = rkFund({ lines, matters, goals, kept: kept?.fund ?? null, debts: owed.amt }), remove = rkRemove({ lines, matters, kept: kept?.remove ?? null });
+  return { lines: lines.length, owed, matters, fund, remove, kept: !!kept, cover: rkCover({ fund: fund.rows, remove: remove.rows, surplus: m.surplus?.value ?? null }), facts: rkFacts({ lines, matters }),
     ready: matters.length > 0 || goals.length > 0 || remove.rows.length > 0 || fund.rows[0].n > 0 };
 }

@@ -40,8 +40,9 @@ function rkFit(kept, words, ids) {
 // lines: js/tags.js tagLinesOf. matters: what matters most, in order. kept: settings.ranked.fund, or null.
 // goals: [{ id, name, tag (Need, Want, Wish or null), date, target, saved (null: nothing on file), left, months, monthly,
 // setAside (true: the plan's month already sets it aside) }].
+// debts: the payments to debts a month, which are needs too (js/math/tags.js tgDebts amt; null: none).
 // Rows: { kind: 'needs' } first and fixed, then { kind: 'matter' } and { kind: 'goal' }. amt is what the row needs a month.
-export function rkFund({ lines = [], matters = [], goals = [], kept = null } = {}) {
+export function rkFund({ lines = [], matters = [], goals = [], kept = null, debts = null } = {}) {
   const words = tgMatters(matters), needs = lines.filter(l => tgOf(l, 'need') === 'Need');
   const byDate = (a, b) => rkKind(a) - rkKind(b) || Number(!a.date) - Number(!b.date) || String(a.date ?? '').localeCompare(String(b.date ?? '')) || rkName(a, b);
   const sorted = [...goals].sort(byDate), first = sorted.filter(g => rkKind(g) === RK_KIND.Need), rest = sorted.filter(g => rkKind(g) !== RK_KIND.Need);
@@ -54,7 +55,7 @@ export function rkFund({ lines = [], matters = [], goals = [], kept = null } = {
     const mine = lines.filter(l => tgSame(tgOf(l, 'serves'), word)), more = mine.filter(l => tgOf(l, 'need') !== 'Need'), inside = mine.filter(l => tgOf(l, 'need') === 'Need');
     return { kind: 'matter', id: `m:${word}`, name: word, word, amt: rkSum(more), n: more.length, blank: more.filter(l => rkNum(l.amt) === null).length, inNeeds: rkSum(inside), nNeeds: inside.length };
   });
-  return { rows: [{ kind: 'needs', id: 'needs', name: 'Your needs', amt: rkSum(needs), n: needs.length, blank: needs.filter(l => rkNum(l.amt) === null).length }, ...rows], movable: rows.length, own: !Array.isArray(kept) };
+  return { rows: [{ kind: 'needs', id: 'needs', name: 'Your needs', amt: rkSum([...needs, { amt: debts }]), debts: rkNum(debts), n: needs.length, blank: needs.filter(l => rkNum(l.amt) === null).length }, ...rows], movable: rows.length, own: !Array.isArray(kept) };
 }
 
 // kept: settings.ranked.remove, or null. Rows: { kind: 'line', id, name, amt (what it frees a month), running (with every
