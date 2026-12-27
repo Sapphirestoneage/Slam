@@ -261,6 +261,7 @@ export async function funnel() {
 
 // Coach: every plan shared with me (the database only returns those).
 export async function shared() {
+  if (!A.user) return []; // nobody signed in: no list, and no error
   const q = await A.sb
     .from('plans')
     .select('owner,data,updated_at')

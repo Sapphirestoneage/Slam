@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=0da269b2';
+import { h, btn, chip, bar, back, mount, math } from '../ui.js?v=0da269b2';
 import * as store from '../store.js?v=0da269b2';
 import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=0da269b2';
 import {
@@ -54,7 +54,7 @@ export function statements(root, go, data) {
 
   mount(
     root,
-    bar('Your statements', () => go('plan')),
+    bar('Your statements', back),
     h(
       'main',
       { class: 'plan' },

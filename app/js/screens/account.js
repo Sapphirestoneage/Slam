@@ -235,6 +235,22 @@ export function signin(root, go) {
 }
 
 export async function coach(root, go, data, open) {
+  // Opened by its address with nobody signed in: one line, and the way to sign in.
+  if (!auth.A.user)
+    return mount(
+      root,
+      bar('My clients', back),
+      h(
+        'main',
+        { class: 'menu' },
+        h(
+          'section',
+          { class: 'card slim', id: 'signfirst' },
+          h('p', {}, 'Sign in to see your clients.'),
+          btn('Sign in', () => go('signin'), 'primary small')
+        )
+      )
+    );
   mount(
     root,
     bar('My clients', () => go('profile')),
