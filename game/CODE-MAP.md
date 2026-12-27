@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 297. Lines: 138,929. Top-level functions: 3533. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 298. Lines: 139,123. Top-level functions: 3538. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -256,7 +256,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 242 | `features/goalwire.js` | 588 | 16 | 3 | 0 | The Job of Existing, feature 4: a goal, its account and its automatic deposit, in one move of three taps |
 | 243 | `features/careq.js` | 384 | 14 | 2 | 0 | The Job of Existing, feature 5: the quests of the Health Care Admin and the Insurance Coordinator |
 | 244 | `features/rolemap.js` | 385 | 13 | 3 | 0 | The Job of Existing (run JOE-1), feature 6: the household role map, "Who carries what" |
-| 245 | `features/canon.js` | 970 | 13 | 4 | 0 | Eli's frameworks and the canon (run "Not built, groups 1 to 5", Part 4) |
+| 245 | `features/canon.js` | 973 | 13 | 4 | 0 | Eli's frameworks and the canon (run "Not built, groups 1 to 5", Part 4) |
 | 246 | `features/enough.js` | 351 | 10 | 1 | 0 | Lifestyle creep and enough (run Not built, groups 1 to 5, Part 3) |
 | 247 | `features/meters.js` | 692 | 23 | 3 | 0 | The canon rows that were partly built (run Finish everything partly built, Part 21), each on the player's own numbers: the F-You money meter (JL Colli... |
 | 248 | `features/exercises.js` | 216 | 6 | 0 | 0 | Money exercises (run Finish everything partly built, Part 7, Money psychology) |
@@ -308,7 +308,8 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 294 | `features/twophones.js` | 439 | 13 | 8 | 0 | The screen of "One plan, two phones": each person signs in to their own account, and both change the same plan |
 | 295 | `features/range.js` | 255 | 15 | 2 | 0 | Best case, likely, worst case on any plan (run SLAM-GAME-ALL-1, order item 3) |
 | 296 | `features/tradeoff.js` | 239 | 8 | 5 | 0 | The trade-off board (run SLAM-GAME-ALL-1, order item 3) |
-| 297 | `features/built.js` | 2,353 | 4 | 61 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 297 | `features/unlearn.js` | 184 | 5 | 3 | 0 | Advice that fits you now, and advice to unlearn (run SLAM-GAME-ALL-1, order item 3) |
+| 298 | `features/built.js` | 2,360 | 4 | 62 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 
@@ -326,7 +327,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1203 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1206 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

@@ -1676,7 +1676,14 @@ const WB = [
     "Drafted as notes. The figures need a fresh check before anything ships.",
     null,
   ],
-  ["plan", "Advice that fits you now, and advice to unlearn", "n", null, "Not built.", null],
+  [
+    "plan",
+    "Advice that fits you now, and advice to unlearn",
+    "b",
+    () => WB_HAS("unlearn") && WB_FN("ulOf") && WB_FN("fwTranslate") && typeof FW_UNLEARN !== "undefined",
+    "Menu, Advice that fits you now (in Learn). The 14 well-known rules of the web app's list, each with the steps where it fits and the step where it stops fitting, next to your own step and era. The rule that stops fitting at your step is on top. Tap the rules you follow and the sheet says which fit your step. No verdict on a rule.",
+    "unlearn",
+  ],
   [
     "plan",
     "Start from one worry",

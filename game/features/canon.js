@@ -243,7 +243,10 @@ igAdd({
         "That is the step: " + (FW_STEP_HEAD[T.step] || ""),
         "Each piece of advice lists the steps where it fits. Before: every one of them is earlier. Later: every one is later.",
       ],
-      links: [["Which account next", "nxa", ""]],
+      links: [
+        ["Which account next", "nxa", ""],
+        ["Every rule, with its steps", "unlearn", ""] /* unlearn.js */,
+      ],
     };
   },
   val: x => {

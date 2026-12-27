@@ -469,6 +469,9 @@ body.welcome .topbar,body.welcome:not(:has(#ov .overlay)) nav.tabs{display:none}
 /* The trade-off board (features/tradeoff.js): the four sides next to each other on a wide screen, in a wider sheet */
 .trdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.trdchips .chip{padding:6px 12px;min-height:44px}.trdrows{display:flex;flex-direction:column;gap:8px}
 @media (min-width:1000px){.sheet:has(.trdgrid){max-width:1040px}.trdgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.trdmoney{grid-column:1/-1}.trdmoney .trdrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px}}
+/* Advice that fits you now (features/unlearn.js): the rules two across on a wide screen, in a wider sheet */
+.ulgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:1000px){.sheet:has(.ulgrid){max-width:1040px}.ulgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .kitcol .igrows .row>span:last-child{white-space:normal!important;text-align:right}
 .homerow.frontrow,.less2>.homerow.frontrow{flex-direction:column;align-items:stretch}
 .homerow.coastcard,.less2>.homerow.coastcard{flex-direction:column;align-items:stretch}
@@ -969,7 +972,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/goalwire.js?v=d0120f35"></script>
 <script src="features/careq.js?v=b1f864d7"></script>
 <script src="features/rolemap.js?v=fa2f4f88"></script>
-<script src="features/canon.js?v=fa2d98b1"></script>
+<script src="features/canon.js?v=71c44894"></script>
 <script src="features/enough.js?v=8c38fb32"></script>
 <script src="features/meters.js?v=1d34c4fe"></script>
 <script src="features/exercises.js?v=6f57d65f"></script>
@@ -1021,6 +1024,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/twophones.js?v=7af71a2a"></script>
 <script src="features/range.js?v=241760d0"></script>
 <script src="features/tradeoff.js?v=bee9e882"></script>
-<script src="features/built.js?v=4df31db7"></script>
+<script src="features/unlearn.js?v=7d411e47"></script>
+<script src="features/built.js?v=9dc2c638"></script>
 </body>
 </html>
