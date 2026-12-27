@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { RULES, SIM } from './rules.js?v=47eb4481';
+import { RULES, SIM } from './rules.js?v=0da269b2';
 import {
   val,
   usableCash,
@@ -14,15 +14,15 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=47eb4481';
-import { retirement, returnOf } from './retire.js?v=47eb4481';
-import { payoff } from './debt.js?v=47eb4481';
-import { MONEY } from './sims-money.js?v=47eb4481';
-import { taxes } from './tax.js?v=47eb4481';
-import { labelOf } from './flow.js?v=47eb4481';
-import { typicalHome, moveTax } from './homes.js?v=47eb4481';
-import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=47eb4481';
-import { simWaits } from './waits.js?v=47eb4481';
+} from './picture.js?v=0da269b2';
+import { retirement, returnOf } from './retire.js?v=0da269b2';
+import { payoff, drawTax, noDebt } from './debt.js?v=0da269b2';
+import { MONEY } from './sims-money.js?v=0da269b2';
+import { taxes } from './tax.js?v=0da269b2';
+import { labelOf } from './flow.js?v=0da269b2';
+import { typicalHome, moveTax } from './homes.js?v=0da269b2';
+import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=0da269b2';
+import { simWaits } from './waits.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -88,7 +88,7 @@ export const RUN = {
   ...MONEY,
   payoff(p, x) {
     const d = realDebts(p).find(z => z.id === x.debt) ?? realDebts(p)[0];
-    if (!d) return { rows: [], line: 'You have no debts, so every spare dollar can go to investing.', how: '' };
+    if (!d) return { rows: [], line: noDebt(p), how: '' };
     const a = payoff([d]),
       b = payoff([d], { extra: x.extra }),
       g = (1 + returnOf(p)) ** (1 / 12),
@@ -206,7 +206,9 @@ export const RUN = {
         ],
         max ? ['Most time off that still gets you there', `${max} months`] : null,
       ].filter(Boolean),
-      line: `${x.months} months off costs ${money(cost)}, plus the saving you skip while away.`,
+      line:
+        `${x.months} months off costs ${money(cost)}, plus the saving you skip while away.` +
+        (short > 0 && invested > 0 ? drawTax(p) : ''),
       how:
         `${money(out)} a month of spending and minimums, times ${x.months} months, with no pay. ` +
         `Retirement saving pauses for those months.`,

@@ -479,3 +479,26 @@ Minors:
 ### Not tested
 
 The live database, signing in, a real phone, printing, a screen reader, the Google side, and the FIRE sheet opened in Excel (I read the saved file from 390 only). The web app was not walked with debts on file. The old code was not run beside the new.
+
+## Fixes after the re-test (app)
+
+December 27, 2026. Each fix has a test in `app/test/retest4.test.js`. All 14 tests failed on the code of `afce9b9e` first. Majors 4 and 5 and minors 9, 15 and 16 are in the web app, not here.
+
+| Item | Before | After | Rule |
+|---|---|---|---|
+| Major 1, time off now | Couple: move $1,170 and $780 from January paychecks, $4,227 left. Cards client: Tasks says $574 a month on the card | No payday and no transfer in a month of time off. "No pay comes in until Jun 2027". Tasks starts with "Cover the months until pay is back in Jun 2027"; the debt, fund, match and investing tasks wait and keep the dates of the timeline. One-page plan: $7,690 (couple) and $4,084 (cards) to cover each month, $0 coming in | Cash carries a planned break; saving and extra payments start with pay. One check, `timeOff` in `forecast.js`, on the same list the dates read |
+| Major 2, After work stops | "65 (your plan gets there)", "Past your plan" | "65", with "The age your plan gets there is not in view yet", and "Not in view yet" | The one-page plan's words |
+| Major 3, short month | "Can Sep 2028" on Goals and life; the same bare dates on Statements | "Once your monthly gap closes" on Goals and life, Statements, the road, the debt list and the payoff chart | A budget that balances comes before any payoff date. One check, `gapFirst` in `waits.js`. It names no amount, because a share link can show it with amounts off |
+| Major 6, no debts | "Every spare dollar can go to investing" for all | $2,450 short: "closing that gap comes first". Retired: "$400 a month comes out of your savings now, so there is no spare dollar to invest" | Only money left over is invested |
+| Major 7, amount and date | "Invest $7,500" 2038; "Invest $99,469" 2047 | "Invest $136,621 by then, so any job will do ($7,500 today)" 2038; "$411,856 by then ($99,469 today)" 2047. The road shows both amounts too | The amount that sets the date is the one named |
+| Rent of someone about to move out | Family home $558,867, home buyer $1,125,152 | $948,867 and $2,085,152, the retirement number. Floor $5,100 of $6,300 (81%). Guardrails and Lean FI read the same needs | Traced by hand; `needsOf` is written as on branch everything-1 |
+| Minor 8, On a call at 390 | 407 to 563 wide, Change off the screen | 390 wide for four clients; Change is on the screen | |
+| Minor 10, time off from investments | No word on tax | Simulator and timeline: can be taxed, an extra 10% may apply to retirement accounts before 59½, not counted. From age 60 only the tax | IRC 72(t) |
+| Minor 11, Today, retired | "The month is short right now" | "Your savings cover $400 a month" | |
+| Minor 12, savings rate, no income | "not known yet, is possible," | "not known yet. It starts once pay and spending are in" | |
+| Minor 13, Today, couple | $4,227 a month on the debt | "None is at 8% or more, so the $4,227 left over each month goes to your other steps" | Low-rate debt stays on its payments |
+| Minor 14, one choice, retired | "Share of your savings a year" | "Taken from your investments a year (cash not counted)" | |
+
+Left: with time off now, the math under Safe to spend on Today still starts from the usual month's pay. The amount itself (the plan's fun money) is what the dates count. `safe.js` is being changed on branch everything-1, so it was not touched here. Today's sentence and tile for a short month still show the debt date with "That counts on closing the gap first": an older test pins that wording.
+
+QA.md, screens touched (days your money moves, four questions, Tasks, one-page plan, After work stops, Goals and life, Statements, road, call, two simulators, Today), at 390 and 1280: Works, Looks right, Obvious, Easy and Plain words: no finding where I looked. Right and One answer: one minor, the Safe to spend math named above. Not looked at in this round: speed, a screen reader, a real phone, printing.

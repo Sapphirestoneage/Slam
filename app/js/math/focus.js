@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=47eb4481';
-import { notCounted } from './waits.js?v=47eb4481';
-import { goalPlan } from './goalplans.js?v=47eb4481';
-import { retirement, paceLine } from './retire.js?v=47eb4481';
-import { forecast } from './forecast.js?v=47eb4481';
-import { path, currentStep } from './path.js?v=47eb4481';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=47eb4481';
-import { thingsToDo } from './todo.js?v=47eb4481';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=47eb4481';
-import { retiredDraw } from './flow.js?v=47eb4481';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=47eb4481';
+import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=0da269b2';
+import { notCounted } from './waits.js?v=0da269b2';
+import { goalPlan } from './goalplans.js?v=0da269b2';
+import { retirement, paceLine } from './retire.js?v=0da269b2';
+import { forecast, timeOff } from './forecast.js?v=0da269b2';
+import { path, currentStep } from './path.js?v=0da269b2';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=0da269b2';
+import { thingsToDo } from './todo.js?v=0da269b2';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=0da269b2';
+import { retiredDraw } from './flow.js?v=0da269b2';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -161,7 +161,8 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
   if (why === 'together')
     return couple(p)
       ? say(
-          `Together you bring in ${money(takeHome(p).v)} a month and keep ${money(left)}. One plan, both of you in it.`
+          `Together you bring in ${money(takeHome(p).v)} a month and keep ${money(left)}` +
+            `${timeOff(p, now) ? ' once pay is back' : ''}. One plan, both of you in it.`
         )
       : say(`This plan is just you for now. Pick "The two of us" in your answers to plan together.`);
   if (why === 'stress')
@@ -170,7 +171,9 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
         ? `One thing this week: ${first.title.charAt(0).toLowerCase()}${first.title.slice(1)}. That's it for now.`
         : `Nothing urgent. Your path below shows what's next.`
     );
-  const rd = retiredDraw(p);
+  const rd = retiredDraw(p),
+    off = timeOff(p, now);
+  if (off) return say(`${off.say}.${next}`);
   if (rd?.ok && left < 0)
     return say(
       `Your savings cover the ${money(-left)} a month that income does not. That is ${pct(rd.share, 1)} of them ` +

@@ -2,12 +2,13 @@
 // The Charts page (ticket 27): four charts, one at a time. Growth over time leads, then where your money goes, the
 // milestone timeline and debt payoff. Each uses the person's own numbers and opens "Show the math". The numbers
 // come from math/outlook.js and math/flow.js; this file lays them out.
-import { h, math } from '../ui.js?v=47eb4481';
-import { lineChart, flowChart } from '../chart.js?v=47eb4481';
-import { keyDates, growth, debtCurve } from '../math/outlook.js?v=47eb4481';
-import { moneyFlow } from '../math/flow.js?v=47eb4481';
-import { rangeFor } from '../math/sharpen.js?v=47eb4481';
-import { short, money, monthYear, addMonths } from '../math/fmt.js?v=47eb4481';
+import { h, math } from '../ui.js?v=0da269b2';
+import { lineChart, flowChart } from '../chart.js?v=0da269b2';
+import { keyDates, growth, debtCurve } from '../math/outlook.js?v=0da269b2';
+import { moneyFlow } from '../math/flow.js?v=0da269b2';
+import { gapFirst } from '../math/waits.js?v=0da269b2';
+import { rangeFor } from '../math/sharpen.js?v=0da269b2';
+import { short, money, monthYear, addMonths } from '../math/fmt.js?v=0da269b2';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
@@ -104,9 +105,11 @@ export function overTime(p, now = new Date()) {
     debt: () => [
       debtChart(dc, now),
       note(
-        dc.done != null
-          ? `Down to $0 by ${monthYear(addMonths(now, dc.done))}.`
-          : 'At today\u2019s payments it doesn\u2019t reach $0. Move 1 changes that.'
+        gapFirst(p)
+          ? 'This is the path if every minimum gets paid, once your monthly gap closes.'
+          : dc.done != null
+            ? `Down to $0 by ${monthYear(addMonths(now, dc.done))}.`
+            : 'At today\u2019s payments it doesn\u2019t reach $0. Move 1 changes that.'
       ),
       math(dc.how),
     ],

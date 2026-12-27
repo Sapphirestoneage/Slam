@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts, soFar, business } from './picture.js?v=47eb4481';
-import { nameIn } from './flow.js?v=47eb4481';
-import { money } from './fmt.js?v=47eb4481';
+import { blankDebts, blankAccounts, soFar, business, leftOver } from './picture.js?v=0da269b2';
+import { nameIn } from './flow.js?v=0da269b2';
+import { money } from './fmt.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of
@@ -106,6 +107,11 @@ export function notCounted(p) {
     },
   };
 }
+// A month that is short closes its gap first: until then no debt, fund or goal has a date (the one-page plan's rule). Not
+// for someone retired on savings, or between jobs: there the plan counts what covers the month. null: no gap.
+/** @param {Plan} p */
+export const gapFirst = p =>
+  leftOver(p).v < 0 && !isRetired(p) && p.a?.work !== 'between' ? 'once your monthly gap closes' : null;
 // A thing to do keeps its place on the list, but a date worked out from the lists waits while an amount is missing.
 /** @param {Plan} p @param {any[]} moves */
 export const undated = (p, moves) => {

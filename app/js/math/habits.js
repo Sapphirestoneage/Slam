@@ -12,12 +12,13 @@ import {
   rateOf,
   val,
   both,
-} from './picture.js?v=47eb4481';
-import { wantKeys } from './rules.js?v=47eb4481';
-import { moneyFlow, ladder, labelOf, retiredDraw } from './flow.js?v=47eb4481';
-import { paydays, payers } from './keep.js?v=47eb4481';
-import { goalPlans } from './goalplans.js?v=47eb4481';
-import { money, num, pct, dayMonth, monthYear, localDay } from './fmt.js?v=47eb4481';
+} from './picture.js?v=0da269b2';
+import { wantKeys } from './rules.js?v=0da269b2';
+import { moneyFlow, ladder, labelOf, retiredDraw } from './flow.js?v=0da269b2';
+import { paydays, payers } from './keep.js?v=0da269b2';
+import { goalPlans } from './goalplans.js?v=0da269b2';
+import { timeOff } from './forecast.js?v=0da269b2';
+import { money, num, pct, dayMonth, monthYear, localDay } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Where this month's left-over money goes: the one plan (the walk in forecast.js), read by every card that names a place.
@@ -29,7 +30,7 @@ export function placesNow(p, now = new Date()) {
     left = leftOver(p).v,
     all = to => [{ to, amt: left }];
   if (left == null || l.littlee.done == null || blankDebts(p).length) return null;
-  if (left <= 0) return [];
+  if (left <= 0 || timeOff(p, now)) return [];
   if (!l.littlee.done) return all('your starter emergency fund');
   const heavy = toPay(p)
     .filter(isHeavy)
@@ -48,6 +49,7 @@ export function placesNow(p, now = new Date()) {
 export function nextPlace(p, now = new Date()) {
   const at = placesNow(p, now);
   if (!at) return null;
+  if (!at.length && timeOff(p, now)) return 'your savings, which carry you until pay is back';
   if (!at.length)
     return leftOver(p).v === 0
       ? 'the first bit of room in your month'
@@ -74,6 +76,8 @@ export const HABITS = {
   // The four questions of the kakeibo, a household account book. The plan answers what you have and what goes out; you
   // answer what you want to keep and what to change. One pair of answers a month (p.reflect), last month's beside them.
   four(p, now) {
+    const off = timeOff(p, now);
+    p = off?.plan ?? p;
     const t = takeHome(p).v,
       left = leftOver(p).v,
       ym = localDay(now).slice(0, 7),
@@ -84,7 +88,7 @@ export const HABITS = {
         .at(-1),
       then = p.reflect?.[was],
       short = left != null && left <= 0,
-      lives = short && retiredDraw(p)?.ok,
+      lives = short && !off && retiredDraw(p)?.ok,
       // Never more than there is: the last size is rounded down.
       round = (v, to = Math.round) => (v >= 200 ? to(v / 50) * 50 : Math.max(5, to(v / 5) * 5)),
       sizes = [...new Set([0, round(left / 4), round(left / 2), round(left, Math.floor)])].filter(v => v <= left),
@@ -95,7 +99,7 @@ export const HABITS = {
         t == null || left == null
           ? 'part'
           : short
-            ? `${lives ? 'draw' : 'short'}${mine.better ? 'done' : ''}`
+            ? `${off ? 'away' : lives ? 'draw' : 'short'}${mine.better ? 'done' : ''}`
             : mine.save != null && mine.better
               ? 'done'
               : 'open',
@@ -104,7 +108,8 @@ export const HABITS = {
         ['2. Goes out', left == null || t == null ? 'Not known yet' : `${money(t - left)} a month`],
         ...(left == null ? [['3. To keep next month', 'Waits for what comes in and goes out']] : []),
         ...(lives ? [['3. From your savings', `${money(-left)} a month, as your plan counts on`]] : []),
-        ...(short && !lives ? [['3. The gap to close first', `${money(-left)} a month`]] : []),
+        ...(off ? [['3. To cover', `${money(-left)} a month, until pay is back in ${off.back}`]] : []),
+        ...(short && !lives && !off ? [['3. The gap to close first', `${money(-left)} a month`]] : []),
         ...(then
           ? [
               [
@@ -140,6 +145,7 @@ export const HABITS = {
         },
       ],
       left: money(Math.abs(left ?? 0)),
+      back: off?.back,
       save: mine.save ? money(mine.save) : 'nothing extra yet',
       better: (say(mine.better) ?? '').toLowerCase(),
       place: PLACE(p, now),
@@ -200,7 +206,11 @@ export const HABITS = {
       iso = d => d.toISOString().slice(0, 10),
       spots = placesNow(p, now) ?? (left > 0 ? [{ to: 'savings', amt: left }] : []),
       sum = dated.reduce((s, x) => s + x.pay * x.per, 0),
-      rows = [];
+      rows = [],
+      // Each payday's own month: one inside time off brings no pay, so nothing moves the day after it.
+      offOn = d =>
+        timeOff(p, now, d.getUTCMonth() - from.getUTCMonth() + 12 * (d.getUTCFullYear() - from.getUTCFullYear())),
+      off = offOn(from) ?? offOn(to);
     const put = (day, label, v) => iso(day) <= iso(to) && rows.push({ day: iso(day), label, v });
     const shares = dated.map(x => {
       const part = (x.pay * x.per) / sum,
@@ -208,6 +218,7 @@ export const HABITS = {
         each = Math.floor((Math.max(0, left) * part) / x.per);
       for (const d of paydays(p, from, to, x.pre)) {
         const day = new Date(`${d}T12:00:00Z`);
+        if (offOn(day)) continue;
         put(day, x.label, `${money(x.pay)} in ${f.hub}`);
         for (const m of moves) put(add(day, 1), 'Set up: move on its own', `${money(m.amt)} to ${m.to}`);
       }
@@ -228,13 +239,16 @@ export const HABITS = {
     const bills = f.outs.find(o => o.label === 'Bills and subscriptions'),
       toRetire = both(p, 'retire_monthly'),
       loose = Math.round(f.inflow - who.reduce((s, x) => s + x.pay * x.per, 0)),
-      tight = !(left > 0);
+      tight = !(left > 0) || !!offOn(from);
     return {
       state: tight ? 'tight' : dated.length ? 'ok' : 'loose',
       to: who.length ? undefined : null, // nothing to set on the calendar when no paycheck has a fixed day
       rows: [
-        ...(toRetire > 0 ? [['Before pay lands', `${money(toRetire)} a month to retirement`]] : []),
-        ...(loose > 0 ? [['With no fixed day: money in', `about ${money(loose)} a month in ${f.hub}`]] : []),
+        ...(off ? [['Time off', `${off.say}, so no transfer is set up for those months`]] : []),
+        ...(toRetire > 0 && !offOn(from) ? [['Before pay lands', `${money(toRetire)} a month to retirement`]] : []),
+        ...(loose > 0 && !offOn(from)
+          ? [['With no fixed day: money in', `about ${money(loose)} a month in ${f.hub}`]]
+          : []),
         ...who.filter(x => !x.day).map(x => [x.label, 'No payday yet: one tap on the calendar']),
         ...rows
           .sort((a, b) => a.day.localeCompare(b.day))
@@ -245,9 +259,11 @@ export const HABITS = {
       share: pct(Math.max(0, left) / f.inflow),
       place: PLACE(p, now),
       sum: tight
-        ? left < 0
-          ? `${money(-left)} more goes out than comes in a month, so there is no transfer to set up.`
-          : 'Nothing is left over a month, so there is no transfer to set up.'
+        ? offOn(from)
+          ? `${off.say}, so there is no transfer to set up until then.`
+          : left < 0
+            ? `${money(-left)} more goes out than comes in a month, so there is no transfer to set up.`
+            : 'Nothing is left over a month, so there is no transfer to set up.'
         : dated.length
           ? `${money(left)} is left over a month: ${shares.map(x => x.sum).join('; ')}. The day after, so pay has landed first.`
           : `${money(left)} left over / ${money(f.inflow)} coming in a month.`,

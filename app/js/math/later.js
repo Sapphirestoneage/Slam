@@ -3,15 +3,15 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=47eb4481';
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, SIM } from './rules.js?v=47eb4481';
-import { val, couple, spending, both, payOf, takeHome } from './picture.js?v=47eb4481';
-import { drawOf, returnOf, basics } from './retire.js?v=47eb4481';
-import { taxes, taxOn } from './tax.js?v=47eb4481';
-import { isRetired } from './income.js?v=47eb4481';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=47eb4481';
-import { forecast } from './forecast.js?v=47eb4481';
-import { money, pct } from './fmt.js?v=47eb4481';
+import { REF } from './ref.js?v=0da269b2';
+import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=0da269b2';
+import { val, couple, both, payOf, takeHome } from './picture.js?v=0da269b2';
+import { drawOf, returnOf, basics } from './retire.js?v=0da269b2';
+import { taxes, taxOn } from './tax.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=0da269b2';
+import { forecast } from './forecast.js?v=0da269b2';
+import { money, pct } from './fmt.js?v=0da269b2';
 import {
   benchmarkAt,
   medicareAt,
@@ -23,12 +23,12 @@ import {
   fiSay,
   pensionAt,
   lifeIncome,
-} from './after.js?v=47eb4481';
+} from './after.js?v=0da269b2';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 
-import { needsOf } from './fi.js?v=47eb4481';
-export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=47eb4481';
+import { needsOf } from './fi.js?v=0da269b2';
+export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=0da269b2';
 
 export const WAYS = [
   ['steady', 'The same every year'],
@@ -228,10 +228,11 @@ const bridgeSay = (stop, hpile, life) => {
 /** @param {Plan} p */
 export function afterWork(p, history, x = {}, now = new Date()) {
   const fc = forecast(p, now),
-    monthly = spending(p).v,
+    b = fc && basics(p),
     age = val(p, 'age');
-  if (!fc || monthly == null || age == null) return null;
-  const spend = monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12,
+  if (!b) return null;
+  // A year of everyday spending: the retirement number's own, with the rent of someone about to move out.
+  const spend = b.s * 12,
     draw = x.draw ?? drawOf(p),
     retired = isRetired(p),
     comes = retired ? (takeHome(p).v ?? 0) * 12 : 0,
@@ -245,7 +246,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     // there (the same total as everywhere else), at the price for your own cover picked here when one is.
     at = x.stop == null || retired ? (fc.fiAge ?? stop) : stop,
     hpile = healthPile(p, { draw, grow: returnOf(p), at, own: x.health }),
-    start = x.start ?? (retired ? (basics(p)?.invested ?? 0) : Math.max(0, spend / draw + hpile.v)),
+    start = x.start ?? (retired ? b.invested : Math.max(0, spend / draw + hpile.v)),
     // Already retired: today's spending is the phase the person is in now, and later phases ease from it.
     now0 = retired ? everydayPart(age) : 1,
     // The price in later years moves with the benchmark for the household's ages then (older costs more outside

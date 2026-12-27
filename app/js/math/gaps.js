@@ -12,14 +12,14 @@ import {
   payOf,
   netWorth,
   blankDebts,
-} from './picture.js?v=47eb4481';
-import { RULES, GONE } from './rules.js?v=47eb4481';
-import { REF } from './ref.js?v=47eb4481';
-import { TOTAL, fill } from './guess.js?v=47eb4481';
-import { afterMove } from './edges.js?v=47eb4481';
-import { isRetired } from './income.js?v=47eb4481';
-import { taxes, setAside } from './tax.js?v=47eb4481';
-import { money, pct, addDays, addMonths } from './fmt.js?v=47eb4481';
+} from './picture.js?v=0da269b2';
+import { RULES, GONE } from './rules.js?v=0da269b2';
+import { REF } from './ref.js?v=0da269b2';
+import { TOTAL, fill } from './guess.js?v=0da269b2';
+import { afterMove } from './edges.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
+import { taxes, setAside } from './tax.js?v=0da269b2';
+import { money, pct, addDays, addMonths, mo } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -309,3 +309,14 @@ export function hsaMove(p, waits, now = new Date()) {
     waits,
   };
 }
+
+// Time off with no pay, saved in the plan (forecast.js timeOff): what carries the months until pay is back.
+export const timeOffMove = (off, out, cash, now) => ({
+  id: 'timeoff',
+  title: `Cover the months until pay is back in ${off.back}`,
+  why:
+    `${off.say}, and ${money(out)} a month goes out. Your cash covers about ${mo(cash / Math.max(1, out))} of it. ` +
+    (cash < out * off.months ? 'The rest comes from investments, or has to be borrowed or found. ' : '') +
+    'Saving and extra debt payments start again once pay is back.',
+  date: addDays(now, 7),
+});

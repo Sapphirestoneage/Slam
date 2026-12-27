@@ -2,17 +2,17 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=47eb4481';
-import { returnOf, drawOf } from './retire.js?v=47eb4481';
-import { RULES, ACCOUNT_KINDS, GONE } from './rules.js?v=47eb4481';
-import { EFFECTS } from './sims.js?v=47eb4481';
-import { monthOf, forecast } from './forecast.js?v=47eb4481';
-import { milestones } from './life.js?v=47eb4481';
-import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=47eb4481';
-import { trueWage } from './joy.js?v=47eb4481';
-import { GROUPS } from './actual.js?v=47eb4481';
-import { ladder, retiredDraw } from './flow.js?v=47eb4481';
-import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=47eb4481';
+import { whatIf, outlook } from './outlook.js?v=0da269b2';
+import { returnOf, drawOf } from './retire.js?v=0da269b2';
+import { RULES, ACCOUNT_KINDS, GONE } from './rules.js?v=0da269b2';
+import { EFFECTS } from './sims.js?v=0da269b2';
+import { monthOf, forecast } from './forecast.js?v=0da269b2';
+import { milestones } from './life.js?v=0da269b2';
+import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=0da269b2';
+import { trueWage } from './joy.js?v=0da269b2';
+import { GROUPS } from './actual.js?v=0da269b2';
+import { ladder, retiredDraw } from './flow.js?v=0da269b2';
+import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
@@ -278,7 +278,10 @@ function onSavings(p, { amt, how }, e) {
                 ['Out of your cash', money(amt - e.short)],
                 ...(e.short ? [['Out of your investments', `${money(e.short)}, before any tax on it`]] : []),
               ]),
-          ['Share of your savings a year', `${pct((gap * 12) / pot, 1)}, was ${pct(rd.share, 1)}`],
+          [
+            'Taken from your investments a year (cash not counted)',
+            `${pct((gap * 12) / pot, 1)}, was ${pct(rd.share, 1)}`,
+          ],
           ['The most the plan counts on lasting', pct(most, 1)],
         ],
       };

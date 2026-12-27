@@ -2,17 +2,18 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=47eb4481';
-import { retirement, returnOf } from './retire.js?v=47eb4481';
-import { labelOf, withJob } from './flow.js?v=47eb4481';
-import { val, takeHome, spending, minimums, couple } from './picture.js?v=47eb4481';
-import { standing } from './today.js?v=47eb4481';
-import { versus, GROUPS } from './actual.js?v=47eb4481';
-import { said } from './audit.js?v=47eb4481';
-import { holds } from '../flow.js?v=47eb4481';
-import { REF } from './ref.js?v=47eb4481';
-import { snapshot } from './outlook.js?v=47eb4481';
-import { money, pct, dayMonth, localDay } from './fmt.js?v=47eb4481';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=0da269b2';
+import { retirement, returnOf } from './retire.js?v=0da269b2';
+import { labelOf, withJob } from './flow.js?v=0da269b2';
+import { val, takeHome, spending, minimums, couple } from './picture.js?v=0da269b2';
+import { standing } from './today.js?v=0da269b2';
+import { versus, GROUPS } from './actual.js?v=0da269b2';
+import { said } from './audit.js?v=0da269b2';
+import { holds } from '../flow.js?v=0da269b2';
+import { REF } from './ref.js?v=0da269b2';
+import { snapshot } from './outlook.js?v=0da269b2';
+import { timeOff } from './forecast.js?v=0da269b2';
+import { money, pct, dayMonth, localDay } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -261,16 +262,19 @@ export function calendar(p, at = new Date(), days = 35) {
   const on = (key, fallback) => ({ day: +(p.a?.[key] ?? fallback), assumed: p.a?.[key] == null });
   const rent = on('rent_day', 1),
     min = on('min_day', 15);
+  // A month of time off has no pay in it: no payday, and nothing coming in a little each day.
+  const away = d => timeOff(p, at, d.getUTCMonth() - at.getMonth() + 12 * (d.getUTCFullYear() - at.getFullYear())),
+    fall = d => (away(d) ? (out - home) / (365.25 / 12) : daily);
   let bal = hub.bal ?? 0,
     low = { date: iso(now), bal };
   const rows = [];
   for (let d = plus(noon(now), 1); iso(d) <= iso(end); d = plus(d, 1)) {
     const items = [
-      ...dated.filter(x => x.days.includes(iso(d))).map(x => ({ label: x.label, amt: x.pay })),
+      ...dated.filter(x => x.days.includes(iso(d)) && !away(d)).map(x => ({ label: x.label, amt: x.pay })),
       home > 0 && d.getUTCDate() === rent.day && { label: 'Home', amt: -home, assumed: rent.assumed },
       mins > 0 && d.getUTCDate() === min.day && { label: 'Debt minimums', amt: -mins, assumed: min.assumed },
     ].filter(Boolean);
-    bal += items.reduce((t, i) => t + i.amt, 0) - daily;
+    bal += items.reduce((t, i) => t + i.amt, 0) - fall(d);
     if (bal < low.bal) low = { date: iso(d), bal };
     if (items.length) rows.push({ date: iso(d), items, bal: Math.round(bal) });
   }
@@ -279,7 +283,7 @@ export function calendar(p, at = new Date(), days = 35) {
     hub: labelOf(hub),
     start: hub.bal ?? 0,
     rows,
-    daily: Math.round(daily),
+    daily: Math.round(fall(now)),
     // The paydays to ask for, and the ones given (to change).
     asks: who.filter(x => !x.day),
     given: who.filter(x => x.day),
@@ -290,8 +294,8 @@ export function calendar(p, at = new Date(), days = 35) {
         : `Lowest point: about ${money(low.bal)} around ${day}.`,
     how:
       `Starts at ${money(hub.bal ?? 0)} in ${labelOf(hub)}. Pay lands on its days. Home leaves on day ${rent.day}, ` +
-      `debt minimums on day ${min.day}. Everything else, about ${money(Math.abs(daily))} a day, ` +
-      (daily < 0
+      `debt minimums on day ${min.day}. Everything else, about ${money(Math.abs(fall(now)))} a day, ` +
+      (fall(now) < 0
         ? 'comes in a little each day: money with no payday yet, less what you spend.'
         : 'leaves a little each day.'),
   };

@@ -16,16 +16,16 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=47eb4481';
-import { retirement, returnOf, drawOf } from './retire.js?v=47eb4481';
-import { debtPlan } from './moves.js?v=47eb4481';
-import { ladder, nameIn } from './flow.js?v=47eb4481';
-import { forecast } from './forecast.js?v=47eb4481';
-import { taxes } from './tax.js?v=47eb4481';
-import { isRetired } from './income.js?v=47eb4481';
-import { notCounted } from './waits.js?v=47eb4481';
-import { RULES, DEBT_KINDS } from './rules.js?v=47eb4481';
-import { money, pct, months as span, localDay } from './fmt.js?v=47eb4481';
+} from './picture.js?v=0da269b2';
+import { retirement, returnOf, drawOf } from './retire.js?v=0da269b2';
+import { debtPlan } from './moves.js?v=0da269b2';
+import { ladder, nameIn } from './flow.js?v=0da269b2';
+import { forecast } from './forecast.js?v=0da269b2';
+import { taxes } from './tax.js?v=0da269b2';
+import { isRetired } from './income.js?v=0da269b2';
+import { notCounted, gapFirst } from './waits.js?v=0da269b2';
+import { RULES, DEBT_KINDS } from './rules.js?v=0da269b2';
+import { money, pct, months as span, localDay } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -91,7 +91,7 @@ export function keyDates(p, now = new Date()) {
     .filter(Boolean)
     .map(d => {
       // A date that reads a line with no amount yet is not a date: it says what it needs (math/waits.js).
-      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'paid');
+      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'paid') ?? gapFirst(p);
       return waits ? { ...d, m: null, waits } : { ...d, waits: null };
     });
 }

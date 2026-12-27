@@ -972,6 +972,12 @@ input.count {
   align-items: flex-start;
   justify-content: space-between;
 }
+.call .skill {
+  flex-wrap: wrap;
+}
+.call .skill .amt {
+  white-space: normal;
+}
 .skill p {
   margin: 2px 0;
 }

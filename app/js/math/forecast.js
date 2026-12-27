@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=47eb4481';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=0da269b2';
 import {
   val,
   usableCash,
@@ -20,15 +20,16 @@ import {
   payOf,
   both,
   bucket,
-} from './picture.js?v=47eb4481';
-import { goalPlans } from './goalplans.js?v=47eb4481';
-import { ladder } from './flow.js?v=47eb4481';
-import { basics, monthsTo, returnOf } from './retire.js?v=47eb4481';
-import { healthPlan, healthPile } from './after.js?v=47eb4481';
-import { debtPlan } from './moves.js?v=47eb4481';
-import { EFFECTS } from './sims.js?v=47eb4481';
-import { moveOut } from './edges.js?v=47eb4481';
-import { sources, monthly, MONTHS_FOR } from './income.js?v=47eb4481';
+} from './picture.js?v=0da269b2';
+import { goalPlans } from './goalplans.js?v=0da269b2';
+import { ladder } from './flow.js?v=0da269b2';
+import { basics, monthsTo, returnOf } from './retire.js?v=0da269b2';
+import { healthPlan, healthPile } from './after.js?v=0da269b2';
+import { debtPlan } from './moves.js?v=0da269b2';
+import { EFFECTS } from './sims.js?v=0da269b2';
+import { moveOut } from './edges.js?v=0da269b2';
+import { sources, monthly, MONTHS_FOR } from './income.js?v=0da269b2';
+import { addMonths, monthYear } from './fmt.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -51,6 +52,25 @@ const span = (start, e) => {
   const from = start + (e.after ?? 0);
   return { ...e, from, to: e.months == null ? Infinity : from + e.months };
 };
+
+// Time off with no pay, `m` months from now: the plan as that month stands (nothing comes in), and the month pay is back.
+// null in a month with pay. The cards about this month read it, so none moves money out of a paycheck that does not come.
+/** @param {Plan} p */
+export function timeOff(p, now = new Date(), m = 0) {
+  const on = lifeChanges(p, now).filter(e => e.pause && e.from <= m && m < e.to),
+    t = takeHome(p).v;
+  if (!on.length || !t) return null;
+  const months = Math.max(...on.map(e => e.to)),
+    when = addMonths(now, months),
+    back = monthYear(when);
+  return {
+    months,
+    when,
+    back,
+    plan: { ...p, a: { ...p.a, adj_in: (p.a.adj_in ?? 0) - t } },
+    say: `No pay comes in until ${back}`,
+  };
+}
 
 // Everything that changes the months ahead, as one list: { from, to, income, spend, invest, once, pause, goal }.
 // from and to are months from now; to is Infinity when the change is for good.

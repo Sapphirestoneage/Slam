@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=47eb4481';
-import { terms } from '../terms.js?v=47eb4481';
-import * as store from '../store.js?v=47eb4481';
-import { lineChart } from '../chart.js?v=47eb4481';
-import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=47eb4481';
-import { audit, HOW } from '../math/audit.js?v=47eb4481';
-import { monthOf } from '../math/forecast.js?v=47eb4481';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=47eb4481';
-import { realDebts } from '../math/picture.js?v=47eb4481';
-import { homeAmounts } from '../math/homes.js?v=47eb4481';
-import { level } from '../math/levels.js?v=47eb4481';
-import { labelOf } from '../math/flow.js?v=47eb4481';
-import { GONE } from '../math/rules.js?v=47eb4481';
-import { money, pct, num, dayMonth, typed, localDay } from '../math/fmt.js?v=47eb4481';
-import { compare } from './outlook.js?v=47eb4481';
-import { library, scenCard, tryRow, graph, deckCard } from './decks.js?v=47eb4481';
-import { stillCard } from './keep.js?v=47eb4481';
+import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=0da269b2';
+import { terms } from '../terms.js?v=0da269b2';
+import * as store from '../store.js?v=0da269b2';
+import { lineChart } from '../chart.js?v=0da269b2';
+import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=0da269b2';
+import { audit, HOW } from '../math/audit.js?v=0da269b2';
+import { monthOf } from '../math/forecast.js?v=0da269b2';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=0da269b2';
+import { realDebts } from '../math/picture.js?v=0da269b2';
+import { homeAmounts } from '../math/homes.js?v=0da269b2';
+import { level } from '../math/levels.js?v=0da269b2';
+import { labelOf } from '../math/flow.js?v=0da269b2';
+import { GONE } from '../math/rules.js?v=0da269b2';
+import { money, pct, num, dayMonth, typed, localDay } from '../math/fmt.js?v=0da269b2';
+import { compare } from './outlook.js?v=0da269b2';
+import { library, scenCard, tryRow, graph, deckCard } from './decks.js?v=0da269b2';
+import { stillCard } from './keep.js?v=0da269b2';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));

@@ -2,7 +2,7 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=47eb4481';
+import { RULES } from './rules.js?v=0da269b2';
 import {
   minimumOf,
   rateOf,
@@ -13,11 +13,13 @@ import {
   isHeavy,
   blankDebts,
   blankAccounts,
-} from './picture.js?v=47eb4481';
-import { money } from './fmt.js?v=47eb4481';
-import { ladder } from './flow.js?v=47eb4481';
+  leftOver,
+  val,
+} from './picture.js?v=0da269b2';
+import { money } from './fmt.js?v=0da269b2';
+import { ladder, retiredDraw } from './flow.js?v=0da269b2';
 // forecast.js reads this file too: each uses the other only inside a function, never while loading.
-import { walk, lifeChanges } from './forecast.js?v=47eb4481';
+import { walk, lifeChanges } from './forecast.js?v=0da269b2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // debts: [{ id, bal, rate, min }]. extra: a month (or a list, one amount for each month). delay: months before the
@@ -138,3 +140,23 @@ export function cashToDebt(p, first = null, name = '') {
         'cash earns. It comes before moving cash to a savings account. ',
   };
 }
+
+// What money out of investments can cost on top, said and not counted.
+/** @param {Plan} p */
+export const drawTax = p =>
+  ' What comes out of investments can be taxed' +
+  (val(p, 'age') >= 60
+    ? '.'
+    : ', and an extra 10% may apply to retirement accounts before 59½. That is not counted here.');
+// No debt to pay extra on: only money that is left over can be invested.
+/** @param {Plan} p */
+export const noDebt = p => {
+  const left = leftOver(p).v;
+  return left > 0
+    ? 'You have no debts, so every spare dollar can go to investing.'
+    : retiredDraw(p)?.ok && left < 0
+      ? `You have no debts. ${money(-left)} a month comes out of your savings now, so there is no spare dollar to invest.`
+      : left < 0
+        ? `You have no debts. ${money(-left)} more goes out than comes in each month, so closing that gap comes first.`
+        : 'You have no debts to pay extra on.';
+};
