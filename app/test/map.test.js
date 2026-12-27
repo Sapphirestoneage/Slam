@@ -167,6 +167,28 @@ test('three ways to a goal after work stops keep its age', () => {
   );
 });
 
+test('short each month: a stop is wanted by its date, not there by it, and a goal after work waits for the gap', () => {
+  // $3,120 in - $3,060 spending - $1,578 minimums = $1,518 short, so nothing is free for a trip wanted in two years.
+  const p = structuredClone(CLIENTS.find(c => c.id === 'negative').plan);
+  p.goals = [
+    { id: 'g1', kind: 'travel', cost: 3000, when: 'y2' },
+    { id: 'g2', kind: 'travel', cost: 20000, when: 'age:68', name: 'the long trip' },
+  ];
+  const m = map(p, NOW),
+    trip = m.sections.flatMap(s => s.steps.flatMap(x => x.before)).find(x => x.id === 'g1');
+  assert.deepEqual([trip.by, trip.say], ['wanted by Dec 2028', '$3,000: once your monthly gap closes']);
+  assert.deepEqual(
+    m.after.map(x => [x.by, x.say]),
+    [['at age 68', '$20,000 at age 68, from your retirement money, once your monthly gap closes']]
+  );
+  // With $2,000 a month more the month balances, and both say when.
+  p.a.adj_in = 2000;
+  const ok = map(p, NOW),
+    then = ok.sections.flatMap(s => s.steps.flatMap(x => x.before)).find(x => x.id === 'g1');
+  assert.match(then.by, /^by [A-Z][a-z]{2} 20\d\d$/);
+  assert.equal(ok.after[0].say, '$20,000 at age 68, from your retirement money');
+});
+
 test('a life change that takes money is a step back, with the month you recover', () => {
   const p = base({ stretches: [move] }),
     [e] = lifeEvents(p, NOW),

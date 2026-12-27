@@ -248,6 +248,10 @@ export function afterGoals(p) {
       by: `age ${Math.round(age + g.years)}` + (g.past ? ' (the age you picked has passed: counted now)' : ''),
     }));
 }
+// What pays a goal after work stops, in words. While more goes out than comes in, that money is not on its way yet.
+/** @param {Plan} p */
+export const paidFrom = (p, now = new Date()) =>
+  ['from your retirement money', gapFirst(p, now)].filter(Boolean).join(', ');
 // Every goal, both sides: the ones before work stops first.
 /** @param {Plan} p @returns {any[]} */
 export const everyGoal = (p, now = new Date()) => [...goalPlans(p, now), ...afterGoals(p)];

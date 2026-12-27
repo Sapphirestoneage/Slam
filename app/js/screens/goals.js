@@ -7,6 +7,7 @@ import {
   everyGoal,
   goalMonths,
   goalWhen,
+  paidFrom,
   whenChoices,
   skillPrices,
   GOALS,
@@ -270,7 +271,7 @@ export function goalsCard(p, go, redraw) {
           'p',
           { class: 'small' },
           g.side === 'after'
-            ? `After work stops${g.years > 1 ? `, each year for ${g.years} years` : ''}: from your retirement money`
+            ? `After work stops${g.years > 1 ? `, each year for ${g.years} years` : ''}: ${paidFrom(p)}`
             : [
                 g.at != null && g.monthly ? `${g.putSay}, in its own savings account.` : '',
                 g.at == null ? `Wanted by ${g.want}.` : '',

@@ -40,7 +40,7 @@ export function stopBox(x, ctx, note = null) {
         h('strong', {}, x.name),
         h('small', {}, event ? (x.back ? 'A step back' : 'A life change') : (x.tag ?? 'A stop on the way'))
       ),
-      h('span', { class: 'when' }, event ? when : `${x.side === 'after' ? 'at' : 'by'} ${x.by}`),
+      h('span', { class: 'when' }, event ? when : x.by),
     ],
     () =>
       h(

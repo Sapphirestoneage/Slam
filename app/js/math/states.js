@@ -9,7 +9,7 @@ import { simPlan, openSim, what } from './scen.js?v=5b3d6728';
 import { five } from './five.js?v=5b3d6728';
 import { debtDates } from './outlook.js?v=5b3d6728';
 import { debtPlan } from './moves.js?v=5b3d6728';
-import { goalPlans, afterGoals } from './goalplans.js?v=5b3d6728';
+import { goalPlans, afterGoals, paidFrom } from './goalplans.js?v=5b3d6728';
 import { isRetired } from './income.js?v=5b3d6728';
 import { money, short, cap, monthYear, addMonths } from './fmt.js?v=5b3d6728';
 import { gapFirst } from './waits.js?v=5b3d6728';
@@ -116,7 +116,7 @@ const READ = {
 const goalSay = id => (s, now) => {
   const g = goalPlans(s.whole, now).find(x => x.id === id),
     later = g ? null : afterGoals(s.whole).find(x => x.id === id);
-  if (later) return `${money(later.net)} at ${later.by}, from the retirement money`;
+  if (later) return `${money(later.net)} at ${later.by}, ${paidFrom(s.whole, now)}`;
   if (!g) return null;
   if (g.at == null) return g.waits ? null : cap(g.undated);
   return `${g.putSay} by ${g.by}, ${g.fits ? 'fits' : `later than ${g.want}`}`;

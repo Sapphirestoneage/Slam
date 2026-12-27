@@ -9,6 +9,7 @@ import { breakMonth, breakWho, forWork } from '../js/math/timeoff.js';
 import { runSim } from '../js/math/sims.js';
 import { lifeMarks } from '../js/math/life.js';
 import { onePage } from '../js/math/onepage.js';
+import { outlook } from '../js/math/outlook.js';
 import { takeHome, leftOver } from '../js/math/picture.js';
 
 const NOW = new Date(2026, 11, 27, 12),
@@ -93,4 +94,15 @@ test('a gig that ends during the time off is not taken off twice', () => {
     [2, 5, 12, 18].map(m => Math.round(inMonth(later, m))),
     [0, -300, -4958, -300]
   );
+});
+
+// Card debt and six months off with all pay stopped, back in Jun 2027. What the plan leaves over is a usual month, so the
+// Sims table and the debt card's sentence both say from when.
+test('a usual month shown during time off says once pay is back, and in which month', () => {
+  const p = who('cards'),
+    read = f => readFileSync(new URL(`../js/screens/${f}`, import.meta.url), 'utf8');
+  assert.equal(outlook(p, NOW).back, null);
+  assert.equal(outlook(off(p, { who: 'me' }), NOW).back, 'Jun 2027');
+  assert.match(read('outlook.js'), /`Left over each month\$\{base\.back \? `, once pay is back in \$\{base\.back\}` : ''\}`/);
+  assert.match(read('plan-cards.js'), /, once pay is back in \$\{off\.back\}/);
 });
