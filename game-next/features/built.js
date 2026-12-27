@@ -73,7 +73,7 @@ const WB = [
     "Founding Testers: the first 50 accounts that finish setup",
     "b",
     () => WB_FN("finishSetupFounding") && WB_FN("homeFoundingCard") && WB_FN("meTabFounding") && WB_HAS("fdmail"),
-    "A mark on Me, on People and on the character sheet, and one card, one time, that offers a free 20-minute walkthrough with Eli (an email draft). Only the account's own records decide who is in the first 50: until Eli runs the database file, no mark and no card show.",
+    "A mark on Me, on People and on the character sheet, and one card, one time, that offers a free 20-minute walkthrough with Eli (an email draft). Only the account's own records decide who is in the first 50.",
     null,
   ],
   [
@@ -617,7 +617,7 @@ const WB = [
   [
     "feel",
     "Report a bug or idea, from any screen",
-    "p",
+    "b",
     () =>
       WB_HAS("flag") &&
       WB_FN("fbOpen") &&
@@ -625,7 +625,7 @@ const WB = [
       WB_FN("sheetReportRow") &&
       WB_FN("rpMake") &&
       WB_FN("homeReportFixed"),
-    'One Report button on every tab, sheet, the welcome screen and the sign-in screen: tap Bug, Idea or Confusing, add a note or a picture if you want. The screen, your last 3 taps, the device and the app version go with it, and no money numbers. It replaces Flag this screen. Until the owner runs the database file of 2026-11-25, a report stays saved on this device and sends itself after; the admin inbox and the note "You reported this. It\'s fixed." start then.',
+    'One Report button on every tab, sheet, the welcome screen and the sign-in screen: tap Bug, Idea or Confusing, add a note or a picture if you want. The screen, your last 3 taps, the device and the app version go with it, and no money numbers. It replaces Flag this screen. A report goes to the inbox in the admin app. With no connection it stays on this device and sends itself the next time the game opens with one. When it is fixed, Home says so one time: "You reported this. It\'s fixed."',
     null,
   ],
   [

@@ -1,10 +1,12 @@
 /* ============================================================================
    SLAM the Game: core/engine-life.js
    PURPOSE     Version 14, the whole life: Social Security, income that does not need work,
-               the FI need, the simulation of the goals (goalSim), survival, the outlook of
-               the debts, and what a goal needs.
-   OUTPUT      12 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, fiYears, fiNeed,
-               hiRate, goalSim, survival, debtOutlook, monthsUntil, goalNeed.
+               the FI need, the debts and the debt plan, the plan run month by month (goalSim),
+               the dates of the eras, survival, the outlook of the debts, and what a goal needs.
+   OUTPUT      26 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, fiYears, fiNeed,
+               dbRate, dbEst, dbPay, dbLive, dbRows, dbStep, dbPlan, dbMine, runDebts,
+               runDebtWords, hiRate, goalSim, debtDates, eraDates, workOptional, workOptionalIn,
+               survival, debtOutlook, monthsUntil, goalNeed.
    DEPENDS ON  core/engine.js and the files before it. This file was a part of
                core/engine.js until 2026-12-11: the browser loads it right after, in the old
                order, so each name is found as before.
@@ -103,6 +105,149 @@ function fiNeed(c, age, opt) {
   }
   return need;
 }
+/* ---------- THE DEBTS: what each one charges, what is paid on it, and when it is gone ----------
+   These functions were in features/debts.js until Dec 27 2026. They are here because the plan run below pays the same
+   debts, and a page that loads the core alone (session.html, the era pages) has to give the same dates. */
+function dbRate(x) {
+  /* the one rate of a debt: debtRate() in core/engine.js. Here it gets its level.
+     x.ratecf: only a live session sets it (account/liveland.js). 0: a rate that was heard, a Guess. 2: confirmed out loud, Close. */
+  const r = debtRate(x);
+  if (r.typed) return { v: r.r, cf: x.ratecf != null ? +x.ratecf : 3 };
+  if (r.real) return { v: r.r, cf: x.apr === "No interest" ? 3 : 2 };
+  return { v: r.r, cf: 0 };
+}
+function dbEst(x) {
+  const r = dbRate(x).v / 100 / 12,
+    b = x.amt || 0;
+  if (b <= 0) return 0;
+  if (/card/i.test(x.k)) return Math.round(Math.min(b, Math.max(25, b * 0.01 + b * r)));
+  const n = /student/i.test(x.k)
+    ? 120
+    : /car/i.test(x.k)
+      ? 60
+      : /famil|friend/i.test(x.k)
+        ? 24
+        : /later/i.test(x.k)
+          ? 4
+          : 36;
+  return Math.max(1, Math.round(r > 0 ? (b * r) / (1 - Math.pow(1 + r, -n)) : b / n));
+}
+function dbPay(x) {
+  return x.pay != null ? { v: +x.pay, cf: x.paycf || 2 } : { v: dbEst(x), cf: 0 };
+}
+function dbLive(c) {
+  return (c.debts || []).map((x, i) => ({ x, i })).filter(o => o.x.amt > 0);
+}
+/* The debts still owed, each with its rate and its payment, in an order of the debt plan (avalanche: the highest rate
+   first; snowball: the smallest first; hassle: the most annoying first). high: it charges 8% or more. */
+function dbRows(c, order) {
+  const list = dbLive(c).map(o => {
+    const x = o.x;
+    return {
+      i: o.i,
+      name: typeof debtName === "function" ? debtName(x, c) : x.k /* mycards.js: each card by its name */,
+      end: typeof cardEndOf === "function" ? cardEndOf(x) : 999999 /* mycards.js: when a 0% ends */,
+      bal: x.amt,
+      apr: dbRate(x).v / 100,
+      pay: dbPay(x).v,
+      hassle: x.hassle,
+      high: !!x.high,
+      left: x.amt,
+      interest: 0,
+      off: null,
+    };
+  });
+  const hp = d => (d.hassle != null && d.bal > 0 ? d.hassle / d.bal : -1),
+    ORD = {
+      avalanche: (a, b) => b.apr - a.apr || a.end - b.end || a.bal - b.bal,
+      snowball: (a, b) => a.bal - b.bal || b.apr - a.apr,
+      hassle: (a, b) => hp(b) - hp(a) || b.apr - a.apr,
+    };
+  return list.sort(ORD[order] || ORD.avalanche);
+}
+/* ONE MONTH OF DEBTS, the same step for the debt plan and for the plan run. Each debt gets its interest and its own
+   payment. The payments of the debts that are gone, with `extra` on top, go to the first debt in the order.
+   costly true (the plan run): only while a debt at 8% or more is open; after that they are money left.
+   Returns what no debt took. */
+function dbStep(rows, extra, costly) {
+  let pool = extra || 0;
+  for (const d of rows) if (d.left <= 0.005) pool += d.pay;
+  for (const d of rows) {
+    if (d.left <= 0.005) continue;
+    const i = (d.left * d.apr) / 12;
+    d.interest += i;
+    d.left += i;
+    const p = Math.min(d.left, d.pay);
+    d.left -= p;
+    pool += d.pay - p;
+  }
+  for (const d of rows) {
+    if (d.left <= 0.005 || pool <= 0) continue;
+    if (costly && !rows.some(x => x.high && x.left > 0.005)) break;
+    const p = Math.min(d.left, pool);
+    d.left -= p;
+    pool -= p;
+  }
+  return pool;
+}
+function dbPlan(c, order, extra) {
+  const list = dbRows(c, order);
+  let month = 0;
+  const owed = () => list.reduce((t, d) => t + d.left, 0),
+    series = [owed()];
+  while (list.some(d => d.left > 0.005) && month < 1200) {
+    month++;
+    dbStep(list, extra);
+    for (const d of list) if (d.left <= 0.005 && d.off === null) d.off = month;
+    series.push(Math.max(0, owed()));
+  }
+  const done = list.every(d => d.left <= 0.005);
+  return {
+    order,
+    extra: extra || 0,
+    months: done ? month : null,
+    interest: list.reduce((t, d) => t + d.interest, 0),
+    debts: list,
+    first: list[0] || null,
+    paying: list.reduce((t, d) => t + d.pay, 0) + (extra || 0),
+    series /* the total still owed at the start and after each month (for the balance chart) */,
+  };
+}
+/* THE ONE DEBT-FREE DATE. Each screen that names it reads this run: every debt at the payment it has today, the order
+   and the extra a month that the player kept in the debt plan (c.x.dplan; none kept: the highest rate first, no extra).
+   more: a what-if on top. Before Dec 27 2026 Home left the kept extra out, and Check the math twice sent every dollar
+   left over to the debt, so one plan had three dates (docs/krug-game-all-1/SITTING-4.md, major 2). */
+function dbMine(c, more) {
+  const P = (c.x && c.x.dplan) || {};
+  return dbPlan(c, P.order || "avalanche", (P.extra || 0) + (more || 0));
+}
+/* THE DEBTS INSIDE THE PLAN RUN. The rule of the game (rcgBills in features/recalc.js, and the line DEBT_IN_SPEND under
+   each spending question): what a player pays on debts now is a part of what they spend. So the run gives each debt its
+   payment from the first month on, the same payments and the same order as the debt plan; and when a debt is gone, its
+   payment is money left.
+   A player who gave only a total has no list. One debt stands for it: the game's guess of a rate, and the smallest card
+   payment (the interest plus 1%, at least $25), never more than the part of spending that can hold it, which is
+   "Fun and everything else" in the game's own split of a total. */
+function runDebts(c) {
+  if (c.led) return dbRows(c, (c.x && c.x.dplan && c.x.dplan.order) || "avalanche");
+  const x = { k: "Credit card", amt: hiDebt(c), high: true },
+    sp = c.home === "With family" ? SPLIT_FAM : SPLIT;
+  x.pay = Math.min(dbEst(x), Math.max(0, c.spend || 0) * sp[sp.length - 1]);
+  return dbRows({ debts: [x] }, "avalanche");
+}
+/* That rule in words, for Show the math of a date that comes from the plan run. "" when nothing is owed. */
+function runDebtWords(c) {
+  const L = runDebts(c);
+  if (!L.length) return "";
+  return (
+    "What you pay on debts now is part of what you spend. So each debt gets its payment every month, and when it is gone, its payment is money left." +
+    (c.led
+      ? ""
+      : " You gave one total for what you owe, so the game counts the smallest card payment on it, " +
+        m$(L[0].pay) +
+        " a month: the interest plus 1%, at least $25, and never more than your fun and everything else. That is SLAM's own guess.")
+  );
+}
 function hiRate(c) {
   if (!c.led) return debtRateGuess({ high: true }); /* the one guess for heavy debt (debtRate) */
   const hs = c.debts.filter(x => x.high && x.amt > 0),
@@ -110,6 +255,15 @@ function hiRate(c) {
   if (!t) return debtRateGuess({ high: true });
   return Math.max(8, Math.min(400, hs.reduce((a, x) => a + x.amt * debtRate(x).r, 0) / t));
 }
+/* THE PLAN RUN, one month at a time for up to 50 years. What a player pays on debts now is a part of what they spend
+   (runDebts), so each debt gets its payment every month, and the money left goes: a share to the goals placed on the
+   path, the first $1,000, the debts at 8% or more, the full emergency fund, then investing. When a debt is gone, its
+   payment is money left too: to the next debt while one at 8% or more is open, then to the steps after it.
+   Until Dec 27 2026 the run left those payments out: the debt grew by its interest and got only the money left, so
+   the run paid a card later than the player's own debt plan did.
+   opt: monthly (more spending), once (a one-time cost), share, fund, all, keep, passive, flows, r.
+   Returns { M (the money left a month today), eraAt, goalAt, share, runway, coastAt, debtAt (the month no debt at 8%
+   or more is left, with no gate in front; 0 when there is none now, null when it does not end) }. */
 function goalSim(c, opt) {
   opt = opt || {};
   const d = derive(c),
@@ -119,14 +273,19 @@ function goalSim(c, opt) {
     spend0 = c.spend + (opt.monthly || 0),
     M = (c.take - spend0) * keep,
     share = opt.share != null ? opt.share : c.goalShare == null ? 0.5 : c.goalShare;
+  /* the debts, and in front of them `gap`: what is borrowed when more goes out than comes in and no cash is left. It is
+     at the rate of the costly debt, and has no payment of its own. */
+  const gap = { left: 0, apr: hiRate(c) / 100, pay: 0, interest: 0, high: true },
+    owed = [gap].concat(runDebts(c)),
+    costly = () => owed.reduce((a, x) => a + (x.high ? x.left : 0), 0);
   let cash = d.cash,
     inv = c.inv,
-    hi = hiDebt(c),
+    hi = costly(),
+    debtAt = hi <= 0.5 ? 0 : null,
     owe = opt.once || 0,
     era = d.era,
     runway = null;
   const fund = opt.fund || {},
-    hr = hiRate(c) / 1200,
     lim = X.limit > 0 ? X.limit * 0.9 : Infinity,
     /* opt.r: another yearly growth for this run (features/range.js: the lower and the higher line). Left out: R. */
     r = opt.r == null ? R : opt.r,
@@ -176,13 +335,20 @@ function goalSim(c, opt) {
   const e0 = chain(0);
   for (let k = era + 1; k <= e0; k++) eraAt[k] = 0;
   era = Math.max(era, e0);
-  const lastEnd = ends.reduce((a, e) => Math.max(a, e.yrs * 12), 0);
   /* opt.flows: a move of core/career.js, [{ at, monthly }]: from month at (0 is this month) on, more (+) or less (-)
      money is left each month. It does not change spending, so the freedom number stays. */
-  const flowAt = k => (opt.flows || []).reduce((a, f) => a + (f.at <= k ? f.monthly : 0), 0);
+  const flows = opt.flows || [],
+    flowAt = k => flows.reduce((a, f) => a + (f.at <= k ? f.monthly : 0), 0),
+    /* the last month in which a payment ends or a flow starts: the run does not stop before it */
+    lastEnd = Math.max(0, ...ends.map(e => e.yrs * 12), ...flows.map(f => f.at + 1));
   for (let m = 1; m <= 600; m++) {
-    let s = M + ends.reduce((a, e) => a + (m > e.yrs * 12 ? e.amt : 0), 0) * keep + flowAt(m - 1);
-    if (hi > 0) hi *= 1 + hr;
+    const was = owed.map(x => x.left),
+      /* what the payments of the debts that are gone leave: never more than what is spent, for it comes out of that */
+      freed = Math.min(dbStep(owed, 0, true), Math.max(0, spend0)),
+      /* a debt went down this month: one day its payment comes free, so the run goes on */
+      moving = () => owed.some((x, i) => was[i] > 0.005 && x.left < was[i]);
+    let s = M + (ends.reduce((a, e) => a + (m > e.yrs * 12 ? e.amt : 0), 0) + freed) * keep + flowAt(m - 1);
+    hi = costly();
     if (s < 0) {
       if (retd) {
         inv += s;
@@ -192,14 +358,18 @@ function goalSim(c, opt) {
         }
       } else cash += s;
       if (cash < 0) {
+        gap.left -= cash;
         hi -= cash;
         cash = 0;
       }
       if (runway === null && cash <= 0) runway = m;
+      if (debtAt === null && hi <= 0.5) debtAt = m;
       inv *= 1 + rm;
-      if (m > lastEnd && (runway !== null || m > 240)) break;
+      /* nothing gets better any more: no payment ends, no debt goes down */
+      if (m > lastEnd && (runway !== null || m > 240) && !moving()) break;
       continue;
     }
+    const had = s;
     if (owe > 0) {
       const u = Math.min(owe, s);
       owe -= u;
@@ -222,9 +392,14 @@ function goalSim(c, opt) {
     let u = Math.min(Math.max(0, first - cash), rest);
     cash += u;
     rest -= u;
-    u = Math.min(hi, rest);
-    hi -= u;
-    rest -= u;
+    for (const x of owed) {
+      if (!x.high) continue;
+      u = Math.min(x.left, rest);
+      x.left -= u;
+      rest -= u;
+    }
+    hi = costly();
+    if (debtAt === null && hi <= 0.5) debtAt = m;
     u = Math.min(Math.max(0, target - cash), rest);
     cash += u;
     rest -= u;
@@ -236,20 +411,23 @@ function goalSim(c, opt) {
       era = e;
     }
     if (era >= 8 && gs.every(g => g.need <= 0)) break;
-    /* a once cost still being paid (opt.once) keeps the run going: the month after it is paid, money is left again */
-    if (s === 0 && inv <= 0 && owe <= 0 && m > lastEnd) break;
+    /* no money is left before a once cost (opt.once) is paid, nothing is invested, and nothing moves any more */
+    if (had === 0 && inv <= 0 && m > lastEnd && !moving()) break;
   }
-  return { M, eraAt, goalAt, share, runway, coastAt };
+  return { M, eraAt, goalAt, share, runway, coastAt, debtAt };
 }
 /* THE DATE EACH ERA SHOWS. One plan has one debt-free date and one Coast date, thus the two eras with those names read
    them (docs/krug-game-all-1/SITTING-4.md, Re-test, major 1):
-   era 3: the month the last debt at 8% or more is paid in the player's own debt plan (dbMine in debts.js), at today's
+   era 3: the month the last debt at 8% or more is paid in the player's own debt plan (dbMine), at today's
           payments and with the extra a month of that plan. The run above puts all the money left toward it, so the run
           can end sooner: that is a what-if, not the date.
    era 7: coastAt. When the Coast number is reached already but the cushion is not full, `reached` is true and the
           month is the one the era opens.
-   Each other era: the run. Returns { at: [months or null, by era], reached, more: months to the end of every debt when
-   that is later than era 3, else null }. */
+   Each other era: the run. Thus an era after it can have a date before it. soon says why: the month of era 3 in the run,
+   with all the money left going there, when that is sooner than the date of the debt plan (else null). Each screen that
+   lists the eras shows it with the date.
+   Returns { at: [months or null, by era], reached, soon, more: months to the end of every debt when that is later than
+   era 3, else null }. */
 function debtDates(c) {
   if (!c.led || !(hiDebt(c) > 0) || typeof dbMine !== "function") return null;
   const P = dbMine(c),
@@ -258,9 +436,10 @@ function debtDates(c) {
 }
 function eraDates(c, d, sim) {
   const at = ERAS.map((e, i) => (i <= d.era ? 0 : sim.eraAt[i] == null ? null : sim.eraAt[i])),
-    out = { at, reached: false, more: null };
+    out = { at, reached: false, more: null, soon: null };
   const D = d.era < 3 ? debtDates(c) : null;
   if (D) {
+    if (at[3] != null && (D.high == null || at[3] < D.high)) out.soon = at[3];
     at[3] = D.high;
     if (D.all != null && D.high != null && D.all > D.high) out.more = D.all;
   }
@@ -301,9 +480,9 @@ function survival(c, d) {
   };
 }
 /* The high-interest debt: what is owed, the interest of a month (int), and mo, the months until it is gone. With the
-   debts on the profile, mo is read off the one debt plan (dbMine in features/debts.js), so it is the date of every
+   debts on the profile, mo is read off the one debt plan (dbMine), so it is the date of every
    other screen; null: at today's payments it does not end. five: how much more a month clears it in five years.
-   With only a total (no list of debts), the smallest card payment plus what is left over each month. */
+   With only a total (no list of debts): the one debt of runDebts, with what is left over each month on top. */
 function debtOutlook(c, d) {
   const bal = hiDebt(c);
   if (bal <= 0) return null;
@@ -321,13 +500,14 @@ function debtOutlook(c, d) {
       in5 = Math.round((bal * r) / (1 - Math.pow(1 + r, -60)) - paid);
     return { bal, rate: r * 1200, mo, int, slow: mo == null || mo > 84, extra: plan.extra, five: Math.max(0, in5) };
   }
-  let b = bal,
-    m = 0;
-  while (b > 50 && m < 720) {
-    b = b * (1 + r) - (b * r + Math.max(25, b * 0.01) + M);
+  const one = runDebts(c);
+  let m = 0;
+  while (one.some(x => x.left > 0.005) && m < 720) {
+    dbStep(one, M);
     m++;
   }
-  return { bal, rate: r * 1200, mo: m, int, slow: m > 84, extra: M, five: Math.max(0, five - M) };
+  const mo = one.some(x => x.left > 0.005) ? null : m;
+  return { bal, rate: r * 1200, mo, int, slow: mo == null || mo > 84, extra: M, five: Math.max(0, five - M) };
 }
 function monthsUntil(iso, today) {
   const a = parseISO(today || todayISO()),

@@ -145,6 +145,7 @@ function agesSheet() {
     `<div class="row" style="gap:8px"><button class="primary" style="flex:1" data-a="takeout" data-v="bridge">See the years before 59½</button><button class="ghost" style="flex:1" data-a="simopen" data-v="stop">Stop earlier or later</button></div>` +
     mathBox([
       "Work optional: the plan engine runs your money month by month. The age is the month when the invested money covers your spending for good (the freedom date).",
+      runDebtWords(C()),
       "Money reachable: for each whole age from there, the game runs the four paths of Taking money out (bridge accounts, Roth ladder, 72(t) payments, Rule of 55). The first age where one path pays each year to 59 and a half is the answer.",
       "At 59 and a half the pre-tax accounts open, so the two ages are the same from there.",
       many
