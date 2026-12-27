@@ -11,8 +11,20 @@ import { askIn } from './ask.js?v=5b3d6728';
 import { money } from '../math/fmt.js?v=5b3d6728';
 
 let DATA = null,
+  HISTORY = null,
   tapsOpen = false;
 export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=5b3d6728')).json());
+export const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=5b3d6728')).json());
+
+// Someone short each month has no plan to test yet: the gap comes first, with one tap to it (math/waits.js gapNote).
+export const gapCard = (note, go) =>
+  h(
+    'section',
+    { class: 'card big' },
+    h('h2', {}, note.title),
+    h('p', {}, note.line),
+    btn('See where the month goes', () => go('out'), 'primary')
+  );
 
 // The choices of After work stops are kept in p.later; Random markets reads the stop age from there too.
 export const keep = x =>

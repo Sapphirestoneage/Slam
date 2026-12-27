@@ -17,14 +17,13 @@ import {
   CARES,
   FATS,
 } from '../math/later.js?v=5b3d6728';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=5b3d6728';
+import { notCounted, stopChips, gapCard, keep, loadQuestions, loadHistory } from './later-top.js?v=5b3d6728';
 import { CLAIMS, SCENES } from '../math/social.js?v=5b3d6728';
 import { WITHDRAWALS } from '../math/outlook.js?v=5b3d6728';
 import { RULES } from '../math/rules.js?v=5b3d6728';
+import { startWords } from '../math/fi.js?v=5b3d6728';
+import { gapNote } from '../math/waits.js?v=5b3d6728';
 import { short, money, pct, cap } from '../math/fmt.js?v=5b3d6728';
-
-let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=5b3d6728')).json());
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
 export { markets } from './markets.js?v=5b3d6728';
@@ -35,11 +34,13 @@ export async function later(root, go, now = new Date()) {
     p = store.get(),
     x = { ...(p.later ?? {}) },
     ages = stopAges(p, now),
+    gap = gapNote(p, now), // short each month: no plan to test yet, on this page and on Random markets
     again = () => later(root, go, now),
     out = h('div', {});
   // A stop age kept from an earlier visit that is no longer one of the choices: back to the plan's own.
   if (!ages?.list.some(([a]) => a === x.stop)) delete x.stop;
   const draw = () => {
+    if (gap) return out.replaceChildren(gapCard(gap, go));
     const r = afterWork(p, history, x, now);
     if (!r)
       return out.replaceChildren(
@@ -47,21 +48,27 @@ export async function later(root, go, now = new Date()) {
       );
     if (r.covered) return out.replaceChildren(h('section', { class: 'card big' }, h('h2', {}, r.say), math(r.how)));
     const all = r.lasted === r.runs,
+      from = startWords(p, r, now),
       lean = r.low < 1 ? ` In the leanest year you spent ${pct(r.low)} of your usual.` : '';
     out.replaceChildren(
       h(
         'section',
         { class: 'card big' },
         h('div', { class: 'label' }, `To age ${RULES.planToAge}`),
-        h('h2', {}, `The money lasted in ${r.lasted} of ${r.runs} stretches of history.`),
+        h(
+          'h2',
+          {},
+          `The money lasted in ${r.lasted} of ${r.runs} stretches of history` +
+            (from.less ? `, with ${money(r.start)} at ${r.stop}.` : '.')
+        ),
         h(
           'p',
           {},
           r.retired
             ? `Starting today with the ${money(r.start)} you have invested, with ${money(r.comes)} a year coming in ` +
                 `and ${money(r.spend)} a year going out. `
-            : `Starting with ${money(r.start)} at ${r.stop} (your retirement number for stopping then), spending ` +
-                `${money(r.spend)} a year. `,
+            : `Starting with ${money(r.start)} at ${r.stop} (${from.name}), spending ` +
+                `${money(r.spend)} a year. ${from.say} `,
           all
             ? `Even the hardest start, ${r.worst.year}, made it.`
             : `The hardest start was ${r.worst.year}: the money ran out at ${r.worst.outAge}.`,
@@ -145,7 +152,7 @@ export async function later(root, go, now = new Date()) {
     );
   };
   draw();
-  const first = afterWork(p, history, x, now);
+  const first = gap ? null : afterWork(p, history, x, now);
   mount(
     root,
     rail(go),
@@ -180,20 +187,23 @@ export async function later(root, go, now = new Date()) {
           )
         : null,
       out,
-      h(
-        'section',
-        { class: 'card' },
-        h(
-          'p',
-          {},
-          first?.retired
-            ? 'History is one test. Random markets is another: the same money and income in 1,000 made-up markets.'
-            : 'This page asks: would your retirement number last? Random markets asks another question: would the money ' +
-                'your plan has by then last, in 1,000 made-up markets? The two start from different amounts, so ' +
-                'their counts can differ.'
-        ),
-        btn('Try random markets', () => go('markets'), 'ghost')
-      ),
+      first
+        ? h(
+            'section',
+            { class: 'card' },
+            h(
+              'p',
+              {},
+              first.retired
+                ? 'History is one test. Random markets is a harder one: the same money and income in 1,000 made-up ' +
+                    'markets that grow less in an average year.'
+                : `History is one test. Random markets is a harder one: the same amount at ${first.stop}, in 1,000 ` +
+                    'made-up markets that grow less in an average year. It can also start from today, with the years ' +
+                    'until then made up too.'
+            ),
+            btn('Try random markets', () => go('markets'), 'ghost')
+          )
+        : null,
       first && !first.covered
         ? h(
             'section',
@@ -294,8 +304,13 @@ function kindsCard(p, x, now) {
           h(
             'li',
             {},
-            h('div', {}, h('strong', {}, terms(k.name), `: ${money(k.number)}`), h('small', {}, k.note)),
-            h('span', { class: 'r' }, k.undated ? cap(k.undated) : `Age ${k.age}`)
+            h(
+              'div',
+              {},
+              h('strong', {}, terms(k.name), `: ${money(k.number)}`),
+              h('small', {}, k.undated ? `${k.note} ${cap(k.undated)}.` : k.note)
+            ),
+            k.undated ? null : h('span', { class: 'r' }, `Age ${k.age}`)
           )
         )
       ),

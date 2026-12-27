@@ -45,6 +45,32 @@ export function stopAges(p, now = new Date()) {
   };
 }
 
+// THE START OF BOTH TESTS (After work stops and Random markets) in words, for the replay r (math/later.js afterWork).
+// name: what the amount is, the retirement number or the size picked to try. say: what the plan has at that age, when it
+// is not the age the plan gets there, so a test of the number is not read as a test of the plan. less: the plan has less,
+// so the count names the amount it starts with. To the nearest $1,000: it can be decades away.
+/** @param {Plan} p */
+export function startWords(p, r, now = new Date()) {
+  const fc = forecast(p, now),
+    ages = stopAges(p, now),
+    own = r.draw === drawOf(p),
+    name = own
+      ? 'your retirement number for stopping then'
+      : `${Math.round(1 / r.draw)} times a year of spending, plus health costs`;
+  if (!fc || !ages || (own && fc.fiAge != null && r.stop === ages.plan)) return { name, say: '', less: false };
+  const age = Math.round(val(p, 'age') ?? 0),
+    has = Math.round((fc.vals[r.stop - age] ?? 0) / 1000) * 1000,
+    [who, when] = r.stop > age ? ['Your plan has', 'by then'] : ['You have', 'now'],
+    less = has < r.start;
+  return {
+    name,
+    less,
+    say: less
+      ? `${who} ${has ? `about ${money(has)}` : 'nothing invested'} ${when}, so this tests that amount and not yet your plan.`
+      : `${who} more ${when}: about ${money(has)}.`,
+  };
+}
+
 export const FATS = [1.5, 1.75, 2, 2.5, 3].map(v => [v, pct(v)]);
 
 // The health part for one kind of FI, at the age that kind gets there (Eli, answer to 683). Lean FI is reached
