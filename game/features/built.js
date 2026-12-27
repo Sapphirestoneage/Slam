@@ -2051,7 +2051,22 @@ const WB = [
     "profit",
   ],
   ["biz", "A community cost-of-living planner", "n", null, "Built once as its own tool. Not in the game.", null],
-  ["biz", "A city edition, and a stand-alone lever link with a result to share", "n", null, "Not built.", null],
+  [
+    "biz",
+    "A stand-alone lever link with a result to share",
+    "b",
+    () => WB_FN("lkfUrl") && WB_FN("lkfPeek") && WB_FN("lkfSharePart") && WB_HAS("lkfcopy"),
+    "Menu, Which lever matters most, Share my biggest lever. The link shows the result on the landing with no account, and one button to find your own. No name is in it, and no money number unless you tick Show the amount.",
+    "lever",
+  ],
+  [
+    "biz",
+    "A city edition",
+    "n",
+    null,
+    "Waits for data: rent, transport and pay by city, each with a source and a date. The game has none that it can check.",
+    null,
+  ],
   [
     "see",
     "Lifestyle creep and enough: spending next to income over the years, the few lines, your enough number, Rough numbers",
