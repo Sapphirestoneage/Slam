@@ -67,6 +67,8 @@ import { householdOf, MAX_ADULTS } from './couples.js';
 import { setCatSum, rawChanges, STATUS_LEVEL, WIDTH } from '../sheet/ranges.js';
 import { TYPICAL as TYP, FILL, ANSWERED, farCount } from '../sheet/typical.js';
 import { shiftPnlsOf } from '../math/shiftpnl.js';
+import { lineTagsOf } from '../tags.js';
+import { TG_WHOSE, TG_MATTERS_TOP } from '../math/tags.js';
 
 const sum = (list, f = x => x) => list.reduce((s, x) => s + (f(x) ?? 0), 0);
 const PAYS = { week: 52, '2 weeks': 26, 'twice a month': 24, month: 12 };
@@ -126,6 +128,14 @@ const CAT_TYPED = k => `SUMIFS(Spend_amount,Spend_InMath,"<>No",Spend_Kind,"Gut 
 const CAT_SUM = keep => CATEGORIES.filter(keep).map(k => `MAX(${CAT_TYPED(k)},${CAT_LINES(k)})`).join('+');
 // Batch 63 (M9R): the spending total on the lines path with every line at one end of its range (Spend_M21lo, amtLo).
 setCatSum(s => CAT_SUM(k => k !== 'Retirement').replace(/\bSpend_M21\b/g, `Spend_M21${s.toLowerCase()}`).replace(/\bSpend_amount\b/g, `Spend_amt${s}`));
+
+// Tags on Budget lines (M8B): the lines a tag can go on, at your share a month. A payment to a debt or to saving is not
+// spending, so it is left out, as on the screen. Blank while no such line has an amount.
+const TAGGED = crit => { const c = `${crit ? `${crit},` : ''}Spend_InMath,"Yes",Spend_Kind,"Budget line",Spend_draftt,"<>Debt",Spend_draftt,"<>Retirement"`; return `IF(COUNTIFS(${c},Spend_amount,"<>")=0,"",SUMIFS(Spend_M21,${c}))`; };
+const PRIORITY = n => `TRIM(MID(SUBSTITUTE(Profile_whatMatters,",",REPT(" ",100)),${(n - 1) * 100 + 1},100))`; // the nth word of the list, which is one cell
+const TAGS = new WeakMap();
+const tagsOf = c => { if (!TAGS.has(c)) TAGS.set(c, lineTagsOf(c.doc, c.m)); return TAGS.get(c); };
+const tagAmt = (c, q, id) => tagsOf(c)[q].rows.find(r => r.id === id)?.amt ?? null;
 
 export const MATH = [
   { id: 'M00', name: 'Units', inputs: 'none', fns: [], unit: 'text',
@@ -387,6 +397,20 @@ export const MATH = [
     label: 'Your share of rent (or the mortgage payment) and utilities over take-home (the reference line is Housing_line)', app: c => c.m.housingPct.value },
   { id: 'M2B', name: 'Accrual spread and prepaid balance', inputs: 'amount, date paid, months covered', unit: 'money', fns: ['spending.prepaidLeft'],
     fromApp: 'needs the date each prepayment was made, kept on the Budget line in SLAM', app: () => null },
+  // Spec F100, F102, F103 (Dec 27 2026): three tags on a Budget line, all optional. They sort the month; they change none of it.
+  { id: 'M8B', name: 'Tags on Budget lines: needs and wants a month, whose value it is, and what each of your priorities gets', inputs: 'M21 each line\'s month (your share), its tags (Need or want, Whose value is this, What it serves), What matters most to you in order, M12 take-home; the 50/30/20 lines SplitNeedShare and SplitWantShare', unit: 'money',
+    fns: ['tags.tgOf', 'tags.tgTotals', 'tags.tgOfPay', 'tags.tgLeft', 'tags.tgMatters', 'tags.tgTap', 'tags.tgWord', 'tags.tgSame', 'tags.TG_NEED', 'tags.TG_WHOSE', 'tags.TG_MATTERS', 'tags.TG_MATTERS_TOP', 'tags.TG_WORD_MAX', 'tags.TG_QUESTIONS'],
+    parts: [
+      { key: 'want', name: 'Wants a month (the lines tagged Want)', unit: 'money', sheet: TAGGED('Spend_need,"Want"'), app: c => tagAmt(c, 'need', 'Want') },
+      { key: 'lines', name: 'Every line a tag can go on, a month (debt payments and saving left out)', unit: 'money', sheet: TAGGED(''), app: c => { const T = tagsOf(c); return T.of > T.blank ? T.total - T.loose : null; } },
+      { key: 'none', name: 'Not tagged need or want, a month', unit: 'money', sheet: 'IF(Math_M8B_lines="","",Math_M8B_lines-N(Math_M8B)-N(Math_M8B_want))', app: c => { const T = tagsOf(c); return T.of > T.blank ? T.need.none.amt ?? 0 : null; } },
+      { key: 'loose', name: 'Typed on a Budget group with no line under it, a month (no tag can reach it)', unit: 'money', fromApp: 'the part of a group\'s typed amount that its lines do not cover, group by group (js/enough.js looseSpendOf)', app: c => tagsOf(c).loose },
+      { key: 'needPay', name: 'Needs over take-home', unit: 'pct', sheet: 'IF(OR(N(Math_M12)=0,Math_M8B=""),"",Math_M8B/Math_M12)', app: c => tagsOf(c).pay.need ?? null },
+      { key: 'wantPay', name: 'Wants over take-home', unit: 'pct', sheet: 'IF(OR(N(Math_M12)=0,Math_M8B_want=""),"",Math_M8B_want/Math_M12)', app: c => tagsOf(c).pay.want ?? null },
+      ...TG_WHOSE.map(w => ({ key: w.toLowerCase(), name: `Whose value: ${w.toLowerCase()}, a month`, unit: 'money', sheet: TAGGED(`Spend_whose,"${w}"`), app: c => tagAmt(c, 'whose', w) })),
+      ...Array.from({ length: TG_MATTERS_TOP }, (_, i) => ({ key: `p${i + 1}`, name: `Serves number ${i + 1} on What matters most, a month`, unit: 'money', sheet: `IF(${PRIORITY(i + 1)}="","",${TAGGED(`Spend_serves,${PRIORITY(i + 1)}`)})`, app: c => { const T = tagsOf(c); return T.matters[i] == null ? null : tagAmt(c, 'serves', T.matters[i]); } })),
+    ],
+    sheet: TAGGED('Spend_need,"Need"'), label: 'Needs a month (the lines tagged Need)', app: c => tagAmt(c, 'need', 'Need') },
 
   // ---------- Debt ----------
   { id: 'M30', name: 'Credit card minimum payment', inputs: 'balance, APR', unit: 'money', fns: ['debt.cardMinimum'],

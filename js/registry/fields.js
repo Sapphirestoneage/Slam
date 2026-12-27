@@ -119,6 +119,7 @@ export const AREAS = [
       f('chips.whyNow', 'What prompted this call: chips', 'list'), f('chips.worry', 'Biggest worry: chips', 'list'), f('chips.goalWords', 'Goal: chips', 'list'),
       f('chipStar.whyNow', 'What prompted this call: the main one', 'text'), f('chipStar.worry', 'Biggest worry: the main one', 'text'), f('chipStar.goalWords', 'Goal: the main one', 'text'),
       f('chipOther.whyNow', 'What prompted this call: Other', 'text'), f('chipOther.worry', 'Biggest worry: Other', 'text'), f('chipOther.goalWords', 'Goal: Other', 'text'),
+      f('whatMatters', 'What matters most to you, most first', 'list'), // spec F103: the short list a Budget line serves (js/math/tags.js); its order is the order of priority
       f('goalSuggest', 'Goal suggestions set aside', 'list', { sheet: { skip: 'which goal chip suggestions the coach set aside on Plan › Goals; set in SLAM' } }),
       // Batch 25 (Phase 4): who they are with money, on Coach tools › Discovery (js/math/identity.js, M95). Tap answers only; the codes are worked out.
       f('identity.address', 'FI Address taps', 'text', { sheet: { skip: 'tap answers (how money feels, can earn more, can spend less, chosen or imposed, modifiers) on Coach tools › Discovery; the four-character address is worked out (M95)' } }),
@@ -438,6 +439,10 @@ export const AREAS = [
       pick('decision', 'Looking for savings', ['Keep', 'Cut', 'Lower', 'Look into it'], { kinds: ['bill'] }),
       f('target', 'Target or cap a month', 'money', { kinds: ['bill'] }),
       f('tags', 'Tags', 'list', { kinds: ['bill'] }),
+      // Spec F100, F102, F103 (js/math/tags.js): three tags, all optional. A blank is "not tagged", never a want. serves is a word of Profile › What matters most.
+      pick('need', 'Need or want', ['Need', 'Want'], { kinds: ['bill'] }),
+      pick('whose', 'Whose value is this (not who pays)', ['Me', 'Partner', 'Family', 'Other'], { kinds: ['bill'] }),
+      f('serves', 'What it serves (one of What matters most)', 'text', { kinds: ['bill'] }),
       f('group', 'Group', 'text', { kinds: ['bill'] }),
       f('preset', 'Started from a guess', 'yesno', { kinds: ['bill'], sheet: { skip: 'marks a starter guess; set by the app' } }),
       f('autoFrom', 'From another row', 'text', { kinds: ['bill'], sheet: { skip: 'set by the app' } }),

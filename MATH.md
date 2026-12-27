@@ -44,6 +44,7 @@ Every section ends with this household's number.
 - Savings rate, headline (M28) = (surplus + after-tax savings + 401(k)/HSA from the paycheck + match) ÷ (take-home + 401(k)/HSA + match). Second line: surplus ÷ take-home. On gross: the same numerator ÷ gross.
 - Housing % (M2A) = housing lines ÷ take-home, against a 35% reference line.
 - Gut accuracy (M26) = average of |actual − first guess| ÷ actual across closed months.
+- Tags on Budget lines (M8B, Dec 27 2026; `js/math/tags.js`) = each line's month (M21, your share) added up by its tag: need or want, whose value it is, and which of What matters most it serves. Payments to a debt and money saved are not in it. Not tagged = the lines − needs − wants, always said on its own, never read as a want; a line with no amount is counted apart; an amount typed on a group with no line under it is in the total and named. Needs and wants ÷ take-home sit next to the 50/30/20 lines (50% needs, 30% wants; Warren and Tyagi, All Your Worth). A tag moves no other number.
 
 **Defaults.** Housing line 0.35; a gut number "includes debt payments" unless told otherwise.
 
