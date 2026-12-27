@@ -5,9 +5,10 @@
 // Road 2 ("from your papers"): every account and debt has its own line, with what is still open on it, how it
 // stands, what it is worth to the plan, and its own ways in. Those open Bring your documents with the line already
 // picked, so nobody is asked "which card is this?". Nobody is asked for a bank login or a password.
-import { h, btn, rail, mount, toast } from '../ui.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { gatherRanked, gatherText, STATUS } from '../math/gather.js?v=5b3d6728';
+import { h, btn, rail, mount, toast } from '../ui.js?v=424aa903';
+import * as store from '../store.js?v=424aa903';
+import { gatherRanked, gatherText, STATUS } from '../math/gather.js?v=424aa903';
+import { gatherWorth } from '../math/worth.js?v=424aa903';
 
 // Tick a line by hand, or take the tick back (how: 'have', 'na' or null).
 const mark = (id, how, again) => {
@@ -70,7 +71,8 @@ export function gatherCard(go) {
 function gatherScreen(root, go) {
   const again = () => gatherScreen(root, go),
     g = gatherRanked(store.get()),
-    open = g.items.filter(i => !i.done && !i.na),
+    // Each open paper with the dollars that ride on it (math/worth.js), beside what it can move.
+    open = gatherWorth(store.get(), g.items).filter(i => !i.done && !i.na),
     done = g.items.filter(i => i.done),
     na = g.items.filter(i => i.na);
   const quietFrom = open.length - g.barely; // the open items from here down barely move the plan
@@ -118,6 +120,7 @@ function gatherScreen(root, go) {
           'section',
           { class: 'card need' },
           h('strong', {}, i.what, ' ', i.status ? h('span', { class: `pill ${PILL[i.status]}` }, i.status) : null),
+          i.tag ? h('div', { class: 'label worth' }, i.tag.line) : null,
           h('p', {}, i.needs?.length ? `Still needed: ${i.needs.join(', ')}.` : i.why),
           h('p', { class: 'muted small' }, i.worth),
           h('details', { class: 'where' }, h('summary', {}, 'Where to find it'), h('p', { class: 'muted' }, i.find)),

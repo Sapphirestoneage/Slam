@@ -2,13 +2,13 @@
 // On a call: one page for a coach and a client talking. The top says where the plan stands. "Ask next" is the short
 // list of what to ask, the most useful first (math/coach.js askNext). Under it, everything they have told you, by
 // area: tap an area, then Change on a line. Every question opened from here comes back here.
-import { h, btn, rail, mount, status } from '../ui.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { askNext } from '../math/coach.js?v=5b3d6728';
-import { profile } from '../math/audit.js?v=5b3d6728';
-import { standing } from '../math/today.js?v=5b3d6728';
-import { fiveList } from './five.js?v=5b3d6728';
-import { stillOpen } from '../flow.js?v=5b3d6728';
+import { h, btn, rail, mount, status } from '../ui.js?v=424aa903';
+import * as store from '../store.js?v=424aa903';
+import { askNext } from '../math/coach.js?v=424aa903';
+import { profile } from '../math/audit.js?v=424aa903';
+import { standing } from '../math/today.js?v=424aa903';
+import { fiveList } from './five.js?v=424aa903';
+import { stillOpen } from '../flow.js?v=424aa903';
 
 const here = to => to.replace(/from=\w+/, 'from=call');
 // One line with one button: the whole row is the target (ui.js).
@@ -41,7 +41,7 @@ export function call(root, go, data, now = new Date()) {
         ? h(
             'ul',
             { class: 'list' },
-            asks.map(x => row(x.label, x.why, null, 'Ask', x.to, go))
+            asks.map(x => row(x.label, [x.why, x.worth?.line].filter(Boolean).join(' \u00b7 '), null, 'Ask', x.to, go))
           )
         : h('p', { class: 'muted' }, 'Nothing is open. Every answer is in.'),
       h('h2', {}, 'What they told you'),

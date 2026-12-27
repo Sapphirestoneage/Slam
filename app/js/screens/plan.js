@@ -3,35 +3,35 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { gather } from '../math/gather.js?v=5b3d6728';
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=5b3d6728';
-import { openBar, roughBar, blanksBar } from './openbars.js?v=5b3d6728';
-import * as store from '../store.js?v=5b3d6728';
-import { terms } from '../terms.js?v=5b3d6728';
-import { answers, stillOpen } from '../flow.js?v=5b3d6728';
-import { guesses } from '../math/sharpen.js?v=5b3d6728';
-import { returnOf, drawOf } from '../math/retire.js?v=5b3d6728';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=5b3d6728';
-import { numberFor } from '../math/moves.js?v=5b3d6728';
-import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=5b3d6728';
-import { focusAll } from '../math/focus.js?v=5b3d6728';
-import { checkinCard } from './recur.js?v=5b3d6728';
-import { audit } from '../math/audit.js?v=5b3d6728';
-import { road } from './road.js?v=5b3d6728';
-import { todoBox, sessionCard } from './setup.js?v=5b3d6728';
-import { upToCard, logSpend } from './keep.js?v=5b3d6728';
-import { calLink, sharpenCard } from './outlook.js?v=5b3d6728';
-import * as auth from '../auth.js?v=5b3d6728';
-import { pct, dayMonth } from '../math/fmt.js?v=5b3d6728';
-import { lead } from '../math/live.js?v=5b3d6728';
-import { checkin } from '../math/outlook.js?v=5b3d6728';
-import { pieces } from '../math/onepage.js?v=5b3d6728';
-import { run } from '../math/daily.js?v=5b3d6728';
-import { gentleHero, bigNumbers } from './livecall.js?v=5b3d6728';
-import { valuesProgress } from '../math/values.js?v=5b3d6728';
-import { learnsToSpend } from '../math/spendlearn.js?v=5b3d6728';
-import { openSim } from '../math/scen.js?v=5b3d6728';
-import { statesOf } from './states.js?v=5b3d6728';
+import { gather } from '../math/gather.js?v=424aa903';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=424aa903';
+import { openBar, roughBar, blanksBar } from './openbars.js?v=424aa903';
+import * as store from '../store.js?v=424aa903';
+import { terms } from '../terms.js?v=424aa903';
+import { answers, stillOpen } from '../flow.js?v=424aa903';
+import { guesses } from '../math/sharpen.js?v=424aa903';
+import { returnOf, drawOf } from '../math/retire.js?v=424aa903';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=424aa903';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=424aa903';
+import { focusAll } from '../math/focus.js?v=424aa903';
+import { checkinCard } from './recur.js?v=424aa903';
+import { audit } from '../math/audit.js?v=424aa903';
+import { road } from './road.js?v=424aa903';
+import { todoBox, sessionCard } from './setup.js?v=424aa903';
+import { upToCard, logSpend } from './keep.js?v=424aa903';
+import { sharpenCard } from './outlook.js?v=424aa903';
+import { moveCard } from './movecard.js?v=424aa903';
+import * as auth from '../auth.js?v=424aa903';
+import { pct, dayMonth } from '../math/fmt.js?v=424aa903';
+import { lead } from '../math/live.js?v=424aa903';
+import { checkin } from '../math/outlook.js?v=424aa903';
+import { pieces } from '../math/onepage.js?v=424aa903';
+import { run } from '../math/daily.js?v=424aa903';
+import { gentleHero, bigNumbers } from './livecall.js?v=424aa903';
+import { valuesProgress } from '../math/values.js?v=424aa903';
+import { learnsToSpend } from '../math/spendlearn.js?v=424aa903';
+import { openSim } from '../math/scen.js?v=424aa903';
+import { statesOf } from './states.js?v=424aa903';
 
 export function sureness(p, data) {
   const typed = answers(p, data)
@@ -347,7 +347,6 @@ function pageRow(p, row) {
   );
 }
 
-// One move: what to do, by when, why, and the three answers to it.
 // Ranking the wants happens here, after the first plan, when each one shows what it would take.
 function rank(came, i, again) {
   const order = came.map(x => x.why);
@@ -357,43 +356,4 @@ function rank(came, i, again) {
     pp.a.why_ranked = true;
   }, 'Your order is saved');
   again();
-}
-
-const SAID = { done: 'Done', na: 'Not for me', later: 'Not now, back in a month' };
-export function moveCard(m, i, go) {
-  const mark = how => {
-    store.change(pp => {
-      pp.done[m.id] = how;
-      pp.log.push({ at: new Date().toISOString(), move: m.id, how });
-    }, `${SAID[how]}: ${m.title}`);
-    const k = how === 'done' && numberFor(store.get(), m.id);
-    go(k ? `q/${k}?from=done&m=${m.id}` : 'plan');
-  };
-  return h(
-    'li',
-    { class: `move${i === 0 ? ' first' : ''}` },
-    h(
-      'div',
-      { class: 'mhead' },
-      h('strong', {}, m.title),
-      h('small', { class: 'muted when' }, m.when ?? sized(m).when) // the Road hands in a bare move: the same words
-    ),
-    m.sizeName ? h('div', { class: 'label size' }, m.sizeName) : null,
-    h('p', {}, terms(m.why)),
-    m.id === 'payday'
-      ? h(
-          'div',
-          { class: 'row' },
-          btn('Update balances', () => go('checkin'), 'primary small'),
-          btn('Log what I moved', () => go('statements'), 'ghost small')
-        )
-      : h(
-          'div',
-          { class: 'row' },
-          btn(m.did ?? 'I did this', () => mark('done'), 'primary small'),
-          calLink(m),
-          btn('Not now', () => mark('later'), 'ghost small'),
-          btn('Not for me', () => mark('na'), 'ghost small')
-        )
-  );
 }

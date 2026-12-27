@@ -203,6 +203,10 @@ The parts you will meet most:
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The simulators of the What if place, with the ones of `sims-money.js`. |
 | `js/math/sims-money.js` | More simulators: which debt first, what a fee costs, student loan plans, refinancing. |
+| `js/math/worth.js` | What a thing is worth in dollars: a thing to do (a year, once, what it protects, what a year of it grows to), the dollars that ride on a guess, and on each paper to gather. |
+| `js/math/found.js` | Money found: the list of dollars the work brought in or saved, its first-year total, and that total next to what the coaching cost. |
+| `js/math/stage.js` | Where one client is in the work, from the plan itself: the seven stages, the one thing in the way, how long the plan has been quiet, and the kind of session that fits. |
+| `js/math/finish.js` | The wrap-up: then and now, how money feels, the money found, what is going right, the next three things, and the two messages a coach sends after. |
 | `js/math/coach.js` | For a coaching session: the agenda the plan suggests, a recap to send, the plan as a sheet. |
 | `js/math/book.js` | The plan as a spreadsheet: each number as a value or a live formula, for the shared .xlsx writer. |
 | `js/math/bookin.js` | The spreadsheet, out and back: the row names in the file, the copy for Google Sheets, each difference in a changed file, and bringing the ticked ones in. |
@@ -260,6 +264,7 @@ The parts you will meet most:
 | `js/screens/part.js` | The end of a part of the questions: its graph, once, then on. |
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
+| `js/screens/movecard.js` | One thing to do, on Today, Tasks and the Path: by when, how long it takes, what it is worth in dollars, why, and the three answers to it. |
 | `js/screens/openbars.js` | The slim lines on Today: questions still open or skipped, numbers that are still guesses, and (also on the reveal, the one-page plan and the ratios) debts and accounts with no amount, one tap each. |
 | `js/screens/path.js` | The Path tab: the lit path, the map, the cards each step holds in its details, and the rest of the plan in folds. |
 | `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, what to make exact. |
@@ -282,6 +287,7 @@ The parts you will meet most:
 | `js/screens/markets.js` | Random markets (`#/markets`): "X of 100 work" in 1,000 made-up markets, other ways to take money out, Roth conversions, required withdrawals, the one change to 90 of 100. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, before and after work stops: each with what it moves, its three prices, the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |
+| `js/screens/finish.js` | The wrap-up page (`#/finish`), and the card of money found with the taps that add a line or set what the coaching cost. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. |
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |

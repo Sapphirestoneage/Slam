@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=5b3d6728';
-import { forecast, timeOff } from './forecast.js?v=5b3d6728';
-import { outlook, debtDates } from './outlook.js?v=5b3d6728';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=5b3d6728';
-import { littleE, bigE, leftOver, minimums, toPay, isHeavy, netWorth } from './picture.js?v=5b3d6728';
-import { notCounted, gapFirst } from './waits.js?v=5b3d6728';
-import { ladder, retiredDraw } from './flow.js?v=5b3d6728';
-import { safeToSpend, nextGoal } from './safe.js?v=5b3d6728';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=5b3d6728';
-import { candidates } from './moves.js?v=5b3d6728';
-import { DEBT_KINDS, RULES } from './rules.js?v=5b3d6728';
-import { drawTile } from './retired.js?v=5b3d6728';
-import { netWorthPath } from './live.js?v=5b3d6728';
+import { path, currentStep } from './path.js?v=424aa903';
+import { forecast, timeOff } from './forecast.js?v=424aa903';
+import { outlook, debtDates } from './outlook.js?v=424aa903';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=424aa903';
+import { littleE, bigE, leftOver, minimums, toPay, isHeavy, netWorth } from './picture.js?v=424aa903';
+import { notCounted, gapFirst } from './waits.js?v=424aa903';
+import { ladder, retiredDraw } from './flow.js?v=424aa903';
+import { safeToSpend, nextGoal } from './safe.js?v=424aa903';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=424aa903';
+import { candidates } from './moves.js?v=424aa903';
+import { DEBT_KINDS, RULES } from './rules.js?v=424aa903';
+import { drawTile } from './retired.js?v=424aa903';
+import { netWorthPath } from './live.js?v=424aa903';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHORT = 'The month is short right now';

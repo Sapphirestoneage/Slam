@@ -11,6 +11,12 @@ export const RULES = {
   // Free to spend this month = what came in - needs - bills - debt payments - what the plan saves. The needs are
   // home, food (at the amount the person gave) and getting around (Eli, Dec 12 2026, answer to 681a).
   needGroups: ['spend_home', 'spend_food', 'spend_move'],
+  // A dollar tag on a thing to do (math/worth.js). A match nobody has typed in yet is valued at the example the
+  // match question itself uses: 50 cents on the dollar up to 6% of pay, which is 3% of pay. The real match
+  // replaces it as soon as it is in. Cash moved to high-yield savings is valued at 3.5% a year (the same stand-in
+  // math/moves.js uses for an account with no rate typed in).
+  typicalMatch: 0.03,
+  hysaApy: 0.035,
   notNowDays: 30, // "Not now" on a thing to do: it rests this long, then comes back (ticket 22)
   // The rough plan, before the person's own spending is in: 80% of take-home is spent (the 50/30/20 rule: 50 needs,
   // 30 wants, 20 saved). The split by group is a SLAM design call (Dec 12 2026), replaced as each answer comes in.
