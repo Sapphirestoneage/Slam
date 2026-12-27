@@ -368,7 +368,11 @@ export function onePage(p, now = new Date()) {
     have: got.filter(x => x.ok).length,
     of: got.length,
     fine:
-      `In today’s dollars. Investments are assumed to grow ${pct(returnOf(p))} a year after inflation, and ${pct(drawOf(p), 1)} ` +
+      'In today\u2019s dollars. ' +
+      (goalPlans(p, now).some(g => g.price !== g.rise.today)
+        ? 'A goal is priced at its date, by how such prices have moved. '
+        : '') +
+      `Investments are assumed to grow ${pct(returnOf(p))} a year after inflation, and ${pct(drawOf(p), 1)} ` +
       'a year is taken out once work stops. Real returns will differ. Education and coaching, not investment, tax or legal advice.',
   };
 }

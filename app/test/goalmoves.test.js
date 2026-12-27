@@ -64,6 +64,8 @@ const base = (more = {}) => ({
   ],
   done: {},
 });
+// A trip's price falls 1.073% a year next to other prices, for 20 years at most (math/rises.js): 20,000 x 0.98927^20 =
+// 20,000 x 0.80594 = 16,118.71, so $16,120 at 70. A $15,000 car in 3 years: 15,000 x 0.98771^3 = 14,453.65, so $14,450.
 const trip = { id: 'g1', kind: 'travel', cost: 20000, when: 'age:70' };
 
 test('the side of a goal follows from its date against the age work stops', () => {
@@ -116,13 +118,13 @@ test('a goal goes to one list only: a monthly amount before work stops, a spend 
     ['g2']
   );
   // The cushion is 6 months (30 / 5) of $3,000 = $18,000, so $12,000 of the $30,000 cash is above it and counts.
-  // (15,000 - 12,000) / 36 months = 83.33, to the next $10: $90 a month.
+  // (14,450 - 12,000) / 36 months = 68.06, to the next $10: $70 a month.
   assert.equal(before[0].mine, 12000);
-  assert.equal(before[0].monthly, 90);
+  assert.equal(before[0].monthly, 70);
   assert.deepEqual(
     after.map(g => [g.id, g.age, g.years, g.net, g.by]),
     [
-      ['g1', 70, 1, 20000, 'age 70'],
+      ['g1', 70, 1, 16120, 'age 70'],
       ['g3', 65, 5, 8000, 'age 65'],
     ]
   );
@@ -153,26 +155,26 @@ test('a goal after work stops is in the retirement number, in spending by age, a
     b = forecast(q, NOW);
   assert.equal(a.goals, 0);
   // The number holds the trip marked down from 70 to the age the plan gets there.
-  near(b.goals, 20000 / 1.07 ** (70 - b.fiAge));
+  near(b.goals, 16120 / 1.07 ** (70 - b.fiAge));
   assert.ok(b.fi > a.fi && b.fiAge >= a.fiAge);
   assert.equal(retirement(q, NOW).fi, b.fi);
   near(retirement(q, NOW).fiGoals, b.goals);
   assert.match(retirement(q, NOW).how, /plus \$[\d,]+ for the trip after work stops/);
   // Nothing is set aside for it month by month.
   assert.equal(goalPlans(q, NOW).length, 0);
-  // Spending by age: stopping at 60, the year at 70 asks $20,000 more (before tax) and the pile starts larger by
-  // 20,000 / 1.07^10 = 10,166.99.
+  // Spending by age: stopping at 60, the year at 70 asks $16,120 more (before tax) and the pile starts larger by
+  // 16,120 / 1.07^10 = 8,194.59.
   const flat = { first: 1900, stocks: Array(40).fill(0.07), bonds: Array(40).fill(0.07) },
     w0 = afterWork(p, flat, { stop: 60 }, NOW),
     w1 = afterWork(q, flat, { stop: 60 }, NOW);
-  near(w1.start - w0.start, 10166.99);
-  assert.deepEqual(w1.goals, [[70, 71, 20000, 'the trip']]);
+  near(w1.start - w0.start, 8194.59);
+  assert.deepEqual(w1.goals, [[70, 71, 16120, 'the trip']]);
   w1.args.extra.forEach(([age, , amt], i) => {
     const more = amt - w0.args.extra[i][2];
-    if (age === 70) assert.ok(more >= 20000 && more < 20000 * 1.4, `age 70: ${more} (the trip and the tax on it)`);
+    if (age === 70) assert.ok(more >= 16120 && more < 16120 * 1.4, `age 70: ${more} (the trip and the tax on it)`);
     else near(more, 0);
   });
-  assert.match(w1.how, /plus \$20,000 for the trip at 70/);
+  assert.match(w1.how, /plus \$16,120 for the trip at 70/);
 });
 
 test('fix: the headline retirement number counts lasting life changes, like the forecast and the Planned chip', () => {
@@ -216,7 +218,7 @@ test('what a goal moves: the plan run with it and without it', () => {
   // A goal before work stops: its monthly amount is not invested in those months.
   const c = goalMoves(q, 'g2', NOW);
   assert.ok(c.age[1] >= c.age[0]);
-  assert.match(c.how, /\$90 a month goes to it until Dec 2029/);
+  assert.match(c.how, /\$70 a month goes to it until Dec 2029/);
   // The first goal (from the questions) can be taken out the same way; the saved plan is never touched.
   const f = base({ goal_kind: 'home', goal_amt: 60000, goal_when: 'y5' }),
     kept = JSON.stringify(f);
@@ -249,8 +251,8 @@ test('the growth chart runs the whole life, with each goal as a mark', () => {
   assert.deepEqual(
     g.marks.map(m => [m.n, m.age, m.name, m.cost]),
     [
-      [1, 33, 'a car', 15000],
-      [2, 70, 'the trip', 20000],
+      [1, 33, 'a car', 14450],
+      [2, 70, 'the trip', 16120],
     ]
   );
   assert.equal(g.marks[1].v, g.plan[70 - 30]);
@@ -365,23 +367,24 @@ test('ticking a skill changes the monthly amount, and the chips and what it move
   const p = base();
   p.accounts[0].bal = 18000; // exactly the cushion: 6 months of $3,000
   p.goals = [{ id: 'g1', kind: 'travel', cost: 20000, when: 'y2' }];
-  // 20,000 / 24 months = 833.33, to the next $10: $840 a month.
-  assert.equal(goalPlans(p, NOW)[0].monthly, 840);
-  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$840 a month by Dec 2028, fits');
+  // At its date, in two years: 20,000 x 0.97866 = 19,573.12, so $19,570. / 24 months = 815.42, to the next $10: $820.
+  assert.equal(goalPlans(p, NOW)[0].monthly, 820);
+  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$820 a month by Dec 2028, fits');
   const slow = goalMoves(p, 'g1', NOW);
   p.skills = { 'deals-smart-buying:5': '2026-12-01' };
-  // 16,500 / 24 = 687.50, to the next $10: $690 a month. The full price is still said.
+  // 16,500 x 0.97866 = 16,147.82, so $16,150. / 24 = 672.92, to the next $10: $680 a month. The full price is still said.
   const g = goalPlans(p, NOW)[0];
-  assert.deepEqual([g.cost, g.price, g.monthly], [20000, 16500, 690]);
-  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$690 a month by Dec 2028, fits');
+  assert.deepEqual([g.cost, g.rise.today, g.price, g.monthly], [20000, 16500, 16150, 680]);
+  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$680 a month by Dec 2028, fits');
   const quick = goalMoves(p, 'g1', NOW);
-  assert.match(quick.how, /\$690 a month goes to it/);
+  assert.match(quick.how, /\$680 a month goes to it/);
   assert.ok(quick.age[1] <= slow.age[1]);
   // A goal after work stops: the spend at that age is the lower price too. Points and season: 0.725 x 0.825.
   p.skills['credit-cards:10'] = '2026-12-02';
   p.goals = [{ id: 'g2', kind: 'travel', cost: 20000, when: 'age:70' }];
-  // 20,000 x 0.725 x 0.825 = 11,962.50, to the dollar.
-  near(afterGoals(p)[0].net, 11962.5, 0.5);
+  // 20,000 x 0.725 x 0.825 = 11,962.50, to the dollar 11,963. At 70: x 0.80594 = 9,641.40, so $9,640.
+  near(afterGoals(p)[0].rise.today, 11962.5, 0.5);
+  assert.equal(afterGoals(p)[0].net, 9640);
 });
 
 test('every client: the three prices run for every kind of goal, with and without skills', () => {
@@ -396,7 +399,7 @@ test('every client: the three prices run for every kind of goal, with and withou
       assert.equal(none.have, 30000, `${c.id} ${kind}`);
       assert.equal(all.have, all.could, `${c.id} ${kind}`);
       assert.ok(all.couldLow <= all.could && all.could <= all.couldHigh && all.couldHigh < 30000, `${c.id} ${kind}`);
-      assert.equal(g.price, all.could, `${c.id} ${kind}`);
+      assert.equal(g.rise.today, all.could, `${c.id} ${kind}`); // the price at its date starts from this one
       assert.ok(goalMoves(p, 'g1', NOW).say.length > 10, `${c.id} ${kind}`);
       assert.doesNotMatch(all.how, /\u2014|undefined|NaN/);
     }
@@ -404,9 +407,10 @@ test('every client: the three prices run for every kind of goal, with and withou
 
 // KRUG 4. One source says whether a goal fits and when it can be ready: goalPlans. Cards: $574 left over, and the two
 // cards at 26% and 29% are gone in month 13 (Jan 2028), which frees their $234 + $79 minimums: $887 a month. The
-// trip ($2,000 by Dec 2027) waits for the debt, then takes ceil(2,000 / 887) = 3 months: month 16, Apr 2028. The car
-// ($8,000 by Dec 2029, month 36) takes 8,000 / 23 months after the debt, to the next $10: $390 a month once the trip is
-// paid. 20 months of that and one of $200 end in month 36: it fits, in place the month it is wanted, Dec 2029.
+// trip ($2,000 by Dec 2027, at its date 2,000 x 0.98927 = $1,980) waits for the debt, then takes ceil(1,980 / 887) = 3
+// months: month 16, Apr 2028. The car ($8,000 by Dec 2029, month 36, at its date 8,000 x 0.96358 = $7,710) takes the 21
+// months from the third of those: 7,710 / 21 = 367.14, to the next $10: $370. 20 months of that and one of $310 end in
+// month 36: it fits, in place the month it is wanted, Dec 2029.
 test('the goal card, the timeline and the chip read one fit and one date', async () => {
   const { milestones } = await import('../js/math/life.js'),
     p = structuredClone(CLIENTS.find(c => c.id === 'cards').plan);
@@ -419,8 +423,9 @@ test('the goal card, the timeline and the chip read one fit and one date', async
   assert.deepEqual([trip.at, trip.fits, car.at, car.fits], [16, false, 36, true]);
   // The debt is gone in Jan 2028, after Dec 2027: the sentence says both, on the card and in what it moves.
   assert.match(trip.say, /^It starts in Jan 2028: .*high-interest debt .* so your plan has it in place by Apr 2028\./);
-  // A late goal still takes its money, so what it moves is said with it.
-  assert.equal(goalMoves(p, 'g1', NOW).short, 'does not fit yet, work optional 3 months later');
+  // A late goal still takes its money, so what it moves is said with it. By then the $1,980 would have grown to
+  // 1,980 x 1.07^32.75 = $18,154, and the plan adds about $8,100 a month at that point: a little over 2 months.
+  assert.equal(goalMoves(p, 'g1', NOW).short, 'does not fit yet, work optional 2 months later');
   assert.deepEqual(
     ['g1', 'g3'].map(id => rows.find(r => r.id === id).canText),
     ['Apr 2028', 'Dec 2029']

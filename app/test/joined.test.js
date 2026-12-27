@@ -173,5 +173,6 @@ test('a goal says what it moves in a few words, and the life line can say what l
     m = goalMoves(p, 'g', NOW);
   assert.match(m.short, /^(does not fit yet|work optional .+ (later|sooner)|retirement number .+|moves no date)/);
   const b = realLife(p, [], NOW).beats.find(x => x.kind === 'spend');
-  assert.deepEqual([b.id, b.text, b.when], ['g', '$20,000 leaves at once', 'Dec 2029']);
+  // At its date: 20,000 x 0.98771^3 = 19,271.54 (math/rises.js), so $19,270.
+  assert.deepEqual([b.id, b.text, b.when], ['g', '$19,270 leaves at once', 'Dec 2029']);
 });

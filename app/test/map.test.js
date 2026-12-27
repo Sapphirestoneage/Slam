@@ -121,30 +121,32 @@ test('a step that waits for a blank balance lists each blank line as its own que
 test('three ways to a goal: price and date at the usual monthly amount, and the amount that keeps the date', () => {
   const p = base({ goals: [trip] }),
     w = stopWays(p, 'g1', NOW).rows;
-  // Usual: $8,000 over 24 months = $333.33, to the next $10: $340 a month, by Dec 2028.
-  // Lean: $6,000 / $340 = 17.6, so 18 months: Jun 2028. To keep Dec 2028: $6,000 / 24 = $250.
-  // Comfortable: $10,000 / $340 = 29.4, so 30 months: Jun 2029. To keep Dec 2028: $416.67, so $420.
+  // At its date in two years a trip's price is x 0.98927^2 = 0.97866 (math/rises.js): 8,000 is $7,830, 6,000 is $5,870,
+  // 10,000 is $9,790.
+  // Usual: $7,830 over 24 months = $326.25, to the next $10: $330 a month, by Dec 2028.
+  // Lean: $5,870 / $330 = 17.8, so 18 months: Jun 2028. To keep Dec 2028: $5,870 / 24 = $244.58, so $250.
+  // Comfortable: $9,790 / $330 = 29.7, so 30 months: Jun 2029. To keep Dec 2028: $407.92, so $410.
   assert.deepEqual(
     w.map(r => [r.name, r.price, r.by, r.monthly, r.picked]),
     [
-      ['Lean', 6000, 'Jun 2028', 250, false],
-      ['Usual', 8000, 'Dec 2028', 340, true],
-      ['Comfortable', 10000, 'Jun 2029', 420, false],
+      ['Lean', 5870, 'Jun 2028', 250, false],
+      ['Usual', 7830, 'Dec 2028', 330, true],
+      ['Comfortable', 9790, 'Jun 2029', 410, false],
     ]
   );
   // KRUG 7: the plan keeps the goal's own date, so each way leads with it and the heading and the chip agree.
-  assert.equal(w[0].say, '$6,000 by Dec 2028 at $250 a month. At $340 a month, the usual pace, it is there Jun 2028.');
-  assert.equal(w[1].say, '$8,000 by Dec 2028 at $340 a month.');
+  assert.equal(w[0].say, '$5,870 by Dec 2028 at $250 a month. At $330 a month, the usual pace, it is there Jun 2028.');
+  assert.equal(w[1].say, '$7,830 by Dec 2028 at $330 a month.');
   // Picking Lean changes the goal's own price and monthly amount; the three ways still start from the usual price.
   p.life = { ways: { g1: 'lean' } };
   const g = goalPlans(p, NOW)[0];
-  assert.deepEqual([g.price, g.usual, g.monthly, g.way], [6000, 8000, 250, 'lean']);
+  assert.deepEqual([g.price, g.usual, g.monthly, g.way], [5870, 8000, 250, 'lean']);
   assert.deepEqual(
     stopWays(p, 'g1', NOW).rows.map(r => [r.price, r.picked]),
     [
-      [6000, true],
-      [8000, false],
-      [10000, false],
+      [5870, true],
+      [7830, false],
+      [9790, false],
     ]
   );
 });
@@ -152,12 +154,14 @@ test('three ways to a goal: price and date at the usual monthly amount, and the 
 test('three ways to a goal after work stops keep its age', () => {
   const p = base({ goals: [{ id: 'g2', kind: 'travel', cost: 20000, when: 'age:70' }] }),
     w = stopWays(p, 'g2', NOW).rows;
+  // 40 years on, of which 20 are counted: x 0.98927^20 = 0.80594. 15,000 is 12,089.03, 20,000 is 16,118.71, 25,000 is
+  // 20,148.38, each to the nearest $10.
   assert.deepEqual(
     w.map(r => [r.price, r.by]),
     [
-      [15000, 'age 70'],
-      [20000, 'age 70'],
-      [25000, 'age 70'],
+      [12090, 'age 70'],
+      [16120, 'age 70'],
+      [20150, 'age 70'],
     ]
   );
   const m = map(p, NOW, DATA);
@@ -245,7 +249,7 @@ test('what moved: nothing for the same map; a step, its date and how far for a c
   // A goal added, then taken off.
   const g = map({ ...p, goals: [trip] }, NOW, DATA),
     added = moved(a, g).find(d => d.id === 'g1');
-  assert.equal(added.say, 'Added to your map: The trip. $8,000 by Dec 2028: $340 a month');
+  assert.equal(added.say, 'Added to your map: The trip. $7,830 by Dec 2028: $330 a month');
   assert.ok(moved(g, a).some(d => d.say === 'Off your map: The trip.'));
   // The step you are on changes when the cushion fills.
   const full = structuredClone(p);

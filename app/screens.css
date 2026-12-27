@@ -1241,6 +1241,15 @@ input.count {
   padding: 8px 0;
   min-height: 44px;
 }
+/* Three short choices in one row, on a phone too: the pace of a price, the order of the values plan. */
+.chips.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.chips.three .chip {
+  padding: 8px 10px;
+}
 .chips.steps4 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

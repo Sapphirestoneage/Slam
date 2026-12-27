@@ -18,6 +18,7 @@ import { firmSay, orderSay } from '../math/values.js?v=5b3d6728';
 import { money, pct, cap, localDay } from '../math/fmt.js?v=5b3d6728';
 import { loadTree } from './skills.js?v=5b3d6728';
 import { statesOf } from './states.js?v=5b3d6728';
+import { riseBlock } from './rises.js?v=5b3d6728';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),
@@ -269,6 +270,7 @@ export function goalsCard(p, go, redraw) {
               ].join(' '),
           firmSay(p, g.id) && ` \u00b7 ${firmSay(p, g.id)}`
         ),
+        riseBlock(g.id, g.name, g.rise, redraw), // what it costs at its date, and the pace to tap
         st(`goal:${g.id}`),
         movesLine(moves),
         prices(p, g, go, redraw),

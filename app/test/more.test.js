@@ -63,15 +63,18 @@ test('several goals: each has its own monthly amount, and they have to fit toget
     { id: 'goal-c', kind: 'car', when: 'y2' },
   ];
   const list = goalPlans(p, NOW);
+  // Each at its date (math/rises.js). The home: 30,000 x 1.01638^3 = 31,498, so 31,500 / 36 = 875, so $880. The trip:
+  // 6,000 x 0.98927 = 5,936, so 5,940 / 12 = 495, so $500. The car: 60,000 x 0.98771^2 = 58,534, so 58,530 / 24 =
+  // 2,438.75, so $2,440.
   assert.deepEqual(
     list.map(g => [g.id, g.monthly]),
     [
-      ['goal', 840],
+      ['goal', 880],
       ['goal-a', 500],
-      ['goal-b', 2500],
+      ['goal-b', 2440],
     ]
   );
-  // 2,300 is left over: the first two fit (1,340), the third does not.
+  // 2,300 is left over: the first two fit (1,380), the third does not.
   assert.deepEqual(
     list.map(g => g.fits),
     [true, true, false]

@@ -114,7 +114,8 @@ test('home-buyer and family-home: one year of spending for the engine and the re
 
 test('a goal after work stops: the engine is handed the same years as the replay, and they agree within 1%', () => {
   // The client near stopping (61, stopping at 66) with two goals after work stops: a trip at 70, and help for
-  // family each year for 5 years from the year work stops.
+  // family each year for 5 years from the year work stops. The trip, 9 years on: 20,000 x 0.98927^9 = 20,000 x 0.90748 =
+  // 18,149.52 (math/rises.js), so $18,150. The help goes up with other prices, so it stays $8,000.
   const p = plan('near-retired');
   p.goals = [
     { id: 'g1', kind: 'travel', cost: 20000, when: 'age:70' },
@@ -122,7 +123,7 @@ test('a goal after work stops: the engine is handed the same years as the replay
   ];
   const facts = factsOf(p, { stop: 66 }, NOW),
     years = [
-      [70, 71, 20000, 'the trip'],
+      [70, 71, 18150, 'the trip'],
       [66, 71, 8000, 'your goal'],
     ];
   // One list, three readers: the facts for the engine, the scenario it is handed, and the test against history.
@@ -132,7 +133,7 @@ test('a goal after work stops: the engine is handed the same years as the replay
   assert.deepEqual(
     costs.map(c => [c.startAge, c.endAge, c.annualAmount, c.label]),
     [
-      [70, 70, 20000, 'the trip'],
+      [70, 70, 18150, 'the trip'],
       [66, 70, 8000, 'your goal'],
     ]
   );

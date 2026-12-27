@@ -91,7 +91,8 @@ test('real life also shows saved life changes, one-time spends and incomes that 
   assert.deepEqual(rows, [
     [3, 'change', 'A move across town', 'About $3,000 in its first year'],
     [6, 'stop', 'Gig or freelance stops', '$1,000 a month less coming in'],
-    [24, 'spend', 'The trip', '$8,000 leaves at once'],
+    // At its date: 8,000 x 0.98927 x 0.98927 = 7,829.25 (math/rises.js), so $7,830.
+    [24, 'spend', 'The trip', '$7,830 leaves at once'],
   ]);
 });
 

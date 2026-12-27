@@ -74,6 +74,7 @@ export function stopBox(x, ctx, note = null) {
         { class: 'body' },
         note,
         h('p', {}, x.say),
+        x.rise ? h('p', { class: 'muted small' }, x.rise) : null,
         event ? math(x.how) : null,
         event ? null : movesLine(goalMoves(p, x.id, now)),
         ways(x, ctx),
