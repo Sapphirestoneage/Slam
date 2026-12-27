@@ -270,3 +270,35 @@ test('a payment that ends lowers the year from the age it ends, the needs first,
   assert.deepEqual(lyCounted(p, {}).ends, []);
   assert.equal(lyNumbers(base({ take: 0.04, tax: null }), { ends: {} }).counted, false, 'nothing ends: nothing counted');
 });
+
+// ---------- Tax on gains and on Social Security on the way out (Dec 27 2026) ----------
+import { lyPaidShare } from '../js/math/paylayers.js';
+test('the gains of the taxable account are followed year by year, by hand', () => {
+  // 100,000 in the account, 60,000 of it paid in; it grows 5%; 20,000 a year is spent; gains are taxed at a flat 15%.
+  // Year 1: worth 105,000, so 3/7 of a sale is gain. Sold: 20,000 / (1 - 0.15 x 3/7) = 21,374.05, tax 1,374.05, gain
+  // 9,160.31. Left: 83,625.95, and 60,000 - 21,374.05 x 4/7 = 47,786.26 of it paid in.
+  // Year 2: worth 87,807.25, gain 45.5782% of a sale: 20,000 / (1 - 0.0683673) = 21,467.69, tax 1,467.69.
+  const p = { age: 60, stop: 60, spend: 20000, needsShare: 1, workPay: 0, save: 0, saveTo: { tax: 1 }, bal: { tax: 100000, pre: 0, roth: 0, hsa: 0 }, basis: 60000, grow: 0.05, take: 0.04, ss: null, other: [], health: null, tax: (w, y) => 0.15 * y.gains };
+  const [a, b] = lyYears(p);
+  near(a.tax, 21374.05); near(a.wtax, 1374.05); near(a.gains, 9160.31); near(a.left, 83625.95); near(b.tax, 21467.69); near(b.wtax, 1467.69);
+  // no basis given: no gains, and the year is what it was before
+  const old = lyYears({ ...p, basis: undefined })[0]; assert.equal(old.gains, 0); near(old.tax, 20000);
+  // while work pays, the yearly saving is paid in: after 2 years at 5%, 100,000 and 10,000 a year are 130,750, of which 80,000 paid in
+  near(lyPaidShare({ ...p, save: 10000 }, 62), 80000 / 130750, 1e-9); assert.equal(lyPaidShare({ ...p, basis: null }, 62), null);
+  const w = lyYears({ ...p, stop: 62, workPay: 30000, save: 10000 }).find(r => r.age === 62);
+  near(w.gains / w.tax, 1 - 80000 / (130750 * 1.05), 1e-9);
+});
+test('the tax function gets the whole year, and the room under a fill line is asked for with it', () => {
+  const seen = [], p = base({ age: 66, stop: 66, bal: { tax: 50000, pre: 500000, roth: 0, hsa: 0 }, basis: 25000, other: [{ year: 6000, from: 66 }], health: null, plan: { fill: 30000 },
+    tax: (w, y) => { seen.push(y); return tax(w); }, room: (line, y) => line - y.ss / 2 });
+  const rows = lyYears(p), at66 = rows[0], at67 = rows[1];
+  assert.ok(seen.some(y => y.age === 66 && y.ss === 0 && y.other === 6000) && seen.some(y => y.age === 67 && y.ss === 24000));
+  near(at66.ord, 30000); near(at67.ord, 18000); near(at67.ssAll, 24000); near(at67.otherAll, 6000);
+});
+test('the target pays the tax out of steady income that is left over first', () => {
+  // 10,000 a year of spending and 24,000 of Social Security from today: 3,000 of tax a year is paid by what is left over
+  const p = base({ age: 67, spend: 10000, health: null, take: 0.04, tax: () => 3000 });
+  near(lyTarget(p, 67), 0);
+  // 30,000 of spending: 6,000 short and 3,000 of tax, so 9,000 a year for good
+  near(lyTarget({ ...p, spend: 30000 }, 67), 9000 / 0.04, 0.6);
+});

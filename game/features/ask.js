@@ -48,12 +48,12 @@ function askKnown(c) {
   }
   return null;
 }
+/* The two lines under each question: why the game asks, and where to look. */
+function askWhy(why, find) {
+  return `<div class="tile small askwhy"><b>Why we ask:</b> ${why}</div><div class="tiny muted"><b>Where to look:</b> ${find}</div>`;
+}
 function askParts(o) {
-  return (
-    (o.what ? `<div class="small muted">${o.what}</div>` : "") +
-    o.body +
-    `<div class="tile small askwhy"><b>Why we ask:</b> ${o.why}</div><div class="tiny muted"><b>Where to look:</b> ${o.find}</div>`
-  );
+  return (o.what ? `<div class="small muted">${o.what}</div>` : "") + o.body + askWhy(o.why, o.find);
 }
 function askBtn(a, label, cls, v) {
   return `<button class="${cls || "ghost"} wide" data-a="${a}"${v != null ? ` data-v="${v}"` : ""}>${label}</button>`;

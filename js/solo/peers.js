@@ -13,7 +13,7 @@ import { journeyInputs } from '../math/ladder.js';
 import { tpJourney } from '../math/trip.js';
 import { onFile } from '../journey.js';
 import { ownPlanPerson } from '../registry/couples.js';
-import { peNetWorth, peSaving, peIncome, pePatterns, peNext, PE_WORDS, PE_QUARTERS, PE_NOT_YET } from '../math/peers.js';
+import { peNetWorth, peSaving, peIncome, peIncomeAge, pePatterns, peNext, PE_WORDS, PE_QUARTERS, PE_NOT_YET } from '../math/peers.js';
 
 const $ = id => document.getElementById(id);
 const AGES = [22, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70];
@@ -29,7 +29,7 @@ const pct = v => `${Math.round(v * 100)}%`;
 const head = (title, level) => h('div.st-row.end', { style: { marginBottom: '8px' } }, h('h2', { style: { margin: 0 } }, title), level ? tag(level) : null);
 const stat = (label, value, small) => h('li', {}, h('span.dot', {}, ''), h('span', {}, label, small ? h('small', {}, small) : null), h('span.when', {}, value));
 
-let PRI = null;
+let PRI = null, AGEPAY = null; // AGEPAY: data/income-by-age-2023.json (IRS Publication 1304, Table 1.6)
 function draw(api) {
   foot(); const step = $('step'); if (step) step.textContent = 'Private';
   const doc = api.store.doc, m0 = api.mine(), now = new Date(), set = patch => { api.remember(patch); api.render(); };
@@ -72,10 +72,13 @@ function draw(api) {
 
   // ---------- income ----------
   const I = peIncome({ gross, data: PRI }, money);
+  const FILE = { Single: 'single', 'Married jointly': 'joint', 'Head of household': 'head' }[doc.profile?.filingStatus] ?? null;
+  const A = AGEPAY ? peIncomeAge({ gross, age, filing: FILE, table: AGEPAY }, money) : null;
   const payCard = h('div.st-card', { id: 'pe-pay' }, head('Household pay', I.ready ? tapped(gross, GROSS) : null),
     I.ready ? h('div', {}, h('div.st-big', {}, PE_WORDS[I.where].charAt(0).toUpperCase() + PE_WORDS[I.where].slice(1)), h('p', { style: { fontWeight: 700 } }, I.line), math('pe-m-pay', I.math))
       : h('p.st-soft', {}, I.row ? `The middle household had ${money(I.middle)} a year before taxes in ${I.row.year}. Tap your household's pay above to place yours.` : 'No dated number to compare with yet.'),
-    h('p.st-small.st-soft', {}, I.notYet), src(I.source));
+    h('p.st-small.st-soft', {}, I.notYet), src(I.source),
+    A && A.row ? h('div', { id: 'pe-agepay' }, h('p', { style: { fontWeight: 700 } }, 'At your age'), h('p', {}, A.ready ? A.line : A.middleLine), h('p.st-small.st-soft', {}, A.note), math('pe-m-agepay', A.math), src(A.source)) : null);
 
   // ---------- the next milestone (the journey of trip.html, the same stages) ----------
   const debtKnown = Object.values(onFile(doc, 'card')).some(v => v != null);
@@ -95,9 +98,9 @@ function draw(api) {
 
   const sources = h('div.st-card', { id: 'pe-sources' }, fold('pe-src', 'Where these numbers come from',
     h('ul.st-list', {}, Object.values(PRI.sources).filter(s => ['scf2025', 'shed2025', 'p60289', 'bea202609'].some(k => PRI.sources[k] === s)).map(s => h('li', {}, h('span.dot', {}, ''), h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, s.shown ?? s.name, h('small', {}, `${s.publisher}${s.released ? `, released ${s.released}` : ''}`), s.read ? h('small', {}, s.read) : null, h('small', {}, s.link))))),
-    h('p.st-small.st-soft', {}, `Numbers as of ${PRI.asOf}. Not yet, with no dated table reachable: savings rate by age, income by age and its percentiles, net worth percentiles by age.`)));
+    h('p.st-small.st-soft', {}, `Numbers as of ${PRI.asOf}. Not yet, with no dated table reachable: savings rate by age, net worth percentiles by age.`)));
 
   $('main').replaceChildren(hero, taps, nwCard, saveCard, payCard, nextCard, likeCard, sources, keepCard(api));
   if (age == null) $('pe-ages')?.classList.add('st-pulse');
 }
-boot('peers', draw, { private: true }).then(api => loadPriors().then(d => { if (d) { PRI = d; api.render(); } }));
+boot('peers', draw, { private: true }).then(api => loadPriors().then(d => { if (d) { PRI = d; api.render(); } }).then(() => fetch('data/income-by-age-2023.json')).then(r => r.json()).then(d => { AGEPAY = d; api.render(); }).catch(() => {})); // no table: that part is left out

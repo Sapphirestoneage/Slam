@@ -122,8 +122,9 @@ function padSure(k, cf) {
   const r = (W.o[PFX[k[0]]] || [])[+k.slice(2)];
   if (r) r.cf = cf;
 }
-function keypad(k) {
-  return `<div class="pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "clr", "0", "del"].map(x => `<button class="key" data-a="key" data-k="${k}" data-v="${x}">${x === "del" ? "Delete" : x === "clr" ? "Clear" : x}</button>`).join("")}</div><div class="tiny muted" style="text-align:center;margin-top:4px">Whole dollars. Skip the cents.</div>`;
+/* note: the line under the keys when the number is not dollars. */
+function keypad(k, note) {
+  return `<div class="pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "clr", "0", "del"].map(x => `<button class="key" data-a="key" data-k="${k}" data-v="${x}">${x === "del" ? "Delete" : x === "clr" ? "Clear" : x}</button>`).join("")}</div><div class="tiny muted" style="text-align:center;margin-top:4px">${note || "Whole dollars. Skip the cents."}</div>`;
 }
 function numq(k, label, rk, opt) {
   opt = opt || {};

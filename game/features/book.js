@@ -87,6 +87,7 @@ const BOOK_PARTS = [
   peBook,
   ivBook,
   gxBook,
+  bzBook,
   givingBook,
   fewerBook,
   mtBook,

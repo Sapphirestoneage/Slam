@@ -70,11 +70,19 @@
   );
 
   X("gig");
+  X("oqkeep");
+  X("oqkeep");
   let h = ov();
   chk(
-    "Taxes first shows the safe harbor card",
-    h.includes("Safe harbor") && h.includes('data-a="gxsh"') && clean(h),
+    "after its two questions, Taxes first shows the safe harbor card",
+    h.includes("Safe harbor") && h.includes("Bring it down with last year's tax") && clean(h),
     junk(h)
+  );
+  chk(
+    "a job's withholding nobody gave is not known, it is not $0",
+    gxShGet(c).job === null &&
+      h.includes("What your job takes out is not counted yet.") &&
+      h.includes("(not known yet, so none is counted)")
   );
   chk(
     "the card says Recalculating, not a verdict",
@@ -82,24 +90,31 @@
   );
 
   /* Last year's tax 4,000, AGI under the line: 100% of 4,000 = 4,000 is less than 5,400. */
-  X("gxsh", "4000", "last");
-  X("gxsh", "no", "agi");
+  X("oqopen", "gxsh");
+  chk(
+    "last year's tax is one small question, with the line of the form",
+    ov().includes("What was your total tax last year?") && ov().includes("Form 1040, line 24") && clean(ov()),
+    junk(ov())
+  );
+  oneSay("gxsh", "last", 4000);
+  oneSay("gxsh", "agi", "no");
   H = gxHarbor(C(), "2026-11-26");
   chk("last year's tax, AGI under the line: 100% of it", H.which === "prior" && H.need === 4000 && H.each === 1000);
-  X("gxsh", "yes", "agi");
+  oneSay("gxsh", "agi", "yes");
   H = gxHarbor(C(), "2026-11-26");
   chk("AGI over the line: 110%", Math.abs(H.need - 4400) < 1e-6);
-  X("gxsh", "", "agi");
+  oneSay("gxsh", "agi");
   chk("not sure keeps the higher share", Math.abs(gxHarbor(C(), "2026-11-26").need - 4400) < 1e-6);
-  X("gxsh", "5000", "job");
+  oneSay("gxsh", "job", 5000);
   H = gxHarbor(C(), "2026-11-26");
   chk("a job's withholding counts first", H.withheld === 5000 && Math.abs(H.need - 0) < 1e-6 && H.thisYear === 11000);
-  X("gxsh", "0", "job");
-  X("gxsh", "0", "last");
+  oneSay("gxsh", "job", 0);
+  chk("None is an answer: $0 and Close", gxShGet(C()).job === 0 && gxShGet(C()).cf.job === 2);
+  oneSay("gxsh", "last", 0);
   H = gxHarbor(C(), "2026-11-26");
   chk("no tax last year: no estimates needed", H.none === "zero" && H.need === 0);
   chk("the card says so", ov().includes("Last year had no tax") && clean(ov()));
-  X("gxsh", "", "last");
+  oneSay("gxsh", "last");
   chk(
     "the taps are kept on the save, with the old fields",
     C().x.tax.sh && C().x.tax.sh.last === null && C().x.tax.paid.length === 0
@@ -118,8 +133,15 @@
 
   /* Pricing your power: the gig next to the floor. */
   X("gxtab", "floor");
-  chk("My floor asks what a gig pays an hour", ov().includes('data-k="gpay"'));
-  X("gxset", "25", "gpay");
+  oneSay("gxfloor", "per", 12);
+  oneSay("gxfloor", "cost", 20);
+  X("oqclose");
+  chk("My floor offers to weigh an offer, on a tap", ov().includes('data-a="oqopen" data-v="gxoffer"'));
+  X("oqopen", "gxoffer");
+  chk("it needs the paid hours of one first", W.oq.k === "paid" && ov().includes("Question 1 of 2"));
+  X("oqset", "1");
+  chk("then what the offer pays an hour", W.oq.k === "gpay" && ov().includes("after its cut?"));
+  X("oqset", "2");
   const g = gxGig(C()),
     F = gxFloor(C(), g, gxPct(C())),
     V = gigVsFloorOf({ floor: F.hourly, pay: 25, month: F.month });
@@ -131,7 +153,7 @@
     h.includes("The gig next to your floor") && h.includes(money(25)) && clean(h),
     junk(h)
   );
-  X("gxset", "50", "charge");
+  oneSay("gxfloor", "charge", 50);
   chk("another tap keeps the gig pay", gxGig(C()).gpay === 25);
   X("close");
 

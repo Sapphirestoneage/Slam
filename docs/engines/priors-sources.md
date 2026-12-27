@@ -246,6 +246,7 @@ row. bea.gov and census.gov were not reachable from the session; both were read 
 | Personal saving rate, the whole country | 3.8% (September 2026; personal saving $911.1 billion) | [BEA, Personal Income and Outlays, September 2026](https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026), released Oct 29 2026 | Primary (the release's own words, read through a web search) | In the file as `savingRate`. The October 2026 release (scheduled Nov 25 2026) was not checked |
 | Savings rate by age | | none found | Not found | The screen says "not yet" |
 | Household income by age of householder, 2025, and its percentiles (Census HINC-02) | | [HINC-02, 2025](https://www.census.gov/data/tables/time-series/demo/income-poverty/cps-hinc/hinc-02.2025.html) | Not found (the page could not be read; two secondary figures for under 25 disagree, $47,638 and $60,870) | The screen says "not yet" |
+| Income by age: tax returns by age of the taxpayer, filing status and size of adjusted gross income, tax year 2023 | counts in bands (`data/income-by-age-2023.json`) | [IRS Statistics of Income, Publication 1304, Table 1.6](https://www.irs.gov/pub/irs-soi/23in16ag.xls), March 2026, read Dec 27 2026 | Primary (the IRS file itself) | Returns, not households; income after savings before tax. The screen says both |
 
 ## Next steps
 

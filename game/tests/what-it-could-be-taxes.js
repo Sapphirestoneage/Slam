@@ -270,7 +270,7 @@ CB_AUTO.on = false;
     N.could.target > free &&
       N.above === N.could.target > isT + 0.5 &&
       N.raisedBy.join() === "wtax" &&
-      (!N.above || /Above What it is, because you counted tax on traditional withdrawals/.test(text(h)))
+      (!N.above || /Above What it is, because you counted tax on the way out/.test(text(h)))
   );
   chk(
     "the receipt: counted, the drop against the usual order, and that the tax is in the number",
@@ -364,7 +364,9 @@ CB_AUTO.on = false;
     "Show the math names the tax year, the lines that were tried, what is not counted, and the dated sources",
     text(h).includes("Tax year " + LY_TAX_REF.year) &&
       /The lines that were tried/.test(text(h)) &&
-      /Not counted: tax on Social Security, tax on gains/.test(text(h)) &&
+      /Not counted: the tax on dividends and interest each year/.test(text(h)) &&
+      /Gains: only the growth in what you sell is taxed/.test(text(h)) &&
+      /Social Security: none of it is taxed while half of it/.test(text(h)) &&
       text(h).includes(LY_TAX_REF.sources.zeroGainsTo.date) &&
       text(h).includes(LY_TAX_REF.sources.standardDeduction.source)
   );
