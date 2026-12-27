@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped, holds, shortOf } from '../flow.js?v=faa609b0';
-import { labelOf, incomeCovers } from './flow.js?v=faa609b0';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=faa609b0';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=faa609b0';
-import { thingsToDo } from './todo.js?v=faa609b0';
-import { audit, profile, said } from './audit.js?v=faa609b0';
-import { sourceName, monthly, isRetired } from './income.js?v=faa609b0';
-import { learned } from './actual.js?v=faa609b0';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=faa609b0';
-import { brief } from './levels.js?v=faa609b0';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=faa609b0';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds, shortOf } from '../flow.js?v=90ae650d';
+import { labelOf, incomeCovers } from './flow.js?v=90ae650d';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=90ae650d';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=90ae650d';
+import { thingsToDo } from './todo.js?v=90ae650d';
+import { audit, profile, said } from './audit.js?v=90ae650d';
+import { sourceName, monthly, isRetired } from './income.js?v=90ae650d';
+import { learned } from './actual.js?v=90ae650d';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=90ae650d';
+import { brief } from './levels.js?v=90ae650d';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=90ae650d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age work becomes optional, for a coach. null for someone retired: work has stopped.

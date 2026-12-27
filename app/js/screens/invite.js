@@ -2,13 +2,13 @@
 // File links. The admin's side: "Add a person" (a name is enough), the card with their link (copy it, text it,
 // show it as a QR code) and the list of people with where each link stands. The person's side: the join page the
 // link opens. The words and the token come from math/invite.js; the database calls are in auth.js.
-import { h, btn, mount, toast } from '../ui.js?v=faa609b0';
-import * as store from '../store.js?v=faa609b0';
-import * as auth from '../auth.js?v=faa609b0';
-import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../math/invite.js?v=faa609b0';
-import { qr } from '../math/qr.js?v=faa609b0';
-import { fillBlanks } from '../math/together.js?v=faa609b0';
-import { withDevice } from '../math/actual.js?v=faa609b0';
+import { h, btn, mount, toast } from '../ui.js?v=90ae650d';
+import * as store from '../store.js?v=90ae650d';
+import * as auth from '../auth.js?v=90ae650d';
+import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../math/invite.js?v=90ae650d';
+import { qr } from '../math/qr.js?v=90ae650d';
+import { fillBlanks } from '../math/together.js?v=90ae650d';
+import { withDevice } from '../math/actual.js?v=90ae650d';
 
 const SVG = 'http://www.w3.org/2000/svg';
 // The link as a QR code: one square of the picture for each square of the grid, with a quiet edge around it.

@@ -101,6 +101,7 @@ The parts you will meet most:
 | `shell.css` | What sits around every screen: the L (behind Menu on a phone, always there on the desk), the desk layout from 1100 wide, paper. |
 | `js/main.js` | Starts the app and picks the screen for each address. A screen's file is fetched when it is first opened; the rest follow in the background. |
 | `join/index.html` | The address a texted file link opens (`app/join?t=TOKEN`). It hands the token to the app's join screen. |
+| `js/still.js` | The page holds still under your finger: a screen drawn again after a tap keeps its place, and a tap counts even when the list was drawn again before the finger was up. |
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
 | `js/terms.js` | One glossary: turns the money terms in a line of text into taps that open the plain meaning. |
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |

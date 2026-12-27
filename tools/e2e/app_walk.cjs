@@ -198,6 +198,30 @@ const PICKS = [
   }));
   if (desk.rail !== 208 || desk.menuBtn || desk.showing < 2 || desk.bar || desk.places !== 'My money,Plan,What if,Me,Help') errors.push(`desk: ${JSON.stringify(desk)}`);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  // The page holds still under the finger (app/js/still.js). A number typed on a line is kept, and the first tap on
+  // "Done with this one" shuts the line; a tap low on a page leaves the page where it was.
+  await page.setViewportSize({ width: 390, height: 700 });
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('slam_plan_v1')));
+  const typeAndShut = async (to, list, first) => {
+    await page.goto(`${BASE}/app/#/q/${to}`); await page.waitForSelector('.ledger, .item');
+    if (first) await page.getByRole('button', { name: first }).first().click();
+    const shut = page.getByRole('button', { name: 'Done with this one' });
+    if (!(await shut.count())) await page.locator('.ihead').first().click();
+    await page.locator('.item input.num').first().click(); await page.keyboard.type('643');
+    await shut.first().click(); await page.waitForTimeout(150);
+    const kept = ((await saved())[list] ?? []).some(x => x.bal === 643 || x.amt === 643);
+    // The next line with a blank may open by itself: the one that was typed in must not still be there.
+    const open = await page.evaluate(() => [...document.querySelectorAll('.item input.num')].some(i => i.value === '643'));
+    if (!kept || open) errors.push(`${to}: a typed 643 is ${kept ? 'kept' : 'lost'}, and its line is ${open ? 'still open' : 'shut'}`);
+  };
+  await typeAndShut('debts_amt', 'debts'); await typeAndShut('sources', 'sources', '+ Side');
+  await page.goto(`${BASE}/app/#/gather`); await page.waitForSelector('main h1');
+  const low = page.getByRole('button', { name: 'Not for me' }).last(); await low.waitFor();
+  await low.scrollIntoViewIfNeeded();
+  const was = await page.evaluate(() => scrollY); await low.click(); await page.waitForTimeout(250);
+  const is = await page.evaluate(() => scrollY);
+  // (The page may have grown shorter: then it stands at its end, not at its top.)
+  if (was < 150 || is < 100) errors.push(`gather: a tap at ${was} left the page at ${is}`);
   await browser.close();
   console.log(JSON.stringify({ screens, taps, came, moves, after, sideScroll: wide, errors }, null, 1));
   if (errors.length || wide || moves.length !== 1 || after[0] === moves[0]) process.exit(1);

@@ -3,10 +3,10 @@
 // only how you answer: a tap becomes one number at once (its middle, "About $2,500"), saved as a Guess, that you can
 // nudge or type over. A typed number is Close. Exact is for sharpening, when the statement is open. Rates, ages and
 // counts keep their plain chips.
-import { h, btn, chip } from '../ui.js?v=faa609b0';
-import { chipsOf, weekChipsOf, bandsOf } from '../flow.js?v=faa609b0';
-import { money, typed } from '../math/fmt.js?v=faa609b0';
-import { perMonth } from '../math/picture.js?v=faa609b0';
+import { h, btn, chip } from '../ui.js?v=90ae650d';
+import { chipsOf, weekChipsOf, bandsOf, perOf } from '../flow.js?v=90ae650d';
+import { money, typed } from '../math/fmt.js?v=90ae650d';
+import { perMonth } from '../math/picture.js?v=90ae650d';
 
 const seg = (label, options, get, set) => {
   const box = h('div', { class: 'seg mini', role: 'group', 'aria-label': label });
@@ -48,8 +48,9 @@ export function amount(step, p, done, next, sharpening) {
   if (typeof cur === 'number' && !(step.q.chips || []).some(([v]) => v === cur))
     input.value = isRate ? +(cur * 100).toFixed(2) : cur;
   let sure = 'close',
-    per = step.q.perStart ?? 'month', // paid by the week (unemployment): one tap says so, and the plan keeps the month (week x 52 / 12)
-    about = null; // the middle of the range just tapped, while the box still holds it
+    per = perOf(step), // paid by the week (unemployment): one tap says so, and the plan keeps the month (week x 52 / 12)
+    about = null, // the middle of the range just tapped, while the box still holds it
+    unsaved = false; // a number typed in the box and not saved yet
   const note = h('p', { class: 'muted small about', 'aria-live': 'polite' });
   const said = () => {
     const n = typed(input.value);
@@ -78,6 +79,7 @@ export function amount(step, p, done, next, sharpening) {
   input.addEventListener('keydown', e => e.key === 'Enter' && use());
   input.addEventListener('input', () => {
     about = null;
+    unsaved = true;
     tell();
   });
   const banded = !isRate && !plain && !step.q.exactChips;
@@ -163,7 +165,7 @@ export function amount(step, p, done, next, sharpening) {
         ),
     btn(banded ? 'Next' : 'Use this', use, 'primary')
   );
-  return h(
+  const whole = h(
     'div',
     {},
     step.q.per
@@ -197,4 +199,9 @@ export function amount(step, p, done, next, sharpening) {
       ? btn(step.q.alt, () => (step.q.altIs == null ? done(null, 'skip') : done(step.q.altIs, 'exact')), 'ghost')
       : null
   );
+  // In a list line (sources.js) the line can be closed, or another of its taps used, before "Next": the number is kept.
+  whole.saveTyped = () => {
+    if (unsaved && said() != null) use();
+  };
+  return whole;
 }

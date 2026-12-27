@@ -2,9 +2,9 @@
 // Which paycheck stands for which year. My paycheck rebuilds a stub from an employer; whether that stub is the whole
 // year, one part of it, or not there at all depends on what the person does and who is on the plan. The tax view
 // and the paycheck page both ask here, so they never take a different view of the same plan. Pure.
-import { PERIODS } from './paycheck.js?v=faa609b0';
-import { couple } from './picture.js?v=faa609b0';
-import { isRetired } from './income.js?v=faa609b0';
+import { PERIODS } from './paycheck.js?v=90ae650d';
+import { couple } from './picture.js?v=90ae650d';
+import { isRetired } from './income.js?v=90ae650d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whose year one paycheck can stand for. 'none': work for yourself and no employer, so there is no paycheck to

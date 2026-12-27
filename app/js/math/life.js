@@ -2,17 +2,17 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear, months as span } from './fmt.js?v=faa609b0';
-import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=faa609b0';
-import { goalPlans, wantMonths, byRank } from './goalplans.js?v=faa609b0';
-import { forecast } from './forecast.js?v=faa609b0';
-import { isRetired } from './income.js?v=faa609b0';
-import { debtPlan } from './moves.js?v=faa609b0';
-import { pathView } from './today.js?v=faa609b0';
-import { moveTax } from './homes.js?v=faa609b0';
-import { guesses } from './sharpen.js?v=faa609b0';
-import { gapFirst } from './waits.js?v=faa609b0';
-import { drawTax } from './debt.js?v=faa609b0';
+import { money, addMonths, monthYear, months as span } from './fmt.js?v=90ae650d';
+import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=90ae650d';
+import { goalPlans, wantMonths, byRank } from './goalplans.js?v=90ae650d';
+import { forecast } from './forecast.js?v=90ae650d';
+import { isRetired } from './income.js?v=90ae650d';
+import { debtPlan } from './moves.js?v=90ae650d';
+import { pathView } from './today.js?v=90ae650d';
+import { moveTax } from './homes.js?v=90ae650d';
+import { guesses } from './sharpen.js?v=90ae650d';
+import { gapFirst } from './waits.js?v=90ae650d';
+import { drawTax } from './debt.js?v=90ae650d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];
