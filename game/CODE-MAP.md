@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 326. Lines: 149,699. Top-level functions: 3821. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 326. Lines: 149,778. Top-level functions: 3825. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -57,7 +57,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 43 | `core/career.js` | 278 | 19 | 1 | 0 | Career and education: what a course or degree costs and pays back (the payback years, the lifetime value, the move for the FI date), the presets, two ... |
 | 44 | `core/invest.js` | 210 | 7 | 4 | 0 | Investing (run Finish everything partly built, Part 13): the household mix across every account (the stock share next to a target, the three-fund chec... |
 | 45 | `core/family.js` | 162 | 6 | 1 | 0 | Family money: the sandwich years (money to parents and kids at once), living at home (rent saved next to the time to a moving-out goal), and kids and ... |
-| 46 | `core/peers.js` | 160 | 8 | 1 | 0 | Comparing with peers (run Finish everything partly built, Part 9): net worth next to the middle household of your age, your savings rate next to the c... |
+| 46 | `core/peers.js` | 199 | 9 | 2 | 0 | Comparing with peers (run Finish everything partly built, Part 9): net worth next to the middle household of your age, your savings rate next to the c... |
 | 47 | `core/giving.js` | 168 | 10 | 1 | 0 | Giving (run Finish everything partly built, Part 16): the giving rate on the base the player picks, the target a share comes to (maaser is commonly 10... |
 | 48 | `core/quest.js` | 363 | 20 | 1 | 0 | The math of the quest screens (run Not built, groups 1 to 5, Part 10a): the quest mode character sheet, capacity, how this plan fails, hidden costs, w... |
 | 49 | `core/trip.js` | 322 | 17 | 2 | 0 | Travel: a trip line by line (flights, lodging, food a day, the card's fee on other currencies, visa fees, travel insurance), points (cash or redeem), ... |
@@ -245,7 +245,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 231 | `data/metros.js` | 327 | 0 | 0 | 0 | Data only. Rough housing numbers for 29 US areas and one typical US metro, for the moves that need an area (features/strat.js) |
 | 232 | `data/strategies.js` | 1,139 | 5 | 4 | 0 | The strategies of "Moves to try" (features/strat.js) |
 | 233 | `features/strat.js` | 921 | 40 | 11 | 0 | The Strategy Engine: "Moves to try" |
-| 234 | `account/roles.js` | 214 | 15 | 2 | 0 | Roles and hats. One login has up to three hats: Player (the game), Coach (coach.html) and Admin (admin.html) |
+| 234 | `account/roles.js` | 224 | 16 | 2 | 0 | Roles and hats. One login has up to three hats: Player (the game), Coach (coach.html) and Admin (admin.html) |
 | 235 | `account/layout.js` | 101 | 6 | 0 | 0 | Read the live layout that the owner published in the admin app (SLAM Admin), and use it |
 | 236 | `features/stars.js` | 767 | 36 | 3 | 0 | The Galaxy. A second view of the 50 skill tracks: 50 spiral arms (constellations) from "You" in the middle out to the FI ring, 750 stars, one star for... |
 | 237 | `features/exletter.js` | 162 | 5 | 0 | 0 | One exercise: Letter from your calm self |
@@ -255,7 +255,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 241 | `features/sins.js` | 601 | 30 | 9 | 0 | The money sins read. The quiz (the sins skin of Quizzes) is the first of four sources |
 | 242 | `features/rings.js` | 130 | 8 | 1 | 0 | The Rings theme (run "Money sins", Part 3): dark comedy in a cheeky hell with seven rings, one original ruler for each money sin |
 | 243 | `features/quest.js` | 798 | 29 | 8 | 0 | Quest mode (run Not built, groups 1 to 5, Part 10a) |
-| 244 | `features/peers.js` | 206 | 6 | 1 | 0 | You and people like you (run Finish everything partly built, Part 9) |
+| 244 | `features/peers.js` | 231 | 8 | 1 | 0 | You and people like you (run Finish everything partly built, Part 9) |
 | 245 | `data/patchnotes.js` | 732 | 0 | 0 | 0 | The patch notes: what changed, in plain words, for the person who plays |
 | 246 | `data/toollib.js` | 104 | 0 | 2 | 0 | Data only. The standalone tool pages of the web app (the pages at the top of the repository), for the menu group "Tool library" (Batch B, phase 5): th... |
 | 247 | `features/founding.js` | 450 | 25 | 3 | 0 | Three small things for the soft launch |
@@ -337,7 +337,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 323 | `features/wins.js` | 268 | 7 | 2 | 0 | Small wins: the under-$100 fixes, batched (run SLAM-GAME-ALL-1, order item 4) |
 | 324 | `features/agenda.js` | 298 | 7 | 2 | 0 | A coach's session agenda and checklist (run SLAM-GAME-ALL-1, order item 5) |
 | 325 | `features/wipboard.js` | 218 | 10 | 3 | 0 | The card board (run SLAM-GAME-ALL-1, order item 5): the player's Next Steps as cards in four columns (To do, In play, Waiting on someone, Done), with ... |
-| 326 | `features/built.js` | 2,493 | 4 | 75 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 326 | `features/built.js` | 2,498 | 4 | 75 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 

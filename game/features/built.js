@@ -1910,8 +1910,13 @@ const WB = [
     "see",
     "Comparing with peers: you and people like you",
     "p",
-    () => WB_HAS("peers") && WB_FN("peNetWorth") && WB_FN("pePatterns") && typeof PE_PRIORS !== "undefined",
-    "Menu, You and people like you (private): net worth next to the middle household of your age (SCF 2025), savings rate next to the country's (BEA, Sept 2026), household pay next to the middle household's (Census 2025), the next milestone of the journey, and people like you lines (SHED and SCF), each with its source. Not yet: savings rate and income percentiles by age (no dated table reachable). Quest mode's rank reads the same function. Also peers.html on the web.",
+    () =>
+      WB_HAS("peers") &&
+      WB_FN("peNetWorth") &&
+      WB_FN("pePatterns") &&
+      WB_FN("peIncomeAge") &&
+      typeof PE_PRIORS !== "undefined",
+    "Menu, You and people like you (private): net worth next to the middle household of your age (SCF 2025), savings rate next to the country's (BEA, Sept 2026), household pay next to the middle household's (Census 2025) and next to the tax returns of people your age (IRS Publication 1304, Table 1.6, tax year 2023, read Dec 27 2026), the next milestone of the journey, and people like you lines (SHED and SCF), each with its source. Not yet: your savings rate next to people your age. It waits for a dated official table of income and spending by age that can be opened from here (the Consumer Expenditure Survey of bls.gov). Quest mode's rank reads the same function. Also peers.html on the web.",
     "peers",
   ],
   [

@@ -11,6 +11,7 @@
 //   peNetWorth   net worth next to the middle household of your age (SCF 2025), and the quarter of all households
 //   peSaving     your savings rate next to the whole country's personal saving rate (BEA, dated)
 //   peIncome     your household's pay before taxes next to the middle household's (Census, 2025)
+//   peIncomeAge  your pay next to the tax returns of people your age (IRS Table 1.6, 2023: counts in bands of income)
 //   pePatterns   "people like you": plain lines from the published shares at your age where a table has it
 //   peNext       the next milestone on the journey (the stages of js/math/trip.js, TP_STAGES, read by tpJourney)
 //   PE_NOT_YET   the lines with no dated table reachable yet: said so on screen, never a guess
@@ -22,7 +23,7 @@ export const PE_QUARTERS = ['Under the 25th', '25th to the middle', 'Middle to t
 // What has no dated official table reachable from here yet (QUESTIONS, run Finish everything partly built, Part 9).
 export const PE_NOT_YET = {
   savingByAge: 'Savings rate by age: not yet. No dated official table by age could be reached; the line above is the whole country.',
-  incomeByAge: 'Income by age and its percentiles: not yet. The Census table by age of householder (HINC-02) could not be reached and dated from here; the line above is all households.',
+  incomeByAge: 'The middle household is of every age.',
   netWorthPct: 'Net worth percentiles by age: not yet. The Federal Reserve survey gives the middle and the average for each age group, and the 25th, 75th and 90th only for all households.',
 };
 
@@ -99,6 +100,41 @@ export function peIncome(x = {}, money = peMoney0) {
   return { ready: true, gross: g, middle: row.median, where, ratio: g / row.median, row, source: peSource(x.data, row), notYet: PE_NOT_YET.incomeByAge,
     line: `The middle household in the U.S. had ${money(row.median)} a year before taxes in ${row.year}. Yours is ${money(g)}: ${PE_WORDS[where]}.`,
     math: [`Census, ${row.table}: ${money(row.median)}`, `About the middle: within ${pePct(near)} of it (${money(row.median * (1 - near))} to ${money(row.median * (1 + near))})`, `Yours: ${money(g)} / ${money(row.median)} = ${Math.round((g / row.median) * 100) / 100} times the middle`] };
+}
+
+// ---------- your pay next to the tax returns of people your age ----------
+// x: { gross (pay in a year before taxes), age, filing ('joint' | 'single' | 'head', or nothing for every return),
+// table (data/income-by-age-2023.json) }. The IRS counts returns in bands of income, so what comes back is a band and
+// two shares, never one exact figure: the band the middle return is in, and the shares that had less than the bottom
+// and than the top of the person's own band. The income of the table is adjusted gross income (after savings before
+// tax), so pay before taxes reads a little high next to it: said on screen. No age, or under 18: ready is false.
+export const PE_RETURNS = { all: 'tax returns', joint: 'tax returns of married couples', single: 'tax returns of single people', head: 'tax returns of single parents and others who file as head of household' };
+export const PE_RETURNS_NOTE = 'A tax return is one person or one married couple, so partners who are not married have two. The table counts income after savings before tax (a 401(k), an HSA) are taken out, so pay before taxes reads a little high next to it.';
+const peBandWords = (lo, hi, money) => (lo === null ? 'no income' : hi === null ? `${money(lo)} or more` : lo <= 1 ? `under ${money(hi)}` : `between ${money(lo)} and ${money(hi)}`);
+export function peIncomeAge(x = {}, money = peMoney0) {
+  const T = x.table || {}, age = peNum(x.age), g = peNum(x.gross), kind = PE_RETURNS[x.filing] ? x.filing : 'all', fl = T.floors || [];
+  const row = age === null ? null : (T.rows || []).find(r => r.filing === kind && peInBand(r, age)) || null;
+  if (!row) return { ready: false, row: null, needs: age === null ? ['your age'] : [] };
+  const total = row.counts.reduce((a, b) => a + b, 0), under = []; // under[i]: the share of returns below band i
+  let sum = 0;
+  for (const n of row.counts) { under.push(sum / total); sum += n; }
+  const last = fl.length - 1, top = i => (i === last ? null : i === 0 ? 1 : fl[i + 1]);
+  let mid = 0;
+  while (mid < last && under[mid + 1] < 0.5) mid += 1;
+  const who = `${PE_RETURNS[kind]} at ages ${row.ages[1] == null ? `${row.ages[0]} and up` : `${row.ages[0]} to ${row.ages[1]}`}`;
+  const middle = { lo: fl[mid], hi: top(mid), words: peBandWords(fl[mid], top(mid), money) };
+  const out = { row, who, middle, returns: total, kind, source: peSource(T, { source: Object.keys(T.sources || {})[0], year: T.year }), note: PE_RETURNS_NOTE,
+    middleLine: `Of the ${who}, the middle one had ${middle.words} in ${T.year}.` };
+  if (g === null) return { ready: false, ...out, needs: ['your household\'s pay in a year, before taxes'] };
+  let mine = 0;
+  if (g > 0) { mine = 1; while (mine < last && g >= fl[mine + 1]) mine += 1; }
+  const less = [under[mine], mine === last ? 1 : under[mine + 1]], where = mine < mid ? 'below' : mine > mid ? 'above' : 'near';
+  const share = mine === last ? `At least ${pePct(less[0])} had less.` : mine === 0 ? `About ${pePct(less[1])} had none.` : `Between ${pePct(less[0])} and ${pePct(less[1])} had less.`;
+  return { ready: true, ...out, gross: g, where, less, mine: { lo: fl[mine], hi: top(mine) },
+    line: `${out.middleLine} Yours is ${money(g)}: ${PE_WORDS[where]}. ${share}`,
+    math: [`${who.charAt(0).toUpperCase()}${who.slice(1)}: ${total.toLocaleString('en-US')} in the table`, `Yours is in the band "${peBandWords(fl[mine], top(mine), money)}"`,
+      `Below that band: ${Math.round(under[mine] * total).toLocaleString('en-US')} / ${total.toLocaleString('en-US')} = ${pePct(less[0], 1)}`,
+      mine === last ? 'The table gives no share inside the top band.' : `With that band counted too: ${pePct(less[1], 1)}`, 'The table gives bands, so this is a range. Its figures are estimates from a sample of returns.'] };
 }
 
 // ---------- "people like you": plain lines from the published shares ----------

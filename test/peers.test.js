@@ -55,14 +55,31 @@ test('savings rate: yours next to the country\'s dated rate, by age not yet', ()
   assert.equal(P.peSaving({ rate: 0.2, data: { rows: [] } }).ready, false, 'no row: nothing made up');
 });
 
-test('household pay: next to the Census middle, by age not yet', () => {
+test('household pay: next to the Census middle', () => {
   const I = P.peIncome({ gross: 100000, data: PRI }, M);
   assert.equal(I.middle, 87460); assert.equal(I.where, 'above');
   assert.equal(I.line, 'The middle household in the U.S. had $87,460 a year before taxes in 2025. Yours is $100,000: above the middle.');
   assert.equal(P.peIncome({ gross: 90000, data: PRI }).where, 'near');
   const E = P.peIncome({ data: PRI });
   assert.equal(E.ready, false); assert.equal(E.middle, 87460);
-  assert.match(E.notYet, /not yet/);
+  assert.match(E.notYet, /every age/);
+});
+
+// By hand, the IRS table's own counts: single, 26 to 34, 17,022,201 returns. Under $40,000: 196,492 + 753,254 + 839,844
+// + 992,652 + 940,230 + 963,814 + 952,732 + 2,181,356 = 7,820,374 = 45.9%; with $40,000 to $50,000 (2,113,004): 58.4%,
+// so the middle return is there. $60,000 is in the next band: 58.4% to 79.2% (3,548,790 more) had less.
+test('pay next to the tax returns of people your age: a band and two shares, never one exact figure', () => {
+  const T = JSON.parse(read('data/income-by-age-2023.json'));
+  const A = P.peIncomeAge({ gross: 60000, age: 28, filing: 'single', table: T }, M);
+  assert.equal(A.ready, true); assert.equal(A.middle.lo, 40000); assert.equal(A.middle.hi, 50000); assert.equal(A.where, 'above');
+  assert.ok(Math.abs(A.less[0] - 9933378 / 17022201) < 1e-9); assert.ok(Math.abs(A.less[1] - 13482168 / 17022201) < 1e-9);
+  assert.equal(A.line, 'Of the tax returns of single people at ages 26 to 34, the middle one had between $40,000 and $50,000 in 2023. Yours is $60,000: above the middle. Between 58% and 79% had less.');
+  assert.match(A.source.line, /Table 1\.6 \(2023, released 2026-03\)/); assert.match(A.note, /reads a little high/);
+  assert.equal(P.peIncomeAge({ gross: 250000, age: 70, filing: 'joint', table: T }, M).line.endsWith('At least 85% had less.'), true);
+  const E = P.peIncomeAge({ age: 40, table: T }, M); assert.equal(E.ready, false); assert.match(E.middleLine, /between \$50,000 and \$75,000/);
+  assert.equal(P.peIncomeAge({ gross: 0, age: 40, table: T }).less[0], 0);
+  assert.equal(P.peIncomeAge({ gross: 5000, table: T }).row, null, 'no age: nothing'); assert.equal(P.peIncomeAge({ gross: 5000, age: 16, table: T }).row, null);
+  for (const r of T.rows) assert.ok(Math.abs(r.counts.reduce((a, b) => a + b, 0) - r.returns) < 60, r.label);
 });
 
 test('people like you: shares at your age where the table has them, each with its source, no verdict', () => {

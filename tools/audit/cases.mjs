@@ -45,7 +45,7 @@ import { bpRules, bpHsa, bpDcfsa, bpEspp, bpCommuter, bpCoverage, bpPlans } from
 import { fmSandwich, fmBoomerang, fmTuition, fm529 } from '../../js/math/family.js';
 import { qsStats, qsCapacity, qsFails, qsHidden, qsRank, qsDuel, QS_OPPONENTS } from '../../js/math/quest.js';
 import { ivMix, ivFees, ivHeatCell, ivRoth, ivGuide } from '../../js/math/invest.js'; // investing (run Finish everything partly built, Part 13, M8I)
-import { peNetWorth, peIncome, peSaving } from '../../js/math/peers.js'; // comparing with peers (run Finish everything partly built, Part 9, M8N)
+import { peNetWorth, peIncome, peIncomeAge, peSaving } from '../../js/math/peers.js'; // comparing with peers (run Finish everything partly built, Part 9, M8N)
 import * as RA from '../../js/math/ratios.js';
 import { NT_TAPS, ntEvent, ntRun, ntTrips, ntDegrade, ntPlanB } from '../../js/math/safetynet.js'; // safety nets (run Finish everything partly built, Part 15, M8U)
 import { plBonus, plHunt, plChallenge, plFicoRound, plNextMonthly } from '../../js/math/play.js';
@@ -58,6 +58,7 @@ import { timelineOf, upFrontOf, setAsideOf } from '../../js/math/effects.js';
 import { stackRun, stackConflicts } from '../../js/math/stack.js'; // stacking (NEXTQ-1, step 5) // the effects contract (NEXTQ-1, step 1)
 const [out = '/tmp/slam-audit-cases.json', nArg = '500', seedArg = '20261114'] = process.argv.slice(2);
 const N = Number(nArg), ref = JSON.parse(readFileSync(new URL('../../data/reference-2026.json', import.meta.url)));
+const incomeByAge = JSON.parse(readFileSync(new URL('../../data/income-by-age-2023.json', import.meta.url)));
 const priorsAll = JSON.parse(readFileSync(new URL('../../data/priors-2026.json', import.meta.url))), priorsNw = priorsAll.rows.filter(r => r.field === 'netWorth');
 const il = JSON.parse(readFileSync(new URL('../../data/sources/israel-2026.json', import.meta.url)));
 let s = Number(seedArg) >>> 0;
@@ -170,6 +171,8 @@ for (let i = 0; i < N; i++) {
     add('peNetWorth', x, { where: r.where, quarter: r.quarter, median: r.median, top10: r.top10, ratio: r.ratio }); }
   { const x = { gross: money(5000, 600000) }, r = peIncome({ ...x, data: priorsAll });
     add('peIncome', x, { where: r.where, ratio: r.ratio, middle: r.middle }); }
+  { const x = { gross: pick([0, 1, 4999, 5000, 75000, money(1, 400000)]), age: whole(18, 95), filing: pick([null, 'joint', 'single', 'head']) }, r = peIncomeAge({ ...x, table: incomeByAge });
+    add('peIncomeAge', x, { where: r.where, less: r.less, middle: r.middle.lo }); }
   { const x = { rate: pick([-0.3, 0, 0.05, 0.2, 0.55]) * rnd() * 2 }, r = peSaving({ ...x, data: priorsAll });
     add('peSaving', x, { gap: r.gap, country: r.country }); }
   // Investing (js/math/invest.js, M8I): the household mix, the fee X-ray, invest or pay debt, Roth or traditional

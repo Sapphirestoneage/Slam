@@ -427,8 +427,8 @@
   chk("each list has its questions in its own sheet", !empty.length, empty.join());
   const names = Object.keys(OQ).filter(id => !lists[id]);
   chk(
-    "no list is left out of this check but the home's (home-value-later.js has it)",
-    names.join() === "cbhome",
+    "no list is left out but the home's (home-value-later.js) and the guild's (guilds-between-phones.js)",
+    names.sort().join() === "cbhome,gfjoin,gfnew,gfset",
     names.join()
   );
   const bad = seen.filter(

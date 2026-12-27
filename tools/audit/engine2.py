@@ -1244,6 +1244,16 @@ def peers_check(fn, x, o, ck):
         ck('the middle', o['middle'], m, 0)
         ck('where', o['where'] == where(x['gross'], m), True)
         ck('of the middle', o['ratio'], x['gross'] / m, 1e-9)
+    elif fn == 'peIncomeAge':
+        T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'income-by-age-2023.json')))
+        r = next(r for r in T['rows'] if r['filing'] == (x['filing'] or 'all') and x['age'] >= r['ages'][0] and (r['ages'][1] is None or x['age'] <= r['ages'][1]))
+        bands = list(zip([-1e18, 1e-9] + T['floors'][2:], r['counts'])); n = sum(r['counts'])
+        mine = max(i for i, (f, _) in enumerate(bands) if x['gross'] >= f)
+        half = next(i for i in range(len(bands)) if 2 * sum(c for _, c in bands[:i + 1]) >= n)
+        ck('had less than the band', o['less'][0], sum(c for _, c in bands[:mine]) / n, 1e-9)
+        ck('had less than its top', o['less'][1], sum(c for _, c in bands[:mine + 1]) / n, 1e-9)
+        ck('the middle band', (o['middle'] or 0), T['floors'][half] or 0, 0)
+        ck('where', o['where'] == ('below' if mine < half else 'above' if mine > half else 'near'), True)
     elif fn == 'peSaving':
         c = next(r for r in rows if r['field'] == 'savingRate')['share']
         ck('the country', o['country'], c, 0)
@@ -1260,10 +1270,10 @@ def homesale_check(fn, x, o, ck):
             return
         def value(r):
             # what n payments are worth today at the rate r
-            return x['pay'] * n if r < 1e-12 else x['pay'] * (1 - (1 + r) ** -n) / r
+            return x['pay'] * n if r < 1e-12 else -x['pay'] * math.expm1(-n * math.log1p(r)) / r  # keeps its digits at a rate near zero
         r = 2.0 * (x['pay'] * n / x['owed'] - 1) / (n + 1)
         for _ in range(200):
-            d = max(r * 1e-6, 1e-12)
+            d = max(r * 1e-4, 1e-10)
             slope = (value(r + d) - value(r)) / d
             step = (value(r) - x['owed']) / slope if slope else 0.0
             r = min(max(r - step, r / 2), r * 2)
@@ -2622,7 +2632,7 @@ def run(cases, ref, il=None):
             homesale_check(fn, x, o, ck)
         elif fn in ('lyYears', 'lyNumbers', 'lyShapeBands', 'lyLifetime', 'lyTaxPlan'):
             layers_check(fn, x, o, ck, law)
-        elif fn in ('peNetWorth', 'peIncome', 'peSaving'):
+        elif fn in ('peNetWorth', 'peIncome', 'peIncomeAge', 'peSaving'):
             peers_check(fn, x, o, ck)
         elif fn in ('ivMix', 'ivFees', 'ivHeatCell', 'ivRoth'):
             invest_check(fn, x, o, ck)
