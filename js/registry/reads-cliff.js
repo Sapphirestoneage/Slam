@@ -6,12 +6,12 @@
 // worked out again on it, Social Security to the wage base, Medicare, New York and New York City, the tips deduction and
 // the Child Tax Credit). The break-even raise is a search over every $100 step, so it stays the app's number.
 import { cliffOf, CLIFF_PROGRAMS } from '../math/cliff.js';
+import { bracket, nyTax, nycTax } from './brackets.js';
 
 const EPS = '0.000000001';
 const KIDS = 6; // children read one by one (ages); more than six are counted, their ages read as the sixth's default
 // A by-size lookup on a table with a size column: the row for the size, past the last row the last plus each extra.
 const bySize = (tbl, col, each) => `IF({row:size}<=COUNT(${tbl}_size),INDEX(${tbl}_${col},{row:size}),INDEX(${tbl}_${col},COUNT(${tbl}_size))+${each}*({row:size}-COUNT(${tbl}_size)))`;
-const bracket = (t, table) => `SUMPRODUCT((${t}>${table}_over)*(${t}-${table}_over)*${table}_step)`;
 const byFiling = (x, k) => `IF(Taxes_filing="Married jointly",${k('joint', x)},IF(Taxes_filing="Head of household",${k('head', x)},${k('single', x)}))`;
 
 export const CLIFF_COLS = [
@@ -68,7 +68,7 @@ function programRows(s, G, E, M, A) {
 function taxRows(year) {
   const tipsDed = x => `IF(OR(Taxes_filing="Married separately",${year}<Tips_firstYear,${year}>Tips_lastYear,{row:tipsQ}=0),0,MAX(0,MIN(Tips_cap,{row:tipsQ})-MAX(0,${x}-IF(Taxes_joint="Yes",Tips_phaseJoint,Tips_phaseSingle))*Tips_phaseStep/1000))`;
   const fed = x => byFiling(`MAX(0,${x}-IF(Taxes_joint="Yes",StdDed_joint,IF(Taxes_filing="Head of household",StdDed_head,StdDed_single))-${tipsDed(x)})`, (k, t) => bracket(t, `Fed_${k}`));
-  const st = x => `IF(Profile_state<>"NY",0,${byFiling(x, (k, v) => `${bracket(`MAX(0,${v}-NY_std_${k})`, `NY_${k}`)}+IF(Profile_nyc="Yes",${bracket(`MAX(0,${v}-NY_std_${k})`, `NYC_${k}`)},0)`)})`;
+  const st = x => `IF(Profile_state<>"NY",0,${byFiling(x, (k, v) => `${nyTax(v, k)}+IF(Profile_nyc="Yes",${nycTax(v, k)},0)`)})`;
   const ctc = (u, earned, tax) => `IF(OR({row:hasReturn}=0,{row:ctcKids}+{row:ctcOthers}=0),"",MIN(MAX(0,{row:ctcKids}*CTC_perChild+{row:ctcOthers}*CTC_other-ROUNDUP(MAX(0,${u}-IF(Taxes_joint="Yes",CTC_phaseJoint,CTC_phaseSingle))/1000,0)*CTC_phaseStep),MAX(0,${tax}))+MAX(0,MIN(MAX(0,{row:ctcKids}*CTC_perChild+{row:ctcOthers}*CTC_other-ROUNDUP(MAX(0,${u}-IF(Taxes_joint="Yes",CTC_phaseJoint,CTC_phaseSingle))/1000,0)*CTC_phaseStep)-MIN(MAX(0,{row:ctcKids}*CTC_perChild+{row:ctcOthers}*CTC_other-ROUNDUP(MAX(0,${u}-IF(Taxes_joint="Yes",CTC_phaseJoint,CTC_phaseSingle))/1000,0)*CTC_phaseStep),MAX(0,${tax})),{row:ctcKids}*CTC_refundMax,CTC_refundRate*MAX(0,${earned}-CTC_earnedFloor))))`;
   return [
     { key: 'unit', name: 'The client\'s return', unit: 'text', f: 'IF(Taxes_joint="Yes","Household","Me")' },
@@ -85,8 +85,8 @@ function taxRows(year) {
     { key: 'ficaUp', name: 'Social Security and Medicare the raise adds', unit: 'money',
       f: 'SS_rate*(MIN({row:wages}+{row:raise},SS_wageBase)-MIN({row:wages},SS_wageBase))+{row:seSS1}-{row:seSS0}+{row:raise}*Medicare_rate+(MAX(0,SUMIFS(Income_ficaBase,Income_taxUnit,{row:unit})+{row:raise}-{row:addlOver})-MAX(0,SUMIFS(Income_ficaBase,Income_taxUnit,{row:unit})-{row:addlOver}))*Medicare_addl' },
     { key: 'addlOver', name: 'Additional Medicare starts over', unit: 'money', f: 'IF(Taxes_joint="Yes",Medicare_over_joint,IF(Taxes_filing="Head of household",Medicare_over_head,Medicare_over_single))' },
-    { key: 'state0', name: 'State and city tax on the return, today', unit: 'money', f: st('SUMIFS(Income_stateOwn,Income_taxUnit,{row:unit})') },
-    { key: 'state1', name: 'State and city tax on the return, with the raise', unit: 'money', f: st('(SUMIFS(Income_stateOwn,Income_taxUnit,{row:unit})+{row:raise})') },
+    { key: 'state0', name: 'State and city tax on the return, today', unit: 'money', f: st('{row:own0}') },
+    { key: 'state1', name: 'State and city tax on the return, with the raise', unit: 'money', f: st('{row:own1}') },
     { key: 'earnedOn0', name: 'Earnings on the return for the Child Tax Credit, today', unit: 'money', f: 'SUMIFS(Income_own,Income_taxUnit,{row:unit},Income_taxType,"<>Unemployment")' },
     { key: 'ctc0', name: 'Child Tax Credit a year, today (off the tax, the rest back as a refund)', unit: 'money', f: ctc('{row:own0}', '{row:earnedOn0}', '{row:fed0}') },
     { key: 'ctc1', name: 'Child Tax Credit a year, with the raise', unit: 'money', f: ctc('{row:own1}', '({row:earnedOn0}+{row:raise}-({row:seSS1}-{row:seSS0})/2)', '{row:fed1}') },

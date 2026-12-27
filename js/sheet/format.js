@@ -127,6 +127,7 @@ export const FORMATS = [
   { version: 84, shape: '226bafe8' }, // Dec 27 2026 (spec F100, F102, F103): Money out has Need or want, Whose value is this and What it serves on every Budget line, and Your tags (M8B); The future has What matters most to you
   { version: 85, shape: 'f5551a3e' }, // Dec 27 2026 (spec F234): M8C, Fund first and remove first on Plan › Goals, joins the Math tab with its reason (worked out in the app)
   { version: 86, shape: 'a5a7b82f' }, // Dec 27 2026 (spec F235): The future has Best case, your own words and a rough cost a month; M8D joins the Math tab with its reason
+  { version: 87, shape: '1ed5bd8e' }, // Dec 27 2026 (BL.22 to BL.24): New York takes its lower rates back at higher income: two rules, a From column on the NY tables, the rates of 2027 to 2032, the return's income in cells of its own
 ];
 export const FORMAT_VERSION = FORMATS.at(-1).version;
 export const formatOf = shape => FORMATS.findLast(f => f.shape === shape)?.version ?? null; // the newest version with that shape (batch 55: a type change keeps the shape)

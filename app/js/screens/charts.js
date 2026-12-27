@@ -2,13 +2,13 @@
 // The Charts page (ticket 27): four charts, one at a time. Growth over time leads, then where your money goes, the
 // milestone timeline and debt payoff. Each uses the person's own numbers and opens "Show the math". The numbers
 // come from math/outlook.js and math/flow.js; this file lays them out.
-import { h, math } from '../ui.js?v=90ae650d';
-import { lineChart, flowChart } from '../chart.js?v=90ae650d';
-import { keyDates, growth, debtCurve } from '../math/outlook.js?v=90ae650d';
-import { moneyFlow } from '../math/flow.js?v=90ae650d';
-import { gapFirst } from '../math/waits.js?v=90ae650d';
-import { rangeFor } from '../math/sharpen.js?v=90ae650d';
-import { short, money, monthYear, addMonths } from '../math/fmt.js?v=90ae650d';
+import { h, math } from '../ui.js?v=129fdc0f';
+import { lineChart, flowChart } from '../chart.js?v=129fdc0f';
+import { keyDates, growth, debtCurve } from '../math/outlook.js?v=129fdc0f';
+import { moneyFlow } from '../math/flow.js?v=129fdc0f';
+import { gapFirst } from '../math/waits.js?v=129fdc0f';
+import { rangeFor } from '../math/sharpen.js?v=129fdc0f';
+import { short, money, monthYear, addMonths } from '../math/fmt.js?v=129fdc0f';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';

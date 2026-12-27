@@ -15,6 +15,7 @@
 //     {app:name} the app's value for that row (from app[name](rec, c)). f can be a function (rec, c) => template.
 //   fns: the js/math exports this entry is made of ('file.export').
 import { LISTS } from './assumptions.js';
+import { bracket, nyTax, nycTax } from './brackets.js';
 import { MODES } from './couples.js';
 import { DRAFTT, CATEGORIES, myShare, irregularSetAside, estimateVsActual } from '../math/spending.js';
 import { takeHomeFromGross, variableSafeBudget, realHourlyWage, monthlyFrom, defaultFilingStatus, quarterlySetAside } from '../math/income.js';
@@ -103,7 +104,6 @@ export function changeSlots(m) {
 
 const MONTH_FACTOR = per => `IFERROR(INDEX(Per_month,MATCH(${per},Per_name,0)),1)`;
 const PAYS_A_YEAR = 'IFERROR(INDEX(Per_year,MATCH({payFrequency},Per_name,0)),26)';
-const bracket = (t, table) => `SUMPRODUCT((${t}>${table}_over)*(${t}-${table}_over)*${table}_step)`;
 
 // The income row the metrics worked out for a record (take-home, gross, pretax, Roth), or null.
 const inc = (rec, c) => c.x.income.find(i => i.r.id === rec.id) ?? null;
@@ -167,7 +167,7 @@ export const MATH = [
   // Social Security wage base per person. Rows stack in order (jobs, then 1099, then unemployment; then row order):
   // each row's tax is the return's tax with it minus the tax without it, so the rows add up to the return.
   { id: 'M10', name: 'Federal income tax', inputs: 'gross, before-tax deductions, filing status', unit: 'money', fns: ['income.federalTax', 'income.defaultFilingStatus', 'income.householdTax', 'income.STACK', 'income.noFica', 'income.tipsDeductionOf', 'earnings.reportedTipsYear', 'income.stateTaxLine',
-    'income.filingKey', 'income.kidsOf', 'income.ctcKidsOf', 'income.childTaxCredit', 'income.ctcLineOf', 'income.itemizedLineOf', 'taxcore.byBrackets', 'taxcore.childTaxCredit'], // batch 35: the tips deduction; the state line on Taxes; batch 53: head of household, the children, the Child Tax Credit
+    'income.filingKey', 'income.kidsOf', 'income.ctcKidsOf', 'income.childTaxCredit', 'income.ctcLineOf', 'income.itemizedLineOf', 'taxcore.byBrackets', 'taxcore.childTaxCredit', 'taxcore.takenBack'], // batch 35: the tips deduction; the state line on Taxes; batch 53: head of household, the children, the Child Tax Credit
     cols: [
       { area: 'taxes', key: 'filing', label: 'Filing status used', unit: 'text', f: 'IF({filingStatus}<>"",{filingStatus},IF(OR(LEFT(Profile_mode,7)="Married",AND(Profile_mode="",Profile_household="Couple")),"Married jointly",IF(OR(N(Profile_dependents)>0,Profile_kidAges<>""),"Head of household","Single")))' }, // batch 53: a dependent and no marriage: Head of household
       { area: 'taxes', key: 'joint', label: 'Files jointly', unit: 'text', f: 'IF({@filing}="Married jointly","Yes","No")' },
@@ -233,15 +233,16 @@ export const MATH = [
     cols: [
       { area: 'income', key: 'state', label: 'State and city tax a year', unit: 'money',
         f: () => {
-          const cum = op => `SUMIFS(Income_stateOwn,Income_taxUnit,{@taxUnit},Income_stack,"${op}"&{@stack})`;
-          const on = (x, t, k) => bracket(`MAX(0,${x}-NY_std_${k})`, `${t}_${k}`);
+          // What this row adds: the tax on the return's income up to it, less the tax on the income before it.
+          const adds = (tax, k) => `${tax('{@stateCum}', k)}-${tax('({@stateCum}-{@stateOwn})', k)}`;
           // Batch 58: an adult past the couple (P3 to P7) files a return of their own as Single (QUESTIONS 412), as the app does.
           const own = 'OR({@taxUnit}="P3",{@taxUnit}="P4",{@taxUnit}="P5",{@taxUnit}="P6",{@taxUnit}="P7")';
-          const by = t => `IF(${own},${on(cum('<='), t, 'single')}-${on(cum('<'), t, 'single')},${byStatus(t)})`;
-          const byStatus = t => `IF(Taxes_filing="Married jointly",${on(cum('<='), t, 'joint')}-${on(cum('<'), t, 'joint')},IF(Taxes_filing="Head of household",${on(cum('<='), t, 'head')}-${on(cum('<'), t, 'head')},${on(cum('<='), t, 'single')}-${on(cum('<'), t, 'single')}))`;
-          return `IF({@stack}="","",IF(Profile_state<>"NY",0,${by('NY')}+IF(Profile_nyc="Yes",${by('NYC')},0)))`;
+          const by = tax => `IF(${own},${adds(tax, 'single')},IF(Taxes_filing="Married jointly",${adds(tax, 'joint')},IF(Taxes_filing="Head of household",${adds(tax, 'head')},${adds(tax, 'single')})))`;
+          return `IF({@stack}="","",IF(Profile_state<>"NY",0,${by(nyTax)}+IF(Profile_nyc="Yes",${by(nycTax)},0)))`;
         } },
-      { area: 'income', key: 'stateOwn', label: 'Adds to state taxable income', unit: 'money', f: 'IF({@stack}="","",MAX(0,{@taxedGross}-N({@pretax})))' },
+      // New York starts from federal adjusted gross income, so half of the self-employment tax is off here too.
+      { area: 'income', key: 'stateOwn', label: 'Adds to state taxable income', unit: 'money', f: 'IF({@stack}="","",{@own})' },
+      { area: 'income', key: 'stateCum', label: 'State taxable income on the return, up to this row', unit: 'money', f: 'IF({@stack}="","",SUMIFS(Income_stateOwn,Income_taxUnit,{@taxUnit},Income_stack,"<="&{@stack}))' },
       // Batch 35 (QUESTIONS 305): tips, shifts and house fees (js/math/earnings.js workOf and workCash), so the workbook
       // matches the app. A shift a week is 52 / 12 a month. Paycheck: the Amount is typed, the cash tips ride on top less
       // the tip-out and fees. Shifts: no Amount, the gross is the shifts' pay plus reported tips less the tip-out on them
