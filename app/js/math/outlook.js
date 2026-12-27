@@ -21,7 +21,7 @@ import { retirement, returnOf, drawOf } from './retire.js?v=0da269b2';
 import { debtPlan } from './moves.js?v=0da269b2';
 import { ladder, nameIn, incomeCovers } from './flow.js?v=0da269b2';
 import { forecast } from './forecast.js?v=0da269b2';
-import { taxes } from './tax.js?v=0da269b2';
+import { lifePay } from './gaps.js?v=0da269b2';
 import { isRetired } from './income.js?v=0da269b2';
 import { notCounted, gapFirst } from './waits.js?v=0da269b2';
 import { RULES, DEBT_KINDS } from './rules.js?v=0da269b2';
@@ -249,9 +249,8 @@ export function safety(p) {
     debts = realDebts(p),
     nc = notCounted(p),
     a = p.a ?? {};
-  // A year of pay: before tax when the tax questions are answered, else take-home.
-  const pay = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
-    need = pay * RULES.lifeTimes;
+  const pay = lifePay(p),
+    need = pay.year * RULES.lifeTimes;
   const items = [
     ['Health coverage', a.health && a.health !== 'idk' ? a.health !== 'none' : null],
     ld.hold
@@ -265,8 +264,8 @@ export function safety(p) {
       : null,
     bucket(p, 'retire') > 0 ? ['Beneficiaries named', a.benef ? a.benef === 'yes' : null] : null,
     // From the protection questions (Level 4). Each shows once it is answered.
-    a.life_amt != null && pay
-      ? [`Life insurance of ${RULES.lifeTimes} times your pay (${money(need)})`, a.life_amt >= need]
+    a.life_amt != null && need
+      ? [`Life insurance of ${RULES.lifeTimes} times your ${pay.name} (${money(need)})`, a.life_amt >= need]
       : null,
     a.disability ? ['Income covered if you cannot work', a.disability === 'yes'] : null,
     a.will ? ['A will, up to date', a.will === 'yes'] : null,

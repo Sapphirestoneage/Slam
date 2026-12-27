@@ -51,7 +51,9 @@ function benefitBox(p, data, redraw, label) {
 // taps add, in words. retired: nothing is missing for someone whose income is what comes in now.
 export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
   const a = p.a ?? {},
-    parts = [];
+    parts = [],
+    guess = [],
+    card = (title, list) => (list.length ? h('section', { class: 'card' }, h('h2', {}, title), list) : null);
   if (!retired && !ss && !off)
     parts.push(
       h(
@@ -62,7 +64,7 @@ export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
       )
     );
   else if (ss?.estimated)
-    parts.push(
+    guess.push(
       h(
         'div',
         {},
@@ -91,7 +93,8 @@ export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
     if (tapsOpen) show();
     parts.push(h('div', {}, h('p', {}, tax), tapsOpen ? null : open, box));
   }
-  return parts.length ? h('section', { class: 'card' }, h('h2', {}, 'Not counted yet'), parts) : null;
+  // Social Security worked out from pay is in the plan: it stands apart from what is missing.
+  return [card('Not counted yet', parts), card('Counted, from an estimate', guess)];
 }
 
 // The ages work could stop, as chips. ages: what math/fi.js stopAges returns. on: the age the page uses.

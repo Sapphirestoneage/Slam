@@ -115,18 +115,21 @@ export async function markets(root, go, now = new Date()) {
         xs: base.bands.map(b => b.age),
         ys: base.bands.map(b => b.p50),
         ys2: base.bands.map(b => b.p10),
-        names: ['A middle market', 'A poor market (the 10th of 100)'],
+        names: ['A middle market', 'One of the weakest 1 in 10 markets'],
         cap: Math.max(...base.bands.map(b => b.p50)) * 1.5,
         xLabel: a => String(a),
         yLabel: short,
-        tip: i => `Age ${base.bands[i].age}: ${short(base.bands[i].p50)} middle, ${short(base.bands[i].p10)} poor`,
-        title: 'Your money by age, in a middle market and in a poor one',
+        tip: i =>
+          `Age ${base.bands[i].age}: ${short(base.bands[i].p50)} in a middle market, ${short(base.bands[i].p10)} in one of the weakest 1 in 10`,
+        title: 'Your money by age, in a middle market and in one of the weakest 1 in 10',
       }),
       h(
         'ul',
         { class: 'list stmt' },
         f.retired ? null : row(`Money at ${f.stop}, a middle market`, money(base.atStop)),
-        f.retired ? null : row(`Money at ${f.stop}, a poor market to a strong one`, bandAt(base, f.stop)),
+        f.retired
+          ? null
+          : row(`Money at ${f.stop}, from the weakest 1 in 10 markets to the strongest`, bandAt(base, f.stop)),
         row(`Money left at ${f.end}, a middle market`, money(base.atEnd)),
         row('Spending in the first year, with health costs', money(base.first))
       ),
@@ -159,7 +162,7 @@ export async function markets(root, go, now = new Date()) {
                 'ul',
                 { class: 'list stmt' },
                 row('First year', money(w.first)),
-                row('Leanest year, a poor market', w.leanSay)
+                row('Leanest year, in one of the weakest 1 in 10 markets', w.leanSay)
               ),
               math(w.how)
             )
@@ -276,7 +279,7 @@ export async function markets(root, go, now = new Date()) {
   );
 }
 
-// The money at one age, from a poor market to a strong one.
+// The money at one age, from the 10th of 100 markets to the 90th.
 const bandAt = (r, age) => {
   const b = r.bands.find(x => x.age === age) ?? r.bands[0];
   return `${short(b.p10)} to ${short(b.p90)}`;

@@ -130,7 +130,7 @@ export function amount(step, p, done, next, sharpening) {
   const box = h(
     'div',
     { class: 'typed' },
-    banded ? h('div', { class: 'label' }, 'Or type the number') : null,
+    h('div', { class: 'label' }, 'Or type the number'),
     h(
       'div',
       { class: 'row' },

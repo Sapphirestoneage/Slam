@@ -71,7 +71,9 @@ export function fiveBeside(p, go, main) {
         'summary',
         {},
         h('span', {}, `Your numbers so far: ${known} of 5`),
-        gap.value ? h('strong', {}, `${gap.value}${gap.value.endsWith('short') ? '' : ' left'} a month`) : null
+        gap.value && gap.state !== 'typical' // a typical month is not theirs yet: it shows in the list, marked as typical
+          ? h('strong', {}, `${gap.value}${gap.value.endsWith('short') ? '' : ' left'} a month`)
+          : null
       ),
       fiveList(p, go)
     )

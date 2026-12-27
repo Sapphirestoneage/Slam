@@ -25,7 +25,11 @@ import { kinds } from '../js/math/fi.js';
 import { notCounted } from '../js/math/waits.js';
 import { drawTile } from '../js/math/retired.js';
 import { agenda, recap } from '../js/math/coach.js';
-import { steps, answered, because } from '../js/flow.js';
+import { steps, answered, because, shortOf } from '../js/flow.js';
+import { lifeMove } from '../js/math/gaps.js';
+import { safety } from '../js/math/outlook.js';
+import { askNext } from '../js/math/coach.js';
+import { shared } from '../js/auth.js';
 import { money, months } from '../js/math/fmt.js';
 import { milestones } from '../js/math/life.js';
 
@@ -449,4 +453,50 @@ test('15: the one-page plan says where the left-over money goes, goals and fund 
   // No goal takes anything: all of it goes to the fund, and the sentence says so.
   const q = who('three-adults');
   assert.match(onePage(q, NOW).line, /It fills your emergency fund first: /);
+});
+
+// The minors.
+test('minors: a ratio is compared as it is shown: 14.86% reads 15%, and 15% is the target', () => {
+  const p = who('home-buyer'),
+    r = ratios(p).find(x => x.id === 'retrate');
+  assert.deepEqual([r.show, r.target.slice(0, 3), r.ok], ['15%', '15%', true]);
+  // Below the line it still has room: 1,320 less of a month is a lower share.
+  p.a.retire_monthly = Math.round(p.a.retire_monthly / 2);
+  assert.equal(ratios(p).find(x => x.id === 'retrate').ok, false);
+});
+
+// Take-home 11,916.67 a month x 12 x 10 = 1,430,000, about 1,450,000. Pay before tax told as 190,000: about 1,900,000.
+test('minors: life insurance is ten times pay before tax, and says "take-home" while only that is known', () => {
+  const p = who('couple-kids');
+  for (const k of ['gross', 'filing', 'state']) delete p.a[k];
+  Object.assign(p.a, { life: 'yes', life_amt: 100000 });
+  const line = q => [].concat(...safety(q).items.map(x => x.label ?? x[0])).find(x => /^Life insurance of/.test(x));
+  assert.match(lifeMove(p, NOW).why, /10 times a year of take-home pay: about \$1,450,000/);
+  assert.equal(line(p), 'Life insurance of 10 times your take-home pay ($1,430,000)');
+  Object.assign(p.a, { gross: 190000, filing: 'joint', state: 'TX' });
+  assert.match(lifeMove(p, NOW).why, /10 times a year of pay: about \$1,900,000/);
+  assert.equal(line(p), 'Life insurance of 10 times your pay ($1,900,000)');
+});
+
+test('minors: a homeowner is asked about the home and utilities, never about rent', () => {
+  for (const c of CLIENTS.filter(x => x.plan.a.home === 'own')) {
+    const p = who(c.id);
+    delete p.a.spend_home;
+    assert.ok(!askNext(p, DATA, NOW, 99).some(x => x.label === 'Rent and utilities'), c.id);
+  }
+  const home = DATA.questions.find(q => q.id === 'spend_home');
+  assert.deepEqual(
+    [shortOf(home, who('couple-kids')), shortOf(home, who('cards'))],
+    ['Home and utilities', 'Rent and utilities']
+  );
+});
+
+test('minors: every screen opened from a list has Back to where it was opened from', () => {
+  const src = f => readFileSync(new URL(`../js/screens/${f}.js`, import.meta.url), 'utf8');
+  for (const f of ['onepage', 'statements']) assert.match(src(f), /bar\('[\w -]+', back\)/, f);
+  for (const f of ['call', 'skills', 'sections']) assert.match(src(f), /btn\('\\u2190 Back', back, 'ghost small'\)/, f);
+});
+
+test('extra: the list of clients with nobody signed in is empty, not an error', async () => {
+  assert.deepEqual(await shared(), []);
 });

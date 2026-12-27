@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=0da269b2';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds, shortOf } from '../flow.js?v=0da269b2';
 import { labelOf, incomeCovers } from './flow.js?v=0da269b2';
 import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=0da269b2';
 import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=0da269b2';
@@ -180,7 +180,7 @@ export function sheet(p, data, now = new Date()) {
 // says is a guess or out of date; then an amount that was skipped; then the next sharpening question. Each one:
 // { label, why, to }. "to" opens the question and comes back to the call page.
 export function askNext(p, data, now = new Date(), n = 5) {
-  const ask = (s, why) => ({ label: s.q.short ?? s.ask, why, to: `q/${s.key}?from=call` });
+  const ask = (s, why) => ({ label: shortOf(s.q, p) ?? s.ask, why, to: `q/${s.key}?from=call` });
   const open = steps(p, data)
     .filter(s => !answered(s, p))
     .map(s => ask(s, 'Not answered yet'));

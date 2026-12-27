@@ -10,6 +10,7 @@ import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=0da269b2';
 import { leftOver } from '../math/picture.js?v=0da269b2';
 import { money } from '../math/fmt.js?v=0da269b2';
 import { trueWage } from '../math/joy.js?v=0da269b2';
+import { notCounted } from '../math/waits.js?v=0da269b2';
 import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=0da269b2';
 import { goalsCard } from './goals.js?v=0da269b2';
 import { lifeView } from './life.js?v=0da269b2';
@@ -127,7 +128,14 @@ const PAGES = {
     lifeCard(p, go),
     edgeCard(p, go),
   ],
-  charts: p => [overTime(p)],
+  charts: p => [
+    overTime(p) ??
+      h(
+        'p',
+        { class: 'muted' },
+        `Your charts draw once ${notCounted(p).n ? 'the amounts above are in' : 'your age, your pay and your spending are in'}.`
+      ),
+  ],
   math: p =>
     allMath(p).map(x =>
       h(
@@ -171,10 +179,8 @@ export async function section(root, go, id) {
   const p = store.get(),
     [title, sub] = SECTIONS[id];
   const parts = await PAGES[id](p, go, () => section(root, go, id));
-  // The pages of My money and of Plan open from a list, so each has a way back to it.
-  const up = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'tasks'].includes(id)
-    ? btn('\u2190 Back', back, 'ghost small')
-    : null;
+  // Each of these pages opens from a list or a link, so each has a way back to it.
+  const up = btn('\u2190 Back', back, 'ghost small');
   mount(
     root,
     rail(go),

@@ -52,7 +52,7 @@ export const row = (id, label, v, show, ok, target, source, how, goal = null, to
   label,
   v,
   show: v == null && String(show).includes(UNKNOWN) ? 'Needs numbers' : show,
-  ok: v == null ? null : ok,
+  ok: v == null || ok == null ? null : ok || (goal != null && show === pct(goal)), // compared as it is shown: 15% meets 15%
   target,
   source,
   how,

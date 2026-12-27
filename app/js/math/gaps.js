@@ -36,12 +36,18 @@ export function unnamed(p) {
   ).rest;
 }
 
-// Life insurance: ten times a year of pay (RULES.lifeTimes) when someone counts on it. A year of pay is before tax
-// when the tax questions are answered, else take-home.
+// A year of pay, as planners measure life insurance: before tax when the tax questions are answered, else take-home, and
+// the words say so.
+/** @param {Plan} p */
+export const lifePay = p => {
+  const gross = taxes(p)?.gross;
+  return { year: gross ?? (takeHome(p).v ?? 0) * 12, name: gross ? 'pay' : 'take-home pay' };
+};
+// Life insurance: ten times a year of pay (RULES.lifeTimes) when someone counts on it.
 /** @param {Plan} p */
 export function lifeNeed(p) {
   const counts = [].concat(p.a?.dependents ?? []).some(x => !['none', 'pet'].includes(x)),
-    year = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12;
+    { year } = lifePay(p);
   return counts && year > 0 && !isRetired(p) ? Math.round((year * RULES.lifeTimes) / 50000) * 50000 : 0;
 }
 
@@ -53,7 +59,7 @@ export function lifeMove(p, now = new Date()) {
   if (!need || (kind === 'yes' && have == null) || (have != null && have >= need)) return null;
   const two = couple(p) && !['none', 'student', 'between'].includes(p.a?.p_work),
     size =
-      `A planner's starting point is ${RULES.lifeTimes} times a year of pay: about ${money(need)}` +
+      `A planner's starting point is ${RULES.lifeTimes} times a year of ${lifePay(p).name}: about ${money(need)}` +
       `${two ? ', split between the two of you by who earns what' : ''}.`,
     date = addDays(now, 30);
   if (have != null)

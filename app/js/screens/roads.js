@@ -6,6 +6,7 @@
 import { h, btn, chip } from '../ui.js?v=0da269b2';
 import * as store from '../store.js?v=0da269b2';
 import { terms } from '../terms.js?v=0da269b2';
+import { shortOf } from '../flow.js?v=0da269b2';
 import { money, typed } from '../math/fmt.js?v=0da269b2';
 import { splitOf } from '../math/guess.js?v=0da269b2';
 import { labelOf } from '../math/flow.js?v=0da269b2';
@@ -20,6 +21,7 @@ export function group(step, p, done, next) {
   const wrap = h('div', { class: 'qrows' });
   const draw = () => {
     const now = store.get(),
+      wait = step.of.filter(m => !has(now, m.id)),
       set = (m, v, st) => {
         store.answer(m.id, v, st, `answer to "${m.short}"`);
         draw();
@@ -34,13 +36,16 @@ export function group(step, p, done, next) {
             'div',
             { class: 'chips wrap' },
             m.options.map(([v, label]) => chip(label, null, now.a[m.id] === v, () => set(m, v))),
-            m.options.some(o => UNSURE.includes(o[0]))
+            m.options.some(o => UNSURE.includes(o[0]) || /not sure/i.test(o[1]))
               ? null
               : chip('Not sure', null, now.a[m.id] == null && now.st?.[m.id] === 'skip', () => set(m, null, 'skip'))
           )
         )
       ),
-      btn('Next', next, 'primary wide', { disabled: step.of.every(m => has(now, m.id)) ? null : true })
+      btn('Next', next, 'primary wide', { disabled: wait.length ? true : null }),
+      wait.length
+        ? h('p', { class: 'muted small' }, `Next opens after a tap on: ${wait.map(m => m.short).join(', ')}.`)
+        : ''
     );
   };
   draw();
@@ -50,10 +55,11 @@ export function group(step, p, done, next) {
 // The rough total, split. Grey rows are typical amounts, not saved yet. "About right" saves them all as guesses.
 export function split(step, p, done, next, sharpening, data) {
   const wrap = h('div', { class: 'qrows' }),
-    name = k => {
-      const q = data.questions.find(x => x.id === k);
-      return q.shortBy?.[store.get().a.home] ?? q.short;
-    };
+    name = k =>
+      shortOf(
+        data.questions.find(x => x.id === k),
+        store.get()
+      );
   let open = null;
   const draw = () => {
     const s = splitOf(store.get()),

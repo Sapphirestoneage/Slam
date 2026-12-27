@@ -13,6 +13,8 @@ import { leftOut, leftOutSay } from './math/guess.js?v=0da269b2';
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
+// A question's short name for this person: a homeowner's home line does not say "Rent" (shortBy, by the answer askKey).
+export const shortOf = (q, p) => q.shortBy?.[p.a?.[q.askKey]] ?? q.short;
 export function holds(cond, p) {
   if (!cond) return true;
   if (Array.isArray(cond[0])) return cond.every(c => holds(c, p)); // several conditions: all of them hold
