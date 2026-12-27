@@ -12,7 +12,12 @@
   ran out of time on a loaded machine and passed alone); the layout walk ran on c58ba81d and again on the changed screens.
 - **Database, Dec 27 2026, with Eli's yes:** the two files of the shared plan and the "Pick your coach" file ran on the live
   database. `ELI-TODO.md` parts 5, 7 and 8.
-- **Next:** beta now holds `everything-1` (the joined `vision-1`, the values layer, the client cycle) and the last game rows.
+- **Dec 27 2026, 09:42 UTC: beta 642578f6 is live, the big launch.** It carries SLAM-VISION-1, the values layer, the client
+  cycle, the last game rows, and tax by kind of income. Checked: the full suite and the game tests (8,798 checks, 0 failed)
+  on that version; the four app walks and the policy walk on e0d6f14f (the same app code); the layout walk (0 findings at
+  390, 1280 and 1440, light and dark) on 4cff3dbc; the independent proof, 626 of 630. The app's limit is 43,200 lines.
+- **Next:** nothing is started. What testers left is in `docs/vision-1/JOINED-TRY.md` and questions 830 to 834. SLAM-GAME-ALL-1
+  has these rows left: the community cost-of-living planner, 11 strategies that wait for a source, and savings rate by age.
 
 ## SLAM-APP-ALL-1 checklist (started Dec 27 2026)
 
