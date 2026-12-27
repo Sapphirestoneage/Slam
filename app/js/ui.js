@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The UI kit: every screen is built from these few parts, so there is one button, one chip, one "i", one card.
-import { PLACES, placeOf } from './places.js?v=5b3d6728';
+import { PLACES, placeOf } from './places.js?v=5a40737c';
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -117,13 +117,13 @@ export const nav = { who: () => ({}) };
 const goTo = to => {
   location.hash = `#/${to}`;
 };
-export { back } from './places.js?v=5b3d6728';
+export { back } from './places.js?v=5a40737c';
 let SIMS = null;
 let BEATS = null;
 let AGENT = null;
-export const loadSuggest = async () => (AGENT ??= await (await fetch('data/suggest.json?v=5b3d6728')).json());
-export const loadBeats = async () => (BEATS ??= await (await fetch('data/heartbeat.json?v=5b3d6728')).json());
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=5b3d6728')).json()).sims);
+export const loadSuggest = async () => (AGENT ??= await (await fetch('data/suggest.json?v=5a40737c')).json());
+export const loadBeats = async () => (BEATS ??= await (await fetch('data/heartbeat.json?v=5a40737c')).json());
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=5a40737c')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {
