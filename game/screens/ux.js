@@ -196,17 +196,9 @@ function safeSheetFree(h) {
   const tile = `<div class="tile small">Free to spend this month: <b>${f.free > 0 ? money(f.free) : "nothing right now"}</b>${f.free > 0 ? " (about " + money(f.week) + " a week)" : ""} <span class="pill">${f.real ? "Close" : "Guess"}</span></div>`;
   return h.replace(/<h2[^>]*>[\s\S]*?<\/h2>/, m => m + tile);
 }
-/* Part of flowSheet() in ui.js. The title becomes "Log money". Each question with no answer gets a mark. The row "I got paid" comes first. */
+/* Part of flowSheet() in ui.js. The title becomes "Log money". The row "I got paid" comes first. */
 function flowSheetLog(h) {
   h = h.replace(">Cash flow<", ">Log money<");
-  h = h
-    .split('<div class="field">')
-    .map((seg, i) =>
-      i && seg.indexOf('data-a="fset"') >= 0 && seg.split("</div></div>")[0].indexOf('class="chip on"') < 0
-        ? '<div class="field need">' + seg
-        : (i ? '<div class="field">' : "") + seg
-    )
-    .join("");
   if (W && W.o && !W.o.t && !G.demo)
     h = h.replace(
       /(<button class="rowbtn)/,

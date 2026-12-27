@@ -5,14 +5,17 @@
                what one unit leaves. (3) Your floor: the lowest price that pays for the life of the
                player.
    INPUT       The game: G.demo. The profile: c.x.gig, c.x.tax, c.x.unit, c.x.invoices, c.x.pf. The open sheet (W.kind): gig,
-               gxcatch. The taps of the player (the actions in OUTPUT).
-   OUTPUT      34 functions. Parts of functions in other files: monthsAheadTax, moneyTabTaxRow. Actions
-               (ACT): gig, gxtab, gxsrc, gxset, gxuse, gxmove, gxpaid, gxcatch, fsave, gxmore, gxinv,
-               gxinvadd, gxinvpaid, gxinvdel, gxinvundo, gxpf. Menu: "Working
-               for yourself".
+               gxcatch. The taps of the player (the actions in OUTPUT). The questions are in features/gigasks.js: one at
+               a time, each with why we ask and where to look.
+   OUTPUT      Functions: the ones of the three parts (gx...), and parts of functions in other files:
+               monthsAheadTax, moneyTabTaxRow. Actions (ACT): gig, gxtab, gxuse, gxmove, gxpaid, gxcatch, fsave,
+               gxmore, gxinvnew, gxinvno, gxinvadd, gxinvpaid, gxinvdel, gxinvundo, gxpf. Menu: "Working for
+               yourself".
    DEPENDS ON  core/engine.js, core/gigcore.js (the floor, invoices, Profit First), screens/dash.js, screens/ui.js, screens/planner.js, screens/ux.js, features/compare.js.
-   USES LATER  Names from files that the browser loads later. Behind a typeof test, thus safe while the
-               page loads: features/sim.js (gxSheetSim), features/gigapps.js (gaBody).
+   USES LATER  Names from files that the browser loads later, read only when a sheet is drawn:
+               features/oneq.js and features/ask.js (the small questions), features/gigasks.js (their lists),
+               features/kit.js (kitState). Behind a typeof test: features/sim.js (gxSheetSim),
+               features/gigapps.js (gaBody).
    RULES       The three parts feed each other: the tax rate prices the unit, the unit prices the floor,
                and the same unit shows in the fire drills, the ladder and Quick math. These tools do not
                change the totals of the engine. The tax money is a label on cash that the player already
@@ -31,6 +34,7 @@ function gxGet(c) {
   const t = (c.x && c.x.tax) || {};
   return {
     pct: t.pct == null ? null : t.pct,
+    cf: t.pct == null ? 1 : t.cf || 3 /* 1 when the player took the game's own guess */,
     src: t.src || {},
     set: t.set || 0,
     due: t.due || 0,
@@ -42,6 +46,16 @@ function gxPut(c, patch) {
   c.x = c.x || {};
   c.x.tax = Object.assign(gxGet(c), patch);
   save();
+}
+/* The share to set aside, from the question or a tap. v null: back to the game's own guess. The unit follows it. */
+function gxPctPut(c, v, cf) {
+  gxPut(c, { pct: v, cf: v == null ? null : cf });
+  const u = gxUnit(c),
+    keep = u && u.auto ? gxPays(gxGig(c), gxPct(c)).keep : null;
+  if (keep > 0) {
+    c.x.unit = Object.assign({}, u, { v: Math.round(keep) });
+    save();
+  }
 }
 function gxIsUntaxed(c, k) {
   const s = gxGet(c).src;
@@ -88,7 +102,7 @@ function gxState(c) {
     behind,
     perMo: Math.round((mo * pct) / 100),
     perQ: Math.round((mo * 3 * pct) / 100),
-    known: T.pct != null,
+    known: T.pct != null && T.cf > 1,
   };
 }
 /* your unit */
@@ -105,22 +119,22 @@ function unitTxt(c, amt) {
   const k = Math.max(1, Math.ceil(amt / u.v));
   return "about " + k + " " + gxPlural(u.n, k);
 }
-/* The answers about one unit of the work. A number nobody gave has a starting guess here, so the tabs "What one pays"
-   and "My floor" can show an example. asks, yes and fixed (the tab "Profit") have none: null is "Not known yet". */
+/* The answers about one unit of the work. A number nobody gave is null: "Not known yet". Only the word has a stand-in. */
 function gxGig(c) {
-  const g = (c.x && c.x.gig) || {};
+  const g = (c.x && c.x.gig) || {},
+    v = k => (g[k] == null ? null : g[k]);
   return {
     n: g.n || "session",
-    charge: g.charge == null ? 150 : g.charge,
-    cost: g.cost == null ? 20 : g.cost,
-    paid: g.paid == null ? 1 : g.paid,
-    unpaid: g.unpaid == null ? 1 : g.unpaid,
-    per: g.per == null ? 12 : g.per,
-    off: g.off == null ? 0 : g.off,
-    gpay: g.gpay == null ? null : g.gpay,
-    asks: g.asks == null ? null : g.asks,
-    yes: g.yes == null ? null : g.yes,
-    fixed: g.fixed == null ? null : g.fixed,
+    charge: v("charge"),
+    cost: v("cost"),
+    paid: v("paid"),
+    unpaid: v("unpaid"),
+    per: v("per"),
+    off: v("off"),
+    gpay: v("gpay"),
+    asks: v("asks"),
+    yes: v("yes"),
+    fixed: v("fixed"),
   };
 }
 /* One answer as the player gave it: { v, cf }, or null when nobody answered. An answer from before Dec 27 2026 has no
@@ -129,7 +143,7 @@ function gxAns(c, k) {
   const g = (c.x && c.x.gig) || {};
   return g[k] == null ? null : { v: g[k], cf: (g.cf && g.cf[k]) || 1 };
 }
-/* Keeps one answer, and only that one: a starting guess is never kept as an answer. v null takes it out. */
+/* Keeps one answer, and only that one. v null takes it out. With the last one out, the profile has no gig answers. */
 function gxKeep(c, k, v, cf) {
   c.x = c.x || {};
   const g = Object.assign({}, c.x.gig),
@@ -142,63 +156,84 @@ function gxKeep(c, k, v, cf) {
     sure[k] = cf;
   }
   g.cf = sure;
-  c.x.gig = g;
+  if (Object.keys(g).length > 1) c.x.gig = g;
+  else delete c.x.gig;
   save();
 }
+/* What one leaves. keep is null until the price and the cost are known, perHr until the hours are known too. */
 function gxPays(g, pct) {
+  if (g.charge == null || g.cost == null)
+    return { afterCost: null, tax: null, keep: null, hrs: null, perHr: null, paper: null };
   const afterCost = Math.max(0, g.charge - g.cost),
     tax = (afterCost * pct) / 100,
     keep = afterCost - tax,
-    hrs = g.paid + g.unpaid;
-  return { afterCost, tax, keep, hrs, perHr: hrs > 0 ? keep / hrs : 0, paper: g.paid > 0 ? g.charge / g.paid : 0 };
+    hrs = g.paid == null || g.unpaid == null ? null : g.paid + g.unpaid;
+  return {
+    afterCost,
+    tax,
+    keep,
+    hrs,
+    perHr: hrs > 0 ? keep / hrs : null,
+    paper: g.paid > 0 ? g.charge / g.paid : null,
+  };
 }
+/* The lowest price that pays for the player's life. floor is null until the room in a month and the cost of one are
+   known. units is null until the price is known too, or when one brings in nothing. */
 function gxFloor(c, g, pct) {
   const taxed = gxRows(c)
       .filter(r => !gxIsUntaxed(c, r.k))
       .reduce((a, r) => a + r.amt, 0),
     need = Math.max(0, (c.spend || 0) - taxed),
-    P = gxPays(g, pct),
+    ready = g.per > 0 && g.cost != null,
     unitHrs = g.paid > 0 ? g.paid : 1,
     weeks = (52 - Math.min(51, g.off || 0)) / 52,
     /* one formula with the web app's price floor (core/gigcore.js): the profit before tax over the paid hours, the costs on top */
-    hours = gigHoursOf({ hoursWeek: (g.per * unitHrs * 12) / 52, billable: 1, weeksOff: g.off || 0 }),
-    F =
-      g.per > 0
-        ? gigFloorFrom({
-            profit: gigProfitFlat(need * 12, pct / 100),
-            costs: g.cost * g.per * weeks + (g.fixed || 0) /* the monthly costs, when the player gave them (Profit) */,
-            hours,
-            unitHours: unitHrs,
-          })
-        : null,
-    floor = F && F.ready ? F.unit : 0,
+    F = ready
+      ? gigFloorFrom({
+          profit: gigProfitFlat(need * 12, pct / 100),
+          costs: g.cost * g.per * weeks + (g.fixed || 0) /* the monthly costs, when the player gave them (Profit) */,
+          hours: gigHoursOf({ hoursWeek: (g.per * unitHrs * 12) / 52, billable: 1, weeksOff: g.off || 0 }),
+          unitHours: unitHrs,
+        })
+      : null,
     /* how many cover the month: one formula with the tab "Profit" (core/profitcore.js) */
-    U = profitUnitsFor({ month: gigProfitFlat(need, pct / 100), price: g.charge, cost: g.cost, fixed: g.fixed }),
+    U =
+      g.charge == null || g.cost == null
+        ? null
+        : profitUnitsFor({ month: gigProfitFlat(need, pct / 100), price: g.charge, cost: g.cost, fixed: g.fixed }),
     units = U ? Math.ceil(U.units - 1e-9) : null;
   return {
     taxed,
     need,
-    floor: Math.ceil((floor - 1e-6) / 5) * 5,
+    floor: F && F.ready ? Math.ceil((F.unit - 1e-6) / 5) * 5 : null,
     units,
     weeks: Math.round(weeks * 52),
-    hourly: F && F.ready ? F.hourly : null,
+    /* an hour someone pays for: only when the paid hours of one are known */
+    hourly: F && F.ready && g.paid > 0 ? F.hourly : null,
     month: F && F.ready ? F.month : null,
   };
-}
-function gxChips(k, opts, cur, f) {
-  return `<div class="chips">${opts.map(v => `<button class="chip sm ${cur === v ? "on" : ""}" data-a="gxset" data-k="${k}" data-v="${v}">${f(v)}</button>`).join("")}</div>`;
 }
 /* ---------- Safe harbor (run Finish everything partly built, Part 14, the Tax Command Center) ----------
    The math is gigSafeHarborOf in core/gigcore.js (a copy of js/math/gig.js), with the IRS rules of
    GIG_SAFE_HARBOR and the dates of GIG_DUE (data/reference-2026.json). This year's tax is a Guess: the
    share the player sets aside, on a year of the untaxed money of now, plus what a job withholds. Stored:
    c.x.tax.sh = { last (last year's total tax, or null), agi ("yes", "no" or null), job (a job's
-   withholding a year) }. Old saves have none of it. */
-const GX_SH_LAST = [0, 2500, 5000, 10000, 20000],
-  GX_SH_JOB = [0, 2500, 5000, 10000, 20000];
+   withholding a year, or null), cf (how sure each one is) }. Old saves have none of it. */
+/* A job's withholding from before Dec 27 2026 was 0 until the player tapped it, so a 0 with no cf reads as not known. */
 function gxShGet(c) {
-  const t = (c.x && c.x.tax && c.x.tax.sh) || {};
-  return { last: t.last == null ? null : t.last, agi: t.agi || null, job: t.job || 0 };
+  const t = (c.x && c.x.tax && c.x.tax.sh) || {},
+    cf = t.cf || {};
+  return {
+    last: t.last == null ? null : t.last,
+    agi: t.agi || null,
+    job: t.job > 0 || (t.job === 0 && cf.job) ? t.job : null,
+    cf,
+  };
+}
+/* Keeps one of the three answers. v null takes it out. */
+function gxShPut(c, k, v, cf) {
+  const cur = gxShGet(c);
+  gxPut(c, { sh: Object.assign({}, cur, { [k]: v, cf: Object.assign({}, cur.cf, { [k]: v == null ? null : cf }) }) });
 }
 function gxHarbor(c, today) {
   const S = gxState(c),
@@ -208,10 +243,10 @@ function gxHarbor(c, today) {
     gigYear = S.perMo * 12,
     paid = S.T.paid.filter(p => String(p.d || "").slice(0, 4) === String(y)).reduce((a, p) => a + (p.amt || 0), 0);
   const H = gigSafeHarborOf({
-    thisYear: gigYear + sh.job,
+    thisYear: gigYear + (sh.job || 0),
     lastYear: sh.last,
     lastAgiOver: sh.agi === "yes" ? true : sh.agi === "no" ? false : null,
-    withheld: sh.job,
+    withheld: sh.job || 0,
     paid,
     due: GIG_DUE.map((md, i) => (i === 3 ? y + 1 : y) + "-" + md),
     today: day,
@@ -252,38 +287,15 @@ function gxHarborBody(c) {
   return dkCard(
     "Safe harbor",
     dkStatRow(tiles) +
-      `<div class="small">${esc(why)}${H.need > 0 && H.catchUp >= 1 ? " Recalculating: the next date carries the dates already passed, so it asks for " + money(Math.round(H.toNext)) + "." : ""}</div>` +
-      q(
-        "Last year's total tax (Form 1040, line 24)",
-        `<div class="chips">${GX_SH_LAST.map(v => `<button class="chip sm ${sh.last === v ? "on" : ""}" data-a="gxsh" data-k="last" data-v="${v}">${v ? money(v) : "$0"}</button>`).join("")}<button class="chip sm ${sh.last == null ? "on" : ""}" data-a="gxsh" data-k="last" data-v="">Not sure</button></div>`
-      ) +
-      (sh.last != null
-        ? q(
-            "Was last year's AGI over " + money(GIG_SAFE_HARBOR.highAgi) + "?",
-            `<div class="chips">${[
-              ["no", "No"],
-              ["yes", "Yes"],
-              ["", "Not sure"],
-            ]
-              .map(
-                o =>
-                  `<button class="chip sm ${(sh.agi || "") === o[0] ? "on" : ""}" data-a="gxsh" data-k="agi" data-v="${o[0]}">${o[1]}</button>`
-              )
-              .join("")}</div>`,
-            "Adjusted gross income, line 11. Not sure uses the higher share, to be safe."
-          )
-        : "") +
-      q(
-        "A job's tax withheld this year",
-        `<div class="chips">${GX_SH_JOB.map(v => `<button class="chip sm ${sh.job === v ? "on" : ""}" data-a="gxsh" data-k="job" data-v="${v}">${v ? money(v) : "None"}</button>`).join("")}</div>`,
-        "From your pay stubs: federal income tax withheld, for the year."
-      ) +
+      `<div class="small">${esc(why)}${H.need > 0 && H.catchUp >= 1 ? " Recalculating: the next date carries the dates already passed, so it asks for " + money(Math.round(H.toNext)) + "." : ""}${sh.job == null && gxFloor(c, gxGig(c), 0).taxed > 0 ? " What your job takes out is not counted yet." : ""}</div>` +
+      (sh.last == null ? askBtn("oqopen", "Bring it down with last year's tax", "ghost slim", "gxsh") : "") +
+      oqAnswers("gxsh", c, "What this works from") +
       mathBox([
         "This year's tax, a Guess: " +
           money(Math.round(H.gigYear)) +
           " from your set-aside share on a year like now, plus " +
           money(H.withheld) +
-          " a job withholds = " +
+          (sh.job == null ? " a job withholds (not known yet, so none is counted) = " : " a job withholds = ") +
           money(Math.round(H.thisYear)) +
           ". The share may hold state tax too; the safe harbor is the federal one.",
         "90% of this year's tax: " +
@@ -354,113 +366,166 @@ function gxBook(c) {
   );
   return { title: "Working for yourself", rows };
 }
+/* The tab "Taxes first". The questions are in gigasks.js, one at a time; then the result. */
 function gxTaxBody(c) {
+  if (!gxRows(c).length)
+    return `<div class="tile small">This works from what comes in. Add your income under My Money first.</div>`;
+  oqAuto("gxtax", c);
+  const ask = oqBody("gxtax", c) || oqBody("gxsh", c);
+  if (ask) return ask;
   const S = gxState(c),
-    rows = gxRows(c);
-  return `<div class="small muted">A paycheck has taxes taken out before you see it. Money you earn on your own does not, so part of every payment is not yours. This keeps that part in view.</div>
- ${q("Which of these arrive with no taxes taken out?", rows.length ? `<div class="chips">${rows.map(r => `<button class="chip sm ${gxIsUntaxed(c, r.k) ? "on" : ""}" data-a="gxsrc" data-v="${esc(r.k)}">${esc(r.k)} · ${money(r.amt)}</button>`).join("")}</div>` : `<div class="tiny muted">Add your income in My Money first.</div>`)}
- ${q(
-   "How much to set aside from each payment",
-   gxChips("pct", GX_PCTS, S.T.pct, v => v + "%"),
-   S.known
-     ? ""
-     : 'Not sure? 25% is a common starting point. In a high-tax city like New York, 30% is safer. <button class="term" data-a="info" data-k="gloss:setaside">Why so much</button>'
- )}
- ${
-   S.mo > 0
-     ? `<div class="cpgrid" style="grid-template-columns:1fr 1fr">${cpCell(money(Math.round(S.T.set)), "set aside so far")}${cpCell(money(Math.round(S.T.due)), "from what you logged")}</div>
- <div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Next date: around ${S.nx.txt}${S.known ? "" : " · <b>Guess</b>"}</div><div class="bignum" data-fid="gx:q">${money(S.perQ)}</div><div class="small">is about what three months like now would owe. That is ${money(S.perMo)} a month${unitTxt(c, S.perMo) ? ", " + unitTxt(c, S.perMo) + " a month just for taxes" : ""}.</div></div>
- ${S.behind > 0 ? `<div class="banner small">You have logged ${money(S.behind)} more in tax money than you have set aside. No panic: it is a number to catch up on, not a bill today.</div><button class="primary wide" data-a="gxmove" data-v="${S.behind}">I moved ${money(S.behind)} aside</button>` : S.T.due > 0 ? `<div class="tile small" style="text-align:center">Everything you logged has its tax money set aside. ✓</div>` : `<div class="tile small">Next time you log money in from one of these, the game asks one question: set some aside?</div>`}
- ${S.T.set > 0 ? `<button class="ghost wide slim" data-a="gxpaid">I paid a tax bill with it (${money(Math.round(S.T.set))})</button>` : ""}`
-     : ""
- }
- ${S.mo > 0 ? gxHarborBody(c) : ""}
- ${mathBox(["Money with no taxes taken out: " + money(S.mo) + " a month.", "Times " + S.pct + "% is " + money(S.perMo) + " a month, " + money(S.perQ) + " a quarter.", "Each time you log untaxed money, " + S.pct + "% of it is added to what should be set aside.", "The dates are around Apr 15, Jun 15, Sep 15 and Jan 15. This is a planning number, not a tax return. Your real bill depends on your costs and the rest of your year.", "Tax money is still in your accounts, so your totals do not change. It is just spoken for."])}`;
+    share = S.pct + "%" + (S.known ? "" : ", SLAM's own guess");
+  if (!(S.mo > 0))
+    return (
+      `<div class="tile small">Each of your incomes already has its taxes taken out, so there is nothing to set aside.</div>` +
+      oqAnswers("gxtax", c)
+    );
+  return (
+    `<div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Next date: around ${S.nx.txt}${S.known ? "" : " · <b>Guess</b>"}</div><div class="bignum ${S.known ? "" : "guess"}" data-fid="gx:q">${money(S.perQ)}</div><div class="small">is about what three months like now would owe. That is ${money(S.perMo)} a month${unitTxt(c, S.perMo) ? ", " + unitTxt(c, S.perMo) + " a month just for taxes" : ""}.</div></div>` +
+    `<div class="cpgrid" style="grid-template-columns:1fr 1fr">${cpCell(money(Math.round(S.T.set)), "set aside so far")}${cpCell(money(Math.round(S.T.due)), "from what you logged")}</div>` +
+    (S.behind > 0
+      ? `<div class="banner small">You have logged ${money(S.behind)} more in tax money than you have set aside. No panic: it is a number to catch up on, not a bill today.</div><button class="primary wide" data-a="gxmove" data-v="${S.behind}">I moved ${money(S.behind)} aside</button>`
+      : S.T.due > 0
+        ? `<div class="tile small" style="text-align:center">Everything you logged has its tax money set aside. ✓</div>`
+        : `<div class="tile small">Next time you log money in from one of these, the game asks one question: set some aside?</div>`) +
+    (S.T.set > 0
+      ? `<button class="ghost wide slim" data-a="gxpaid">I paid a tax bill with it (${money(Math.round(S.T.set))})</button>`
+      : "") +
+    oqAnswers("gxtax", c) +
+    gxHarborBody(c) +
+    mathBox([
+      "Money with no taxes taken out: " + money(S.mo) + " a month.",
+      "Times " + share + ", is " + money(S.perMo) + " a month, " + money(S.perQ) + " a quarter.",
+      "Each time you log untaxed money, " + S.pct + "% of it is added to what should be set aside.",
+      "The dates are around Apr 15, Jun 15, Sep 15 and Jan 15. This is a planning number, not a tax return. Your real bill depends on your costs and the rest of your year.",
+      "Tax money is still in your accounts, so your totals do not change. It is just spoken for.",
+    ])
+  );
 }
+/* The answers of one tab that are not known yet, by their names: "your price and what one costs you". */
+function gxMissing(c, keys) {
+  const Q = gqOne(c),
+    L = keys.filter(k => !Q[k].now).map(k => Q[k].n.charAt(0).toLowerCase() + Q[k].n.slice(1));
+  return L.length > 1 ? L.slice(0, -1).join(", ") + " and " + L[L.length - 1] : L[0] || "";
+}
+const gxNotYet = (what, miss, id) =>
+  `<div class="tile small"><b>${what} is not known yet.</b> Still open: ${miss}.</div>` +
+  askBtn("oqopen", "Answer it now", "primary", id);
+/* The tab "What one pays". */
 function gxPayBody(c) {
+  oqAuto("gxpay", c);
+  const ask = oqBody("gxpay", c);
+  if (ask) return ask;
   const g = gxGig(c),
-    pct = gxPct(c),
-    P = gxPays(g, pct),
+    n = esc(g.n),
+    S = gxState(c),
+    P = gxPays(g, S.pct),
+    st = kitState(["charge", "cost", "paid", "unpaid"].map(k => gxAns(c, k)).filter(Boolean)),
     u = gxUnit(c),
     same = u && u.n === g.n && Math.round(u.v) === Math.round(P.keep);
-  return `<div class="small muted">What one ${esc(g.n)} really leaves you, after what it costs, the tax on it, and the hours nobody pays for.</div>
- ${q("What do you call one unit of your work?", `<div class="chips">${GX_NAMES.map(n => `<button class="chip sm ${g.n === n ? "on" : ""}" data-a="gxset" data-k="n" data-v="${n}">${n}</button>`).join("")}</div>`)}
- ${q(
-   "What you charge for one",
-   gxChips("charge", [50, 100, 150, 200, 300, 500], g.charge, v => money(v))
- )}
- ${q(
-   "What one costs you",
-   gxChips("cost", [0, 10, 20, 50, 100], g.cost, v => (v ? money(v) : "Nothing")),
-   "Supplies, a room, travel, the platform's cut."
- )}
- ${q(
-   "Paid hours in one",
-   gxChips("paid", [0.5, 1, 2, 3, 4], g.paid, v => v)
- )}
- ${q(
-   "Unpaid hours around it",
-   gxChips("unpaid", [0, 0.5, 1, 2, 4], g.unpaid, v => v),
-   "Messages, prep, getting there, cleanup."
- )}
- <div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">One ${esc(g.n)} leaves you</div><div class="bignum" data-fid="gx:keep">${money(Math.round(P.keep))}</div><div class="small">That is <b>$${P.perHr.toFixed(2)}</b> for each hour it really takes. On paper it looked like $${P.paper.toFixed(2)} an hour.</div></div>
- ${mathBox([money(g.charge) + " charged, minus " + money(g.cost) + " in costs, is " + money(Math.round(P.afterCost)) + ".", "Minus " + pct + "% set aside for taxes (" + money(Math.round(P.tax)) + ") leaves " + money(Math.round(P.keep)) + ".", "Divided by " + P.hrs + " hours: " + g.paid + " paid and " + g.unpaid + " unpaid.", "Pricing things in hours of your life is from Your Money or Your Life (Vicki Robin and Joe Dominguez)."])}
- ${same ? `<div class="tile small" style="text-align:center">This is your unit. Gaps across the game also show in ${esc(gxPlural(g.n, 2))}. ✓</div>` : `<button class="primary wide" data-a="gxuse">Use 1 ${esc(g.n)} = ${money(Math.round(P.keep))} across the game</button>`}`;
+  if (P.keep == null)
+    return gxNotYet("What one " + n + " leaves you", gxMissing(c, ["charge", "cost"]), "gxpay") + oqAnswers("gxpay", c);
+  return (
+    `<div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">One ${n} leaves you · ${st}</div><div class="bignum ${st === "Guess" ? "guess" : ""}" data-fid="gx:keep">${money(Math.round(P.keep))}</div><div class="small">${
+      P.perHr == null
+        ? "after what it costs and the tax on it. For an amount an hour, the game still needs " +
+          gxMissing(c, ["paid", "unpaid"]) +
+          "."
+        : `That is <b>$${P.perHr.toFixed(2)}</b> for each hour it really takes.${P.paper != null ? ` On paper it looked like $${P.paper.toFixed(2)} an hour.` : ""}`
+    }</div></div>` +
+    (same
+      ? `<div class="tile small" style="text-align:center">This is your unit. Gaps across the game also show in ${esc(gxPlural(g.n, 2))}. ✓</div>`
+      : P.keep > 0
+        ? `<button class="primary wide" data-a="gxuse">Use 1 ${n} = ${money(Math.round(P.keep))} across the game</button>`
+        : "") +
+    oqAnswers("gxpay", c) +
+    mathBox([
+      money(g.charge) + " charged, minus " + money(g.cost) + " in costs, is " + money(Math.round(P.afterCost)) + ".",
+      "Minus " +
+        S.pct +
+        "% set aside for taxes" +
+        (S.known ? "" : " (SLAM's own guess until you pick yours under Taxes first)") +
+        ", " +
+        money(Math.round(P.tax)) +
+        ", leaves " +
+        money(Math.round(P.keep)) +
+        ".",
+      P.hrs == null ? "" : "Divided by " + P.hrs + " hours: " + g.paid + " paid and " + g.unpaid + " unpaid.",
+      "Pricing things in hours of your life is from Your Money or Your Life (Vicki Robin and Joe Dominguez).",
+    ])
+  );
 }
+/* The tab "My floor". */
 function gxFloorBody(c) {
+  oqAuto("gxfloor", c);
+  const ask = oqBody("gxfloor", c) || oqBody("gxoffer", c);
+  if (ask) return ask;
   const g = gxGig(c),
-    pct = gxPct(c),
-    F = gxFloor(c, g, pct),
-    P = gxPays(g, pct);
-  return `<div class="small muted">Your floor is the lowest price that still pays for your life. Below it you are busy and going backwards.</div>
- ${q(
-   "How many " + esc(gxPlural(g.n, 2)) + " can you really do in a month?",
-   gxChips("per", [4, 8, 12, 16, 20, 30], g.per, v => v)
- )}
- ${q(
-   "Weeks a year with no work",
-   gxChips("off", [0, 2, 4, 6, 8], g.off, v => (v ? v + " weeks" : "None")),
-   "Time off, holidays, sick days and slow weeks. A job pays for these. Here the other weeks carry them."
- )}
- <div class="cpgrid" style="grid-template-columns:1fr 1fr">${cpCell(money(F.floor), "your floor for one " + esc(g.n))}${cpCell(money(g.charge), "what you charge now")}</div>
- ${gxVsBody(c, F)}
- <div class="tile small" style="text-align:center">${F.need <= 0 ? "Your other income already covers your spending, so every " + esc(g.n) + " is extra." : F.units == null ? "At this price nothing is left after costs and tax." : "At " + money(g.charge) + ", it takes <b>" + F.units + " " + esc(gxPlural(g.n, F.units)) + " a month</b> to cover what your other income does not."}</div>
- ${mathBox(["You spend " + money(c.spend || 0) + " a month." + (F.taxed > 0 ? " Income that is already taxed covers " + money(F.taxed) + " of it." : ""), "That leaves " + money(Math.round(F.need)) + " for this work to cover, across " + g.per + " a month" + (g.off ? ", done in " + F.weeks + " weeks of the year" : "") + ".", "Each one has to clear that share after " + pct + "% tax and " + money(g.cost) + " in costs. Rounded up to the next $5.", g.fixed > 0 ? "The " + money(g.fixed) + " a month the business costs with no work at all is spread over them too." : "", "A floor is not a price. It is the line you price above."])}
- <button class="ghost wide slim" data-a="gxtab" data-v="pay">Change what one ${esc(g.n)} costs or takes</button>`;
+    n = esc(g.n),
+    S = gxState(c),
+    pct = S.pct,
+    F = gxFloor(c, g, pct);
+  if (F.floor == null)
+    return gxNotYet("Your floor", gxMissing(c, ["per", "cost"]), "gxfloor") + oqAnswers("gxfloor", c);
+  return (
+    `<div class="small muted">Your floor is the lowest price that still pays for your life. Below it you are busy and going backwards.</div>` +
+    `<div class="cpgrid" style="grid-template-columns:1fr 1fr">${cpCell(money(F.floor), "your floor for one " + n)}${cpCell(g.charge == null ? "Not known yet" : money(g.charge), "what you charge now")}</div>` +
+    `<div class="tile small" style="text-align:center">${F.need <= 0 ? "Your other income already covers your spending, so every " + n + " is extra." : g.charge == null ? "With your price, this says how many a month cover what your other income does not." : F.units == null ? "At this price nothing is left after costs and tax." : "At " + money(g.charge) + ", it takes <b>" + F.units + " " + esc(gxPlural(g.n, F.units)) + " a month</b> to cover what your other income does not."}</div>` +
+    gxVsBody(c, F) +
+    oqAnswers("gxfloor", c) +
+    mathBox([
+      "You spend " +
+        money(c.spend || 0) +
+        " a month." +
+        (F.taxed > 0 ? " Income that is already taxed covers " + money(F.taxed) + " of it." : ""),
+      "That leaves " +
+        money(Math.round(F.need)) +
+        " for this work to cover, across " +
+        g.per +
+        " a month" +
+        (g.off ? ", done in " + F.weeks + " weeks of the year" : "") +
+        "." +
+        (g.off == null ? " Weeks with no work are not known yet, so none are counted." : ""),
+      "Each one has to clear that share after " +
+        pct +
+        "% tax" +
+        (S.known ? "" : " (SLAM's own guess until you pick yours under Taxes first)") +
+        " and " +
+        money(g.cost) +
+        " in costs. Rounded up to the next $5.",
+      g.fixed > 0
+        ? "The " + money(g.fixed) + " a month the business costs with no work at all is spread over them too."
+        : "",
+      "A floor is not a price. It is the line you price above.",
+    ])
+  );
 }
 /* Pricing your power (Part 14): what an app or a gig pays an hour, next to the floor an hour. The math is
-   gigVsFloorOf in core/gigcore.js. Part of gxFloorBody(). */
+   gigVsFloorOf in core/gigcore.js. Part of gxFloorBody(). A tap opens the question. */
 function gxVsBody(c, F) {
   const g = gxGig(c),
     V = gigVsFloorOf({ floor: F.hourly, pay: g.gpay, month: F.month });
-  const ask = q(
-    "What an app or a gig pays an hour, after its cut",
-    gxChips("gpay", [15, 20, 25, 35, 50, 75], g.gpay, v => money(v)),
-    "For an offer you are weighing. It shows next to your floor."
-  );
-  if (!V.ready) return ask;
-  return (
-    ask +
-    dkCard(
-      "The gig next to your floor",
-      dkStatRow([
-        dkTile("Your floor", money(V.floor), { sub: "an hour someone pays for" }),
-        dkTile("The gig", money(V.pay), { sub: Math.round(V.share * 100) + "% of your floor" }),
-      ]) +
-        `<div class="small">${V.atOrAbove ? "The gig pays about " + money(V.gap) + " an hour over your floor." : "The gig pays about " + money(-V.gap) + " an hour under your floor."} At its pay, covering your month takes about ${Math.round(V.hoursMonth)} paid hours, next to ${Math.round(V.floorHoursMonth)} at your floor.</div>` +
-        mathBox([
-          "Your floor an hour: what the work has to bring in (" +
-            money(Math.round(F.month)) +
-            " a month, tax and costs in) over the paid hours.",
+  if (!V.ready) return askBtn("oqopen", "Weigh an offer from an app or a gig", "ghost", "gxoffer");
+  return dkCard(
+    "The gig next to your floor",
+    dkStatRow([
+      dkTile("Your floor", money(V.floor), { sub: "an hour someone pays for" }),
+      dkTile("The gig", money(V.pay), { sub: Math.round(V.share * 100) + "% of your floor" }),
+    ]) +
+      `<div class="small">${V.atOrAbove ? "The gig pays about " + money(V.gap) + " an hour over your floor." : "The gig pays about " + money(-V.gap) + " an hour under your floor."} At its pay, covering your month takes about ${Math.round(V.hoursMonth)} paid hours, next to ${Math.round(V.floorHoursMonth)} at your floor.</div>` +
+      `<button class="ghost slim" style="align-self:flex-start" data-a="oqopen" data-v="gxoffer" data-k="gpay">Weigh another offer</button>` +
+      mathBox([
+        "Your floor an hour: what the work has to bring in (" +
           money(Math.round(F.month)) +
-            " ÷ " +
-            money(V.pay) +
-            " = " +
-            Math.round(V.hoursMonth) +
-            " paid hours a month at the gig's pay.",
-          "A gig's pay is often before what the work costs you (miles, gear, the phone). Take those off its pay for a fair side by side.",
-        ])
-    )
+          " a month, tax and costs in) over the paid hours.",
+        money(Math.round(F.month)) +
+          " ÷ " +
+          money(V.pay) +
+          " = " +
+          Math.round(V.hoursMonth) +
+          " paid hours a month at the gig's pay.",
+        "A gig's pay is often before what the work costs you (miles, gear, the phone). Take those off its pay for a fair side by side.",
+      ])
   );
 }
 /* gxSheet() makes the full sheet "Working for yourself". gxSheetBase() is the part from this file. */
@@ -518,43 +583,6 @@ Object.assign(ACT, {
   },
   gxtab: t => {
     W.tab = t.dataset.v;
-    drawSheet();
-  },
-  gxsrc: t => {
-    const c = C(),
-      k = t.dataset.v,
-      s = Object.assign({}, gxGet(c).src);
-    s[k] = !gxIsUntaxed(c, k);
-    gxPut(c, { src: s });
-    render();
-    drawSheet();
-  },
-  gxset: t => {
-    const c = C(),
-      k = t.dataset.k,
-      v = t.dataset.v;
-    if (k === "pct") {
-      gxPut(c, { pct: +v });
-      const u = gxUnit(c);
-      if (u && u.auto) {
-        const g = gxGig(c);
-        c.x.unit = Object.assign({}, u, { v: Math.round(gxPays(g, +v).keep) });
-        save();
-      }
-    } else {
-      gxKeep(c, k, k === "n" ? v : +v, k === "n" ? 3 : 2);
-    }
-    render();
-    drawSheet();
-  },
-  gxsh: t => {
-    const c = C(),
-      k = t.dataset.k,
-      v = t.dataset.v,
-      cur = gxShGet(c);
-    cur[k] = k === "agi" ? v || null : v === "" ? null : +v;
-    if (k === "job" && cur.job == null) cur.job = 0;
-    gxPut(c, { sh: cur });
     drawSheet();
   },
   gxuse: () => {
@@ -687,8 +715,8 @@ function gxDays(n) {
   return n + (n === 1 ? " day" : " days");
 }
 function gxInvBody(c) {
+  if (W.inv) return gxInvNew(c);
   const R = gxInvState(c),
-    d = W.inv || { amt: null, terms: 30 },
     oldest = R.ready ? R.rows.find(r => r.status === "past") : null,
     nudge = oldest ? gigNudgeOf(oldest.daysPast) : null,
     row = r =>
@@ -710,21 +738,21 @@ function gxInvBody(c) {
  }
  ${W.invUndo ? `<button class="ghost wide slim" data-a="gxinvundo">Undo: put back ${esc(W.invUndo.client || "the invoice")} (${money(W.invUndo.amount)})</button>` : ""}
  ${nudge ? dkCard("A calm next step", `<div class="small">${esc(oldest.client || "The oldest one")} is ${gxDays(oldest.daysPast)} past its date. ${esc(GX_NUDGE_WORDS[nudge.id])} Most late payments are a busy inbox, not a refusal.</div>`) : ""}
- ${dkCard(
-   "Add an invoice",
-   `<div class="field"><label class="small" for="gxinvn">Who it is for</label><input type="text" id="gxinvn" data-k="gxinvn" maxlength="24" placeholder="A short name" value="${esc((W.o && W.o.gxinvn) || "")}"></div>
- ${q(
-   "The amount",
-   `<div class="chips">${[100, 250, 500, 1000, 2500].map(v => `<button class="chip sm ${d.amt === v ? "on" : ""}" data-a="gxinv" data-k="amt" data-v="${v}">${money(v)}</button>`).join("")}</div>`
- )}
- ${q(
-   "When it is due",
-   `<div class="chips">${GIG_TERMS.map(v => `<button class="chip sm ${d.terms === v ? "on" : ""}" data-a="gxinv" data-k="terms" data-v="${v}">${v ? v + " days" : "On receipt"}</button>`).join("")}</div>`,
-   "Counted from today, the day you send it."
- )}
- <button class="primary wide" data-a="gxinvadd"${d.amt > 0 ? "" : " disabled"}>${d.amt > 0 ? "Add " + money(d.amt) : "Tap an amount first"}</button>`
- )}
+ ${R.ready ? "" : `<div class="small muted">Write down each invoice the day you send it. The game counts the days and tells you when it is past its date.</div>`}
+ ${askBtn("gxinvnew", "Add an invoice", R.ready ? "ghost" : "primary")}
  ${mathBox(["Each invoice is due its days after the day you sent it.", "Past its date: today is after the due date. The rhythm: a friendly note from day 1, a second from day 14, a call from day 30, a pause on new work from day 60. It is a habit many people use, not a rule.", "The list stays in your game on this device."])}`;
+}
+/* A new invoice: its questions one at a time (gigasks.js), then the invoice as a short list. */
+function gxInvNew(c) {
+  const ask = oqBody("gxinv", c);
+  if (ask) return ask;
+  const d = W.inv;
+  return (
+    `<div class="tile stack" style="gap:2px;text-align:center"><div class="tiny muted">A new invoice</div><div class="bignum">${d.amt > 0 ? money(d.amt) : "How much?"}</div></div>` +
+    `<div class="stack" style="gap:6px">${oqRows("gxinv", c)}</div>` +
+    askBtn("gxinvadd", "Add this invoice", "primary go") +
+    askBtn("gxinvno", "Leave it", "ghost")
+  );
 }
 function gxPfShares(c) {
   const p = (c.x && c.x.pf) || {};
@@ -736,9 +764,13 @@ function gxPfBody(c) {
     P = gxPfShares(c),
     R = gigProfitFirstOf({ income: mo, pcts: P.s }),
     mine = pct => Math.round(pct * 100) + "%";
+  if (P.mode === "mine") {
+    oqAuto("gxpf", c);
+    const ask = oqBody("gxpf", c); /* gigasks.js: one share at a time */
+    if (ask) return ask;
+  }
   return `${dkCaption("Take your share first, run the work on the rest")}
  <div class="chips"><button class="chip sm ${P.mode === "sample" ? "on" : ""}" data-a="gxpf" data-k="mode" data-v="sample">The book's sample</button><button class="chip sm ${P.mode === "mine" ? "on" : ""}" data-a="gxpf" data-k="mode" data-v="mine">My own split</button></div>
- ${P.mode === "mine" ? GIG_PF_KEYS.map(k => q(GX_PF_WORDS[k], `<div class="chips">${GX_PF_PICKS[k].map(v => `<button class="chip sm ${P.s[k] === v ? "on" : ""}" data-a="gxpf" data-k="${k}" data-v="${v}">${mine(v)}</button>`).join("")}${k === "tax" ? `<button class="chip sm ${P.s.tax === gxPct(c) / 100 ? "on" : ""}" data-a="gxpf" data-k="tax" data-v="${gxPct(c) / 100}">My set-aside, ${gxPct(c)}%</button>` : ""}</div>`)).join("") : ""}
  ${
    R.ready
      ? dkStatRow(
@@ -758,6 +790,7 @@ function gxPfBody(c) {
        ? `<div class="tile small">Your shares add to ${mine(R.over)}. Lower one of them to 100% in all.</div>`
        : `<div class="tile small">Add your side income in My Money first. This splits it the day it lands.</div>`
  }
+ ${P.mode === "mine" ? oqAnswers("gxpf", c, "Your split") : ""}
  ${mathBox(["Each month's side income (" + money(mo) + ", the income that arrives with no tax taken out) times each share.", P.mode === "sample" ? "The shares are the sample in the book Profit First by Mike Michalowicz for a business under $250,000: 5% profit, 50% pay to you, 15% tax, 30% running costs." : "The shares are your own taps.", "Profit First: each payment lands in one account, and on a set rhythm it is moved out by shares into separate accounts. The work runs on what is in the running-costs account."])}`;
 }
 function gxMoreBody(c) {
@@ -776,32 +809,40 @@ Object.assign(ACT, {
     W.more = t.dataset.v;
     drawSheet();
   },
-  gxinv: t => {
-    W.inv = Object.assign({ amt: null, terms: 30 }, W.inv, { [t.dataset.k]: +t.dataset.v });
+  gxinvnew: () => {
+    W.o = W.o || {};
+    W.inv = {};
+    W.oq = { id: "gxinv", k: "name" };
+    drawSheet();
+    spUpSoon();
+  },
+  gxinvno: () => {
+    W.inv = null;
+    W.oq = null;
     drawSheet();
   },
   gxinvadd: () => {
     const c = C(),
-      d = W.inv || {};
-    if (!(d.amt > 0)) return drawSheet();
-    const name = String((W.o && W.o.gxinvn) || "")
-      .trim()
-      .slice(0, 24);
+      d = W.inv;
+    if (!d) return;
+    if (!(d.amt > 0) || d.terms == null) {
+      smallMiss("gxinv"); /* smallasks.js: opens the question that has no answer */
+      return drawSheet();
+    }
     gxInvPut(
       c,
       gxInvList(c).concat([
         {
           id: "i" + Date.now().toString(36) + gxInvList(c).length,
-          client: name,
+          client: String(d.name || "").slice(0, 24),
           amount: d.amt,
           sent: todayISO(),
-          terms: d.terms == null ? 30 : d.terms,
+          terms: d.terms,
           paid: null,
         },
       ])
     );
-    W.inv = { amt: null, terms: d.terms };
-    W.o = Object.assign({}, W.o, { gxinvn: "" });
+    W.inv = null;
     W.invUndo = null;
     drawSheet();
   },
@@ -829,14 +870,11 @@ Object.assign(ACT, {
     W.invUndo = null;
     drawSheet();
   },
+  /* the book's sample, or the player's own split */
   gxpf: t => {
-    const c = C(),
-      k = t.dataset.k;
+    const c = C();
     c.x = c.x || {};
-    const cur = Object.assign({ mode: "sample" }, c.x.pf);
-    if (k === "mode") cur.mode = t.dataset.v;
-    else cur[k] = +t.dataset.v;
-    c.x.pf = cur;
+    c.x.pf = Object.assign({}, c.x.pf, { mode: t.dataset.v });
     save();
     drawSheet();
   },

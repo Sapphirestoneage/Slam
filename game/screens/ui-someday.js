@@ -85,51 +85,25 @@ function eraPick(c, d, g, act) {
   );
 }
 function openGoalAdd() {
-  W = { kind: "gadd", step: 0, pad: null, o: { k: null, n: "", cost: 0, s: false } };
+  W = { kind: "gadd", pad: null, o: { k: null, n: "", cost: 0, s: false } };
   sheet(goalAddSheet);
 }
 function goalAddSheet() {
-  const w = W,
-    o = w.o,
+  const o = W.o,
     c = C(),
-    d = D;
-  if (w.t && w.t.cost) o.s = true;
-  if (w.step === 0)
-    return (
-      head("Someday list · 1 of 3", "What's the goal?") +
-      `<div class="stack">${GOAL_K.map(k => `<button class="rowbtn" data-a="gkind" data-v="${k[0]}"><span><b>${k[0]}</b><div class="tiny muted">${GOAL_ONE[k[0]]}</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>`).join("")}</div>`
-    );
-  if (w.step === 1)
-    return (
-      head("Someday list · 2 of 3", "About how much?") +
-      `<div class="small muted">${esc(o.k)}. Tap the closest price. A guess is fine.</div><div class="val ${o.s ? "" : "guess"}" data-fid="ga:cost">${money(o.cost)}${o.s ? "" : ` <span class="tiny muted">guess</span>`}</div><div class="chips">${goalAmts(
-        c,
-        o.k
-      )
-        .map(
-          v =>
-            `<button class="chip ${o.s && o.cost === v ? "on" : ""}" data-a="gamt" data-v="${v}">${money(v)}</button>`
-        )
-        .join(
-          ""
-        )}</div>${w.pad === "cost" ? keypad("cost") + `<button class="ghost slim" data-a="padclose">Done typing</button>` : `<button class="ghost slim" data-a="padopen" data-k="cost">Type the exact amount instead</button>`}
-  <details class="math"${o.n || o.by ? " open" : ""}><summary>Add a name or a date. You can skip this</summary><div class="stack" style="gap:8px;padding:8px 10px"><div class="field"><label class="small" for="gn">Give it a name</label><input type="text" id="gn" data-k="n" maxlength="18" value="${esc(o.n)}" placeholder="${esc(o.k)}"></div>
-  <div class="small">Need it by a certain time?</div><div class="chips">${[
-    ["No date", 0],
-    ["6 months", 6],
-    ["1 year", 12],
-    ["18 months", 18],
-    ["2 years", 24],
-    ["3 years", 36],
-  ]
-    .map(x => `<button class="chip ${(o.by || 0) === x[1] ? "on" : ""}" data-a="gby" data-v="${x[1]}">${x[0]}</button>`)
-    .join("")}</div></div></details>
-  <div class="row between"><button class="ghost" data-a="gstep" data-v="-1">Back one</button><button class="primary go" data-a="gstep" data-v="1">Next step</button></div>`
-    );
+    ask = gaddAsk(c); /* smallasks.js: the goal and its price, one small question at a time */
+  if (ask) return head("Someday list", o.k ? esc(o.n || o.k) : "Add a goal") + ask;
   const g = { id: "new", k: o.k, cost: Math.max(1, o.cost), fund: 0, era: undefined };
   return (
-    head("Someday list · 3 of 3", "When in your journey?") +
-    `<div class="small muted">One tap puts it in an era. You can move it any time.</div><div class="stack">${eraPick(c, d, g, "gplace")}</div><button class="ghost wide" data-a="gplace" data-v="">Leave it in Someday for now</button><button class="ghost wide" data-a="gstep" data-v="-1">Back one</button>`
+    head("Someday list", esc(o.n || o.k)) +
+    `<div class="tiny muted">Question 3 of 3</div><div class="tile"><div class="eyebrow">Its place in your plan</div><h2 style="margin:4px 0 0">When do you want to start saving for it?</h2></div>` +
+    `<div class="small muted">One tap puts it in an era. You can move it any time.</div><div class="stack">${eraPick(c, D, g, "gplace")}</div><button class="ghost wide" data-a="gplace" data-v="">Leave it in Someday for now</button>` +
+    askWhy(
+      "Your plan pays for the steps that protect you first. This says after which of them the goal gets its share.",
+      "The line marked Suggested. The time on the right is when the goal would be paid for."
+    ) +
+    oqExtras("gadd", c, "Add a name or a date. You can skip this") +
+    askBtn("oqlast", "Back one", "ghost", "gadd")
   );
 }
 function goalSheet(id) {
@@ -138,6 +112,8 @@ function goalSheet(id) {
 }
 /* goalView() makes the full sheet of one goal. goalViewBase() is the part from this file. */
 function goalView() {
+  const ask = goalAsk(); /* smallasks.js: the price or the date of this goal, one question by itself */
+  if (ask) return ask;
   let h = goalViewBase();
   if (typeof goalViewLook === "function") h = goalViewLook(h); /* look.js: the Time-Money dial of this goal */
   if (typeof goalViewSim === "function") h = goalViewSim(h); /* sim.js: the simulators that fit this goal */
@@ -173,21 +149,13 @@ function goalViewBase() {
           )
           .join(
             ""
-          )}</div>${g.blk ? `<button class="ghost wide slim" style="margin-top:8px" data-a="gblk" data-v="">Let the game decide</button>` : ""}`
+          )}</div>${g.blk ? `<button class="ghost wide slim" style="margin-top:8px" data-a="gblk" data-v="">Let the game decide</button>` : ""}${askWhy("The first move above fits what is really in the way.", "Think of the last time you meant to put money toward it. What happened?")}`
       : `<button class="ghost wide" style="margin-top:8px" data-a="ged" data-v="blk">Is this really it?</button>`
   }</div>`;
   }
   b += deadlineBlock(c, g, gi.s);
   if (typeof seasonBlock === "function") b += seasonBlock(c, g, gi.s);
-  b += `<div class="row between numrow"><span class="small">Price${g.s ? "" : `<div class="tiny muted">Guess</div>`}</span><span class="row"><b class="${g.s ? "" : "guess"}" data-fid="gv:cost">${money(g.cost)}</b><button class="ghost slim" data-a="ged" data-v="cost">${g.s ? "Change" : "Make it real"}</button></span></div>`;
-  if (w.ed === "cost")
-    b += `<div class="chips">${goalAmts(c, g.k)
-      .map(
-        v => `<button class="chip ${g.s && g.cost === v ? "on" : ""}" data-a="gcost" data-v="${v}">${money(v)}</button>`
-      )
-      .join(
-        ""
-      )}</div>${w.pad === "cost" ? `<div class="val">${money(w.o.cost)}</div>` + keypad("cost") + `<button class="primary wide" data-a="gcost" data-v="">Use ${money(w.o.cost)}</button>` : `<button class="ghost slim" data-a="padopen" data-k="cost">Type the exact amount instead</button>`}`;
+  b += `<div class="row between numrow"><span class="small">Price${g.s ? "" : `<div class="tiny muted">SLAM's own guess</div>`}</span><span class="row"><b class="${g.s ? "" : "guess"}" data-fid="gv:cost">${money(g.cost)}</b><button class="ghost slim" data-a="oqopen" data-v="goalq" data-k="cost">${g.s ? "Change" : "Make it real"}</button></span></div>`;
   b += `<div><div class="row between small"><span>Saved for it so far</span><span>${money(g.fund || 0)} of ${money(g.cost)}</span></div>${bar(pf)}<div class="tiny muted" style="margin-top:4px">Send it money in the payday round. Its date moves as you do.</div></div>
  <details ${gi.placed ? "" : "open"}><summary>${gi.placed ? "In " + eraT(g.era) + " · move it" : "Place it in an era"}</summary><div class="inner stack">${eraPick(c, d, g, "gmove")}${gi.placed ? `<button class="ghost wide" data-a="gmove" data-v="">Back to Someday</button>` : ""}</div></details>
  ${mathBox(["Money left over each month: " + money(gi.s.M) + ".", "Placed goals take " + sh + "% of it once their era arrives, in the order they're placed.", "This one needs " + money(Math.max(0, g.cost - (g.fund || 0))) + " more (" + money(g.cost) + " minus " + money(g.fund || 0) + " saved).", gi.fit && gi.at > 0 ? "That works out to " + fmtDur(gi.at) + " from today." : null])}

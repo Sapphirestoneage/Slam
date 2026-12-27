@@ -19,7 +19,9 @@
                cbWayDo, cbWayState, cbLife (the lifetime spending total), cbPartShare, cbWays, cbWayNo,
                cbCountedRaw, cbLy (the two numbers, kept for the same input), cbFiling, cbTypical (the
                typical value of a question for an age, from the reference data), cbTypUsed, cbTypBookRows,
-               cbSlim, cbNumsMove (the one short animation of a number that changed). Views: cbTop (two big numbers, or one slim strip from the first way screen on), cbFoot,
+               cbSlim, cbNumsMove (the one short animation of a number that changed), cbTaxTables, cbTaxRules (the
+               2027 tables and the rules on gains and Social Security for core/outtax.js), cbTaxYear (the tax of one
+               year of taking money out), cbOlder (the player is 65 or over in a year). Views: cbTop (two big numbers, or one slim strip from the first way screen on), cbFoot,
                cbSheet, cbWayView (a strategy step), cbEndView,
                cbStepAdd (a later file adds a step), cbChartHtml. Parts of functions in other files:
                cbStart (doorBegin in door.js, ACT.start in ui.js, clFirstGame in cloud.js),

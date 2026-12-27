@@ -12,7 +12,8 @@
                account), c.cashes, c.x.taxv (filing status, pay, state), c.x.tko (the answers of this
                sheet), c.x.takeout (the typed deposits of each Roth account, dep_<number>). data/takeout2026.js. The open sheet (W.kind): takeout.
    OUTPUT      Functions: tkoInputs, tkoRoths, tkoChecked, tkoRothAsk, tkoOrdTax, tkoGainsTax, tkoOrder,
-               tkoGrow, tkoSepp, tkoPath, tkoBridge, tkoGuard, tkoPremium, tkoAcaRun, tkoAca, tkoBook, tkoSheet. Actions (ACT):
+               tkoGrow, tkoSepp, tkoPath, tkoBridge, tkoGuard, tkoPremium, tkoAcaRun, tkoAca, tkoBook, tkoSheet,
+               tkoGain (the share of the taxable account that is growth; TKO_GAIN is SLAM's own guess). Actions (ACT):
                takeout, tkotab, tkodepclear. Menu: "Taking money out".
    DEPENDS ON  data/takeout2026.js, core/engine.js (derive, txSplit, passives), screens/ui.js,
                features/retire.js (retireTax, retireSafeSpend, RETIRE_METHODS), features/taxview.js

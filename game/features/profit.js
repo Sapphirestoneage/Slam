@@ -13,7 +13,8 @@
                gxSheetBase in gig.js), bzBook (the rows of the plan's spreadsheet). Action (ACT): profit. Menu:
                "Profit of your business".
    DEPENDS ON  core/profitcore.js (profitOf, profitMore, profitSlack, profitUnitsFor), core/gigcore.js
-               (gigProfitFlat), features/gig.js, features/oneq.js, features/kit.js, screens/dash.js, screens/ui.js.
+               (gigProfitFlat), features/gig.js, features/gigasks.js (the questions), features/oneq.js,
+               features/kit.js, screens/dash.js, screens/ui.js.
    RULES       The math is core/profitcore.js only (a copy of js/math/profit.js). A number nobody gave is "Not
                known yet": the engine never gets a starting guess in its place. The tab does not change the plan:
                what the business pays the player belongs in Money in.
@@ -33,96 +34,9 @@ function bzM(v) {
 function bzTen(v) {
   return bzN(v * 10) + " of 10";
 }
-/* The seven questions, one at a time (oneq.js). */
+/* The seven questions, one at a time (oneq.js). Their words are in gigasks.js, once for every tab. */
 function bzQs(c) {
-  const g = gxGig(c),
-    n = esc(g.n),
-    many = esc(gxPlural(g.n, 2)),
-    q = (k, o) =>
-      Object.assign({ k, now: gxAns(c, k), put: (v, cf) => gxKeep(c, k, v, cf), drop: () => gxKeep(c, k, null) }, o);
-  return [
-    q("n", {
-      n: "Your word for it",
-      q: "What do you call one thing you sell?",
-      why: "So each question here uses your own word.",
-      find: "Think of the last time someone paid you. What did they buy?",
-      opts: GX_NAMES.map(x => [x, x]),
-      sure: 3,
-      show: v => esc(v),
-    }),
-    q("asks", {
-      n: "How many ask",
-      q: `In one month, how many times does someone ask you for a ${n}?`,
-      what: "New people, and people you already work with. Count each time.",
-      why: "If few people ask, more room or longer hours add nothing.",
-      find: "Look through last month's texts, calls, email and bookings.",
-      opts: [
-        [0, "Nobody yet"],
-        [2, "1 to 3"],
-        [5, "4 to 7"],
-        [10, "8 to 15"],
-        [20, "16 to 25"],
-        [35, "26 to 45"],
-      ],
-      typed: "number",
-      show: v => bzN(v) + " a month",
-    }),
-    q("yes", {
-      n: "How many say yes",
-      q: "Out of 10 who ask, how many say yes and pay?",
-      why: "Two people can get the same number of calls and earn very different amounts.",
-      find: "Take the last 10 who asked. Count the ones who paid.",
-      opts: [
-        [0.1, "1"],
-        [0.2, "2"],
-        [0.3, "3"],
-        [0.5, "5"],
-        [0.7, "7"],
-        [0.9, "9"],
-        [1, "All 10"],
-      ],
-      show: bzTen,
-    }),
-    q("per", {
-      n: "Your room in a month",
-      q: `How many ${many} can you really do in one month?`,
-      what: "All of it: the ones you do now, and the open times you would still say yes to.",
-      why: "This is your room. When it is full, more people asking adds nothing.",
-      find: "Open last month's calendar. Count the ones you did and the open times.",
-      opts: [4, 8, 12, 16, 20, 30].map(v => [v, String(v)]),
-      typed: "number",
-      show: v => bzN(v) + " a month",
-    }),
-    q("charge", {
-      n: "Your price",
-      q: `What do you charge for one ${n}?`,
-      why: "Price is one of the three levers of profit. The other two are how many people buy, and your room.",
-      find: "Your last invoice, or the last payment you got for one.",
-      opts: [50, 100, 150, 200, 300, 500].map(v => [v, money(v)]),
-      typed: "money",
-      show: v => money(v),
-    }),
-    q("cost", {
-      n: "What one costs you",
-      q: `What does one ${n} cost you?`,
-      what: "Supplies, a room, travel, the cut an app takes. Not your time.",
-      why: `Your price less this is what one ${n} brings in.`,
-      find: "Think of the last one. What did you buy, drive or pay for it?",
-      opts: [0, 10, 20, 50, 100].map(v => [v, v ? money(v) : "Nothing"]),
-      typed: "money",
-      show: v => (v ? money(v) : "Nothing"),
-    }),
-    q("fixed", {
-      n: "What the business costs each month",
-      q: "What does the business cost you in a month with no work at all?",
-      what: "A website, insurance, software, a phone line, rent for a space.",
-      why: "These come out of your account in a slow month too.",
-      find: "Look for the charges that repeat on the card you use for work.",
-      opts: [0, 50, 100, 250, 500, 1000].map(v => [v, v ? money(v) : "Nothing"]),
-      typed: "money",
-      show: v => (v ? money(v) : "Nothing"),
-    }),
-  ];
+  return gqPick(c, ["n", "asks", "yes", "per", "charge", "cost", "fixed"]);
 }
 oqAdd("biz", bzQs);
 /* The engine on the answers. A number nobody gave goes in as null. */

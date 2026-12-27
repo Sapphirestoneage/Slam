@@ -129,9 +129,18 @@ const WB = [
   [
     "in",
     "One small question at a time, each with why we ask and where to look",
-    "p",
-    () => WB_FN("askSheet") && WB_HAS("askyes") && WB_HAS("asknone") && WB_HAS("akskip") && WB_FN("fqSharpOrder"),
-    "Done for setup (count first, then one at a time), pay, spending, cash, investments, what you owe, each debt's details, Key numbers, your job's match and your tax accounts, each with a screen or a line after that says what changed. Make your numbers real asks the rows that could move your money most first, says what each could move, and offers to stop when the rest move little. Goals, the money log and the gig screens still ask several questions on one screen.",
+    "b",
+    () =>
+      WB_FN("askSheet") &&
+      WB_HAS("askyes") &&
+      WB_HAS("asknone") &&
+      WB_HAS("akskip") &&
+      WB_FN("fqSharpOrder") &&
+      WB_FN("oqBody") &&
+      ["flow", "rt", "gadd", "goalq", "cdn", "gxtax", "gxsh", "gxpay", "gxfloor", "gxinv", "gaadd"].every(
+        id => !!OQ[id]
+      ),
+    "Done for setup (count first, then one at a time), pay, spending, cash, investments, what you owe, each debt's details, Key numbers, your job's match and your tax accounts, each with a screen or a line after that says what changed. Make your numbers real asks the rows that could move your money most first, says what each could move, and offers to stop when the rest move little. Since Dec 27 2026 also Log money, a schedule, Add a goal, a goal's price and date, its account, a countdown, and each tab of Working for yourself (taxes first, what one pays, my floor, profit, an invoice, your own split, your apps). A number you have not given says Not known yet, and a number the game put in says SLAM's own guess. The simulators stay what-if tools with their questions side by side.",
     null,
   ],
   [
@@ -368,7 +377,7 @@ const WB = [
     "plan",
     "Tax Command Center: the set-aside, the four dates, safe harbor, what is owed by the next date",
     "b",
-    () => WB_FN("gigSafeHarborOf") && WB_FN("gxHarbor") && WB_FN("gxHarborBody") && WB_HAS("gxsh") && WB_FN("gxBook"),
+    () => WB_FN("gigSafeHarborOf") && WB_FN("gxHarbor") && WB_FN("gxHarborBody") && WB_FN("gxShPut") && WB_FN("gxBook"),
     "Working for yourself > Taxes first. The safe harbor rules are the IRS 2026 Form 1040-ES ones (dated in the reference data). This year's tax is a Guess from your set-aside share. The web app's page setaside.html works the year out on the tax engine.",
     "gig",
   ],
@@ -1386,7 +1395,7 @@ const WB = [
     "Money together as a household",
     "b",
     () => WB_HAS("pmode") && WB_FN("duoSync") && WB_FN("duoNoteLine") && WB_HAS("duouse") && WB_FN("homeTogetherNote"),
-    "A household can look at money together on Home. One plan that two people both change from their own phones: Menu, One plan, two phones. Each part of the plan (pay, spending, each list) is kept on its own, so two people who change two parts never write over each other. For one part the later change stays, the other phone says who changed it, and the earlier value is one tap away. With no connection the changes wait on the phone and go out after. The game side is built. Between accounts it waits on one database file (2026-12-27) that only the owner can run; until then the screen says that it waits.",
+    "A household can look at money together on Home. One plan that two people both change from their own phones: Menu, One plan, two phones. Each part of the plan (pay, spending, each list) is kept on its own, so two people who change two parts never write over each other. For one part the later change stays, the other phone says who changed it, and the earlier value is one tap away. With no connection the changes wait on the phone and go out after. Between accounts it is live since Dec 27 2026. An invite link nobody used yet can be taken back with Cancel this link.",
     "duo",
   ],
   [
@@ -1944,7 +1953,7 @@ const WB = [
     "Each person signs in to their own account",
     "b",
     () => WB_HAS("duo") && WB_FN("duoShare") && WB_FN("duoJoin") && WB_FN("duoGateLine") && WB_FN("profSheetTogether"),
-    "Menu, One plan, two phones (also in the list of people). A person of your game gets their own sign-in by an invite link that works one time: they make their own account on their own phone, and the plan opens there. A game with no account works as before. The game side is built. Between accounts it waits on one database file (2026-12-27) that only the owner can run; until then the screen says that it waits.",
+    "Menu, One plan, two phones (also in the list of people). A person of your game gets their own sign-in by an invite link that works one time: they make their own account on their own phone, and the plan opens there. A game with no account works as before. Between accounts it is live since Dec 27 2026. An invite link nobody used yet can be taken back with Cancel this link.",
     "duo",
   ],
   [

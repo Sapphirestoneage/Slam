@@ -267,7 +267,7 @@ Pays back, the title of the sheet "Working for yourself".
 
 - [ ] Guilds (status now: p): the guild works between accounts on the tables of the guilds migration; the tables are applied (Dec 26); the game does not write to them yet.
 - [x] 60-second find-your-era demo (was n, now b, Dec 27 2026, sitting 4): the demo was already in `game/era/`; the row has its probe and its status.
-- [ ] One small question at a time, each with why we ask and where to look (status now: p): Goals, the money log and the gig screens ask one question at a time.
+- [x] One small question at a time, each with why we ask and where to look (was p, now b, Dec 27 2026): Log money, a schedule, Add a goal, a goal's price, date and account, a countdown and each tab of Working for yourself ask one question at a time; a blank says Not known yet. `features/oneq.js`, `features/smallasks.js`, `features/gigasks.js`; `tests/one-question-at-a-time.js`.
 - [ ] A city edition, and a stand-alone lever link with a result to share (status now: n): the lever as a link with a result to share; the city edition waits for the atlas data.
 - [x] Report a bug or idea, from any screen (was p, now b, Dec 27 2026): the table `reports` is live (read Dec 27 2026), so a report sends itself; with no connection it stays on the device until the next visit with one. The words on the sheet, on Me and in the row say that. Founding Testers: the same check (`account_setup.founding_no` is live), its row no longer waits.
 - [ ] Sign in with your fingerprint or face (passkeys) (status now: p): stays off until the owner turns passkeys on; not touched in this batch.

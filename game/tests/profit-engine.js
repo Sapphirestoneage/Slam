@@ -225,6 +225,8 @@
 
   /* ---- ONE ANSWER, ONE HOME: the price, the cost and the room are the ones of the other two tabs ---- */
   X("gxtab", "floor");
+  chk("the floor tab asks only what the profit tab did not: the weeks off", W.oq.k === "off", W.oq && W.oq.k);
+  X("oqidk");
   const F = gxFloor(tess, gxGig(tess), gxPct(tess));
   chk(
     "the floor tab and the profit tab need the same number of sessions: 16",
@@ -237,9 +239,9 @@
     F.floor === 185 && gxFloor(tess, Object.assign(gxGig(tess), { fixed: null }), 25).floor === 180,
     F.floor
   );
-  X("gxset", "200", "charge");
+  oneSay("gxfloor", "charge", 200);
   chk("a price tapped on the other tab is the price here", bzCalc(tess).x.price === 200 && tess.x.gig.asks === 10);
-  X("gxset", "150", "charge");
+  oneSay("gxfloor", "charge", 150);
   /* an old save: the game kept its starting guesses beside the one answer, so none of them reads as known */
   const old = make({
     name: "Old",
@@ -248,13 +250,13 @@
     x: { gig: { n: "shift", charge: 150, cost: 20, paid: 1, unpaid: 1, per: 12, off: 0, gpay: null } },
   });
   chk("an answer from an older save reads as a Guess", gxAns(old, "charge").cf === 1 && bzCalc(old).st === "Guess");
-  X("gxset", "100", "charge");
+  oneSay("gxfloor", "charge", 100);
   chk(
     "one tap makes that one Close, and leaves the others",
     gxAns(old, "charge").cf === 2 && gxAns(old, "cost").cf === 1 && old.x.gig.charge === 100
   );
   const fresh = make({ name: "Fresh", take: 2000, spends: [row("Home", 1500)], x: {} });
-  X("gxset", "100", "charge");
+  oneSay("gxfloor", "charge", 100);
   chk(
     "one tap keeps one answer: no starting guess is kept as an answer",
     JSON.stringify(fresh.x.gig) === JSON.stringify({ charge: 100, cf: { charge: 2 } }),

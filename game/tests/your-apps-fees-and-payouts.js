@@ -24,9 +24,16 @@
       ov()
         .replace(/<[^>]+>/g, " ")
         .replace(/\s+/g, " "),
+    /* a new app, answered one small question at a time, then added */
     add = (name, o) => {
-      X("gapick", name);
-      Object.assign(W.o, o);
+      X("ganew");
+      if (W.oq.k === "days") X("oqset", "0");
+      const known = Object.keys(GIG_PLATFORMS).includes(name);
+      oneSay("gaadd", "app", known ? name : "Another app");
+      if (!known) oneSay("gaadd", "name", name);
+      ["earned", "fee", "tips", "landed"].forEach(k => {
+        if (o[k] != null) oneSay("gaadd", k, o[k]);
+      });
       X("gaadd");
     };
 
@@ -75,33 +82,59 @@
     junk(h)
   );
   chk(
-    "an old save has no list: one calm line, and the form",
-    gaRead(kai).ready === false && /No app yet/.test(h) && /Add the app/.test(h)
+    "an old save has no list: one calm line, and one button",
+    gaRead(kai).ready === false && /No app yet/.test(h) && (h.match(/data-a="ganew"/g) || []).length === 1
   );
+  X("ganew");
+  chk(
+    "the first question of the first app: the stretch the numbers cover, with why and where",
+    W.oq.k === "days" && /Why we ask:/.test(ov()) && /Where to look:/.test(ov()) && clean(ov()),
+    junk(ov())
+  );
+  X("oqset", "0");
+  h = ov();
   chk(
     "the apps to tap are the ones with a page, and Another app",
-    withPage.every(n => h.includes('data-a="gapick" data-v="' + n + '"')) && /data-v="Another app"/.test(h)
+    W.oq.k === "app" && withPage.every(n => h.includes(">" + n + "</button>")) && />Another app<\/button>/.test(h)
   );
+  X("gano");
+  chk("Leave it: nothing is kept", W.ga === null && gaGet(kai).list.length === 0 && gaGet(kai).said.days === null);
 
   /* ---- what is typed is checked ---- */
+  X("ganew");
+  X("oqclose");
   X("gaadd");
   chk(
     "no app tapped: one line says so, nothing is added",
     /Tap which app it is first\./.test(ov()) && gaGet(kai).list.length === 0
   );
-  add("Uber", { gaearned: "", gafee: "" });
+  add("Uber", {});
   chk(
     "no earnings typed: one line says so",
     /Type what the app shows you earned\./.test(ov()) && gaGet(kai).list.length === 0
   );
-  add("Uber", { gaearned: "100", gafee: "250" });
+  add("Uber", { earned: 100 });
+  chk(
+    "what the app kept is asked, a blank is not $0",
+    /Say what the app kept\. Nothing is an answer too\./.test(ov()) && gaGet(kai).list.length === 0
+  );
+  add("Uber", { earned: 100, fee: 250 });
   chk(
     "a fee over the earnings: one line says so",
     /more than what it shows you earned/.test(ov()) && gaGet(kai).list.length === 0
   );
+  X("ganew");
+  X("oqset", "0");
+  oneSay("gaadd", "app", "Uber");
+  X("oqopen", "gaadd", "earned");
+  chk(
+    "an amount with nothing to tap opens its keypad at once",
+    /class="pad"/.test(ov()) && /data-a="oqput"/.test(ov()) && !/data-a="oqidk"/.test(ov()) && clean(ov()),
+    junk(ov())
+  );
 
   /* ---- one app, against the math by hand ---- */
-  add("Uber", { gaearned: "1,000", gafee: "0", gatips: "120", galanded: "700" });
+  add("Uber", { earned: 1000, fee: 0, tips: 120, landed: 700 });
   h = ov();
   let P = gaRead(kai),
     r = P.rows[0];
@@ -112,7 +145,7 @@
       gaGet(kai).list[0].landed === 700 &&
       gaGet(kai).list[0].tips === 120
   );
-  chk("the form is empty again", W.o.gaearned === "" && W.ga === null && !W.gaErr);
+  chk("the entry is closed", W.ga === null && !W.gaErr && !W.oq);
   chk("should reach you is earned less the fee; the gap is that less the bank", r.expected === 1000 && r.gap === 300);
   chk(
     "the timing comes from the app's own page",
@@ -151,12 +184,12 @@
     gaNotInBank(P)
   );
   chk(
-    "with an app on the list, Add an app is one folded row right under the totals, and the end of the page has no second form",
-    /<details class="math" data-fid="ga:add"><summary>Add an app<\/summary>/.test(h) &&
-      h.indexOf('data-fid="ga:add"') < h.indexOf('data-fid="ga:row"') &&
-      (h.match(/data-a="gaadd"/g) || []).length === 1
+    "with an app on the list, Add an app is one button right under the totals, and there is no second one",
+    h.indexOf('data-a="ganew"') > 0 &&
+      h.indexOf('data-a="ganew"') < h.indexOf('data-fid="ga:row"') &&
+      (h.match(/data-a="ganew"/g) || []).length === 1
   );
-  X("gaset", "30", "days");
+  oneSay("gastretch", "days", 30);
   P = gaRead(kai);
   r = P.rows[0];
   const want = 1000 * ((7 + ref.Uber.own.holdDays) / 30);
@@ -172,8 +205,14 @@
 
   /* ---- the player's own taps come first ---- */
   const id = gaGet(kai).list[0].id;
-  X("gatime", "month", "payout", { f: id });
-  X("gatime", "5", "hold", { f: id });
+  X("garow", id);
+  chk(
+    "a row asks when it pays, one question at a time",
+    W.oq.id === "garow" && W.oq.k === "payout" && /How often does Uber pay out\?/.test(ov()) && clean(ov()),
+    junk(ov())
+  );
+  X("oqset", "2");
+  X("oqset", String(GA_HOLDS.indexOf(5)));
   r = gaRead(kai).rows[0];
   chk(
     "own taps: pays each month, 5 days to land",
@@ -185,12 +224,11 @@
       r.state === "onway"
   );
   chk(
-    "the row says the timing is the player's own, and stays open",
-    /Pays each month, then about 5 days to land\. Your own taps\./.test(text()) &&
-      /<details class="math" open>/.test(ov())
+    "the row says the timing is the player's own, and the list is back: the bank was answered before",
+    /Pays each month, then about 5 days to land\. Your own taps\./.test(text()) && !W.oq
   );
-  W.o["galand_" + id] = "1000";
-  X("galand", id);
+  W.gaopen = id;
+  oneSay("garow", "landed", 1000);
   r = gaRead(kai).rows[0];
   chk(
     "what reached the bank, typed later: the row matches",
@@ -198,7 +236,7 @@
   );
 
   /* ---- an app with no page waits for a tap ---- */
-  add("Another app", { ganame: "Etsy shop", gaearned: "400", gafee: "38" });
+  add("Etsy shop", { earned: 400, fee: 38 });
   P = gaRead(kai);
   const e = P.rows.find(x => x.name === "Etsy shop");
   chk(
@@ -220,7 +258,11 @@
   );
 
   /* ---- cash tips, remove, undo ---- */
-  X("gaset", "50", "cash");
+  chk(
+    "cash tips nobody gave are not known yet, not $0",
+    gaGet(kai).said.cash === null && /Cash tips<div class="tiny muted">Not known yet</.test(ov())
+  );
+  oneSay("gastretch", "cash", 50);
   chk(
     "cash tips join the earned total, not the apps' share",
     gaRead(kai).all === 1450 && gaRead(kai).earned === 1400 && /cash tips in/.test(ov())

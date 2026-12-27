@@ -722,6 +722,7 @@ const PATCH_NOTES = [
       "What you pay on debts now is part of what you spend. Your plan gives each debt that payment every month, and when a debt is gone, its payment is money left. With debt, your dates come sooner.",
       "New for people who work for themselves: Profit, under Working for yourself. How many ask, your room and your price give the month's profit, and it shows which one to move first.",
       "What it could be counts more: the tax on gains and on Social Security, and your home, if you plan to sell it one day or move to one that costs less.",
+      "Logging money, adding a goal and Working for yourself now ask one small question at a time. Each says why we ask and where to look, and you can say you don't know yet.",
     ],
   },
 ];
