@@ -291,7 +291,7 @@ export function leftCard(p, go, again, now = new Date()) {
     'section',
     { class: 'card' },
     h('h2', {}, 'Left this month'),
-    h('p', { class: 'muted small' }, `Safe to spend: ${s.value}. ${s.sub}.`),
+    h('p', { class: 'muted small' }, `Safe to spend: ${s.value}. ${s.why ? `${s.why}. ` : ''}${s.sub}.`),
     h(
       'ul',
       { class: 'list' },

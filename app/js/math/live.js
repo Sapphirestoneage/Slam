@@ -10,7 +10,8 @@ import { path, currentStep } from './path.js?v=5b3d6728';
 import { thingsToDo } from './todo.js?v=5b3d6728';
 import { pickedSay } from './outlook.js?v=5b3d6728';
 import { labelOf } from './flow.js?v=5b3d6728';
-import { money, monthYear, addMonths } from './fmt.js?v=5b3d6728';
+import { gapFirst } from './waits.js?v=5b3d6728';
+import { money, cap, monthYear, addMonths } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).
@@ -127,13 +128,18 @@ export function sideBySide(p, q, now = new Date()) {
   const fiWords = x => {
       const fc = forecast(x, now);
       return fc?.fiAt == null
-        ? 'Not in view yet'
+        ? cap(gapFirst(x, now) ?? 'not in view yet')
         : `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.round(fc.fiAge)})`; // rounded, as on every screen
     },
     picked = x => pickedSay(retirement(x, now)), // the age picked: its own row, apart from the age the plan reaches
     surplus = x => (leftOver(x).v == null ? null : leftOver(x).v + (x.a?.adj_invest ?? 0)),
-    a = netWorthPath(p, now),
-    b = netWorthPath(q, now);
+    // Net worth on the way. A month that comes up short has only today's, as in the three states (states.js worth).
+    ahead = x => {
+      const gap = gapFirst(x, now);
+      return netWorthPath(x, now)?.map(n => ({ ...n, say: n.years && gap ? cap(gap) : money(n.v) }));
+    },
+    a = ahead(p),
+    b = ahead(q);
   return [
     { label: 'Work optional, following your plan', real: fiWords(p), what: fiWords(q) },
     { label: 'To stop at the age you picked', real: picked(p), what: picked(q) },
@@ -141,8 +147,8 @@ export function sideBySide(p, q, now = new Date()) {
     ...(a && b
       ? a.map((x, i) => ({
           label: x.years ? `Net worth in ${x.years} years` : 'Net worth today',
-          real: money(x.v),
-          what: money(b[i].v),
+          real: x.say,
+          what: b[i].say,
         }))
       : []),
   ];

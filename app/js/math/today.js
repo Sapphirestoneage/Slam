@@ -193,11 +193,11 @@ export function fourNumbers(p, now = new Date()) {
   const left = leftOver(p),
     off = timeOff(p, now), // a pay that stopped this month (forecast.js)
     month = leftOver(off?.plan ?? p), // this month as it stands
-    // Where this month's money comes from, said until something is logged: savings (retired, as the plan counts on), or
-    // the pay that still comes in.
-    from = retiredDraw(p)?.ok && left.v < 0 ? `Your savings cover ${money(-left.v)} a month` : off?.say,
-    gap = gapFirst(p, now),
     safe = safeToSpend(p, now),
+    // Where this month's money comes from, said until something is logged: savings (retired, as the plan counts on), or
+    // the pay that still comes in, with why nothing from savings is free when they end before pay is back.
+    from = retiredDraw(p)?.ok && left.v < 0 ? `Your savings cover ${money(-left.v)} a month` : (safe?.why ?? off?.say),
+    gap = gapFirst(p, now),
     nw = netWorth(p),
     // A card paid in full each month is not a debt to clear. A mortgage has its own date: with no payment typed it is
     // counted as 30 years from today, which is no headline.

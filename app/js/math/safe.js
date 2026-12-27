@@ -42,8 +42,9 @@ const drawnTax = (p, out, income, age) => {
 // Free to spend in a whole month (Eli, Dec 12 2026): what is left for wants after needs, bills, debt payments and
 // what the plan saves. Needs are home, food and getting around (RULES.needGroups). Bills are bills and
 // subscriptions, the once-a-year costs, giving and money to a relative. null until all five spending groups are
-// in: a rough total cannot be split. In time off (forecast.js timeOff) the pay that stopped is not in it: what the
-// plan has cash and investments carry of the month is, and what they cannot carry comes off first.
+// in: a rough total cannot be split. In time off (forecast.js timeOff) the pay that stopped is not in it: what cash and
+// investments carry of the month is. When they cannot carry the whole time off, needs come first, the usual planner's
+// rule when income stops: savings go to needs, bills and debt payments, and none of them to wants.
 /** @param {Plan} p */
 export function freeToSpend(p, now = new Date()) {
   const off = timeOff(p, now),
@@ -52,13 +53,16 @@ export function freeToSpend(p, now = new Date()) {
     out = spending(p).v,
     mins = minimums(p).v,
     left = leftOver(q).v,
-    held = off?.held ?? 0;
+    // Savings end before pay is back (to the dollar).
+    ends = !!off && off.short - off.held > 0.5;
   if (left == null || SPEND_KEYS.some(k => val(p, k) == null))
     return { v: null, how: 'Needs pay and all five spending groups.' };
   const needs = RULES.needGroups.reduce((s, k) => s + val(p, k), 0),
     bills = out - needs - val(p, FLEX),
+    must = needs + bills + mins,
+    held = ends ? Math.min(off.held, Math.max(0, must - t)) : (off?.held ?? 0),
     plan = Math.max(0, left),
-    raw = t + held - needs - bills - mins - plan,
+    raw = t + held - must - plan,
     v = Math.max(0, raw),
     d = retiredDraw(p);
   // Work has stopped: savings pay the gap. The one safe amount (Today and the spend deck) is the wants money, less
@@ -87,6 +91,7 @@ export function freeToSpend(p, now = new Date()) {
   }
   return {
     v,
+    why: ends ? `${off.say}, and what you have saved does not last until then: needs come first` : null,
     how:
       (off ? `${off.say}. ` : '') +
       `${money(t)} came in${held ? ` + ${money(held)} from your savings` : ''} - ${money(needs)} for home, food and ` +
@@ -95,11 +100,16 @@ export function freeToSpend(p, now = new Date()) {
       `${money(plan)} your plan sets aside for savings and extra debt payments = ${money(raw)}` +
       (raw < 0 ? ', so nothing is free this month' : '') +
       '. This is for wants: fun and everything else.' +
-      (held
-        ? ` From your savings: what this month needs past its pay, ${money(off.short)}, as far as cash and investments ` +
-          `can carry it to ${off.back}.`
-        : '') +
-      (left + held < -0.5 ? ` The month is short by ${money(-left - held)}, and that comes off first.` : ''),
+      (ends
+        ? ` The months to ${off.back} take ${money(off.short * off.months)} past what comes in, and you have ` +
+          `${money(off.held * off.months)} in cash and investments. When savings end before pay is back, needs come ` +
+          'first: they go to needs, bills and debt payments, and none of them to wants.'
+        : held
+          ? ` From your savings: what this month needs past its pay, ${money(off.short)}. Cash and investments carry ` +
+            `it to ${off.back}.`
+          : left < -0.5
+            ? ` The month is short by ${money(-left)}, and that comes off first.`
+            : ''),
   };
 }
 
@@ -139,8 +149,8 @@ export function spentThisMonth(p, now = new Date()) {
 
 // This month's amount for a group: the plan's amount, moved by what was covered from one category to another.
 const coversOf = (p, ym) => p.covers?.[ym] ?? [];
-const budgetOf = (p, ym, k) =>
-  (val(p, k) ?? 0) + coversOf(p, ym).reduce((s, c) => s + (c.to === k ? c.amt : 0) - (c.from === k ? c.amt : 0), 0);
+const movedTo = (p, ym, k) =>
+  coversOf(p, ym).reduce((s, c) => s + (c.to === k ? c.amt : 0) - (c.from === k ? c.amt : 0), 0);
 
 // How far a one-time amount moves the date the plan is working on: the plan sets aside `aside` a month, so the
 // amount is that many days of it. In words: "about 5 days", "about 3 weeks", "about 2 months".
@@ -168,7 +178,8 @@ export function safeToSpend(p, now = new Date()) {
     aside = Math.max(0, leftOver(thisMonth(p, now)).v ?? 0),
     goal = nextGoal(p, now);
   const rows = GROUPS.map(([k, label]) => {
-    const of = budgetOf(p, ym, k),
+    // Time off that savings cannot carry: the wants amount is what is free this month, not the usual one.
+    const of = (k === FLEX && free.why ? Math.min(val(p, k), free.v) : (val(p, k) ?? 0)) + movedTo(p, ym, k),
       used = spent.g[k],
       left = cents(of - used);
     return {
@@ -209,7 +220,7 @@ export function safeToSpend(p, now = new Date()) {
   // amount (that money has to come from somewhere, and this is where it comes from first), less what was moved out
   // of wants to cover another category.
   const flex = rows.find(r => r.k === FLEX),
-    given = cents((val(p, FLEX) ?? 0) - flex.of),
+    given = cents(-movedTo(p, ym, FLEX)),
     overElse = rows.filter(r => r.k !== FLEX).reduce((s, r) => s + r.over, 0),
     raw = cents(free.v - given - flex.spent - overElse),
     left = Math.max(0, raw),
@@ -217,6 +228,7 @@ export function safeToSpend(p, now = new Date()) {
   return {
     ym,
     rows,
+    why: free.why ?? null, // why nothing (or less) is free while pay is stopped
     any: spent.any,
     of: free.v,
     left,

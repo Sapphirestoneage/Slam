@@ -9,7 +9,7 @@ import { forecast, worthAt } from './forecast.js?v=5b3d6728';
 import { isRetired } from './income.js?v=5b3d6728';
 import { debtPlan } from './moves.js?v=5b3d6728';
 import { pathView } from './today.js?v=5b3d6728';
-import { breakMonth } from './sims.js?v=5b3d6728';
+import { breakMonth } from './timeoff.js?v=5b3d6728';
 import { eventCost } from './map.js?v=5b3d6728';
 import { moveTax } from './homes.js?v=5b3d6728';
 import { guesses } from './sharpen.js?v=5b3d6728';
@@ -186,11 +186,12 @@ export function lifeMarks(p, now = new Date()) {
         const note = `${first ? `About ${money(first)} in its first year. ` : ''}Counted in your dates.`;
         return [mark(s.id, s.title, note, at)];
       }
-      const { stays, out } = breakMonth(p, x),
-        cost = !known
+      const { pay: stops, stays, from, out } = breakMonth(p, x);
+      if (known && !stops) return [mark(s.id, s.title, 'No pay from work is coming in, so it has none to stop.', at)];
+      const cost = !known
           ? 'What it costs needs your spending and every debt.'
           : `It costs about ${money(out * x.months)}, with ` +
-            (stays > 0 ? `the ${money(stays)} a month of the other pay still coming in.` : 'no pay coming in.'),
+            (stays > 0 ? `the ${money(stays)} a month of ${from} still coming in.` : 'no pay coming in.'),
         // What it takes past cash and investments, to the nearest $100: this plan next to the same plan without it.
         without = { ...p, stretches: p.stretches.filter(o => o !== s) },
         gap = Math.round(((forecast(p, now)?.missing ?? 0) - (forecast(without, now)?.missing ?? 0)) / 100) * 100,

@@ -203,6 +203,7 @@ The parts you will meet most:
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The simulators of the What if place, with the ones of `sims-money.js`. |
 | `js/math/sims-money.js` | More simulators: which debt first, what a fee costs, student loan plans, refinancing. |
+| `js/math/timeoff.js` | Time off from work: it stops pay for work (a job, gigs, a side business) and nothing else, whose pay stops, what a month of it costs, and its simulator. What the plan looks like in such a month is `timeOff` in `forecast.js`. |
 | `js/math/coach.js` | For a coaching session: the agenda the plan suggests, a recap to send, the plan as a sheet. |
 | `js/math/book.js` | The plan as a spreadsheet: each number as a value or a live formula, for the shared .xlsx writer. |
 | `js/math/bookin.js` | The spreadsheet, out and back: the row names in the file, the copy for Google Sheets, each difference in a changed file, and bringing the ticked ones in. |

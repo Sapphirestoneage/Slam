@@ -20,7 +20,7 @@ import {
 import { retirement, returnOf } from './retire.js?v=5b3d6728';
 import { debtPlan } from './moves.js?v=5b3d6728';
 import { ladder, nameIn } from './flow.js?v=5b3d6728';
-import { forecast, thisMonth } from './forecast.js?v=5b3d6728';
+import { forecast, thisMonth, timeOff } from './forecast.js?v=5b3d6728';
 import { afterWork } from './later.js?v=5b3d6728';
 import { goalPlans, afterGoals } from './goalplans.js?v=5b3d6728';
 import { taxes } from './tax.js?v=5b3d6728';
@@ -229,6 +229,7 @@ export function outlook(p, now = new Date()) {
     // In a What if, money that earning more or spending less frees up is left over first; the plan then sends it to
     // investing (adj_invest), so it shows here and is counted once.
     left: leftOver(p).v == null ? null : leftOver(p).v + (p.a?.adj_invest ?? 0),
+    back: timeOff(p, now)?.back ?? null, // time off this month: left is a usual month, once pay is back
     fiAge: ret.fiAge,
     planAge: fc?.fiAge ?? null,
     // The age you could stop if your partner works on (forecast.js), when that is sooner than stopping together.

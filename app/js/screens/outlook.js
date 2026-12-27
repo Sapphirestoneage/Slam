@@ -19,7 +19,7 @@ export function compare(base, after, now = new Date()) {
   return h(
     'ul',
     { class: 'list stmt' },
-    row('Left over each month', base.left, after.left, money),
+    row(`Left over each month${base.back ? `, once pay is back in ${base.back}` : ''}`, base.left, after.left, money),
     base.heavyFree != null && base.heavyFree !== base.debtFree
       ? row('High-interest debt (8% and up) gone', base.heavyFree, after.heavyFree, date)
       : null,

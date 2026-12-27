@@ -35,7 +35,9 @@ export function debtCard(p, left) {
   const ds = [...realDebts(p), ...bareDebts(p)];
   if (!ds.length) return null;
   const plan = debtPlan(p),
-    nc = notCounted(p);
+    nc = notCounted(p),
+    off = timeOff(p),
+    gap = gapFirst(p);
   const when = id => plan.debts.find(d => d.id === id)?.doneAt;
   const order = plan.waits ? ds : [...ds].sort((a, b) => rateOf(b) - rateOf(a));
   return h(
@@ -79,7 +81,7 @@ export function debtCard(p, left) {
                 ? d.bal == null
                   ? 'not counted'
                   : `its date ${nc.needs('paid')}`
-                : (gapFirst(p) ??
+                : (gap ??
                     (when(d.id) ? `gone ${monthYear(addMonths(new Date(), when(d.id)))}` : 'needs a bigger payment'))
             )
           )
@@ -107,8 +109,12 @@ export function debtCard(p, left) {
           (plan.waits
             ? `full, everything left over each month goes to the high-interest debt in order. ${nc.say}, so the order, the ` +
               'dates and the interest are not worked out yet.'
-            : `full, ${money(Math.max(0, left ?? 0))} a month extra goes to each high-interest debt in order, and ` +
-              `each payment that frees up rolls to the next. Total interest: ${money(plan.interest)}.`)
+            : gap
+              ? `full, what is left over ${gap} goes to each high-interest debt in order, and each payment that frees ` +
+                'up rolls to the next. The dates and the interest wait for that.'
+              : `full, ${money(Math.max(0, left ?? 0))} a month extra goes to each high-interest debt in order` +
+                `${off ? `, once pay is back in ${off.back}` : ''}, and each payment that frees up rolls to the next. ` +
+                `Total interest: ${money(plan.interest)}.`)
       )
     )
   );
