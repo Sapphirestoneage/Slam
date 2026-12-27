@@ -25,8 +25,7 @@ function owLife(m) {
         : "about " + Math.round(m) + " months";
 }
 function owRows(c) {
-  const P = (c.x && c.x.dplan) || {},
-    pl = dbPlan(c, P.order || "avalanche", P.extra || 0);
+  const pl = dbMine(c);
   let base = null;
   try {
     base = freeAt(c);

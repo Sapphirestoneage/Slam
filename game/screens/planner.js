@@ -791,7 +791,7 @@ const MENU = [
   ["What if", "moves", "act", "Try a move and see what changes"],
   ["Glossary", "glossary", "act", "Every money word in plain English"],
   ["Theme", "themes", "act", "Change the look and the voice"],
-  ["Rearrange Home", "dash", "act", "Move cards up, down or out of the way"],
+  ["Arrange Home", "dash", "act", "Move cards up, down or out of the way"],
   ["Report a bug or idea", "flag", "act", "Tell Eli what's off here, or what you wish it did"],
 ];
 if (typeof tuWire === "function") tuWire(); /* trust.js: the menu line "Privacy" and its action */

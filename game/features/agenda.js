@@ -154,7 +154,7 @@ function agSheet() {
       )
       .join(
         ""
-      )}<div class="tiny muted">The checklist says what the session covered. It is kept in this game, so the client sees it too.</div></div>` +
+      )}<div class="tiny muted">The checklist says what the session covered. It is kept in this game for the next session. The client's own screens do not show it.</div></div>` +
     `<div class="card stack" style="gap:6px" data-fid="ag:step"><b class="small">The one next step</b>${
       A.steps.length
         ? `<div class="chips" style="flex-wrap:wrap">${A.steps.map((t, i) => `<button class="chip sm ${A.step === t ? "on" : ""}" data-a="agstep" data-v="${i}" aria-pressed="${A.step === t}">${esc(t)}</button>`).join("")}</div>`

@@ -109,6 +109,8 @@ for (let i = 0; i < N; i++) {
   }
   const T = timeLedger(c, d);
   add('gTimeLedger', raw(c), { wage: T.wage, mw: T.mw, dc: T.dc, dy: T.dy, net: T.net, minsDay: T.minsDay, crossInv: T.crossInv, cross: T.cross, covers: T.covers });
+  // every other player keeps a debt plan of their own: the date of the heavy debt is the date of that plan
+  if (i % 2) c.x.dplan = { order: ord, extra };
   const O = debtOutlook(c, d);
   add('gDebtOutlook', raw(c), O && { bal: O.bal, rate: O.rate, int: O.int, five: O.five, mo: O.mo == null ? null : O.mo, grow: !!O.grow });
   // the cash calendar: each income on its own days (or daily, or varies), rent, bills and debt minimums on theirs

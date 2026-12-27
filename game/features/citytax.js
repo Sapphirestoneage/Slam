@@ -148,4 +148,5 @@ function ctBookRows(T) {
         },
       ];
 }
-MENU_WORDS.taxv = (MENU_WORDS.taxv ? MENU_WORDS.taxv + " " : "") + "city tax nyc new york city local tax wage tax";
+MENU_WORDS.taxv =
+  (MENU_WORDS.taxv ? MENU_WORDS.taxv + " " : "") + "city tax nyc new york city local tax wage tax pension";

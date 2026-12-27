@@ -8,7 +8,8 @@
    INPUT       The game: C() (the person on screen) and derive(). The open sheet (W.kind): firedash, with
                W.tab (fire, recap, report). The numbers of the start of this visit (c.x.wb.b, back.js). The
                taps of the player (the actions in OUTPUT).
-   OUTPUT      Functions: fxInput, fxRead, fxWhy (why the two FI ages differ), fxOpenMark (the numbers when the
+   OUTPUT      Functions: fxInput, fxRead, fxLeftOut and fxPlainNote (what the plain number leaves
+               out), fxWhy (why the two FI ages differ), fxOpenMark (the numbers when the
                game was opened today, on this device), fxRecap, fxSheet, fxBook (the rows of the spreadsheet of
                the plan). Actions (ACT): firedash, fxtab, fxcopy. Menu: "FIRE dashboard and reports".
    DEPENDS ON  core/report.js, core/engine.js, core/firesheet.js (fireSheetRows, sessionRecap, recapText: the
@@ -56,10 +57,30 @@ function fxRead(c) {
     fi,
     today: fi > 0 ? x.invested / fi : null,
     cross: rows.find(r => r.pctToFi != null && r.pctToFi >= 1) || null,
+    /* the one age of the plain number: the age of What it is (couldbe.js), which keeps work going until it is there.
+       A row of the table is the END of its year, and the rows stop work at x.stopAge, so a row cannot name it */
+    plainAge: typeof cbNumbers === "function" ? cbNumbers(c, d).is.age : null,
     stop: iStop > 0 ? rows[iStop - 1] : null,
     dry: rows.find(r => r.age >= x.stopAge && r.balance <= 0.5) || null,
     own: { fi: d.fi, age: O.age, at: O.at, fiAt: O.need },
   };
+}
+/* What the plain number (spending times 25) leaves out for this player, and the one line that says so. Each screen that
+   shows the plain number shows this line right next to it: the retirement number of the plan is one number. */
+function fxLeftOut(c) {
+  const p = passives(c);
+  return []
+    .concat(p.now > 0 ? ["the retirement income you already get"] : [])
+    .concat(p.ss > 0 ? ["Social Security"] : [])
+    .concat(p.pen ? ["your pension"] : [])
+    .concat(endsOf(c).length ? ["payments that end"] : []);
+}
+function fxPlainNote(c, d) {
+  const L = fxLeftOut(c),
+    fi = Math.round((d || derive(c)).fi);
+  if (!L.length || !(c.spend > 0)) return "";
+  const list = L.length === 1 ? L[0] : L.slice(0, -1).join(", ") + " and " + L[L.length - 1];
+  return `This is spending times ${Math.round(1 / SWR)}. It leaves out ${list}. With ${L.length === 1 ? "that" : "those"} counted, your retirement number is ${money(fi)}.`;
 }
 /* Why the game's own FI age and the plain rows differ, as facts read from the engine (nothing is worked out here).
    { age (the game's own FI age, rounded), need (the FI number the game uses at that age), row (the plain row of that
@@ -196,13 +217,21 @@ function fxTiles(F) {
       sub: "a year of spending after work, times " + Math.round(1 / SWR),
     }),
     dkTile("Invested today", fxPct(F.today), { sub: "of that number" }),
-    dkTile("Reaches it", F.today >= 1 ? "Now" : F.cross ? "Age " + F.cross.age : "Not yet", {
-      sub: F.today >= 1 ? "already there" : F.cross ? "in " + F.cross.year : "not on these rows",
+    dkTile("Reaches it", F.today >= 1 ? "Now" : F.plainAge != null ? "Age " + F.plainAge : "Not yet", {
+      sub: F.today >= 1 ? "already there" : F.plainAge != null ? "if you work and save until then" : "at today's pace",
     }),
     dkTile("When work stops", F.stop ? money(Math.round(F.stop.balance)) : money(Math.round(F.x.invested)), {
       sub: "invested at the start of age " + F.x.stopAge,
     }),
   ]);
+}
+/* The age of the plain number next to the age the rows stop work. */
+function fxPlainAgeWords(F) {
+  return F.today >= 1
+    ? "It is there today."
+    : F.plainAge == null
+      ? "At today's pace it is not reached."
+      : `Working and saving at today's pace, it is reached at age ${F.plainAge}${F.plainAge > F.x.stopAge ? `. These rows stop work at ${F.x.stopAge}, before that` : ""}.`;
 }
 /* The rows as a table. every: 1 for each year, 5 for each fifth year (the stop year and the last year always show). */
 function fxTable(F, every) {
@@ -228,12 +257,16 @@ function fxOwn(c, F) {
       (1 + R).toFixed(2) +
       ", plus what you save that year (a twelfth each month, so each month's part grows a little too).";
   if (!Y)
-    return box([
-      `These rows use one FI number for every age: <b>${plain}</b>. The game's own plan has no FI age yet.`,
-      hand,
-    ]);
+    return box(
+      [
+        `These rows use one FI number for every age: <b>${plain}</b>. The game's own plan has no FI age yet.`,
+        esc(fxPlainNote(c)),
+        fxPlainAgeWords(F),
+        hand,
+      ].filter(Boolean)
+    );
   return box([
-    `These rows use one FI number for every age: <b>${plain}</b>.`,
+    `These rows use one FI number for every age: <b>${plain}</b>. ${fxPlainAgeWords(F)}`,
     Y.need != null && Math.abs(Y.need - F.fi) >= 1
       ? `The game's own plan asks what you need at the age you get there: <b>${money(Math.round(Y.need))} at ${Y.age}</b>${Y.counts.length ? ", because it counts " + esc(Y.counts.join(", and ")) + ". The closer that money is, the fewer years your invested money pays for alone" : ""}.${Y.row ? ` At ${Y.age} these rows hold ${money(Math.round(Y.row.balance))}.` : ""}`
       : `The game's own plan uses the same number.${Y.row ? ` At ${Y.age} these rows hold ${money(Math.round(Y.row.balance))}.` : ""}`,
@@ -259,6 +292,8 @@ function fxFire(c) {
   const F = fxRead(c);
   if (!(F.fi > 0)) return fxNeeds("The dashboard");
   return (
+    /* summarypage: on paper only this page prints, in black on white, and not the screen behind it (index.html) */
+    `<div class="summarypage stack" style="gap:10px" data-fid="fx:fire">` +
     fxOwnTiles(F) +
     `<h3 style="margin:6px 0 0" data-fid="fx:plain">${FX_PLAIN}</h3>` +
     fxTiles(F) +
@@ -275,7 +310,7 @@ function fxFire(c) {
     }</div></div>` +
     `<details class="math"><summary>Each year, as a table (${F.rows.length} rows)</summary><div class="inner">${fxTable(F, 1)}</div></details>` +
     fxMath(F) +
-    `<div class="tiny muted">These rows use your pay, spending and investments as the game has them now. A number that is still a Guess makes each row a Guess.</div>`
+    `<div class="tiny muted">These rows use your pay, spending and investments as the game has them now. A number that is still a Guess makes each row a Guess.</div></div>`
   );
 }
 function fxRecapView(c, w) {
@@ -286,9 +321,21 @@ function fxRecapView(c, w) {
   return (
     `<div class="small muted" data-fid="fx:rhow">${S.moved ? "What moved since you opened the game today, and your next steps. A draft: copy it, then change any word." : "Your numbers as they are today, and your next steps. No number moved since you opened the game today. When one moves, this page says by how much."}</div>` +
     `<div class="card stack" style="gap:6px"><h3>${S.moved ? "What moved" : T.length === 1 ? "Top takeaway" : "Top takeaways"}</h3>${T.length ? `<ol class="small" style="margin:0;padding-left:20px">${T.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since you opened the game today.</div>`}</div>` +
-    `<div class="card stack" style="gap:6px"><h3>${N.length === 1 ? "Your next step" : "Your next steps"}</h3>${N.length ? `<ol class="small" style="margin:0;padding-left:20px">${N.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : `<div class="small">No step is waiting. Next Steps has the moves you can add.</div><button class="ghost slim" data-a="go" data-v="plan" style="align-self:flex-start;min-height:44px">Open Next Steps</button>`}</div>` +
+    `<div class="card stack" style="gap:6px"><h3>${N.length === 1 ? "Your next step" : "Your next steps"}</h3>${N.length ? `<ol class="small" style="margin:0;padding-left:20px">${N.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : `<div class="small">${esc(fxNextWords(c))}</div><button class="ghost slim" data-a="go" data-v="plan" style="align-self:flex-start;min-height:44px">Open Next Steps</button>`}</div>` +
     `<button class="primary wide slim" data-a="fxcopy">${w.copied ? "Copied ✓" : "Copy the summary"}</button>`
   );
+}
+/* With no step on Next Steps: the next win that Home shows, by name. */
+function fxNextWords(c, d) {
+  let w = null;
+  try {
+    w = typeof rsNextWin === "function" ? rsNextWin(c, d) : null;
+  } catch (e) {
+    report(e, "firedash.js: fxNextWords");
+  }
+  return w && w.t
+    ? "No step is waiting on your Next Steps yet. Home names this as your next win: " + w.t + "."
+    : "No step is waiting on your Next Steps yet.";
 }
 function fxReport(c) {
   const F = fxRead(c),
@@ -312,11 +359,11 @@ function fxReport(c) {
       dkTile("FI number", money(Math.round(d.fi)), { sub: "the game's own, to stop work today" }),
     ])}</div>` +
     `<div class="card stack" style="gap:6px"><h3>${S.moved ? "What moved since you opened the game today" : "Your numbers today"}</h3>${S.recap.takeaways.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.takeaways.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since you opened the game today.</div>`}</div>` +
-    `<div class="card stack" style="gap:6px"><h3>Next steps</h3>${S.recap.steps.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : `<div class="small">No step is waiting.</div>`}</div>` +
+    `<div class="card stack" style="gap:6px"><h3>Next steps</h3>${S.recap.steps.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : `<div class="small" data-fid="fx:rnext">${esc(fxNextWords(c, d))}</div>`}</div>` +
     (gaps.length
       ? `<div class="card stack" style="gap:6px"><h3>Top gaps</h3>${gaps.map((g, i) => `<div class="small">${i + 1}. <b>${esc(g.n)}</b> <span class="muted">(${esc(g.area)}${g.impact ? ", " + esc(g.impact) : ""})</span></div>`).join("")}</div>`
       : "") +
-    `<div class="card stack fxyears" style="gap:6px"><h3>The years ahead: ${FX_PLAIN.charAt(0).toLowerCase() + FX_PLAIN.slice(1)}</h3><div class="small" data-fid="fx:rplain">These rows use one FI number for every age: <b>${money(Math.round(F.fi))}</b> (a year of spending after work, times ${Math.round(1 / SWR)}). ${F.cross ? "On these rows it is reached at age " + F.cross.age + "." : "These rows do not reach it."} The last column is the share of that number.</div>${fxTable(F, 5)}<div class="tiny muted">Each fifth year, the year work stops and the last year. No income tax, one balance, ${fxRate(R)} a year after inflation.</div>${fxOwn(c, F)}</div>` +
+    `<div class="card stack fxyears" style="gap:6px"><h3>The years ahead: ${FX_PLAIN.charAt(0).toLowerCase() + FX_PLAIN.slice(1)}</h3><div class="small" data-fid="fx:rplain">These rows use one FI number for every age: <b>${money(Math.round(F.fi))}</b> (a year of spending after work, times ${Math.round(1 / SWR)}). ${esc(fxPlainAgeWords(F))} The last column is the share of that number.</div>${fxTable(F, 5)}<div class="tiny muted">Each fifth year, the year work stops and the last year. No income tax, one balance, ${fxRate(R)} a year after inflation.</div>${fxOwn(c, F)}</div>` +
     `<div class="card stack" style="gap:4px"><h3>What this rests on</h3><div class="small">Stop work at ${F.x.stopAge}. The plan runs to ${F.x.lastAge}. ${fxRate(R)} a year after inflation. ${fxRate(SWR)} taken a year after work.</div><div class="small">${guesses ? guesses + (guesses === 1 ? " number is" : " numbers are") + " still a Guess. The report gets closer as you make them real." : "Each number the report uses is Close or Exact."}</div></div></div>` +
     `<button class="primary wide slim" data-a="summaryprint">Print or save as a PDF</button>`
   );
@@ -371,7 +418,7 @@ kitMenu(
   "Each year to the end of the plan, a summary to copy, a report to print",
   "summary"
 );
-if (typeof MENU_WORDS !== "undefined") MENU_WORDS.firedash = "pdf paper retire early table";
+if (typeof MENU_WORDS !== "undefined") MENU_WORDS.firedash = "pdf paper retire early table pension social security";
 if (typeof MENU_GROUPS !== "undefined") {
   const g = MENU_GROUPS.find(x => x[0] === "plans");
   if (g && g[3].indexOf("firedash") < 0) g[3].push("firedash");

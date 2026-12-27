@@ -8,32 +8,45 @@
    OUTPUT      Functions: vfyReplay, vfyFv, vfyPhases, vfyDebtMonths, vfyOf, vfySheet. Action (ACT): mathcheck. Menu: "Check
                the math twice".
    DEPENDS ON  core/engine.js (R, RM, SWR), core/engine-derive.js (derive), core/engine-life.js (fiNeed,
-               passives, endsOf, goalSim, debtOutlook, hiDebt, hiRate), core/report.js, features/kit.js.
+               passives, endsOf, goalSim, hiDebt, hiRate), features/debts.js (dbLive, dbRate, dbPay, dbMine,
+               dbPace), core/report.js, features/kit.js.
    RULES       The second way never calls the function that it checks. Where the game steps month by month or
                year by year, the second way uses one closed formula. Where the game uses a formula, the second
                way steps year by year. Both ways have the same inputs and the same rules (4% a year, 7%
                growth), so this finds a slip in the math, not a wrong guess about the future: the screen says
-               so. The simple count of years (yrs of derive()) is not here: one screen, one date for work optional.
+               so. Each number is the one that the other screens show, never a step on the way to it.
+               The simple count of years (yrs of derive()) is not here: one screen, one date for work optional.
                Two answers that are apart are shown as they are, and go into the log.
    ========================================================================= */
-/* The retirement number the other way: start with it, live on it year by year at 4% growth, and see what is left when
-   every payment has started or ended. It must be the amount that then pays the rest for good. */
-function vfyReplay(c, need) {
+/* The retirement number the other way: one calendar year at a time. Each year is asked on its own: what is spent, what
+   comes in by then, and what is missing (never below zero, so a dollar is counted one time). age: the age work stops
+   (left out: today). Returns { years (until every payment has started or ended), needs (the number this way finds: the
+   last year paid for good, then each year before it brought back at 4%), left (what is left when a person starts with
+   `need` and lives on it for those years), want (what must be left to pay the rest for good), whole (every payment
+   starts or ends on a whole year; else this way cannot check it) }. */
+function vfyReplay(c, need, age) {
   const p = passives(c),
-    ends = endsOf(c),
-    base = c.spend + (c.home === "With family" ? c.moveOut || 0 : 0),
-    late = Math.max(0, base - ends.reduce((a, e) => a + e.amt, 0)),
-    rest = Math.max(0, late - p.now - p.ss - (p.pen ? p.pen.amt : 0)) * 12,
-    waits = []
-      .concat(p.ss > 0 ? [[67 - c.age, Math.min(p.ss, late)]] : [])
-      .concat(p.pen ? [[p.pen.age - c.age, Math.min(p.pen.amt, late)]] : [])
-      .concat(ends.map(e => [e.yrs, e.amt]))
-      .filter(w => w[0] > 0),
-    Y = Math.max(0, ...waits.map(w => Math.ceil(w[0])));
-  let left = need;
-  for (let y = 1; y <= Y; y++)
-    left = left * (1 + SWR) - rest - waits.reduce((a, w) => a + (y <= w[0] ? w[1] * 12 : 0), 0);
-  return { years: Y, left, want: rest / SWR, whole: waits.every(w => w[0] === Math.round(w[0])) };
+    at = age == null ? c.age : age,
+    list = endsOf(c).map(e => [e.yrs - (at - c.age), e.amt]),
+    home = c.home === "With family" ? c.moveOut || 0 : 0,
+    rest = Math.max(0, c.spend + home - list.reduce((a, e) => a + e[1], 0)),
+    comes = [[67 - at, p.ss]].concat(p.pen ? [[p.pen.age - at, p.pen.amt]] : []),
+    dates = list.concat(comes.filter(x => x[1] > 0)).filter(x => x[0] > 0),
+    Y = Math.max(0, ...dates.map(x => Math.ceil(x[0]))),
+    /* what is missing in year y: 1 is the first year without work */
+    miss = y => {
+      let out = rest,
+        inn = p.now;
+      for (const [n, amt] of list) if (y <= n) out += amt;
+      for (const [n, amt] of comes) if (y > n) inn += amt;
+      return out > inn ? (out - inn) * 12 : 0;
+    },
+    want = miss(Y + 1) / SWR;
+  let needs = want,
+    left = need;
+  for (let y = Y; y >= 1; y--) needs = (needs + miss(y)) / (1 + SWR);
+  for (let y = 1; y <= Y; y++) left = left * (1 + SWR) - miss(y);
+  return { years: Y, needs, left, want, whole: dates.every(x => x[0] === Math.round(x[0])) };
 }
 /* What money grows to: one formula in place of a loop. rate is for one period. */
 function vfyFv(start, add, rate, n) {
@@ -69,19 +82,39 @@ function vfyPhases(c) {
   }
   return { mo: top, a, b, e };
 }
-/* The months to pay high-interest debt with all that is left over plus the card's own smallest payment (the interest,
-   and 1% or $25). The interest cancels, so the balance falls by 1% and M, then by $25 and M: two formulas. */
+/* The months until every debt is gone, by the debt plan the player kept: not month by month, but one formula for each
+   stretch until the next debt ends. A debt at its payment p and monthly rate r is gone after -ln(1 - r x owed / p) /
+   ln(1 + r) months. The payment of a debt that ended goes to the first debt in the order. null: it does not end. */
 function vfyDebtMonths(c) {
-  const M = c.take - c.spend,
-    b0 = hiDebt(c);
-  if (b0 <= 0 || M < 0) return null;
-  let n = 0,
-    b = b0;
-  if (b > 2500) {
-    n = Math.ceil(Math.log((b0 * 0.01 + M) / (2500 * 0.01 + M)) / -Math.log(0.99) - 1e-9);
-    b = b0 * Math.pow(0.99, n) - (M * (1 - Math.pow(0.99, n))) / 0.01;
+  const P = (c.x && c.x.dplan) || {},
+    rows = dbLive(c).map(o => ({ left: o.x.amt, r: dbRate(o.x).v / 1200, p: dbPay(o.x).v, id: o.i })),
+    /* the order only; nothing else of the game's run is read */
+    order = dbMine(c).debts.map(x => x.i);
+  rows.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  let pool = P.extra || 0,
+    n = 0;
+  while (rows.length) {
+    let first = null;
+    rows.forEach((x, i) => {
+      const pay = x.p + (i === 0 ? pool : 0),
+        t =
+          x.r > 0
+            ? pay > x.left * x.r
+              ? -Math.log(1 - (x.left * x.r) / pay) / Math.log(1 + x.r)
+              : null
+            : pay > 0
+              ? x.left / pay
+              : null;
+      x.pay = pay;
+      if (t != null && (first == null || t < first.t)) first = { t, i };
+    });
+    if (!first) return null;
+    rows.forEach(x => (x.left = Math.max(0, vfyFv(x.left, -x.pay, x.r, first.t))));
+    n += first.t;
+    pool += rows[first.i].p;
+    rows.splice(first.i, 1);
   }
-  return n + Math.max(0, Math.ceil((b - 50) / (25 + M) - 1e-9));
+  return Math.ceil(n - 1e-9);
 }
 /* EVERY CHECK of one plan: [{ id, name, a, b (the two answers), as (how to write them), tol, ok, way1, way2 }] and the
    ones the second way cannot do: skip [{ name, why }]. */
@@ -92,7 +125,15 @@ function vfyOf(c) {
     add = (id, name, a, b, as, tol, way1, way2) =>
       list.push({ id, name, a, b, as, tol, ok: Math.abs(a - b) <= tol, way1, way2 }),
     usd = v => Math.max(1, Math.abs(v) * 0.001);
-  if (c.led) {
+  /* a number that every new game starts from is not an answer: there is nothing to add up line by line */
+  const open = [
+    ["cash", "cash"],
+    ["inv", "investments"],
+    ["debt", "debts"],
+  ].filter(k => !balKnown(c, k[0]));
+  if (c.led && open.length)
+    skip.push({ name: "Net worth", why: "Not known yet: your " + open.map(k => k[1]).join(" and your ") + "." });
+  else if (c.led) {
     const own = (c.cashes || []).filter(x => !x.hold).reduce((a, x) => a + (+x.amt || 0), 0),
       inv = (c.invs || []).reduce((a, x) => a + (+x.amt || 0), 0),
       owe = (c.debts || []).reduce((a, x) => a + (+x.amt || 0), 0);
@@ -108,62 +149,58 @@ function vfyOf(c) {
     );
   } else skip.push({ name: "Net worth", why: "Your accounts are not listed one by one yet." });
   if (c.spend > 0) {
-    const P = vfyReplay(c, d.fi);
+    const at = Math.max(c.age, c.ret),
+      P = vfyReplay(c, d.fi),
+      Q = vfyReplay(c, d.fiRet, at),
+      why = "A payment starts or ends inside a year, and the second way counts whole years.";
+    let coast = Q.needs;
+    for (let y = 0; y < d.toRet; y++) coast = coast / (1 + R);
     if (P.whole)
       add(
         "fi",
-        "Retirement number",
-        P.want,
-        P.left,
+        "Retirement number, to stop work today",
+        d.fi,
+        P.needs,
         "usd",
         usd(d.fi),
+        "What you spend less what comes in, for each stretch of years between two changes, in one formula each.",
         P.years
-          ? "What must be left in " +
+          ? "One year at a time, from the last one back to today: " +
               P.years +
-              " years, when all your other income has started, to pay the rest for good."
-          : "One year of spending, less other income, divided by 4%.",
-        P.years
-          ? "Start with the game's number, " +
-              money(d.fi) +
-              ", and live on it year by year for " +
-              P.years +
-              " years. This is left."
-          : "The game's number."
+              " years until all your other income has started and every payment with an end has ended."
+          : "One year of spending, less other income, times " + Math.round(1 / SWR) + "."
       );
-    else
-      skip.push({
-        name: "Retirement number",
-        why: "A payment starts or ends inside a year, and the second way counts whole years.",
-      });
-    add(
-      "coast",
-      "Coast number",
-      d.fiRet,
-      grow(d.coastNum, d.toRet, 0),
-      "usd",
-      usd(d.fiRet),
-      "Your retirement number at " + Math.max(c.age, c.ret) + ".",
-      "Start with the coast number, " + money(d.coastNum) + ", and grow it year by year with nothing added."
-    );
+    else skip.push({ name: "Retirement number", why });
+    if (Q.whole)
+      add(
+        "coast",
+        "Coast number",
+        d.coastNum,
+        coast,
+        "usd",
+        usd(d.coastNum),
+        "Your retirement number at " + at + ", " + money(d.fiRet) + ", brought back to today in one formula.",
+        "The number at " + at + " worked out one year at a time, then taken back one year at a time."
+      );
+    else skip.push({ name: "Coast number", why });
   } else skip.push({ name: "Retirement number", why: "Your spending is not known yet." });
-  const D = debtOutlook(c, d);
-  if (D && !D.grow && D.mo < 720) {
+  const left = typeof dbLive === "function" ? dbLive(c) : [],
+    D = left.length ? dbMine(c).months : null;
+  if (D != null) {
     const m = vfyDebtMonths(c);
     add(
       "debt",
-      "High-interest debt paid",
-      D.mo,
+      "Every debt paid",
+      D,
       m,
       "mo",
-      1,
-      "Month by month, until it is gone.",
-      "Two formulas: one while the card asks for 1%, one while it asks for $25."
+      /* a payment that ends inside a month: the run counts whole months, the formulas do not */
+      Math.max(1, left.length - 1),
+      "Your debt plan, month by month, " + dbPace(c) + ".",
+      "One formula for each stretch until the next debt ends."
     );
-  } else if (D)
-    skip.push({
-      name: "High-interest debt paid",
-      why: "Nothing is left over each month yet, so there is no end date to check.",
-    });
+  } else if (left.length)
+    skip.push({ name: "Every debt paid", why: "At today's payments it does not end, so there is no date to check." });
   const O = workOptional(c),
     P2 = O.mo > 0 ? vfyPhases(c) : null;
   if (P2 && P2.mo != null)

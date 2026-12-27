@@ -40,7 +40,7 @@ function rcgNow(c, d) {
     L = typeof dbLive === "function" ? dbLive(c) : [],
     order = P.order || "avalanche",
     extra = P.extra || 0,
-    plan = L.length ? dbPlan(c, order, extra) : null;
+    plan = L.length ? dbMine(c) : null;
   return {
     df: plan ? plan.months : null,
     open: L.length > 0,

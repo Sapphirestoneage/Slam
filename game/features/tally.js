@@ -110,7 +110,7 @@ function tlMachineCard(c, d) {
  <div class="tiny muted">${up ? "Your money makes you" : "Your debts cost you"}</div><div class="big ${g ? "guess" : ""}" data-fid="v:machnet">${money(Math.abs(M.net))} a month</div>
  <div class="small">${hrs ? "That's about " + hrs + " of your work a month." : "Tap your pay in to see it in hours of your work."}${g ? " <b>Guess</b>" : ""}</div>
  <div class="tlmini"><div class="row between tiny"><span>What you own pays you</span><b>+${money(M.pays)}</b></div>${bar((M.pays / mx) * 100)}<div class="row between tiny"><span>What you owe charges you</span><b>-${money(M.costs)}</b></div>${bar((M.costs / mx) * 100)}</div>
- <div class="tile small">Based on your spending, you'd need about <b class="${isSharp(c, "spend") ? "" : "guess"}" data-fid="v:fineed">${money(Math.round(M.need / 1000) * 1000)}</b> invested to not need to work. You have ${money(M.have)} now.</div>
+ <div class="tile small">Based on your spending, you'd need about <b class="${isSharp(c, "spend") ? "" : "guess"}" data-fid="v:fineed">${money(Math.round(M.need / 1000) * 1000)}</b> invested to not need to work. You have ${money(M.have)} now.${fxPlainNote(c) ? ` <span data-fid="fx:note">${esc(fxPlainNote(c))}</span>` : ""}</div>
  ${mathBox([
    "Pays you: " +
      money(c.inv || 0) +

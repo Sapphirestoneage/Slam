@@ -29,7 +29,7 @@ function lkDebtOpen(c) {
 function lkHome(c, d) {
   const f = freeToSpend(c, d),
     /* run 16: a player with debts on the profile has a payoff run before the ledger is on, as the Results cards do */
-    plan = typeof dbPlan === "function" && (c.led || dbLive(c).length) ? dbPlan(c, "avalanche", 0) : null,
+    plan = typeof dbPlan === "function" && (c.led || dbLive(c).length) ? dbMine(c) : null,
     hi = plan ? plan.debts.filter(x => x.apr >= 0.08 && x.bal > 0) : [],
     gs = (c.goals || []).filter(g => !g.done);
   let goal = null;
@@ -382,7 +382,7 @@ function homeStatRow(c, d) {
       "Free to spend this month: the part of your monthly spending that is not a bill, like food and fun. When less comes in than goes out: money in less your bills.",
       "Next goal: the goal that is funded first at today's pace, and how long that takes.",
       "Net worth: what you own less what you owe. A range while any piece is a Guess.",
-      "Free of costly debt: your debts at 8% or more, paid at today's payments, the highest rate first. The month the last one ends.",
+      "Free of costly debt: your debts at 8% or more, each at its payment, in the order of your debt plan. The month the last one ends.",
       "Tap a tile for its own numbers and its full math.",
     ])
   );
@@ -412,7 +412,7 @@ kitTerms({
   hqnw: ["Net worth", "What you own, minus what you owe. It shows as a range while any piece is a Guess."],
   hqdebt: [
     "Free of costly debt",
-    "Costly debt is any debt that charges 8% or more a year. This is the month the last of it ends at today's payments. More a month brings the date closer.",
+    "Costly debt is any debt that charges 8% or more a year. This is the month the last of it ends at today's payments, with the extra a month of your debt plan if you kept one. More a month brings the date closer.",
   ],
 });
 

@@ -3,12 +3,13 @@
 // number, the Pareto of spending and the Rough numbers ranges with one function each. The game has classic scripts and
 // no modules: this tool takes the word `export` off each declaration and adds the game's file header. It also writes
 // the dated CPI figure of data/reference-2026.json as EN_CPI, so the game reads the same row as the web app.
-// Run it after each change of js/math/enough.js or of the CPI row, then the game steps (prettier, tools/game_stamp.cjs,
+// Run it after each change of js/math/enough.js or of the CPI row, then the game steps (tools/game_stamp.cjs,
 // tools/game_codemap.py). test/enough.test.js and game/tests/lifestyle-creep-and-enough.js fail when the copy is old.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { outWrite } from './game_out.mjs';
 
-const from = new URL('../js/math/enough.js', import.meta.url), to = new URL('../game/core/enough.js', import.meta.url);
+const from = new URL('../js/math/enough.js', import.meta.url), to = 'game/core/enough.js';
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url), 'utf8'));
 const src = readFileSync(from, 'utf8');
 const cpi = { value: ref.cpi.value, period: ref.cpi.period, source: ref.cpi.source, date: ref.cpi.date };
@@ -32,5 +33,4 @@ const head = `/* ===============================================================
 /* The dated CPI figure (data/reference-2026.json, cpi): one tap among the player's own rates. */
 const EN_CPI = ${JSON.stringify(cpi)};
 `;
-writeFileSync(to, head + body);
-console.log(`game/core/enough.js written from js/math/enough.js (${names.length} names, hash ${hash}).`);
+await outWrite(to, head + body, 'game_enough_build.mjs', `game/core/enough.js written from js/math/enough.js (${names.length} names, hash ${hash}).`);

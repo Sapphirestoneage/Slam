@@ -104,7 +104,7 @@ function pyrHomeCard(c) {
   const P = pyrOf(c);
   return dkSec(
     "home-pyramid",
-    "🔺",
+    "🔷",
     "Needs first",
     "Your month by what it is for.",
     P.ready ? pyrPct(P.base) + " base" : "not known yet",

@@ -1514,7 +1514,8 @@ function knMetrics(c, d) {
   }
   {
     const need = sum(RW.needs),
-      ln = (need * 12) / SWR,
+      /* the same Lean number as the FIRE statuses (coast.js): the plan's number with only the needs to pay */
+      ln = fiNeed(c, c.age, { passive: Math.max(0, spend - need) }),
       r = ln > 0 ? Math.max(0, d.nw) / ln : null;
     if (RW.needs.length)
       add({
@@ -1529,7 +1530,12 @@ function knMetrics(c, d) {
         bar: r == null ? null : { p: Math.min(1, r) * 100, marks: [] },
         rule: ["Lean FI is the freedom number on a bare-bones budget: needs only, no fun money."],
         math: [
-          "Needs: " + money(need) + " a month × 12 ÷ " + Math.round(SWR * 100) + "% = " + money(ln),
+          "Needs: " + money(need) + " a month",
+          "Your freedom number with only the needs to pay: " +
+            money(ln) +
+            ". It is a year of needs ÷ " +
+            Math.round(SWR * 100) +
+            "%, less what Social Security, a pension or a payment that ends takes off.",
           "Net worth: " + money(d.nw),
         ],
         go: ["See the big picture", "tab", "map"],

@@ -85,7 +85,7 @@ function wxOf(c, d, today) {
       freeGuess: F ? !F.real : false,
       cashMonths: K ? K.cashMonths : null,
       /* the debt is known once the debt lines are the player's own; a typical guess is not known */
-      hiDebt: c.led ? hiDebt(c) : null,
+      hiDebt: c.led && balKnown(c, "debt") ? hiDebt(c) : null,
     },
   };
 }

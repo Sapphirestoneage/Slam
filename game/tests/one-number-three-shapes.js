@@ -61,10 +61,11 @@
   );
   N = shpOf(kai, D, "fi");
   chk(
-    "the retirement number: net worth over the FI number of Key numbers",
-    N.have === D.nw &&
+    /* by hand: 20,000 is invested; the 5,400 of cash is the emergency fund and does not count toward it */
+    "by hand: the retirement number: what is invested, 20,000, over the FI number of Key numbers",
+    N.have === 20000 &&
       N.mark === Math.round(D.fi) &&
-      N.pct === Math.floor((D.nw / Math.round(D.fi)) * 100) &&
+      N.pct === Math.floor((20000 / Math.round(D.fi)) * 100) &&
       N.name === "Retirement number"
   );
   N = shpOf(kai, D, "g7");

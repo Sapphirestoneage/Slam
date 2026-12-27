@@ -29,6 +29,11 @@
       take: 5600,
       spend: 3600,
       inv: 20000,
+      /* 12,000 outside retirement accounts and 8,000 before tax: a loss, a gain or a conversion needs the right account */
+      invs: [
+        { k: "Other investments", amt: 12000, s: true },
+        { k: "Retirement plan at work", amt: 8000, s: true },
+      ],
     }),
     set = (gross, pre, filing) => {
       kai.x = kai.x || {};

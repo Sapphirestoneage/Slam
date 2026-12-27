@@ -178,7 +178,7 @@ function nodeRankRaw(c, d, id) {
   const nd = NODES.find(x => x.id === id);
   let v = c.nodes[id] || 0;
   if (id === "sf_little" && d.g[1]) v = Math.max(v, 1);
-  if (id === "cd_gone" && c.high === "no") v = Math.max(v, 1);
+  if (id === "cd_gone" && highFree(c)) v = Math.max(v, 1);
   if (id === "cd_list" && c.led && c.debts.every(x => x.s) && isSharp(c, "cash")) v = Math.max(v, 1);
   if (id === "sf_renters" && c.prot.renters === "Yes") v = Math.max(v, 1);
   if (id === "sf_disab" && c.prot.disab === "Yes") v = Math.max(v, 1);
@@ -202,6 +202,10 @@ function derive(c) {
   const d = deriveBase(c);
   if (typeof deriveEras === "function") deriveEras(c, d); /* eras.js: hold a later era until its key moment is done */
   return d;
+}
+/* No high-interest debt? With the debts on a list, the list says it; else the one answer (c.high). */
+function highFree(c) {
+  return c.led && (c.debts || []).length ? !c.debts.some(x => x.high && x.amt > 0) : c.high === "no";
 }
 function deriveBase(c) {
   const d = {};
@@ -236,7 +240,7 @@ function deriveBase(c) {
     true,
     d.cash >= Math.min(1000, X.limit > 0 ? X.limit * 0.85 : 1000),
     c.match !== "no" || rtd,
-    c.high === "no",
+    highFree(c),
     c.months >= d.target || (X.limit > 0 && d.cash >= X.limit * 0.85),
     c.tax === "yes" || rtd,
     d.qq,

@@ -42,7 +42,14 @@ const READ_SRC = {
   early: { cite: 'IRS, Exceptions to tax on early distributions (page of Nov 13 2026)', url: 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions', checked: READ, standing: true },
   solo: { cite: 'IRS, One-participant 401(k) plans (page of Apr 9 2026)', url: 'https://www.irs.gov/retirement-plans/one-participant-401k-plans', checked: READ, standing: true },
   cashGift: { cite: 'IRS, Working families tax cuts (page of Nov 10 2026), "beginning with tax year 2026"', url: 'https://www.irs.gov/newsroom/working-families-tax-cuts', checked: READ, standing: true },
+  match: { cite: "IRS Notice 2026-48 (Saver's Match)", url: 'https://www.irs.gov/pub/irs-drop/n-26-48.pdf', checked: READ },
+  hsaPlans: { cite: 'IRS, Working families tax cuts (page of Nov 10 2026), bronze and catastrophic plans', url: 'https://www.irs.gov/newsroom/working-families-tax-cuts', checked: READ, standing: true },
+  child: { cite: 'IRS page Child Tax Credit (page of Dec 15 2026)', url: 'https://www.irs.gov/credits-deductions/individuals/child-tax-credit', checked: READ, standing: true },
+  p590a: { cite: 'IRS Publication 590-A (page of Apr 30 2026)', url: 'https://www.irs.gov/publications/p590a', checked: READ, standing: true },
+  p915: { cite: 'IRS Publication 915 (page of Nov 20 2026)', url: 'https://www.irs.gov/publications/p915', checked: READ, standing: true },
+  tc559: { cite: 'IRS Topic no. 559, Net investment income tax (page of Sep 24 2026)', url: 'https://www.irs.gov/taxtopics/tc559', checked: READ, standing: true },
 };
+// A row with no figure (v: {}) is a rule in words: a link or a card names it so that its source is on the screen.
 const READ_ROWS = {
   // Notice 2026-66
   planTotal: { v: 75000, src: 'limitsRead' }, // section 415(c)(1)(A): all money into one plan in the year
@@ -64,6 +71,23 @@ const READ_ROWS = {
   leaveAge: { v: 55, src: 'early' },
   soloShare: { v: 25, src: 'solo' },
   cashGift: { v: { single: 1000, joint: 2000, head: 1000 }, src: 'cashGift' },
+  // Notice 2026-48, the Saver's Match of 2027: the table of the first and the last dollar of the range, the share and
+  // the most it counts (both also in rules2027.saversMatch; built() stops when they differ), and the age
+  matchFrom: { v: { single: 20500, joint: 41000, head: 30750 }, src: 'match', sec: 'page 5' },
+  matchTo: { v: { single: 35500, joint: 71000, head: 53250 }, src: 'match', sec: 'page 5' },
+  matchRate: { v: 50, src: 'match', sec: 'page 18' }, matchUpTo: { v: 2000, src: 'match', sec: 'page 18' },
+  matchAge: { v: 18, src: 'match', sec: 'page 6' },
+  // the exceptions that the fourth sitting asked for (docs/krug-game-all-1/SITTING-4.md, Part B)
+  hsaPlansYear: { v: 2026, src: 'hsaPlans' }, // "Starting Jan. 1, 2026", bought through an exchange or not
+  hsaOtherTax: { v: 20, src: 'p969' }, hsaFreeAge: { v: 65, src: 'p969' },
+  childUnder: { v: 17, src: 'child' }, childEarned: { v: 2500, src: 'child' },
+  eitcInvest: { v: 12600, src: 'taxRead', sec: 'Sec. 3.06(2)' },
+  lossApart: { v: 1500, src: 'tc409' }, safetyAge: { v: 50, src: 'early' },
+  gainExtra: { v: 3.8, src: 'tc559' }, gainExtraFrom: { v: { single: 200000, joint: 250000, head: 200000 }, src: 'tc559' },
+  rothAddBack: { v: {}, src: 'p590a', sec: 'Worksheet 2-1' }, // lines 4 and 5: the IRA deduction and loan interest go back in
+  newClock: { v: {}, src: 'p550' }, // the holding period begins the day after the day you bought
+  noUndo: { v: {}, src: 'p590b' }, // a conversion after 2017 cannot be recharacterized
+  ssTaxed: { v: {}, src: 'p915' }, // other income is part of the test of how much Social Security is taxed
 };
 const HEAD = `/* ============================================================================
    SLAM the Game: data/rules2027.js
@@ -147,6 +171,7 @@ export function built() {
   const top = i => by(Object.fromEntries(['single', 'joint', 'head'].map(k => [k, R.brackets[k][i] && R.brackets[k][i][0]])), 'brackets');
   if (['single', 'joint', 'head'].some(k => R.brackets[k][1][1] !== 0.12 || R.brackets[k][2][1] !== 0.22)) fail('the second and third brackets are no longer 12% and 22%.');
   rows.twelveTo = { v: top(2), src: 'tax', sec: sec(T, 'the tax rate tables') };
+  if (!R.saversMatch || R.saversMatch.upTo !== READ_ROWS.matchUpTo.v || R.saversMatch.rate * 100 !== READ_ROWS.matchRate.v) fail("rules2027.saversMatch no longer agrees with Notice 2026-48.");
   for (const k of Object.keys(READ_ROWS)) if (rows[k]) fail(`${k} is in the reference and in READ_ROWS.`); else rows[k] = READ_ROWS[k];
   Object.assign(src, READ_SRC);
   return `${HEAD}const TAX27 = ${JSON.stringify({ year: 2027, src, rows }, null, 1)};\n`;

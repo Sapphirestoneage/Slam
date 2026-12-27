@@ -8,7 +8,7 @@
                { mode: "own", show: ["<card id>", ...] } after the player moved or hid a card. Old saves
                have none of it: they get the mode "usual". The open sheet (W.kind): the sheet of
                Rearrange Home (dashSheet in screens/ui-statements.js).
-   OUTPUT      Functions: arrCards, arrOf, arrLevelCard, arrCushionCard. Actions (ACT): arrmode, arrmv,
+   OUTPUT      Functions: arrCards, arrOf, arrLevelCard, arrCushionCard, arrReset. Actions (ACT): arrmode, arrmv,
                arrtog. Parts of functions in other files: homeArrange and homeArrangeBtn
                (homeResultsMore in results.js), dashSheetCards (dashSheet in ui-statements.js).
                The registry ARR_MORE: a later file adds one card with ARR_MORE.push({ id, title, one,
@@ -30,7 +30,7 @@ const ARR_MORE = [
   { id: "level", title: "Your level", one: "Where you stand on the levels.", card: (c, d) => arrLevelCard(c, d) },
   {
     id: "cushion",
-    title: "Emergency fund",
+    title: "Emergency fund, in months",
     one: "How many months your cash covers.",
     card: (c, d) => arrCushionCard(c, d),
   },
@@ -91,8 +91,8 @@ function arrCushionCard(c, d) {
         : (m < 10 ? Math.round(m * 10) / 10 : Math.round(m)) + (m === 1 ? " month" : " months");
   return dkSec(
     "home-cushion",
-    "🛟",
-    "Emergency fund",
+    "🪣",
+    "Emergency fund, in months",
     "How many months your cash covers.",
     esc(txt),
     `<div class="small">${m == null ? "Add your cash and your spending in My Money, and this fills in." : "Your cash of " + money(K.cash) + " covers " + esc(txt) + " of your spending of " + money(K.spend) + " a month."}</div><button class="ghost slim" data-a="tab" data-v="money" style="align-self:flex-start;min-height:44px">Open My Money</button>`
@@ -159,6 +159,10 @@ function arrOwn(c) {
   c.x = c.x || {};
   c.x.dash = { mode: "own", show: A.show.slice() };
   return c.x.dash;
+}
+/* Part of ACT.dashreset in ui-statements.js ("Put it back the way it was"): the cards under Your next win too. */
+function arrReset(c) {
+  if (c && c.x) delete c.x.dash;
 }
 function arrAfter() {
   save();

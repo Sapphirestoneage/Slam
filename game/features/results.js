@@ -51,10 +51,10 @@ function rsPutKey(c, id) {
   const sl = typeof sharpList === "function" ? sharpList(c) : [];
   return (RS_KEYS[id] || []).find(k => sl.includes(k) && !isSharp(c, k)) || null;
 }
-/* Months to the end of every debt at today's payments (dbPlan with no extra). 0 with no debt. */
+/* Months to the end of every debt: the one debt-free date (dbMine in debts.js). extra: a what-if. 0 with no debt. */
 function rsDebtFree(c, extra) {
   if (!dbLive(c).length) return { months: 0, plan: null };
-  const p = dbPlan(c, "avalanche", extra || 0);
+  const p = dbMine(c, extra);
   return { months: p.months, plan: p };
 }
 
@@ -68,13 +68,13 @@ function rsLead(c, d) {
       kind,
       label: "Debt-free date",
       big: m == null ? "No end yet" : m <= 0 ? "Now" : dkMonth(m),
-      sub: m == null ? "Payments cover the interest only" : m <= 0 ? "Nothing owed" : "at today's payments",
+      sub: m == null ? "Payments cover the interest only" : m <= 0 ? "Nothing owed" : dbPace(c),
       months: m,
       st: dbStatus(c),
       act: "debtplan",
       v: "",
       math: [
-        "Each debt at its payment each month, the highest rate first, with interest added each month.",
+        "Each debt at its payment each month, in the order of your debt plan, with interest added each month.",
         "The month the last one reaches $0 is the date.",
       ],
     };
@@ -105,7 +105,7 @@ function rsLead(c, d) {
     kind,
     label: "Your next stop",
     big: dest ? dest.n : "Past every stop",
-    sub: dest ? spWhen(dest.m) : "",
+    sub: dest ? spWhen(dest.m) + spAllIn(dest) : "",
     months: dest ? dest.m : 0,
     st: knSt(
       c.incs || [],
@@ -359,7 +359,7 @@ function rsGoal(c, d) {
   return {
     kind: "stop",
     t: dest ? dest.n : "Past every stop",
-    s: dest ? spWhen(dest.m) : "",
+    s: dest ? spWhen(dest.m) + spAllIn(dest) : "",
     a: "tab",
     v: "map",
     go: "See the map",
@@ -526,7 +526,7 @@ function rsMonthCard(c, d) {
 }
 function rsRouteCard(c, d) {
   const R = rsRoute(c, d);
-  return `<button class="card dkcard rsq rsroute" data-a="tab" data-v="map" data-fid="rs:route"><span class="row between dkhead"><span class="dklabel">You are here</span><span class="caret"><i class=chev aria-hidden=true></i></span></span><span class="rsstrip" aria-hidden="true">${R.nodes.map(n => `<i class="${n.s}"></i>`).join("")}</span><b class="small">${esc(R.here)}</b><span class="tiny muted">${R.dest ? "Next: " + esc(R.dest.n) + ", " + esc(spWhen(R.dest.m)) : "Past every stop"}</span>${typeof rsRouteStatus === "function" ? rsRouteStatus(c, d) /* coast.js: the FIRE statuses reached, and the next one */ : ""}${typeof rsRouteLevel === "function" ? rsRouteLevel(c) /* levels.js: the web app's level, next to the era */ : ""}<span class="tiny rsgo">See the full map</span></button>`;
+  return `<button class="card dkcard rsq rsroute" data-a="tab" data-v="map" data-fid="rs:route"><span class="row between dkhead"><span class="dklabel">You are here</span><span class="caret"><i class=chev aria-hidden=true></i></span></span><span class="rsstrip" aria-hidden="true">${R.nodes.map(n => `<i class="${n.s}"></i>`).join("")}</span><b class="small">${esc(R.here)}</b><span class="tiny muted">${R.dest ? "Next: " + esc(R.dest.n) + ", " + esc(spWhen(R.dest.m) + spAllIn(R.dest)) : "Past every stop"}</span>${typeof rsRouteStatus === "function" ? rsRouteStatus(c, d) /* coast.js: the FIRE statuses reached, and the next one */ : ""}${typeof rsRouteLevel === "function" ? rsRouteLevel(c) /* levels.js: the web app's level, next to the era */ : ""}<span class="tiny rsgo">See the full map</span></button>`;
 }
 function rsTilesCard(c, d) {
   const T = rsTiles(c, d);

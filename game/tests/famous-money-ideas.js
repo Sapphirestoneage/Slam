@@ -256,10 +256,20 @@
         return h.includes(igM(b * 0.7) + " · " + igM(b) + " · " + igM(b * 1.24));
       })()
     );
-    chk(
-      "work optional: (spending − 12,000) ÷ 4%",
-      B("hester", null, { part: 1000 }).big.indexOf(igM((S - 12000) / 0.04)) === 0
-    );
+    {
+      /* by hand, year by year (Dec 27 2026: the idea now counts Social Security, as the full number next to it does).
+         Spending 3,400 less 1,000 earned leaves 2,400 a month. For the 37 years from 30 to 67 all of it comes from
+         savings: 28,800 a year x 19.1426 (37 years at 4%) = 551,307. From 67 Social Security pays its part, and what
+         is left, if any, is paid for good: that gap x 12 / 4%, brought back 37 years (x 0.234297). */
+      const ss = passives(c).ss,
+        late = Math.max(0, 2400 - ss),
+        hand = 28800 * 19.142579 + ((late * 12) / 0.04) * 0.234297;
+      chk(
+        "work optional, by hand: 37 years of 28,800, then what Social Security leaves",
+        c.age === 30 && S === 40800 && ss > 0 && B("hester", null, { part: 1000 }).big.indexOf(igM(hand)) === 0,
+        B("hester", null, { part: 1000 }).big + " | " + hand + " | " + ss
+      );
+    }
     chk("two funds at 30: 45% and 55%", B("merriman", null, { age: 30 }).big === "45% and 55%");
     {
       const pay = igPmt(450000 * 0.9, 0.1, 10) * 12;

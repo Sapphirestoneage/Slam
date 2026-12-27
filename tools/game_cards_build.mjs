@@ -18,6 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { outWrite } from "./game_out.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
@@ -276,6 +277,5 @@ const header = `/* =============================================================
                the admin adds (the table card_library) takes the place of a card here with the same id.
    ========================================================================= */
 window.CARDS2026 = `;
-fs.writeFileSync(path.join(root, "game/data/cards2026.js"), header + JSON.stringify(data, null, 1) + ";\n");
-console.log(Object.keys(MORE).length ? MORE_FILE + ": " + Object.keys(MORE).filter(k => ids.includes(k)).length + " cards merged." : MORE_FILE + ": not there, nothing merged.");
-console.log(offers.length + " cards, " + offers.filter(o => byId[o.id]).length + " with the rewards layer.");
+const merged = Object.keys(MORE).length ? MORE_FILE + ": " + Object.keys(MORE).filter(k => ids.includes(k)).length + " cards merged." : MORE_FILE + ": not there, nothing merged.";
+await outWrite("game/data/cards2026.js", header + JSON.stringify(data, null, 1) + ";\n", "game_cards_build.mjs", merged + "\n" + offers.length + " cards, " + offers.filter(o => byId[o.id]).length + " with the rewards layer.");

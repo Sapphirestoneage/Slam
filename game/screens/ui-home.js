@@ -179,7 +179,7 @@ function homeBase() {
  }
  ${nb && real ? `<div class="tiny muted" style="order:80;text-align:center">More shows up here as you play: your cushion, your protection and your levels.</div>` : ""}
  <div style="order:90">${unna()}</div>
- <button class="ghost wide" style="order:91" data-a="dash">Rearrange this screen</button>
+ <button class="ghost wide" style="order:91" data-a="dash">Arrange Home</button>
  <div style="order:92">${flagBtn()}</div></div>`;
 }
 function houseCard() {
