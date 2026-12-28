@@ -3,14 +3,14 @@
 // row for each debt: who it is with, the balance, the limit, the payment. Each row is matched to a debt of the plan
 // or offered as a new one, and nothing is in the plan before its row gets a Yes. A report that gives no rows, or
 // one the person would sooner not load, has the same rows as taps.
-import { chipRow, fine, inRow, soft } from '../../parts.js?v=de841513';
-import { h, btn, chip } from '../../ui.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { linesOf } from '../../math/docs/docread.js?v=de841513';
-import { readCredit, matchCredit, takeCredit } from '../../math/docs/doccredit.js?v=de841513';
-import { DEBT_KINDS, GONE } from '../../math/core/rules.js?v=de841513';
-import { itemName } from '../../flow.js?v=de841513';
-import { money, typed } from '../../math/core/fmt.js?v=de841513';
+import { chipRow, fine, inRow, soft } from '../../parts.js?v=13ce9e6d';
+import { h, btn, chip } from '../../ui.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { linesOf } from '../../math/docs/docread.js?v=13ce9e6d';
+import { readCredit, matchCredit, takeCredit } from '../../math/docs/doccredit.js?v=13ce9e6d';
+import { DEBT_KINDS, GONE } from '../../math/core/rules.js?v=13ce9e6d';
+import { itemName } from '../../flow.js?v=13ce9e6d';
+import { money, typed } from '../../math/core/fmt.js?v=13ce9e6d';
 
 const KINDS = ['card', 'student', 'car', 'mortgage', 'personal', 'other'],
   NONE = 'We could not make rows from this file. Add each debt on it by taps here.';
@@ -21,7 +21,7 @@ async function pickedFile(file, draw) {
   Object.assign(s, { note: 'Reading it on this device...', rows: [] });
   draw();
   try {
-    const { pdfPages } = await import('../../../../js/import/pdf-text.js?v=de841513'),
+    const { pdfPages } = await import('../../../../js/import/pdf-text.js?v=13ce9e6d'),
       rows = readCredit(linesOf(await pdfPages(await file.arrayBuffer(), { max: 60 })));
     s.rows = matchCredit(store.get(), rows);
     s.note = rows.length ? `${rows.length} debts read. Nothing is in your plan until you tap Yes on it.` : NONE;

@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { fine, inRow, soft } from '../../parts.js?v=de841513';
-import { h, btn, bar, back, rail, mount, toast, loading } from '../../ui.js?v=de841513';
-import { stageOf, byQuiet } from '../../math/people/stage.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import * as auth from '../../auth.js?v=de841513';
-import { withDevice } from '../../math/core/device.js?v=de841513';
-import { brief } from '../../math/today/levels.js?v=de841513';
-import { focusAll } from '../../math/today/focus.js?v=de841513';
-import { fillBlanks } from '../../math/people/together.js?v=de841513';
-import { coachParts, filledNote } from '../people/together.js?v=de841513';
-import { steps } from '../../flow.js?v=de841513';
-import { modeSwitch, buildNote } from '../../live.js?v=de841513';
-import { keptPart } from './kept.js?v=de841513';
+import { fine, inRow, soft } from '../../parts.js?v=13ce9e6d';
+import { h, btn, bar, back, rail, mount, toast, loading } from '../../ui.js?v=13ce9e6d';
+import { stageOf, byQuiet } from '../../math/people/stage.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import * as auth from '../../auth.js?v=13ce9e6d';
+import { withDevice } from '../../math/core/device.js?v=13ce9e6d';
+import { brief } from '../../math/today/levels.js?v=13ce9e6d';
+import { focusAll } from '../../math/today/focus.js?v=13ce9e6d';
+import { fillBlanks } from '../../math/people/together.js?v=13ce9e6d';
+import { coachParts, filledNote } from '../people/together.js?v=13ce9e6d';
+import { steps } from '../../flow.js?v=13ce9e6d';
+import { modeSwitch, buildNote } from '../../live.js?v=13ce9e6d';
+import { keptPart } from './kept.js?v=13ce9e6d';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.

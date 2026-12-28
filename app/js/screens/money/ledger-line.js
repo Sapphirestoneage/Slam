@@ -2,20 +2,20 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { chipRow, fine, inRow } from '../../parts.js?v=de841513';
-import { h, btn, chip, status } from '../../ui.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { STATUSES, GONE } from '../../math/core/rules.js?v=de841513';
-import { INST_BY_KIND, CARD_NAMES } from '../../lists.js?v=de841513';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=de841513';
-import { itemName } from '../../flow.js?v=de841513';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../../math/core/picture.js?v=de841513';
-import { money } from '../../math/core/fmt.js?v=de841513';
-import { whoseTaps } from '../../math/core/income.js?v=de841513';
-import { homeAmounts } from '../../math/core/homes.js?v=de841513';
+import { chipRow, fine, inRow } from '../../parts.js?v=13ce9e6d';
+import { h, btn, chip, status } from '../../ui.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { STATUSES, GONE } from '../../math/core/rules.js?v=13ce9e6d';
+import { INST_BY_KIND, CARD_NAMES } from '../../lists.js?v=13ce9e6d';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=13ce9e6d';
+import { itemName } from '../../flow.js?v=13ce9e6d';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../../math/core/picture.js?v=13ce9e6d';
+import { money } from '../../math/core/fmt.js?v=13ce9e6d';
+import { whoseTaps } from '../../math/core/income.js?v=13ce9e6d';
+import { homeAmounts } from '../../math/core/homes.js?v=13ce9e6d';
 
-import { field, fieldPickers } from './ledger-fields.js?v=de841513';
-import { missing } from '../../math/docs/gather.js?v=de841513';
+import { field, fieldPickers } from './ledger-fields.js?v=13ce9e6d';
+import { missing } from '../../math/docs/gather.js?v=13ce9e6d';
 
 // Amounts to tap for a balance. A home and its mortgage get amounts their own size (math/core/homes.js).
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };

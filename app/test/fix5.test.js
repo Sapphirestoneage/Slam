@@ -512,8 +512,9 @@ test('minors: a homeowner is asked about the home and utilities, never about ren
 
 test('minors: every screen opened from a list has Back to where it was opened from', () => {
   const src = f => readFileSync(new URL(`../js/screens/${f}.js`, import.meta.url), 'utf8');
-  for (const f of ['onepage', 'statements']) assert.match(src(f), /bar\('[\w -]+', back\)/, f);
-  for (const f of ['call', 'skills', 'sections']) assert.match(src(f), /btn\('\\u2190 Back', back, 'ghost small'\)/, f);
+  for (const f of ['plan/onepage', 'money/statements']) assert.match(src(f), /bar\('[\w -]+', back\)/, f);
+  for (const f of ['people/call', 'me/skills']) assert.match(src(f), /up: backBtn\(\)/, f);
+  assert.match(src('money/sections'), /btn\('\\u2190 Back', back, 'ghost small'\)/);
 });
 
 test('extra: the list of clients with nobody signed in is empty, not an error', async () => {

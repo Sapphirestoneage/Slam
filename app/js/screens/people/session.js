@@ -5,23 +5,23 @@
 // The kind of session comes from where the work stands (math/people/stage.js): one tap starts it. Homework and notes are
 // taps first; a box to say or type something else is folded under each. Notes are the coach's own rows. Homework
 // shows in the client's own app (Today), where they tick it off, and goes in the recap too.
-import { chipRow, fine, inRow, panel } from '../../parts.js?v=de841513';
-import { h, btn, chip, bar, mount, toast, download } from '../../ui.js?v=de841513';
-import * as auth from '../../auth.js?v=de841513';
-import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../../math/people/coach.js?v=de841513';
-import { changes } from '../../math/people/live.js?v=de841513';
-import { stageOf } from '../../math/people/stage.js?v=de841513';
-import { topByDollars, worthOf } from '../../math/today/worth.js?v=de841513';
-import { candidates, setAside } from '../../math/today/moves.js?v=de841513';
-import { thingsToDo, sized } from '../../math/today/todo.js?v=de841513';
-import { calLink } from '../whatif/outlook.js?v=de841513';
-import { appHome } from '../../math/people/invite.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { sessionCard } from '../today/setup.js?v=de841513';
-import { gatherCard } from '../docs/gather.js?v=de841513';
-import { foundCard } from './finish.js?v=de841513';
-import { sizeLine } from '../today/movecard.js?v=de841513';
-import { placeBlanks } from '../today/openbars.js?v=de841513';
+import { chipRow, fine, inRow, panel } from '../../parts.js?v=13ce9e6d';
+import { h, btn, chip, bar, mount, toast, download } from '../../ui.js?v=13ce9e6d';
+import * as auth from '../../auth.js?v=13ce9e6d';
+import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../../math/people/coach.js?v=13ce9e6d';
+import { changes } from '../../math/people/live.js?v=13ce9e6d';
+import { stageOf } from '../../math/people/stage.js?v=13ce9e6d';
+import { topByDollars, worthOf } from '../../math/today/worth.js?v=13ce9e6d';
+import { candidates, setAside } from '../../math/today/moves.js?v=13ce9e6d';
+import { thingsToDo, sized } from '../../math/today/todo.js?v=13ce9e6d';
+import { calLink } from '../whatif/outlook.js?v=13ce9e6d';
+import { appHome } from '../../math/people/invite.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { sessionCard } from '../today/setup.js?v=13ce9e6d';
+import { gatherCard } from '../docs/gather.js?v=13ce9e6d';
+import { foundCard } from './finish.js?v=13ce9e6d';
+import { sizeLine } from '../today/movecard.js?v=13ce9e6d';
+import { placeBlanks } from '../today/openbars.js?v=13ce9e6d';
 
 const WHEN = [
   [14, 'In 2 weeks'],

@@ -2,13 +2,13 @@
 // How far you have come (math/today/progress.js): what changed since the first month, net worth as a line, and each month
 // in a row: what came in, what went out, what was kept, and net worth with how it moved. A monthly check-in adds a
 // month. A bank or card file makes a month's in and out real.
-import { inRow, page, soft } from '../../parts.js?v=de841513';
-import { h, btn, tile } from '../../ui.js?v=de841513';
-import { lineChart } from '../../chart.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { progress } from '../../math/today/progress.js?v=de841513';
-import { checkin } from '../../math/plan/outlook.js?v=de841513';
-import { money, short, monthYear } from '../../math/core/fmt.js?v=de841513';
+import { inRow, page, soft } from '../../parts.js?v=13ce9e6d';
+import { h, btn, tile } from '../../ui.js?v=13ce9e6d';
+import { lineChart } from '../../chart.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { progress } from '../../math/today/progress.js?v=13ce9e6d';
+import { checkin } from '../../math/plan/outlook.js?v=13ce9e6d';
+import { money, short, monthYear } from '../../math/core/fmt.js?v=13ce9e6d';
 
 const month = ym => monthYear(new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1));
 // "+$1,200", "-$300" or "no change": a change, with its sign.

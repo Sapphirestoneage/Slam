@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-only
 // The type check of the SLAM app's math, across files: npm run check:app.
-// The app's imports end in a version stamp (./ref.js?v=00000000), which the checker cannot follow to a file. This
+// The app's imports end in a version stamp (./ref.js?v=1a2b3c4d), which the checker cannot follow to a file. This
 // tool copies app/js to a temporary folder with the stamps taken off, and runs the TypeScript checker on the copy
 // (it only reads: the app has no build step and ships the files as they are). It checks what app/jsconfig.json
 // names: the math, the store and the flow. A key of the plan that is not in app/js/types.js is an error.

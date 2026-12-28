@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A pension someone still working expects (spec F209): a monthly amount from a start age, for life. Pure, no DOM.
-// One rule, the same as the SLAM app's (app/js/math/after.js pensionAt; test/pension.test.js holds the two together):
+// One rule, the same as the SLAM app's (app/js/math/retire/after.js pensionAt; test/pension.test.js holds the two together):
 //   a year of it at an age = the monthly amount x 12, in today's dollars, and nothing before the start age.
 //   One that rises with prices keeps its buying power. One that does not buys less each whole year after it starts,
 //   by the plan's inflation: x (1 + inflation) ^ -(whole years since the start age).

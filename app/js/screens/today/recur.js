@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/plan/outlook.js and math/whatif/sims.js.
-import { backBtn, chipRow, fine, inRow, page, panel, soft } from '../../parts.js?v=de841513';
-import { h, btn, chip, math, toast } from '../../ui.js?v=de841513';
-import { loadSims } from '../../data.js?v=de841513';
-import { terms } from '../../terms.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { lineChart } from '../../chart.js?v=de841513';
+import { backBtn, chipRow, fine, inRow, page, panel, soft } from '../../parts.js?v=13ce9e6d';
+import { h, btn, chip, math, toast } from '../../ui.js?v=13ce9e6d';
+import { loadSims } from '../../data.js?v=13ce9e6d';
+import { terms } from '../../terms.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { lineChart } from '../../chart.js?v=13ce9e6d';
 import {
   snapshot,
   checkin,
@@ -15,20 +15,20 @@ import {
   FEELS,
   feelCheck,
   likelyNow,
-} from '../../math/plan/outlook.js?v=de841513';
-import { audit, HOW } from '../../math/today/audit.js?v=de841513';
-import { monthOf } from '../../math/plan/forecast.js?v=de841513';
-import { runSim, mine, EFFECTS } from '../../math/whatif/sims.js?v=de841513';
-import { breakWho } from '../../math/whatif/timeoff.js?v=de841513';
-import { realDebts } from '../../math/core/picture.js?v=de841513';
-import { homeAmounts } from '../../math/core/homes.js?v=de841513';
-import { level } from '../../math/today/levels.js?v=de841513';
-import { labelOf } from '../../math/core/flow.js?v=de841513';
-import { GONE } from '../../math/core/rules.js?v=de841513';
-import { money, pct, num, dayMonth, typed, localDay } from '../../math/core/fmt.js?v=de841513';
-import { compare } from '../whatif/outlook.js?v=de841513';
-import { library, scenCard, tryRow, graph, deckCard } from '../whatif/decks.js?v=de841513';
-import { stillCard } from '../money/keep.js?v=de841513';
+} from '../../math/plan/outlook.js?v=13ce9e6d';
+import { audit, HOW } from '../../math/today/audit.js?v=13ce9e6d';
+import { monthOf } from '../../math/plan/forecast.js?v=13ce9e6d';
+import { runSim, mine, EFFECTS } from '../../math/whatif/sims.js?v=13ce9e6d';
+import { breakWho } from '../../math/whatif/timeoff.js?v=13ce9e6d';
+import { realDebts } from '../../math/core/picture.js?v=13ce9e6d';
+import { homeAmounts } from '../../math/core/homes.js?v=13ce9e6d';
+import { level } from '../../math/today/levels.js?v=13ce9e6d';
+import { labelOf } from '../../math/core/flow.js?v=13ce9e6d';
+import { GONE } from '../../math/core/rules.js?v=13ce9e6d';
+import { money, pct, num, dayMonth, typed, localDay } from '../../math/core/fmt.js?v=13ce9e6d';
+import { compare } from '../whatif/outlook.js?v=13ce9e6d';
+import { library, scenCard, tryRow, graph, deckCard } from '../whatif/decks.js?v=13ce9e6d';
+import { stillCard } from '../money/keep.js?v=13ce9e6d';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 // One change since the check-in before. An amount missing then or now has no change to show.

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { chipRow, fine, panel, soft } from '../../parts.js?v=de841513';
-import { loadSuggest } from '../../data.js?v=de841513';
-import { h, btn, chip, taps, stmt, math, status } from '../../ui.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
+import { chipRow, fine, panel, soft } from '../../parts.js?v=13ce9e6d';
+import { loadSuggest } from '../../data.js?v=13ce9e6d';
+import { h, btn, chip, taps, stmt, math, status } from '../../ui.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
 import {
   goalMonths,
   goalWhen,
@@ -13,17 +13,17 @@ import {
   skillPrices,
   GOALS,
   TAGS,
-} from '../../math/plan/goalplans.js?v=de841513';
-import { suggest } from '../../math/plan/suggest.js?v=de841513';
-import { goalMoves } from '../../math/plan/goalmoves.js?v=de841513';
-import { stopWays } from '../../math/plan/map.js?v=de841513';
-import { firmSay, orderSay } from '../../math/plan/values.js?v=de841513';
-import { money, pct, cap, localDay } from '../../math/core/fmt.js?v=de841513';
-import { loadTree } from '../me/skills.js?v=de841513';
-import { statesOf } from './states.js?v=de841513';
-import { riseBlock } from './rises.js?v=de841513';
-import { rankGoals } from './goalrank.js?v=de841513';
-import { goalsInOrder } from '../../math/plan/life.js?v=de841513';
+} from '../../math/plan/goalplans.js?v=13ce9e6d';
+import { suggest } from '../../math/plan/suggest.js?v=13ce9e6d';
+import { goalMoves } from '../../math/plan/goalmoves.js?v=13ce9e6d';
+import { stopWays } from '../../math/plan/map.js?v=13ce9e6d';
+import { firmSay, orderSay } from '../../math/plan/values.js?v=13ce9e6d';
+import { money, pct, cap, localDay } from '../../math/core/fmt.js?v=13ce9e6d';
+import { loadTree } from '../me/skills.js?v=13ce9e6d';
+import { statesOf } from './states.js?v=13ce9e6d';
+import { riseBlock } from './rises.js?v=13ce9e6d';
+import { rankGoals } from './goalrank.js?v=13ce9e6d';
+import { goalsInOrder } from '../../math/plan/life.js?v=13ce9e6d';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),

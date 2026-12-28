@@ -34,7 +34,7 @@ async function readStatement(api, file) {
     const { splitFromCsv, splitFromRows, rowsOfPdf } = await import('../math/statement.js');
     let R;
     if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
-      const [{ pdfPages }, { pdfRows }] = await Promise.all([import('../import/pdf-text.js'), import('../../app/js/math/pdf.js')]);
+      const [{ pdfPages }, { pdfRows }] = await Promise.all([import('../import/pdf-text.js'), import('../../app/js/math/money/pdf.js')]);
       R = splitFromRows(rowsOfPdf(pdfRows(await pdfPages(await file.arrayBuffer(), { max: 30 }))), api.ref);
     } else R = splitFromCsv(await file.text(), api.ref);
     if (R.problem) return say(R.problem);

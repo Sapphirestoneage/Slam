@@ -268,12 +268,12 @@ test('one order of goals: both screens and the one-page plan read it, and the ra
   // The control: only on the goals card, in the source right after the line that names it. No other screen ranks.
   const { readFileSync, readdirSync } = await import('node:fs'),
     dir = new URL('../js/screens/', import.meta.url),
-    code = readdirSync(dir)
+    code = readdirSync(dir, { recursive: true })
       .filter(f => f.endsWith('.js'))
       .map(f => [f, readFileSync(new URL(f, dir), 'utf8')]),
     draws = code.filter(([, s]) => /rankGoals\(p/.test(s) && !/export function rankGoals/.test(s)).map(([f]) => f);
-  assert.deepEqual(draws, ['goals.js']);
-  const card = code.find(([f]) => f === 'goals.js')[1],
+  assert.deepEqual(draws, ['plan/goals.js']);
+  const card = code.find(([f]) => f === 'plan/goals.js')[1],
     [says, control, list] = ['orderSay(p, dated) &&', 'rankGoals(p, redraw)', 'goalRow(g)'].map(t => card.indexOf(t));
   assert.ok(says > 0 && says < control && control < list, `${says} ${control} ${list}`);
   assert.doesNotMatch(card, /under List/);

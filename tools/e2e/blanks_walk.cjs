@@ -29,7 +29,7 @@ const twin = (plan, how) => {
 const FIGURE = /-?\$[\d,]+(?:\.\d+)?|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{4}|(?:early|mid|late) \d{4}|\bage \d+|\bat \d\d\b|\d+(?:\.\d+)? (?:months?|years?)|\d+(?:\.\d+)?%|\d+ of \d+ (?:in range|in place|work)/g;
 // A figure only the blank plan shows, and rightly: the starter fund's size where the twins show what is still to save.
 // Rightly on the blank plan: the retirement number on the five numbers is what it takes, worked out from spending
-// alone, and says so (math/five.js). It is taken out of the text before the figures are read.
+// alone, and says so (math/today/five.js). It is taken out of the text before the figures are read.
 const STANDS = /RETIREMENT NUMBER\s+\$[\d.,]+[kM]?/gi;
 // Never right on the blank plan, whatever the twins show.
 const NEVER = [/\$\?|(?:^|[\s:])\?(?:[\s.,]|$)|at least \?/, /NaN|undefined|Infinity|\[object/, /\d+ of 100 work/, /Debt free by|debt-free by [A-Z]/];

@@ -96,8 +96,8 @@ The order of the stages is the order of the work: get the numbers in, make them 
 
 | Part | Math | Screen |
 |---|---|---|
-| Dollar tags | `app/js/math/worth.js` | Today (a thing to do), On a call, What to gather, the session page |
-| Money found | `app/js/math/found.js` | Wrap-up, the session page |
-| Stages | `app/js/math/stage.js` | My clients, the session page |
-| Session kinds | `app/js/math/coach.js` (`SHAPES`, `startSession`, `endSession`) | the session page, the checklist on Today |
-| Wrap-up | `app/js/math/finish.js` | `#/finish` |
+| Dollar tags | `app/js/math/today/worth.js` | Today (a thing to do), On a call, What to gather, the session page |
+| Money found | `app/js/math/money/found.js` | Wrap-up, the session page |
+| Stages | `app/js/math/people/stage.js` | My clients, the session page |
+| Session kinds | `app/js/math/people/coach.js` (`SHAPES`, `startSession`, `endSession`) | the session page, the checklist on Today |
+| Wrap-up | `app/js/math/people/finish.js` | `#/finish` |

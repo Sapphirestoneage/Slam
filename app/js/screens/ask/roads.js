@@ -4,17 +4,17 @@
 //   split  the rough total for spending as its groups, typical amounts in grey that add up to it (math/core/guess.js)
 //   rates  the rate of each debt that charges one (asked in the three passes alone)
 //   pad    one balance at a time over every account and debt that has none, on the "Read it to me" number pad
-import { chipRow, fine, inRow } from '../../parts.js?v=de841513';
-import { h, btn, chip } from '../../ui.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { terms } from '../../terms.js?v=de841513';
-import { shortOf, noRateYet } from '../../flow.js?v=de841513';
-import { money, typed, pct } from '../../math/core/fmt.js?v=de841513';
-import { splitOf } from '../../math/core/guess.js?v=de841513';
-import { labelOf } from '../../math/core/flow.js?v=de841513';
-import { RATE_CHIPS, RATE_DEFAULT } from '../../lists.js?v=de841513';
-import { GONE } from '../../math/core/rules.js?v=de841513';
-import { tapKey, keyPad } from '../docs/docs-call.js?v=de841513';
+import { chipRow, fine, inRow } from '../../parts.js?v=13ce9e6d';
+import { h, btn, chip } from '../../ui.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { terms } from '../../terms.js?v=13ce9e6d';
+import { shortOf, noRateYet } from '../../flow.js?v=13ce9e6d';
+import { money, typed, pct } from '../../math/core/fmt.js?v=13ce9e6d';
+import { splitOf } from '../../math/core/guess.js?v=13ce9e6d';
+import { labelOf } from '../../math/core/flow.js?v=13ce9e6d';
+import { RATE_CHIPS, RATE_DEFAULT } from '../../lists.js?v=13ce9e6d';
+import { GONE } from '../../math/core/rules.js?v=13ce9e6d';
+import { tapKey, keyPad } from '../docs/docs-call.js?v=13ce9e6d';
 
 const UNSURE = ['idk', 'unsure'];
 const has = (p, k) => p.a[k] != null || p.st?.[k] === 'skip';

@@ -2,7 +2,7 @@
 // Things to do that come from a gap a planner would point at: tax nobody takes out, spending with no name on it, a
 // move out that would leave the month short, too little insurance, papers not signed, and money left over with no
 // job. moves.js puts them in the list beside the steps of the road. Pure.
-import { has } from '../core/small.js?v=de841513';
+import { has } from '../core/small.js?v=13ce9e6d';
 import {
   val,
   takeHome,
@@ -13,15 +13,15 @@ import {
   netWorth,
   blankDebts,
   usableCash,
-} from '../core/picture.js?v=de841513';
-import { RULES, GONE } from '../core/rules.js?v=de841513';
-import { hsaLimit } from '../money/accounts.js?v=de841513';
-import { REF } from '../core/ref.js?v=de841513';
-import { TOTAL, fill } from '../core/guess.js?v=de841513';
-import { afterMove } from '../core/edges.js?v=de841513';
-import { isRetired } from '../core/income.js?v=de841513';
-import { taxes, setAside } from '../tax/tax.js?v=de841513';
-import { money, pct, addDays, addMonths, mo } from '../core/fmt.js?v=de841513';
+} from '../core/picture.js?v=13ce9e6d';
+import { RULES, GONE } from '../core/rules.js?v=13ce9e6d';
+import { hsaLimit } from '../money/accounts.js?v=13ce9e6d';
+import { REF } from '../core/ref.js?v=13ce9e6d';
+import { TOTAL, fill } from '../core/guess.js?v=13ce9e6d';
+import { afterMove } from '../core/edges.js?v=13ce9e6d';
+import { isRetired } from '../core/income.js?v=13ce9e6d';
+import { taxes, setAside } from '../tax/tax.js?v=13ce9e6d';
+import { money, pct, addDays, addMonths, mo } from '../core/fmt.js?v=13ce9e6d';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // Spending the person told as one total, less what the groups add up to: money with no name on it yet.

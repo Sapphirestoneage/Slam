@@ -2,10 +2,10 @@
 // The list of what comes in besides the main paycheck (math/core/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { fine, inRow } from '../../parts.js?v=de841513';
-import { h, btn, chip } from '../../ui.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { money } from '../../math/core/fmt.js?v=de841513';
+import { fine, inRow } from '../../parts.js?v=13ce9e6d';
+import { h, btn, chip } from '../../ui.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { money } from '../../math/core/fmt.js?v=13ce9e6d';
 import {
   SOURCE_KINDS,
   SCHOOL,
@@ -14,11 +14,11 @@ import {
   PER,
   monthly,
   sourceName,
-} from '../../math/core/income.js?v=de841513';
-import { whoseTaps, GOES, MONTHS_FOR, tempLeft } from '../../math/core/income.js?v=de841513';
-import { monthYear, addMonths } from '../../math/core/fmt.js?v=de841513';
-import { takeHome } from '../../math/core/picture.js?v=de841513';
-import { amount } from '../ask/amount.js?v=de841513';
+} from '../../math/core/income.js?v=13ce9e6d';
+import { whoseTaps, GOES, MONTHS_FOR, tempLeft } from '../../math/core/income.js?v=13ce9e6d';
+import { monthYear, addMonths } from '../../math/core/fmt.js?v=13ce9e6d';
+import { takeHome } from '../../math/core/picture.js?v=13ce9e6d';
+import { amount } from '../ask/amount.js?v=13ce9e6d';
 
 const CHIPS = [500, 1000, 2000, 3000, 4500].map(v => [v, '']),
   WEEK = [300, 500, 700].map(v => [v, '']);

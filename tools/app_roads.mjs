@@ -61,8 +61,8 @@ export function personaPlan(file) {
 export async function walk(dir, persona, bare) {
   const at = f => pathToFileURL(join(dir, 'app', f)).href,
     flow = await import(at('js/flow.js')),
-    five = await import(at('js/math/five.js')),
-    guess = await import(at('js/math/guess.js')),
+    five = await import(at('js/math/today/five.js')),
+    guess = await import(at('js/math/core/guess.js')),
     data = JSON.parse(readFileSync(join(dir, 'app/data/questions.json'), 'utf8')),
     p = { a: {}, st: {}, debts: [], accounts: [], sources: [], done: {}, log: [], saw: {} },
     seen = [];
@@ -86,7 +86,7 @@ export async function walk(dir, persona, bare) {
     else if (q.covers) p.a[s.key] = persona[q.covers].reduce((n, x) => n + (x.bal ?? 0), 0);
     else for (const k of new Set([s.key, q.into ?? s.key])) p.a[k] = k === s.key ? mine(k) : persona.a[k];
     guess.settle(p); // as the store does after each change: the rough total stands in for its blank lines
-    // The graph that closes a part (screens/ask.js): once, when the next question is in another part.
+    // The graph that closes a part (screens/ask/ask.js): once, when the next question is in another part.
     const next = flow.nextOpen(p, data, s.key);
     if (next?.round !== s.round && five.PARTS.includes(s.round) && !p.saw[s.round] && five.partGraph(p, s.round)) {
       p.saw[s.round] = true;

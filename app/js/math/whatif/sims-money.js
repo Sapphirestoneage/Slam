@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan plans side by
 // side, and refinancing a debt. Each takes the plan (p) and the taps (x) and returns { rows, line, how }, like sims.js. Pure.
-import { RULES, SIM, levelPayment } from '../core/rules.js?v=de841513';
-import { homeHelp } from '../plan/goalplans.js?v=de841513';
-import { moveOut } from '../core/edges.js?v=de841513';
-import { REF } from '../core/ref.js?v=de841513';
-import { taxes } from '../tax/tax.js?v=de841513';
+import { RULES, SIM, levelPayment } from '../core/rules.js?v=13ce9e6d';
+import { homeHelp } from '../plan/goalplans.js?v=13ce9e6d';
+import { moveOut } from '../core/edges.js?v=13ce9e6d';
+import { REF } from '../core/ref.js?v=13ce9e6d';
+import { taxes } from '../tax/tax.js?v=13ce9e6d';
 import {
   val,
   bucket,
@@ -16,15 +16,15 @@ import {
   minimumOf,
   isFederal,
   takeHome,
-} from '../core/picture.js?v=de841513';
-import { leftOver, usableCash, spending, littleE, promoLeft } from '../core/picture.js?v=de841513';
-import { returnOf } from '../retire/retire.js?v=de841513';
-import { payoff } from '../core/debt.js?v=de841513';
-import { labelOf } from '../core/flow.js?v=de841513';
-import { repay, planPayments } from './loans.js?v=de841513';
-import { money, pct, num, months } from '../core/fmt.js?v=de841513';
-import { whenIn } from '../core/waits.js?v=de841513';
-import { thisMonth } from '../plan/forecast.js?v=de841513';
+} from '../core/picture.js?v=13ce9e6d';
+import { leftOver, usableCash, spending, littleE, promoLeft } from '../core/picture.js?v=13ce9e6d';
+import { returnOf } from '../retire/retire.js?v=13ce9e6d';
+import { payoff } from '../core/debt.js?v=13ce9e6d';
+import { labelOf } from '../core/flow.js?v=13ce9e6d';
+import { repay, planPayments } from './loans.js?v=13ce9e6d';
+import { money, pct, num, months } from '../core/fmt.js?v=13ce9e6d';
+import { whenIn } from '../core/waits.js?v=13ce9e6d';
+import { thisMonth } from '../plan/forecast.js?v=13ce9e6d';
 
 export const MONEY = {
   // Rent or buy. Someone about to leave a home that costs nothing is measured against the place of their own.

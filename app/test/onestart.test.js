@@ -182,7 +182,7 @@ test('short each month: both pages say that the gap comes first, with the amount
   for (const id of ['cards', 'near-retired', 'retired', 'between']) assert.equal(gapNote(plan(id), NOW), null, id);
   for (const page of ['later', 'markets'])
     assert.match(
-      text(`../js/screens/${page}.js`),
+      text(`../js/screens/plan/${page}.js`),
       /if \(gap\) return \w+\.replaceChildren\(gapCard\(gap, go\)\)/,
       page
     );
@@ -215,6 +215,6 @@ test('with an answer missing both pages ask for that answer, and not for one the
 
 test('hard years are "a bad stretch of years" on both pages', () => {
   for (const page of ['later', 'markets', 'later-top'])
-    assert.doesNotMatch(text(`../js/screens/${page}.js`), /\bpoor(er|est)?\b/i, page);
+    assert.doesNotMatch(text(`../js/screens/plan/${page}.js`), /\bpoor(er|est)?\b/i, page);
   assert.match(text('../js/screens/plan/markets.js'), /A bad stretch of years/);
 });

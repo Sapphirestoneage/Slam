@@ -10,14 +10,14 @@
 //   find  where to get it                       to    the screen that takes it in
 //   auto  true when the plan already holds what the paper gives: the line ticks itself, nobody has to
 //   done  auto, or the person tapped "I have it"        na  the person tapped "Not for me"
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE, NO_RATE } from '../core/rules.js?v=de841513';
-import { couple, SPEND_KEYS } from '../core/picture.js?v=de841513';
-import { itemName } from '../../flow.js?v=de841513';
-import { money } from '../core/fmt.js?v=de841513';
-import { INST_BY_KIND } from '../../lists.js?v=de841513';
-import { GROUPS, cardOf } from './doclist.js?v=de841513';
-import { rankGuesses } from '../today/sharpen.js?v=de841513';
-import { TOTAL } from '../core/guess.js?v=de841513';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE, NO_RATE } from '../core/rules.js?v=13ce9e6d';
+import { couple, SPEND_KEYS } from '../core/picture.js?v=13ce9e6d';
+import { itemName } from '../../flow.js?v=13ce9e6d';
+import { money } from '../core/fmt.js?v=13ce9e6d';
+import { INST_BY_KIND } from '../../lists.js?v=13ce9e6d';
+import { GROUPS, cardOf } from './doclist.js?v=13ce9e6d';
+import { rankGuesses } from '../today/sharpen.js?v=13ce9e6d';
+import { TOTAL } from '../core/guess.js?v=13ce9e6d';
 
 /** @typedef {import('../../types.js').Plan} Plan */
 

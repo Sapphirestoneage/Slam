@@ -24,7 +24,7 @@ export function rowsOfCsv(text, ref) {
 export function outAsMinus(list) {
   return list.filter(t => t.amount > 0).length > list.length / 2 ? list.map(t => ({ ...t, amount: -t.amount })) : list;
 }
-// Rows of a PDF statement (app/js/math/pdf.js pdfRows) in the same shape.
+// Rows of a PDF statement (app/js/math/money/pdf.js pdfRows) in the same shape.
 export const rowsOfPdf = rows => ({ name: 'your PDF statement', fmt: { id: null, name: 'PDF' }, list: outAsMinus(rows.map(r => ({ ...r, merchant: r.description, appCategory: null, account: null, ignored: false }))) });
 
 // Needs, wants and pay in an average month. A spending row with no match counts as a want, and the answer says how much.

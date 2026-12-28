@@ -5,19 +5,19 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/money/actual.js keeps each
 // month's totals) and spending logged in the money log (math/money/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { cents } from '../core/small.js?v=de841513';
-import { RULES } from '../core/rules.js?v=de841513';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from '../core/picture.js?v=de841513';
-import { goalPlans, afterGoals, goalPile } from '../plan/goalplans.js?v=de841513';
-import { keyDates } from '../plan/outlook.js?v=de841513';
-import { GROUPS } from '../money/actual.js?v=de841513';
-import { money, pct, monthYear, addMonths, localDay } from '../core/fmt.js?v=de841513';
-import { retiredDraw } from '../core/flow.js?v=de841513';
-import { drawOf, returnOf } from '../retire/retire.js?v=de841513';
-import { moneyIn } from '../tax/moneyin.js?v=de841513';
-import { taxes, taxOn } from '../tax/tax.js?v=de841513';
-import { taxPlace, pileMix } from '../retire/later.js?v=de841513';
-import { timeOff, thisMonth } from '../plan/forecast.js?v=de841513';
+import { cents } from '../core/small.js?v=13ce9e6d';
+import { RULES } from '../core/rules.js?v=13ce9e6d';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from '../core/picture.js?v=13ce9e6d';
+import { goalPlans, afterGoals, goalPile } from '../plan/goalplans.js?v=13ce9e6d';
+import { keyDates } from '../plan/outlook.js?v=13ce9e6d';
+import { GROUPS } from '../money/actual.js?v=13ce9e6d';
+import { money, pct, monthYear, addMonths, localDay } from '../core/fmt.js?v=13ce9e6d';
+import { retiredDraw } from '../core/flow.js?v=13ce9e6d';
+import { drawOf, returnOf } from '../retire/retire.js?v=13ce9e6d';
+import { moneyIn } from '../tax/moneyin.js?v=13ce9e6d';
+import { taxes, taxOn } from '../tax/tax.js?v=13ce9e6d';
+import { taxPlace, pileMix } from '../retire/later.js?v=13ce9e6d';
+import { timeOff, thisMonth } from '../plan/forecast.js?v=13ce9e6d';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.

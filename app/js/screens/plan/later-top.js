@@ -2,17 +2,17 @@
 // What After work stops and Random markets share at the top of the page: what is not counted yet, with the taps
 // that fix it right there (nobody is sent away and left on another page), and the ages work could stop. Goals and life
 // takes the age the person said from here too: one question, one answer.
-import { chipRow, panel } from '../../parts.js?v=de841513';
-import { h, btn, chip } from '../../ui.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { facts } from '../money/tax-fields.js?v=de841513';
-import { field } from '../money/ledger-fields.js?v=de841513';
-import { amount } from '../ask/amount.js?v=de841513';
-import { askIn } from '../ask/ask.js?v=de841513';
-import { testNeeds } from '../../math/retire/fi.js?v=de841513';
-import { money } from '../../math/core/fmt.js?v=de841513';
-import { loadQuestions } from '../../data.js?v=de841513';
-import { notCounted as waitsFor } from '../../math/core/waits.js?v=de841513';
+import { chipRow, panel } from '../../parts.js?v=13ce9e6d';
+import { h, btn, chip } from '../../ui.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { facts } from '../money/tax-fields.js?v=13ce9e6d';
+import { field } from '../money/ledger-fields.js?v=13ce9e6d';
+import { amount } from '../ask/amount.js?v=13ce9e6d';
+import { askIn } from '../ask/ask.js?v=13ce9e6d';
+import { testNeeds } from '../../math/retire/fi.js?v=13ce9e6d';
+import { money } from '../../math/core/fmt.js?v=13ce9e6d';
+import { loadQuestions } from '../../data.js?v=13ce9e6d';
+import { notCounted as waitsFor } from '../../math/core/waits.js?v=13ce9e6d';
 
 let tapsOpen = false;
 

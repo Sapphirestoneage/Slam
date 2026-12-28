@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one-page plan on screen and on paper: a sheet a planner would hand over. Above it, what is still missing, each
 // one tap away and straight back. The numbers and words come from math/plan/onepage.js.
-import { chipRow, fine } from '../../parts.js?v=de841513';
-import { h, btn, bar, back, mount, math } from '../../ui.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { blanksBar } from '../today/openbars.js?v=de841513';
-import { onePage } from '../../math/plan/onepage.js?v=de841513';
-import { money } from '../../math/core/fmt.js?v=de841513';
+import { chipRow, fine } from '../../parts.js?v=13ce9e6d';
+import { h, btn, bar, back, mount, math } from '../../ui.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { blanksBar } from '../today/openbars.js?v=13ce9e6d';
+import { onePage } from '../../math/plan/onepage.js?v=13ce9e6d';
+import { money } from '../../math/core/fmt.js?v=13ce9e6d';
 
 const block = (title, ...kids) => h('section', { class: 'sblock' }, h('h2', {}, title), ...kids);
 // A mark and its word, so the state never rests on color or shape alone.

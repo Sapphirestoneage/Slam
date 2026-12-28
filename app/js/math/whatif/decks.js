@@ -2,19 +2,19 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../../flow.js?v=de841513';
-import { said } from '../today/audit.js?v=de841513';
-import { RULES } from '../core/rules.js?v=de841513';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from '../core/picture.js?v=de841513';
-import { retirement } from '../retire/retire.js?v=de841513';
-import { trueWage } from '../money/joy.js?v=de841513';
-import { money, pct, num, UNKNOWN, localDay } from '../core/fmt.js?v=de841513';
-import { totals } from '../core/waits.js?v=de841513';
-import { incomeCovers } from '../core/flow.js?v=de841513';
-import { CALCS, familyHelp } from '../plan/depth.js?v=de841513';
-import { learnsToSpend } from '../retire/spendlearn.js?v=de841513';
-import { rmdAge } from '../tax/taxrules.js?v=de841513';
-import { timeOff, thisMonth } from '../plan/forecast.js?v=de841513';
+import { holds } from '../../flow.js?v=13ce9e6d';
+import { said } from '../today/audit.js?v=13ce9e6d';
+import { RULES } from '../core/rules.js?v=13ce9e6d';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from '../core/picture.js?v=13ce9e6d';
+import { retirement } from '../retire/retire.js?v=13ce9e6d';
+import { trueWage } from '../money/joy.js?v=13ce9e6d';
+import { money, pct, num, UNKNOWN, localDay } from '../core/fmt.js?v=13ce9e6d';
+import { totals } from '../core/waits.js?v=13ce9e6d';
+import { incomeCovers } from '../core/flow.js?v=13ce9e6d';
+import { CALCS, familyHelp } from '../plan/depth.js?v=13ce9e6d';
+import { learnsToSpend } from '../retire/spendlearn.js?v=13ce9e6d';
+import { rmdAge } from '../tax/taxrules.js?v=13ce9e6d';
+import { timeOff, thisMonth } from '../plan/forecast.js?v=13ce9e6d';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), share: v => pct(v), n: v => num(v, 1) };

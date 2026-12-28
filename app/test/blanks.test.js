@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { basename } from 'node:path';
 import { CLIENTS } from './clients.js';
 
 const NOW = new Date(2026, 11, 26),
@@ -58,7 +59,9 @@ const run = (fn, how) => {
 
 test('no math function reads a line with no amount as zero, and a filled plan reads the same however it was filled', async () => {
   const leaks = [],
-    files = fs.readdirSync(new URL('../js/math/', import.meta.url)).filter(f => f.endsWith('.js') && !SKIP.test(f));
+    files = fs
+      .readdirSync(new URL('../js/math/', import.meta.url), { recursive: true })
+      .filter(f => f.endsWith('.js') && !f.startsWith('shared') && !SKIP.test(basename(f)));
   let asked = 0;
   for (const f of files) {
     for (const fn of Object.values(await import(`../js/math/${f}`))) {

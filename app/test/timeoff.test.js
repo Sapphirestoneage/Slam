@@ -112,8 +112,8 @@ test('a usual month shown during time off says once pay is back, and in which mo
   assert.equal(outlook(p, NOW).back, null);
   assert.equal(outlook(off(p, { who: 'me' }), NOW).back, 'Jun 2027');
   assert.match(
-    read('outlook.js'),
+    read('whatif/outlook.js'),
     /`Left over each month\$\{base\.back \? `, once pay is back in \$\{base\.back\}` : ''\}`/
   );
-  assert.match(read('plan-cards.js'), /, once pay is back in \$\{off\.back\}/);
+  assert.match(read('plan/plan-cards.js'), /, once pay is back in \$\{off\.back\}/);
 });

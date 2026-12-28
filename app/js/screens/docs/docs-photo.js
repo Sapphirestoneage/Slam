@@ -3,12 +3,12 @@
 // and its crops are never uploaded and never stored. Each step is math (js/math): photocheck.js checks the picture, the reading code (a
 // copy in vendor/read, fetched when a picture is first chosen) turns it into words, photoread.js makes them rows. A row goes in the plan
 // when the person says Yes, not before. Any trouble says why, with Retake and the tap fields.
-import { fine, inRow } from '../../parts.js?v=de841513';
-import { h, btn } from '../../ui.js?v=de841513';
-import * as store from '../../store.js?v=de841513';
-import { KIND_NAME } from '../../math/docs/docread.js?v=de841513';
-import { cardOf } from '../../math/docs/doclist.js?v=de841513';
-import { whichLine } from '../../math/docs/docfields.js?v=de841513';
+import { fine, inRow } from '../../parts.js?v=13ce9e6d';
+import { h, btn } from '../../ui.js?v=13ce9e6d';
+import * as store from '../../store.js?v=13ce9e6d';
+import { KIND_NAME } from '../../math/docs/docread.js?v=13ce9e6d';
+import { cardOf } from '../../math/docs/doclist.js?v=13ce9e6d';
+import { whichLine } from '../../math/docs/docfields.js?v=13ce9e6d';
 import {
   gray,
   checkPicture,
@@ -17,10 +17,10 @@ import {
   forReading,
   whyNot,
   REFUSE,
-} from '../../math/docs/photocheck.js?v=de841513';
-import { linesFrom, valuesFrom, paperOf, inTurn, confirmRows } from '../../math/docs/photoread.js?v=de841513';
-import { looksRead, sureness } from '../../math/docs/photoread.js?v=de841513';
-import { whichAsk } from './docs-ask.js?v=de841513';
+} from '../../math/docs/photocheck.js?v=13ce9e6d';
+import { linesFrom, valuesFrom, paperOf, inTurn, confirmRows } from '../../math/docs/photoread.js?v=13ce9e6d';
+import { looksRead, sureness } from '../../math/docs/photoread.js?v=13ce9e6d';
+import { whichAsk } from './docs-ask.js?v=13ce9e6d';
 
 const LIB = new URL('../../../../vendor/read/', import.meta.url).href,
   LONG = 2000, // the long side of the picture that is read, in dots: more is slow and reads no better
@@ -95,7 +95,7 @@ const clocked = work =>
 // The words on a canvas, each with its place and how sure the reading is. The reading code starts on first use.
 async function wordsOn(canvas) {
   if (!worker) {
-    const T = (await import('../../../../vendor/read/tesseract.esm.min.js?v=de841513')).default,
+    const T = (await import('../../../../vendor/read/tesseract.esm.min.js?v=13ce9e6d')).default,
       opts = no => ({ ...READER, errorHandler: no, logger: () => beat() }),
       start = core =>
         new Promise((ok, no) => T.createWorker('eng', 1, { ...opts(no), corePath: LIB + core }, QUIET).then(ok, no));
