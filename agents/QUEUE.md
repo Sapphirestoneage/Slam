@@ -7,7 +7,6 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ### New things (Monday)
 
-0. Before anything new: bring the branch `organize-1` into `beta` when `beta` has been quiet for 30 minutes. It is the trim and the folders Eli asked for; no screen changes. Its `tools/organize/README.md` has the steps. This is the whole item for that run. (Lines 11, 12. Eli, Dec 26.)
 1. Jump ahead: from any question, one tap opens the plan as it stands, and the plan lists the areas skipped with a tap back to each. (Line 5. Eli, Dec 25.)
 2. Windfall in What if: "I got extra money". An amount and whether tax came out, then where each dollar goes, in the plan's own order, and what moves (debt-free date, cushion, work optional). The game has one to learn from (`game/features/windfall.js`); the app has none. Do not make a second order. (Lines 5, 10. Eli, Dec 25 night.)
 3. What it costs you instead: under each What if answer that spends or frees money, one folded line with the same dollars invested until work stops, the days it moves the plan, and the hours of work it is. `js/math/ripple.js` on `beta` has this math for the web tools; reuse it. (Line 10. Eli, Dec 25 night: opportunity costs.)
@@ -20,6 +19,7 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 10. "What you really need": after the rule-of-thumb number, narrow it to what this person must cover (housing settled means food and transport are left) and show the flexible range. (Line 10. Eli, Dec 25.)
 11. Fund fees by tap: on each investing account, one tap for what it costs a year (index fund, target date fund, an advisor on top, do not know), and the plan shows what the fees take by the age work stops. The fee math is already in the simulator "what a fee costs" (`fees` in `app/js/math/sims-money.js`); reuse it, do not write a second one. Estimates are marked as estimates. Why: the client Eli wants most wants to invest and trusts nobody; today the fee is a number typed into one simulator and no account carries it. (Lines 8, 10. Scout, Dec 27: Boldin shipped fund fee insights on Oct 22, https://www.boldin.com/release-notes.)
 12. Medicare premium tiers by income: the rule table with its source and date, one folded line in the tax view when income two years before 65 or later crosses a tier, and Roth conversions that know where the next tier starts. Shown only to someone near or past 63. It is gap 3 of "Gaps left" in `docs/BENCHMARK.md`; nothing in `app/js` counts it today. Medium: the table and the tax view first, conversions in a second run. (Lines 3, 10. Scout, Dec 27: Boldin shows the income range of each tier since Dec 1, https://www.boldin.com/release-notes; ProjectionLab 4.6 aims its tax strategies at the same cliffs, https://projectionlab.com/changelog.)
+13. Moving out, the right gap: the plan tells `family-home` "raise your pay by $750 a month before you move out", but the $400 a month to family ends in Oct 2027, before the move, so the gap is $350, which is what the app's own forecast already uses. Make `afterMove` in `app/js/math/core/edges.js` (on `beta`) count the debt payments that end before the move, and say so in its math. The number a client sees changes because the old one was wrong. Same run: "Try a move in What if" opens a list with no such move in it; open one with the rent as taps and one graph, before and after the move. (Lines 3, 10. Client lab, Dec 28: `family-home`, "Can I afford my own place?")
 
 ## Better
 
@@ -39,10 +39,10 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 ### Fast and lean (Friday, every second week)
 
 1. The effort count (line 4 of the scorecard) measures the old web app: `tools/e2e/effort.cjs` opens `/#/home/session`. Make it count taps and typing in `app/` for three clients, so line 4 can be checked. (Line 4. Found while setting up the loop, Dec 25.)
-2. Measure the app's first visit again on `beta` (`npm run load`; it was 1.1 seconds to the first tap on Dec 11) and undo what made it slower. (Line 4.)
+2. Measure the app's first visit again on `beta` (`npm run load`; 1.1 seconds to the first tap on Dec 11, 2.1 on Dec 27, 1.6 on Dec 28 after `organize-1`) and undo what makes it slower. Found: the front door still waits for the tax files, because `core/guess.js` imports `core/picture.js` for one function (`minimumOf`). (Line 4.)
 3. The app grew from 21,617 to 27,960 lines on `beta` (Eli's ceiling is 30,000). Find the same thing written twice and merge it. (Line 11.)
 4. Rent or buy, retirement and debt math each live in more than one place (the app, the web tools, the game). List the copies, show where their answers differ for the same person, and move one of them to shared math in each run. (Lines 3, 11.)
-5. Catch this folder up with the Dec 27 launch. About 280 commits went to `main` in a week with no entry in `LOG.md`, and `beta` now equals `main`. In one run: move the Ready and Better lines that are built to Done with the proof (the values plan and the cost-rise tag look built: commit 6a65cb4e, `app/js/math/rises.js`), say what item 0 means now that `organize-1` is 4 commits ahead of a `main` that moved on, bring `docs/FEATURES.md` up to date, and write today's numbers as the new starting point: lines of code, seconds to the first screen, the QA.md score of Today. (Lines 11, 12. Scout, Dec 27, from the log.)
+5. Catch this folder up with the Dec 27 launch. About 280 commits went to `main` in a week with no entry in `LOG.md`, and `beta` now equals `main`. In one run: move the Ready and Better lines that are built to Done with the proof (the values plan and the cost-rise tag look built: commit 6a65cb4e, `app/js/math/rises.js`), bring `docs/FEATURES.md` up to date, and write today's numbers as the new starting point: lines of code, seconds to the first screen, the QA.md score of Today. (Lines 11, 12. Scout, Dec 27, from the log.)
 
 ### Safe (Friday, the other weeks)
 
@@ -61,4 +61,5 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ## Done
 
+- Dec 28: item 0, `organize-1` is in `beta` (commit dc936f19): the app's math and screens in folders by subject, one frame and one card for every screen, one place that fetches the data files.
 - Dec 25: check-in by taps; Learn and the calculators follow the person; the card vault waits for debt; My money amounts line up; bank words, mortgage date and the 0% tax line fixed. On `beta`, commit c26cf7cf.

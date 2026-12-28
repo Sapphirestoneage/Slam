@@ -17,6 +17,17 @@ Next: (the queue line now on top)
 
 ## Entries
 
+### 2026-12-28 builder
+Item: Ready 0, bring `organize-1` into `beta`
+Result: shipped to `beta` (commit dc936f19). Not live
+Before and after: first screen on a slow phone 2.1 to 1.6 seconds (3 runs each); app code 43,561 to 43,092 lines; about 180 files in 2 flat folders to 17 folders by subject; 222 pictures compared, no change to any screen (Learn, all folds open, differs between two runs of the old code too)
+Checks: `node --test` 3,160 with 0 failures (19 known "not built yet"), `layout.cjs` 0 in every column, `clients_walk.cjs` all clients clean, `csp.cjs` refused nothing, `app_walk.cjs` no errors
+Scorecard: 1 Yes, 2 one sheet Yes (the math taps were not walked), 3 not yet (the lab's $750 against $350), 4 not checked (`effort.cjs` counts the old web app), 5 Not yet, 6 Yes (nothing looks different), 9 Yes, 11 +5,431 / -5,781 lines over the whole change, 13 Yes for the page policy and the doors
+QA.md: no screen was changed, so no screen was scored again
+Lab: `family-home`, "Can I afford my own place?". 2 taps on a phone (Today, Your whole list), no graph. By hand: $550 left, less $1,300 more rent, is $750 short today and $350 short once the family is paid back in Oct 2027. The app says $750 for a move at the end of 2028. She would stop at "Try a move in What if": the page it opens has no such move
+Lesson: see SCORECARD.md, the merge line
+Next: Ready 1, jump ahead
+
 ### 2026-12-27 scout
 Inside: no builder entry since Dec 26, while about 280 commits and the big launch went to `main` by chat. Line 5 still reads Not yet in the last entry, line 4 cannot be checked (`effort.cjs` counts the old web app), nothing is Blocked. Ready lines 8 and 9 look built already.
 Outside, read today: Boldin, ProjectionLab, Monarch and YNAB release notes, eMoney's Dec 2 release, Kitces for December. Rocket Money: nothing new since its September assistant. FIRE forums: no thread could be opened, so nothing from them was used.
