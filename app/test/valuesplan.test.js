@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The values plan (js/math/valuesplan.js): one list of the spending groups in three orders, each worked by hand from
+// The values plan (js/math/plan/valuesplan.js): one list of the spending groups in three orders, each worked by hand from
 // answers already given, and the two lines the one-page plan shows. Made-up people only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
-import { valuesPlan, firstOrder, valuesLine, ORDERS } from '../js/math/valuesplan.js';
-import { pairKey, match, topAreas } from '../js/math/values.js';
-import { PAIRS } from '../js/math/valuelist.js';
-import { onePage } from '../js/math/onepage.js';
+import { valuesPlan, firstOrder, valuesLine, ORDERS } from '../js/math/plan/valuesplan.js';
+import { pairKey, match, topAreas } from '../js/math/plan/values.js';
+import { PAIRS } from '../js/math/plan/valuelist.js';
+import { onePage } from '../js/math/plan/onepage.js';
 
 const plan = id => structuredClone(CLIENTS.find(c => c.id === id).plan);
 // The winner of each of the ten pairs, as in values.test.js, where the weights are worked by hand: Home 26.37%,

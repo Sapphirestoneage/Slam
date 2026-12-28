@@ -4,8 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { steps, wayIn, nextOpen, roundMap, progress, stillOpen, holds, answered } from '../js/flow.js';
-import { passMap, guessOf, homework, passState } from '../js/math/passes.js';
-import { profile } from '../js/math/audit.js';
+import { passMap, guessOf, homework, passState } from '../js/math/today/passes.js';
+import { profile } from '../js/math/today/audit.js';
 import { CLIENTS } from './clients.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));

@@ -6,25 +6,25 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { CLIENTS } from './clients.js';
-import { threeStates } from '../js/math/states.js';
-import { typicalFill, typicalPay } from '../js/math/rough.js';
-import { forecast, timeline } from '../js/math/forecast.js';
-import { spending, val } from '../js/math/picture.js';
-import { lifeEvents, eventCost, map } from '../js/math/map.js';
-import { everyGoal, afterGoals, goalPlans } from '../js/math/goalplans.js';
-import { GOAL_SKILLS } from '../js/math/rules.js';
-import { readings } from '../js/math/advice.js';
-import { realFloor, trimRate } from '../js/math/values.js';
-import { retirement } from '../js/math/retire.js';
-import { afterWork } from '../js/math/later.js';
-import { factsOf } from '../js/math/retireways.js';
-import { requiredWithdrawal } from '../js/math/taxview.js';
-import { rmdAge } from '../js/math/taxrules.js';
-import { deck } from '../js/math/decks.js';
-import { suggest } from '../js/math/suggest.js';
-import { realLife } from '../js/math/heartbeat.js';
-import { practice, meter } from '../js/math/spendlearn.js';
-import { money } from '../js/math/fmt.js';
+import { threeStates } from '../js/math/plan/states.js';
+import { typicalFill, typicalPay } from '../js/math/core/rough.js';
+import { forecast, timeline } from '../js/math/plan/forecast.js';
+import { spending, val } from '../js/math/core/picture.js';
+import { lifeEvents, eventCost, map } from '../js/math/plan/map.js';
+import { everyGoal, afterGoals, goalPlans } from '../js/math/plan/goalplans.js';
+import { GOAL_SKILLS } from '../js/math/core/rules.js';
+import { readings } from '../js/math/whatif/advice.js';
+import { realFloor, trimRate } from '../js/math/plan/values.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { afterWork } from '../js/math/retire/later.js';
+import { factsOf } from '../js/math/retire/retireways.js';
+import { requiredWithdrawal } from '../js/math/tax/taxview.js';
+import { rmdAge } from '../js/math/tax/taxrules.js';
+import { deck } from '../js/math/whatif/decks.js';
+import { suggest } from '../js/math/plan/suggest.js';
+import { realLife } from '../js/math/plan/heartbeat.js';
+import { practice, meter } from '../js/math/retire/spendlearn.js';
+import { money } from '../js/math/core/fmt.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'),
   data = f => JSON.parse(read(`../data/${f}.json`)),
@@ -136,7 +136,7 @@ test('M4 and minor 17: a goal after work stops leaves savings at its age, in the
   const q = structuredClone(p);
   q.goals = [{ id: 'big', kind: 'car', cost: 150000, when: 'y1' }];
   assert.equal(lifeEvents(p, NOW)[0].say, 'Your money lasts to about Nov 2037 (without it: past the years in view).');
-  // The car at its date: 150,000 x 0.98771 = 148,156 (math/rises.js), so $148,160.
+  // The car at its date: 150,000 x 0.98771 = 148,156 (math/plan/rises.js), so $148,160.
   // By hand: after the car about 314,000 - 148,160 - 12 x 3,400 + growth = 137,000 is left at 79, and $3,400 a
   // month comes out: about 4 more years, so early 2032.
   assert.match(lifeEvents(q, NOW)[0].say, /^Your money lasts to about \w+ 203[12] /);
@@ -339,7 +339,7 @@ test('minors 4 to 8: answers that are not numbers, months and dates that are not
 });
 
 test('minors 11, 14 and 16, and the two sources that were not the source', () => {
-  // home-buyer: a $150,000 home, in a year 150,000 x 1.01638 = 152,456.86 (math/rises.js), so $152,460, with $100,000
+  // home-buyer: a $150,000 home, in a year 150,000 x 1.01638 = 152,456.86 (math/plan/rises.js), so $152,460, with $100,000
   // from family: $52,460 leaves the plan.
   const beat = realLife(plan('home-buyer'), data('heartbeat').bumps, NOW).beats.find(b => b.kind === 'spend');
   assert.equal(beat.text, '$52,460 leaves at once');

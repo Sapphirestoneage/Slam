@@ -4,22 +4,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { calendar } from '../js/math/keep.js';
-import { placesNow, nextPlace } from '../js/math/habits.js';
-import { keyDates } from '../js/math/outlook.js';
-import { forecast } from '../js/math/forecast.js';
-import { milestones, lifeMarks } from '../js/math/life.js';
-import { candidates } from '../js/math/moves.js';
-import { onePage } from '../js/math/onepage.js';
-import { tasksBy, keepDoing, sized } from '../js/math/todo.js';
-import { focusAll } from '../js/math/focus.js';
-import { fourNumbers } from '../js/math/today.js';
-import { stopAges, needsOf, kinds } from '../js/math/fi.js';
-import { retirement } from '../js/math/retire.js';
-import { afterWork } from '../js/math/later.js';
-import { runSim } from '../js/math/sims.js';
-import { deck } from '../js/math/decks.js';
-import { money } from '../js/math/fmt.js';
+import { calendar } from '../js/math/money/keep.js';
+import { placesNow, nextPlace } from '../js/math/whatif/habits.js';
+import { keyDates } from '../js/math/plan/outlook.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { milestones, lifeMarks } from '../js/math/plan/life.js';
+import { candidates } from '../js/math/today/moves.js';
+import { onePage } from '../js/math/plan/onepage.js';
+import { tasksBy, keepDoing, sized } from '../js/math/today/todo.js';
+import { focusAll } from '../js/math/today/focus.js';
+import { fourNumbers } from '../js/math/today/today.js';
+import { stopAges, needsOf, kinds } from '../js/math/retire/fi.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { afterWork } from '../js/math/retire/later.js';
+import { runSim } from '../js/math/whatif/sims.js';
+import { deck } from '../js/math/whatif/decks.js';
+import { money } from '../js/math/core/fmt.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url))),
   all = read('decks'),
@@ -87,7 +87,7 @@ test('2: a plan that does not get there says so where the age is picked', () => 
     assert.match(s.say, /not in view yet/i, id);
   }
   assert.ok(stopAges(who('cards'), NOW).list.some(([, l]) => /your plan gets there/.test(l)));
-  assert.doesNotMatch(readFileSync(new URL('../js/screens/later.js', import.meta.url), 'utf8'), /Past your plan/);
+  assert.doesNotMatch(readFileSync(new URL('../js/screens/plan/later.js', import.meta.url), 'utf8'), /Past your plan/);
 });
 
 test('3: a month that is short closes its gap first, so no debt or goal has a date', () => {

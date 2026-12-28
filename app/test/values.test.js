@@ -1,15 +1,15 @@
-// What matters to you (math/values.js): the weights from the pairs, the real floor, the month beside the weights,
+// What matters to you (math/plan/values.js): the weights from the pairs, the real floor, the month beside the weights,
 // and the order of goals. Made-up people only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
-import { weights, nextPair, pairKey, realFloor, match, goalLean, valuesProgress } from '../js/math/values.js';
-import { valuesSaid, firmSay, orderSay } from '../js/math/values.js';
-import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, IDEAL, tagsFor } from '../js/math/valuelist.js';
-import { GOALS } from '../js/math/goalplans.js';
-import { rankedGoals, goalsInOrder } from '../js/math/life.js';
-import { onePage } from '../js/math/onepage.js';
-import { RULES } from '../js/math/rules.js';
+import { weights, nextPair, pairKey, realFloor, match, goalLean, valuesProgress } from '../js/math/plan/values.js';
+import { valuesSaid, firmSay, orderSay } from '../js/math/plan/values.js';
+import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, IDEAL, tagsFor } from '../js/math/plan/valuelist.js';
+import { GOALS } from '../js/math/plan/goalplans.js';
+import { rankedGoals, goalsInOrder } from '../js/math/plan/life.js';
+import { onePage } from '../js/math/plan/onepage.js';
+import { RULES } from '../js/math/core/rules.js';
 
 const plan = id => structuredClone(CLIENTS.find(c => c.id === id).plan);
 const near = (a, b, why) => assert.ok(Math.abs(a - b) < 0.0005, `${why}: ${a} is not ${b}`);

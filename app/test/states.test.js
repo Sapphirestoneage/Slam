@@ -1,9 +1,9 @@
-// Three states for every main number (math/states.js): Now, Planned (saved life changes) and Could be (the open Sim).
+// Three states for every main number (math/plan/states.js): Now, Planned (saved life changes) and Could be (the open Sim).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
-import { threeStates, three, STATE_KEYS } from '../js/math/states.js';
-import { five } from '../js/math/five.js';
+import { threeStates, three, STATE_KEYS } from '../js/math/plan/states.js';
+import { five } from '../js/math/today/five.js';
 
 const now = new Date(2026, 11, 15);
 const plan = id => structuredClone(CLIENTS.find(c => c.id === id).plan);
@@ -84,7 +84,7 @@ test('a goal: its monthly amount, and whether it still fits once the saved chang
   const p = plan('single-parent');
   p.goals = [{ id: 'g1', kind: 'car', cost: 12000, when: 'y2' }];
   const base = threeStates(p, 'goal:g1', now);
-  // The car in two years: 12,000 x 0.98771^2 = 11,706.82 (math/rises.js), so $11,710. Money is free for it from month 3:
+  // The car in two years: 12,000 x 0.98771^2 = 11,706.82 (math/plan/rises.js), so $11,710. Money is free for it from month 3:
   // 11,710 / 21 = 557.62, to the next $10: $560.
   assert.match(base.now.say, /^\$560 a month by Dec 2028, fits$/);
   // Left over is $755. A saved change that takes $700 a month leaves $55 (and what the

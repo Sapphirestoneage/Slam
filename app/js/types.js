@@ -12,7 +12,7 @@
  * One debt on the Owe list.
  * @typedef {object} Debt
  * @property {string} id Made when the row is added.
- * @property {string} kind One of DEBT_KINDS in math/rules.js: card, student, car, mortgage, personal, payday, medical, bnpl, family, other.
+ * @property {string} kind One of DEBT_KINDS in math/core/rules.js: card, student, car, mortgage, personal, payday, medical, bnpl, family, other.
  * @property {number} [bal] What is owed today.
  * @property {number} [rate] The interest rate, as a share (0.24 is 24%).
  * @property {number} [min] The payment each month.
@@ -26,12 +26,12 @@
  * @property {boolean} [rough] The balance is a guess.
  * @property {boolean} [promo] A 0% promo rate is on.
  * @property {string} [promoEnd] The month the promo ends ('2027-03').
- * @property {number} [after] The rate after the promo ends (afterRate in math/picture.js).
+ * @property {number} [after] The rate after the promo ends (afterRate in math/core/picture.js).
  * @property {string} [at] The day the balance last changed (store.js sets it).
- * @property {string} [status] One of STATUSES in math/rules.js. 'paid' and 'closed' take it out of every number.
+ * @property {string} [status] One of STATUSES in math/core/rules.js. 'paid' and 'closed' take it out of every number.
  * @property {boolean} [biz] It belongs to the business: shown apart, left out of the personal numbers.
  * @property {string} [payer] A business debt only. 'me': the person pays it for now, so its minimum is in their month.
- * @property {string} [role] The job a card does, one of JOBS.card in math/rules.js: 'main', 'bills' or 'backup'.
+ * @property {string} [role] The job a card does, one of JOBS.card in math/core/rules.js: 'main', 'bills' or 'backup'.
  * @property {Record<string, string>} [st] How sure each number is: 'rough', 'close', 'exact' or 'skip', by field.
  */
 
@@ -39,7 +39,7 @@
  * One account on the Have list.
  * @typedef {object} Account
  * @property {string} id Made when the row is added.
- * @property {string} kind One of ACCOUNT_KINDS in math/rules.js: checking, savings, hysa, cashhome, k401, ira, roth,
+ * @property {string} kind One of ACCOUNT_KINDS in math/core/rules.js: checking, savings, hysa, cashhome, k401, ira, roth,
  *   hsa, brokerage, crypto, home, otheracct.
  * @property {number} [bal] What is in it today.
  * @property {string} [inst] The bank or company.
@@ -54,8 +54,8 @@
  * @property {boolean} [rough] The balance is a guess.
  * @property {string} [at] The day the balance last changed (store.js sets it).
  * @property {string} [own] In a couple: 'me', 'partner' or 'both'.
- * @property {string} [status] One of STATUSES in math/rules.js. 'closed' takes it out; 'locked' is cash you cannot reach.
- * @property {string} [role] The job the account does, one of JOBS in math/rules.js (where pay lands, the bills, the cushion).
+ * @property {string} [status] One of STATUSES in math/core/rules.js. 'closed' takes it out; 'locked' is cash you cannot reach.
+ * @property {string} [role] The job the account does, one of JOBS in math/core/rules.js (where pay lands, the bills, the cushion).
  * @property {boolean} [biz] It belongs to the business: shown apart, left out of the personal numbers.
  * @property {Record<string, string>} [st] How sure each number is, by field.
  */
@@ -91,11 +91,11 @@
  * One source of income besides the main paycheck: unemployment, a gig, family help, school money.
  * @typedef {object} Source
  * @property {string} id
- * @property {string} kind 'job', 'gig', 'biz', 'unemp', 'family', 'school' or 'other' (math/income.js).
+ * @property {string} kind 'job', 'gig', 'biz', 'unemp', 'family', 'school' or 'other' (math/core/income.js).
  * @property {number} [amt] The amount, after taxes, each time it comes.
  * @property {string} [per] How often it comes: 'week', 'two_weeks', 'month' or 'year'. Month when missing.
  * @property {string} [until] The month it ends ('2027-06'), kept when an end is picked.
- * @property {string} [goes] Temporary money, where it goes: 'debt', 'efund', 'goal', 'invest' or 'spend' (math/income.js).
+ * @property {string} [goes] Temporary money, where it goes: 'debt', 'efund', 'goal', 'invest' or 'spend' (math/core/income.js).
  * @property {string} [ends] How long it keeps coming: 'm1', 'm3', 'm6', 'm12', 'unsure', or 'on' for no end in sight.
  * @property {boolean} [varies] It changes from month to month: amt is a typical month.
  * @property {string} [who] Whose it is: 'me' or 'partner'. Me when missing.
@@ -114,7 +114,7 @@
  * @property {Record<string, string>} st How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'.
  * @property {Debt[]} debts What you owe.
  * @property {Account[]} accounts What you have.
- * @property {Source[]} sources What comes in besides the main paycheck: one line for each source (math/income.js).
+ * @property {Source[]} sources What comes in besides the main paycheck: one line for each source (math/core/income.js).
  * @property {Record<string, string>} done The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now).
  * @property {{at: string, move: string, how: string}[]} log Each time a move was marked, in order.
  * @property {string|null} started When the first question was answered (a date and time).
@@ -123,7 +123,7 @@
  * @property {string[]} [days] Every day an answer or a balance was given or changed (store.js). For the days count.
  * @property {boolean} [revealed] The plan has been shown once: the menu is open from then on.
  * @property {string} [way] How the questions are asked: 'three' for the three passes (data.passes). Left out: the usual way.
- * @property {string} [guessed] The three passes: what the person guessed is left each month, before they saw it (math/passes.js).
+ * @property {string} [guessed] The three passes: what the person guessed is left each month, before they saw it (math/today/passes.js).
  * @property {Record<string, string>} [saw] The graph at the end of a part of the questions, by part: the day it was shown.
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
  * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.
@@ -134,7 +134,7 @@
  *   '2028-06'), the goals in rank order, the view last picked, and the way to each stop picked on the map or on its goal
  *   card (by the id of a goal or a life change: 'lean', 'usual' or 'comfortable'; usual when left out);
  *   real: the life line shows Real life; tags: what each goal does for the person, by goal id ('adds' or 'frees');
- *   pace: how fast a price goes up, by goal id or spending group: 'slow' or 'fast', usual when left out (math/rises.js).
+ *   pace: how fast a price goes up, by goal id or spending group: 'slow' or 'fast', usual when left out (math/plan/rises.js).
  * @property {Record<string, string>} [filled] What someone else entered (a coach, or a file started for the person), by
  *   question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'.
  * @property {{id: string, name: string, email?: string}[]} [people] The people on the plan beyond the person and a partner.
@@ -146,18 +146,18 @@
  *   To-dos the person or their coach added: a ready-made one (item, from data/setup.json) or their own words, the
  *   stage it is at, who added it, and what it is waiting on with a day to check back.
  * @property {{n: number, kind?: string, at: string, done: Record<string, boolean>}} [session] The session checklist
- *   both people see: which session, its kind (math/coach.js SHAPES), the day it started, what was ticked by hand.
+ *   both people see: which session, its kind (math/people/coach.js SHAPES), the day it started, what was ticked by hand.
  * @property {{n: number, kind: string, at: string, ended: string, did: number, of: number}[]} [sessions] The sessions
  *   that ended: which, its kind, the days it started and ended, and how much of its checklist got done.
  * @property {{id: string, what: string, v: number, per: string, at: string, est?: boolean}[]} [found] Money found
- *   (math/found.js): what it was, the dollars, 'once' or a 'year', the day, and whether the figure is an estimate.
+ *   (math/money/found.js): what it was, the dollars, 'once' or a 'year', the day, and whether the figure is an estimate.
  * @property {number} [fee] What the coaching cost, set by the coach: the money found is shown next to it.
- * @property {string} [finished] The day the coach marked the work finished (math/stage.js).
+ * @property {string} [finished] The day the coach marked the work finished (math/people/stage.js).
  * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string, ev?: string, open?: string[]}[]} [flows]
  *   The money log: each move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the
  *   spending group it was for in g, and in open the places that had no amount yet). Newest first.
  * @property {Record<string, {from: string, to: string, amt: number}[]>} [covers] This month's covers ('2026-12'): money
- *   moved from one spending group's amount to another's, for this month only (math/safe.js).
+ *   moved from one spending group's amount to another's, for this month only (math/today/safe.js).
  * @property {Record<string, string>} [gather] What to gather: the person's own tick on a line, by item id: 'have' or 'na'.
  * @property {Record<string, string>} [ticks] Deck cards ticked "I did this", by deck and card id, with the day.
  * @property {Record<string, number>} [quotes] The person's own number in place of a typical one on a deck card.
@@ -170,11 +170,11 @@
  * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.
  * @property {Record<string, any>} [sims] The last choices in each simulator (by its id) and on a deck card (deck and card id).
  * @property {Record<string, {save?: number, better?: string}>} [reflect] The four monthly questions, by month ('2026-12'):
- *   what you would like to keep next month, and the one thing to do differently (math/habits.js).
- * @property {string} [gsheet] The id of the Google Sheet this plan was sent to, in your own Drive (screens/gsheet.js).
+ *   what you would like to keep next month, and the one thing to do differently (math/whatif/habits.js).
+ * @property {string} [gsheet] The id of the Google Sheet this plan was sent to, in your own Drive (screens/me/gsheet.js).
  * @property {{at: string, days: string[]}} [careful] A careful month: the day it started and the days ticked.
  * @property {Record<string, string>} [needs] Spending groups moved by tap: 'need' or 'want', by group. A group not here is
- *   what `values.groups` says of it, else the 50/30/20 guide (isNeed in math/rules.js).
+ *   what `values.groups` says of it, else the 50/30/20 guide (isNeed in math/core/rules.js).
  * @property {Record<string, {answers: object, title: string}>} [quiz] Each finished quiz, by quiz id.
  * @property {Later} [later] The choices on "After work stops".
  * @property {{id: string, kind: string, cost: number, when: string, repeat?: number, name?: string}[]} [goals] Goals

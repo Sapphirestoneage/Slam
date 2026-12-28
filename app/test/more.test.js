@@ -4,15 +4,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isFederal } from '../js/math/picture.js';
-import { goalPlans, goalPlan } from '../js/math/goalplans.js';
-import { forecast } from '../js/math/forecast.js';
-import { candidates } from '../js/math/moves.js';
-import { runSim } from '../js/math/sims.js';
-import { levelPayment, repay, planPayments } from '../js/math/sims-money.js';
-import { afterWork } from '../js/math/later.js';
-import { agenda, recap, sheet } from '../js/math/coach.js';
-import { appHome } from '../js/math/invite.js';
+import { isFederal } from '../js/math/core/picture.js';
+import { goalPlans, goalPlan } from '../js/math/plan/goalplans.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { candidates } from '../js/math/today/moves.js';
+import { runSim } from '../js/math/whatif/sims.js';
+import { levelPayment, repay, planPayments } from '../js/math/whatif/sims-money.js';
+import { afterWork } from '../js/math/retire/later.js';
+import { agenda, recap, sheet } from '../js/math/people/coach.js';
+import { appHome } from '../js/math/people/invite.js';
 import * as old from '../../js/math/studentloan.js';
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));
@@ -63,7 +63,7 @@ test('several goals: each has its own monthly amount, and they have to fit toget
     { id: 'goal-c', kind: 'car', when: 'y2' },
   ];
   const list = goalPlans(p, NOW);
-  // Each at its date (math/rises.js). The home: 30,000 x 1.01638^3 = 31,498, so 31,500 / 36 = 875, so $880. The trip:
+  // Each at its date (math/plan/rises.js). The home: 30,000 x 1.01638^3 = 31,498, so 31,500 / 36 = 875, so $880. The trip:
   // 6,000 x 0.98927 = 5,936, so 5,940 / 12 = 495, so $500. The car: 60,000 x 0.98771^2 = 58,534, so 58,530 / 24 =
   // 2,438.75, so $2,440.
   assert.deepEqual(

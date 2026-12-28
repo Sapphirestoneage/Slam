@@ -6,19 +6,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { worthOf, topByDollars, ownPay, rides, gatherWorth } from '../js/math/worth.js';
-import { foundFrom, found, foundBy } from '../js/math/found.js';
-import { candidates } from '../js/math/moves.js';
-import { restingCash } from '../js/math/debt.js';
-import { gather, gatherRanked } from '../js/math/gather.js';
-import { sized } from '../js/math/todo.js';
-import { five } from '../js/math/five.js';
-import { CALCS } from '../js/math/depth.js';
-import { taxes, setAside } from '../js/math/tax.js';
-import { takeHome } from '../js/math/picture.js';
-import { recap, agenda, askNext } from '../js/math/coach.js';
-import { finish } from '../js/math/finish.js';
-import { checkin, snapshot } from '../js/math/outlook.js';
+import { worthOf, topByDollars, ownPay, rides, gatherWorth } from '../js/math/today/worth.js';
+import { foundFrom, found, foundBy } from '../js/math/money/found.js';
+import { candidates } from '../js/math/today/moves.js';
+import { restingCash } from '../js/math/core/debt.js';
+import { gather, gatherRanked } from '../js/math/docs/gather.js';
+import { sized } from '../js/math/today/todo.js';
+import { five } from '../js/math/today/five.js';
+import { CALCS } from '../js/math/plan/depth.js';
+import { taxes, setAside } from '../js/math/tax/tax.js';
+import { takeHome } from '../js/math/core/picture.js';
+import { recap, agenda, askNext } from '../js/math/people/coach.js';
+import { finish } from '../js/math/people/finish.js';
+import { checkin, snapshot } from '../js/math/plan/outlook.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8')),
   NOW = new Date('2026-12-26T12:00:00Z'),

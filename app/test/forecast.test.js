@@ -3,11 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { forecast, timeline, monthOf } from '../js/math/forecast.js';
-import { EFFECTS } from '../js/math/sims.js';
-import { rangeFor } from '../js/math/sharpen.js';
-import { retirement } from '../js/math/retire.js';
-import { outlook } from '../js/math/outlook.js';
+import { forecast, timeline, monthOf } from '../js/math/plan/forecast.js';
+import { EFFECTS } from '../js/math/whatif/sims.js';
+import { rangeFor } from '../js/math/today/sharpen.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { outlook } from '../js/math/plan/outlook.js';
 
 const { sims } = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url)));
 const NOW = new Date(2026, 11, 1);
@@ -134,8 +134,8 @@ test('guesses make a range; exact numbers close it', () => {
 // $7,150 a month; $2,200 is $4,767; both are $11,917.
 test('a break for a couple stops the pay that was tapped, and both with no tap; one person has nothing to tap', async () => {
   const { CLIENTS } = await import('./clients.js'),
-    { runSim } = await import('../js/math/sims.js'),
-    { breakWho } = await import('../js/math/timeoff.js'),
+    { runSim } = await import('../js/math/whatif/sims.js'),
+    { breakWho } = await import('../js/math/whatif/timeoff.js'),
     p = structuredClone(CLIENTS.find(c => c.id === 'couple-kids').plan),
     off = who => Math.round(-EFFECTS.break(p, { months: 6, back: 0, who })[0].income);
   assert.deepEqual([off('me'), off('partner'), off('both'), off(undefined)], [7150, 4767, 11917, 11917]);

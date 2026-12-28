@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cardFit, bestCards } from '../js/math/cardfit.js';
+import { cardFit, bestCards } from '../js/math/money/cardfit.js';
 import { CLIENTS } from './clients.js';
 
 const lib = { units: { cash: { v: 0.01, cash: true } }, scoreBands: { excellent: 740, good: 670 } },

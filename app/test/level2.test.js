@@ -4,10 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { steps, roundMap } from '../js/flow.js';
-import { spending, savedNow, slowLeft } from '../js/math/picture.js';
-import { goalPlan } from '../js/math/goalplans.js';
-import { retirement } from '../js/math/retire.js';
-import { candidates } from '../js/math/moves.js';
+import { spending, savedNow, slowLeft } from '../js/math/core/picture.js';
+import { goalPlan } from '../js/math/plan/goalplans.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { candidates } from '../js/math/today/moves.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
 const NOW = new Date(2026, 11, 1);

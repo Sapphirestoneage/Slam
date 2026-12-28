@@ -4,14 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { realLife, BUMPS } from '../js/math/heartbeat.js';
-import { isExtra, withoutExtra, tempLeft, GOES } from '../js/math/income.js';
-import { typicalFill } from '../js/math/rough.js';
-import { spending, takeHome } from '../js/math/picture.js';
-import { basics } from '../js/math/retire.js';
-import { forecast, timeline } from '../js/math/forecast.js';
-import { goalPlans, TAGS } from '../js/math/goalplans.js';
-import { map } from '../js/math/map.js';
+import { realLife, BUMPS } from '../js/math/plan/heartbeat.js';
+import { isExtra, withoutExtra, tempLeft, GOES } from '../js/math/core/income.js';
+import { typicalFill } from '../js/math/core/rough.js';
+import { spending, takeHome } from '../js/math/core/picture.js';
+import { basics } from '../js/math/retire/retire.js';
+import { forecast, timeline } from '../js/math/plan/forecast.js';
+import { goalPlans, TAGS } from '../js/math/plan/goalplans.js';
+import { map } from '../js/math/plan/map.js';
 
 const NOW = new Date(2026, 11, 15);
 const DATA = JSON.parse(readFileSync(new URL('../data/heartbeat.json', import.meta.url), 'utf8'));
@@ -91,7 +91,7 @@ test('real life also shows saved life changes, one-time spends and incomes that 
   assert.deepEqual(rows, [
     [3, 'change', 'A move across town', 'About $3,000 in its first year'],
     [6, 'stop', 'Gig or freelance stops', '$1,000 a month less coming in'],
-    // At its date: 8,000 x 0.98927 x 0.98927 = 7,829.25 (math/rises.js), so $7,830.
+    // At its date: 8,000 x 0.98927 x 0.98927 = 7,829.25 (math/plan/rises.js), so $7,830.
     [24, 'spend', 'The trip', '$7,830 leaves at once'],
   ]);
 });

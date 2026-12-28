@@ -5,33 +5,33 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
 import { readFileSync } from 'node:fs';
-import { settle, shareSay, leftOut } from '../js/math/guess.js';
-import { minimums, leftOver, spending, realDebts, isHeavy, minimumOf, rateOf } from '../js/math/picture.js';
-import { path, currentStep, beside } from '../js/math/path.js';
-import { candidates } from '../js/math/moves.js';
-import { goalPlans } from '../js/math/goalplans.js';
-import { forecast } from '../js/math/forecast.js';
-import * as FL from '../js/math/flow.js';
-import { focus } from '../js/math/focus.js';
-import { pathView, standing, fourNumbers } from '../js/math/today.js';
-import { growth } from '../js/math/outlook.js';
-import { allMath } from '../js/math/stuff.js';
-import { ratios } from '../js/math/ratios.js';
-import { onePage } from '../js/math/onepage.js';
-import { five } from '../js/math/five.js';
-import { CALCS } from '../js/math/depth.js';
-import { deck } from '../js/math/decks.js';
-import { kinds } from '../js/math/fi.js';
-import { notCounted } from '../js/math/waits.js';
-import { drawTile } from '../js/math/retired.js';
-import { agenda, recap } from '../js/math/coach.js';
+import { settle, shareSay, leftOut } from '../js/math/core/guess.js';
+import { minimums, leftOver, spending, realDebts, isHeavy, minimumOf, rateOf } from '../js/math/core/picture.js';
+import { path, currentStep, beside } from '../js/math/today/path.js';
+import { candidates } from '../js/math/today/moves.js';
+import { goalPlans } from '../js/math/plan/goalplans.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import * as FL from '../js/math/core/flow.js';
+import { focus } from '../js/math/today/focus.js';
+import { pathView, standing, fourNumbers } from '../js/math/today/today.js';
+import { growth } from '../js/math/plan/outlook.js';
+import { allMath } from '../js/math/money/stuff.js';
+import { ratios } from '../js/math/plan/ratios.js';
+import { onePage } from '../js/math/plan/onepage.js';
+import { five } from '../js/math/today/five.js';
+import { CALCS } from '../js/math/plan/depth.js';
+import { deck } from '../js/math/whatif/decks.js';
+import { kinds } from '../js/math/retire/fi.js';
+import { notCounted } from '../js/math/core/waits.js';
+import { drawTile } from '../js/math/retire/retired.js';
+import { agenda, recap } from '../js/math/people/coach.js';
 import { steps, answered, because, shortOf } from '../js/flow.js';
-import { lifeMove } from '../js/math/gaps.js';
-import { safety } from '../js/math/outlook.js';
-import { askNext } from '../js/math/coach.js';
+import { lifeMove } from '../js/math/today/gaps.js';
+import { safety } from '../js/math/plan/outlook.js';
+import { askNext } from '../js/math/people/coach.js';
 import { shared } from '../js/auth.js';
-import { money, months } from '../js/math/fmt.js';
-import { milestones } from '../js/math/life.js';
+import { money, months } from '../js/math/core/fmt.js';
+import { milestones } from '../js/math/plan/life.js';
 
 const NOW = new Date(2026, 11, 27, 12),
   who = id => structuredClone(CLIENTS.find(c => c.id === id).plan),
@@ -292,7 +292,7 @@ test('3: every spending question and the mortgage line say one rule', () => {
     assert.match(words(id), /[Cc]ard and loan payments/, id);
   for (const x of DATA.questions)
     assert.doesNotMatch(JSON.stringify(x), /Leave out debt payments|Not debt payments|"Car payment/);
-  const line = readFileSync(new URL('../js/screens/ledger-line.js', import.meta.url), 'utf8');
+  const line = readFileSync(new URL('../js/screens/money/ledger-line.js', import.meta.url), 'utf8');
   assert.match(line, /part of Home spending/);
   // Put every minimum on autopay: the amount says that the mortgage is in it. 2,071.68 + car loan and cards.
   const p = who('couple-kids');
@@ -302,7 +302,7 @@ test('3: every spending question and the mortgage line say one rule', () => {
 });
 
 // 6. The same dollar is never given out twice. The couple keeps $4,226.67 a month; tuition takes 2,020 of it for 12
-// months, a car of $15,120 is $14,570 in three years (x (1.0125 / 1.0251)^3, math/rises.js) and takes 404.72, so 410, for 36.
+// months, a car of $15,120 is $14,570 in three years (x (1.0125 / 1.0251)^3, math/plan/rises.js) and takes 404.72, so 410, for 36.
 // The full fund is there before month 36, so from then 4,226.67 - 410 = 3,816.67
 // is free to invest, in steps of $25: 3,800.
 test('6: what goals still take comes off before "then invest"', () => {
@@ -450,7 +450,7 @@ test('14: short each month: no date on any screen, and no autopay checking canno
 });
 
 // 15. The couple keeps $4,226.67 a month: the tuition, 24,000 today and 24,180 in a year
-// (x 1.0329 / 1.0252, math/rises.js), takes 2,015, so 2,020 from today, and 2,206.67 is what fills the fund.
+// (x 1.0329 / 1.0252, math/plan/rises.js), takes 2,015, so 2,020 from today, and 2,206.67 is what fills the fund.
 test('15: the one-page plan says where the left-over money goes, goals and fund in their real shares', () => {
   const p = who('couple-kids'),
     line = onePage(p, NOW).line;

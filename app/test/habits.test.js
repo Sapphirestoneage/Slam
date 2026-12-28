@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Small habits (js/math/habits.js): the four monthly questions, a careful month, the days money moves.
+// Small habits (js/math/whatif/habits.js): the four monthly questions, a careful month, the days money moves.
 // One made-up person: $2,000 every two weeks (26 a year, 4,333.33 a month); 2,900 goes out and a card asks for 150, so
 // 1,283.33 is left. $4,000 in cash (past the starter fund) and a card at 22%.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { HABITS, nextPlace } from '../js/math/habits.js';
-import { deck, choose } from '../js/math/decks.js';
-import { days } from '../js/math/daily.js';
+import { HABITS, nextPlace } from '../js/math/whatif/habits.js';
+import { deck, choose } from '../js/math/whatif/decks.js';
+import { days } from '../js/math/today/daily.js';
 
 const all = JSON.parse(readFileSync(new URL('../data/decks.json', import.meta.url))),
   NOW = new Date(2026, 11, 15, 12),

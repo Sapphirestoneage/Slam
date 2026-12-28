@@ -46,7 +46,7 @@ const opportunity = {
 //   In a month: 2,900 x 26 / 12 = 6,283.33.
 //   Out a month: 4,850 of spending + card minimums (1% of the balance plus a month of interest:
 //   5,000 x (0.01 + 0.25 / 12) = 154.17 and 2,000 x (0.01 + 0.22 / 12) = 56.67) = 5,060.83. Left: 1,222.50.
-// The rule (standard practice, and the app's own ladder in app/js/math/flow.js):
+// The rule (standard practice, and the app's own ladder in app/js/math/core/flow.js):
 //   1. Starter emergency fund up to $1,000: 1,000 - 500 saved = 500.
 //   2. Heavy debt (8% and up): 5,000 + 2,000 = 7,000.
 //   3. The rest of the full emergency fund. The full fund is months of the expenses that remain, in total, and the

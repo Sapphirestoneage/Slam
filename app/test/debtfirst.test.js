@@ -7,16 +7,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
-import { leftOver, toPay, isHeavy, rateOf, minimumOf, savingsRate } from '../js/math/picture.js';
-import { debtPlan, payoff } from '../js/math/debt.js';
-import { ladder } from '../js/math/flow.js';
-import { candidates } from '../js/math/moves.js';
-import { keepDoing } from '../js/math/todo.js';
-import { debtDates } from '../js/math/outlook.js';
-import { forecast } from '../js/math/forecast.js';
-import { onePage } from '../js/math/onepage.js';
-import { notCounted } from '../js/math/waits.js';
-import { money } from '../js/math/fmt.js';
+import { leftOver, toPay, isHeavy, rateOf, minimumOf, savingsRate } from '../js/math/core/picture.js';
+import { debtPlan, payoff } from '../js/math/core/debt.js';
+import { ladder } from '../js/math/core/flow.js';
+import { candidates } from '../js/math/today/moves.js';
+import { keepDoing } from '../js/math/today/todo.js';
+import { debtDates } from '../js/math/plan/outlook.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { onePage } from '../js/math/plan/onepage.js';
+import { notCounted } from '../js/math/core/waits.js';
+import { money } from '../js/math/core/fmt.js';
 
 const NOW = new Date(2026, 11, 26);
 // Months to pay a balance with one fixed payment, worked out the long way: interest first, then the payment.
@@ -109,8 +109,8 @@ test('money left over goes to the highest-rate high-interest debt first, on ever
 // Cash above the full emergency fund goes to high-interest debt before a savings account (the order a planner gives:
 // emergency fund, high-interest debt, then the rest). As the couple of the re-test: cash well above the fund, a $10,000 card at 22%.
 test('cash above the full emergency fund pays the card before it moves to a savings account', async () => {
-  const { cashToDebt } = await import('../js/math/debt.js'),
-    { bigE } = await import('../js/math/picture.js'),
+  const { cashToDebt } = await import('../js/math/core/debt.js'),
+    { bigE } = await import('../js/math/core/picture.js'),
     base = structuredClone(CLIENTS.find(c => c.id === 'couple-kids').plan),
     plan = (cash, card) => ({
       ...base,

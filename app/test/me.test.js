@@ -5,10 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { profile } from '../js/math/audit.js';
-import { sheet } from '../js/math/coach.js';
-import { skillsFor } from '../js/math/levels.js';
-import { takeHome } from '../js/math/picture.js';
+import { profile } from '../js/math/today/audit.js';
+import { sheet } from '../js/math/people/coach.js';
+import { skillsFor } from '../js/math/today/levels.js';
+import { takeHome } from '../js/math/core/picture.js';
 import { CLIENTS } from './clients.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Writes app/js/math/ref.js from data/reference-2026.json: the tax tables, limits and Social Security numbers the
-// app's math needs, and nothing else. Writes app/js/math/ref2027.js too: next year's figures, as far as published.
+// Writes app/js/math/core/ref.js from data/reference-2026.json: the tax tables, limits and Social Security numbers the
+// app's math needs, and nothing else. Writes app/js/math/core/ref2027.js too: next year's figures, as far as published.
 // Also writes app/data/history.json from data/history-returns.json: each year's
 // return after inflation for stocks and bonds, for the stress test. One source of truth: change the number in data/reference-2026.json (with its
 // source and date), then run `node tools/app_reference.cjs`. app/test/tax.test.js fails when the two differ.
@@ -75,7 +75,7 @@ function build(d) {
 
 // Next year's figures, as far as they are published: only what data/reference-2026.json holds for that year
 // (rules2027, limits2027, benefits.hsa), in the shape of this year's rules, so the app lays one over the other
-// (app/js/math/taxrules.js). tax and limits and socialSecurity go over ref.js; pay goes over payref.js.
+// (app/js/math/tax/taxrules.js). tax and limits and socialSecurity go over ref.js; pay goes over payref.js.
 function next(d) {
   const r = d.rules2027,
     l = d.limits2027;
@@ -143,10 +143,10 @@ function places(d) {
 }
 module.exports = { build, next, history, places };
 if (require.main === module) {
-  const out = path.join(__dirname, '../app/js/math/ref.js');
+  const out = path.join(__dirname, '../app/js/math/core/ref.js');
   fs.writeFileSync(out, `${header}export const REF = ${JSON.stringify(build(src), null, 2)};\n`);
   console.log(`wrote ${path.relative(process.cwd(), out)} for ${src.year}`);
-  const out2 = path.join(__dirname, '../app/js/math/ref2027.js');
+  const out2 = path.join(__dirname, '../app/js/math/core/ref2027.js');
   fs.writeFileSync(out2, `${header}export const NEXT = ${JSON.stringify(next(src), null, 2)};\n`);
   const past = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/history-returns.json'), 'utf8'));
   fs.writeFileSync(path.join(__dirname, '../app/data/history.json'), `${JSON.stringify(history(past))}\n`);

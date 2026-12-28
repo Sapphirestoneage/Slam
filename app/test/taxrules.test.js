@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Next year's tax rules (js/math/taxrules.js): the published 2027 figures laid over the 2026 rules, and the tax view
+// Next year's tax rules (js/math/tax/taxrules.js): the published 2027 figures laid over the 2026 rules, and the tax view
 // that says, row by row, which is which. The figures were read off the IRS documents on Dec 26 2026 (Rev. Proc.
 // 2026-35, Notice 2026-66, Publication 15-T for 2027); their sources are in data/reference-2026.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { REF } from '../js/math/ref.js';
-import { PAY } from '../js/math/payref.js';
-import { NEXT } from '../js/math/ref2027.js';
-import { rulesOf, nextRules, saverMatch } from '../js/math/taxrules.js';
-import { taxOn } from '../js/math/tax.js';
-import { federalWithholding, rebuild } from '../js/math/paycheck.js';
-import { taxView, taxYears, taxInputs } from '../js/math/taxview.js';
+import { REF } from '../js/math/core/ref.js';
+import { PAY } from '../js/math/core/payref.js';
+import { NEXT } from '../js/math/core/ref2027.js';
+import { rulesOf, nextRules, saverMatch } from '../js/math/tax/taxrules.js';
+import { taxOn } from '../js/math/tax/tax.js';
+import { federalWithholding, rebuild } from '../js/math/tax/paycheck.js';
+import { taxView, taxYears, taxInputs } from '../js/math/tax/taxview.js';
 import { byBrackets } from '../js/math/shared/taxcore.js';
 import { CLIENTS } from './clients.js';
 

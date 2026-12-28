@@ -81,9 +81,9 @@ test('no math function reads a line with no amount as zero, and a filled plan re
 // The rough total (roads): one tap for "about how much cash" or "about how much you owe" is an answer, so the lines
 // under it stop waiting. No tap is not zero: the same numbers go on waiting.
 test('a rough total the person tapped is an answer; with no tap the blank lines are still not zero', async () => {
-  const { settle } = await import('../js/math/guess.js'),
-    { bucket, cushion, netWorth } = await import('../js/math/picture.js'),
-    { notCounted } = await import('../js/math/waits.js'),
+  const { settle } = await import('../js/math/core/guess.js'),
+    { bucket, cushion, netWorth } = await import('../js/math/core/picture.js'),
+    { notCounted } = await import('../js/math/core/waits.js'),
     make = a => {
       const p = twin('blank');
       Object.assign(p.a, a);

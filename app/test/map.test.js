@@ -5,13 +5,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { WAYS } from '../js/math/rules.js';
-import { map, topLayer, lifeEvents, stopWays, eventCost, moved, SECTIONS } from '../js/math/map.js';
-import { goalPlans, wayOf } from '../js/math/goalplans.js';
-import { goalMoves } from '../js/math/goalmoves.js';
-import { forecast, timeline } from '../js/math/forecast.js';
-import { pathView } from '../js/math/today.js';
-import { milestones } from '../js/math/life.js';
+import { WAYS } from '../js/math/core/rules.js';
+import { map, topLayer, lifeEvents, stopWays, eventCost, moved, SECTIONS } from '../js/math/plan/map.js';
+import { goalPlans, wayOf } from '../js/math/plan/goalplans.js';
+import { goalMoves } from '../js/math/plan/goalmoves.js';
+import { forecast, timeline } from '../js/math/plan/forecast.js';
+import { pathView } from '../js/math/today/today.js';
+import { milestones } from '../js/math/plan/life.js';
 
 const NOW = new Date(2026, 11, 15);
 const DATA = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));
@@ -167,7 +167,7 @@ test('a list with a line on it is an answered question, also when nobody tapped 
 test('three ways to a goal: price and date at the usual monthly amount, and the amount that keeps the date', () => {
   const p = base({ goals: [trip] }),
     w = stopWays(p, 'g1', NOW).rows;
-  // At its date in two years a trip's price is x 0.98927^2 = 0.97866 (math/rises.js): 8,000 is $7,830, 6,000 is $5,870,
+  // At its date in two years a trip's price is x 0.98927^2 = 0.97866 (math/plan/rises.js): 8,000 is $7,830, 6,000 is $5,870,
   // 10,000 is $9,790.
   // Usual: $7,830 over 24 months = $326.25, to the next $10: $330 a month, by Dec 2028.
   // Lean: $5,870 / $330 = 17.8, so 18 months: Jun 2028. To keep Dec 2028: $5,870 / 24 = $244.58, so $250.
@@ -224,7 +224,7 @@ test('short each month: a stop is wanted by its date, not there by it, and a goa
     { id: 'g1', kind: 'travel', cost: 3000, when: 'y2' },
     { id: 'g2', kind: 'travel', cost: 20000, when: 'age:68', name: 'the long trip' },
   ];
-  // Each at its date (math/rises.js): 3,000 x 0.98927^2 = 2,936, so $2,940. 20,000 at 68 is 37 years away, and 20 are
+  // Each at its date (math/plan/rises.js): 3,000 x 0.98927^2 = 2,936, so $2,940. 20,000 at 68 is 37 years away, and 20 are
   // counted: x 0.98927^20 = 16,119, so $16,120.
   const m = map(p, NOW),
     trip = m.sections.flatMap(s => s.steps.flatMap(x => x.before)).find(x => x.id === 'g1');

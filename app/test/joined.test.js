@@ -3,29 +3,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isNeed, needKeys } from '../js/math/rules.js';
-import { goalMoves } from '../js/math/goalmoves.js';
-import { realLife } from '../js/math/heartbeat.js';
-import { freeToSpend } from '../js/math/safe.js';
-import { spending, netWorth } from '../js/math/picture.js';
-import { retirement } from '../js/math/retire.js';
+import { isNeed, needKeys } from '../js/math/core/rules.js';
+import { goalMoves } from '../js/math/plan/goalmoves.js';
+import { realLife } from '../js/math/plan/heartbeat.js';
+import { freeToSpend } from '../js/math/today/safe.js';
+import { spending, netWorth } from '../js/math/core/picture.js';
+import { retirement } from '../js/math/retire/retire.js';
 import { CLIENTS } from './clients.js';
-import { needsOf } from '../js/math/fi.js';
-import { lifeMarks, milestones } from '../js/math/life.js';
-import { sideBySide } from '../js/math/live.js';
-import { five, partGraph, PARTS } from '../js/math/five.js';
-import { growth, debtDates, keyDates } from '../js/math/outlook.js';
-import { onePage } from '../js/math/onepage.js';
-import { comesSay } from '../js/math/waits.js';
-import { runSim } from '../js/math/sims.js';
-import { goalMonths, goalPlans } from '../js/math/goalplans.js';
-import { afterWork } from '../js/math/later.js';
-import { threeStates, STATE_KEYS } from '../js/math/states.js';
-import { map } from '../js/math/map.js';
-import { suggest } from '../js/math/suggest.js';
-import { allDone } from '../js/math/today.js';
-import { money } from '../js/math/fmt.js';
-import { afterLines } from '../js/math/stopwork.js';
+import { needsOf } from '../js/math/retire/fi.js';
+import { lifeMarks, milestones } from '../js/math/plan/life.js';
+import { sideBySide } from '../js/math/people/live.js';
+import { five, partGraph, PARTS } from '../js/math/today/five.js';
+import { growth, debtDates, keyDates } from '../js/math/plan/outlook.js';
+import { onePage } from '../js/math/plan/onepage.js';
+import { comesSay } from '../js/math/core/waits.js';
+import { runSim } from '../js/math/whatif/sims.js';
+import { goalMonths, goalPlans } from '../js/math/plan/goalplans.js';
+import { afterWork } from '../js/math/retire/later.js';
+import { threeStates, STATE_KEYS } from '../js/math/plan/states.js';
+import { map } from '../js/math/plan/map.js';
+import { suggest } from '../js/math/plan/suggest.js';
+import { allDone } from '../js/math/today/today.js';
+import { money } from '../js/math/core/fmt.js';
+import { afterLines } from '../js/math/retire/stopwork.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8')),
   SIMS = read('sims').sims,
@@ -186,7 +186,7 @@ test('a goal says what it moves in a few words, and the life line can say what l
     m = goalMoves(p, 'g', NOW);
   assert.match(m.short, /^(does not fit yet|work optional .+ (later|sooner)|retirement number .+|moves no date)/);
   const b = realLife(p, [], NOW).beats.find(x => x.kind === 'spend');
-  // At its date: 20,000 x 0.98771^3 = 19,271.54 (math/rises.js), so $19,270.
+  // At its date: 20,000 x 0.98771^3 = 19,271.54 (math/plan/rises.js), so $19,270.
   assert.deepEqual([b.id, b.text, b.when], ['g', '$19,270 leaves at once', 'Dec 2029']);
 });
 

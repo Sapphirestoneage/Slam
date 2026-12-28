@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// How fast a price goes up next to other prices (js/math/rises.js), and what that does to a goal, worked by hand.
+// How fast a price goes up next to other prices (js/math/plan/rises.js), and what that does to a goal, worked by hand.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RISES, PACES, rise, goalPrice, groupPrice } from '../js/math/rises.js';
-import { GOALS, goalPlans, everyGoal } from '../js/math/goalplans.js';
-import { GROUPS } from '../js/math/actual.js';
-import { forecast } from '../js/math/forecast.js';
-import { map } from '../js/math/map.js';
-import { onePage } from '../js/math/onepage.js';
-import { goalMove } from '../js/math/gaps.js';
+import { RISES, PACES, rise, goalPrice, groupPrice } from '../js/math/plan/rises.js';
+import { GOALS, goalPlans, everyGoal } from '../js/math/plan/goalplans.js';
+import { GROUPS } from '../js/math/money/actual.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { map } from '../js/math/plan/map.js';
+import { onePage } from '../js/math/plan/onepage.js';
+import { goalMove } from '../js/math/today/gaps.js';
 import { CLIENTS } from './clients.js';
 
 const NOW = new Date(2026, 11, 15),

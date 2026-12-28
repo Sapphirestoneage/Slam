@@ -4,19 +4,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
-import { retirement } from '../js/math/retire.js';
-import { forecast } from '../js/math/forecast.js';
-import { path, beside } from '../js/math/path.js';
-import { pathView } from '../js/math/today.js';
-import { milestones } from '../js/math/life.js';
-import { map, topLayer } from '../js/math/map.js';
-import { shareView } from '../js/math/together.js';
-import { ratios } from '../js/math/ratios.js';
-import { notCounted, gapFirst } from '../js/math/waits.js';
-import { isRetired, settleIncome } from '../js/math/income.js';
-import { stopAges } from '../js/math/fi.js';
-import { onePage } from '../js/math/onepage.js';
-import { money } from '../js/math/fmt.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { path, beside } from '../js/math/today/path.js';
+import { pathView } from '../js/math/today/today.js';
+import { milestones } from '../js/math/plan/life.js';
+import { map, topLayer } from '../js/math/plan/map.js';
+import { shareView } from '../js/math/people/together.js';
+import { ratios } from '../js/math/plan/ratios.js';
+import { notCounted, gapFirst } from '../js/math/core/waits.js';
+import { isRetired, settleIncome } from '../js/math/core/income.js';
+import { stopAges } from '../js/math/retire/fi.js';
+import { onePage } from '../js/math/plan/onepage.js';
+import { money } from '../js/math/core/fmt.js';
 
 const NOW = new Date('2026-12-27T12:00:00'),
   near = (a, b, d = 0.5) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`),
@@ -47,7 +47,7 @@ test('client by hand, month by month: the amount on the day the plan has it, bes
   // $1,900 x 26 / 12 = $4,116.67 a month comes in. $2,700 goes out, the card takes $154.17 and the loan $275, so
   // $987.50 is left.
   //   Months 0 to 4: the card is paid off. Its $154.17 then joins in: $1,141.67 a month.
-  //   The trip costs $3,094 today and 3,094 x (1.0142 / 1.0252)^2 = $3,030 in two years (math/rises.js): 19 months, so $160.
+  //   The trip costs $3,094 today and 3,094 x (1.0142 / 1.0252)^2 = $3,030 in two years (math/plan/rises.js): 19 months, so $160.
   //   Months 5 to 20: $160 a month to the trip and $981.67 to the emergency fund. $1,800 + 16 x $981.67 = $17,506.67,
   //   past the $16,897.50 it needs.
   //   From month 21 the rest is invested: $981.67 twice, $991.67 the month the trip is done (its last $150), then $1,141.67 a month,

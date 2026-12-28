@@ -5,13 +5,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { afterWork, MIXES } from '../js/math/later.js';
-import { stopAges, startWords, testNeeds } from '../js/math/fi.js';
-import { gapNote } from '../js/math/waits.js';
-import { isRetired } from '../js/math/income.js';
-import { forecast } from '../js/math/forecast.js';
-import { runPlan, scenarioOf, requiredOut } from '../js/math/retireplan.js';
-import { factsOf, fromStop, totalOf, growthOf, beforeSay, harderSay, leftOut } from '../js/math/retireways.js';
+import { afterWork, MIXES } from '../js/math/retire/later.js';
+import { stopAges, startWords, testNeeds } from '../js/math/retire/fi.js';
+import { gapNote } from '../js/math/core/waits.js';
+import { isRetired } from '../js/math/core/income.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { runPlan, scenarioOf, requiredOut } from '../js/math/retire/retireplan.js';
+import { factsOf, fromStop, totalOf, growthOf, beforeSay, harderSay, leftOut } from '../js/math/retire/retireways.js';
 
 const text = f => readFileSync(new URL(f, import.meta.url), 'utf8'),
   E = new Function(`${text('../../game/vendor/retire-engine.js')};return RetireEngine`)(),
@@ -151,7 +151,7 @@ test('why the two can still differ is said with both averages, and a pick that d
   );
   // After work stops says it without the engine: "made-up markets that grow less in an average year".
   for (const [stocks] of MIXES) assert.match(harderSay(market, history, stocks), /the harder test/);
-  assert.match(text('../js/screens/later.js'), /grow less in an average year/);
+  assert.match(text('../js/screens/plan/later.js'), /grow less in an average year/);
 
   assert.equal(leftOut(), '');
   assert.equal(leftOut({ stop: 60, way: 'steady', part: 0, scene: 'full', care: 0, claim: 70, stocks: 0.6 }), '');
@@ -186,7 +186,7 @@ test('short each month: both pages say that the gap comes first, with the amount
       /if \(gap\) return \w+\.replaceChildren\(gapCard\(gap, go\)\)/,
       page
     );
-  assert.match(text('../js/screens/later-top.js'), /btn\('See where the month goes', \(\) => go\('out'\)/);
+  assert.match(text('../js/screens/plan/later-top.js'), /btn\('See where the month goes', \(\) => go\('out'\)/);
 });
 
 test('with an answer missing both pages ask for that answer, and not for one the plan has', () => {
@@ -216,5 +216,5 @@ test('with an answer missing both pages ask for that answer, and not for one the
 test('hard years are "a bad stretch of years" on both pages', () => {
   for (const page of ['later', 'markets', 'later-top'])
     assert.doesNotMatch(text(`../js/screens/${page}.js`), /\bpoor(er|est)?\b/i, page);
-  assert.match(text('../js/screens/markets.js'), /A bad stretch of years/);
+  assert.match(text('../js/screens/plan/markets.js'), /A bad stretch of years/);
 });

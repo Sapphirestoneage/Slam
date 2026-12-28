@@ -14,8 +14,8 @@ import {
   newestByFile,
   splitJoined,
   JOINED_FOLD_DAYS,
-} from '../js/math/invite.js';
-import { qr } from '../js/math/qr.js';
+} from '../js/math/people/invite.js';
+import { qr } from '../js/math/people/qr.js';
 
 test('a token is 32 random bytes, safe in a link, and never the same twice', () => {
   const a = newToken(),

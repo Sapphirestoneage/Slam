@@ -3,19 +3,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { standing, pathView, fourNumbers, HAVE } from '../js/math/today.js';
-import { candidates, numberFor } from '../js/math/moves.js';
-import { keepDoing, tasksBy, thingsToDo } from '../js/math/todo.js';
-import { lead } from '../js/math/live.js';
-import { snapshot, checkin, checkedIn } from '../js/math/outlook.js';
-import { focus } from '../js/math/focus.js';
-import { audit } from '../js/math/audit.js';
-import { five } from '../js/math/five.js';
-import { settleIncome } from '../js/math/income.js';
+import { standing, pathView, fourNumbers, HAVE } from '../js/math/today/today.js';
+import { candidates, numberFor } from '../js/math/today/moves.js';
+import { keepDoing, tasksBy, thingsToDo } from '../js/math/today/todo.js';
+import { lead } from '../js/math/people/live.js';
+import { snapshot, checkin, checkedIn } from '../js/math/plan/outlook.js';
+import { focus } from '../js/math/today/focus.js';
+import { audit } from '../js/math/today/audit.js';
+import { five } from '../js/math/today/five.js';
+import { settleIncome } from '../js/math/core/income.js';
 import { steps, answered } from '../js/flow.js';
 import { CLIENTS } from './clients.js';
-import { retirement, coastNeed, quietNeed } from '../js/math/retire.js';
-import { forecast } from '../js/math/forecast.js';
+import { retirement, coastNeed, quietNeed } from '../js/math/retire/retire.js';
+import { forecast } from '../js/math/plan/forecast.js';
 
 const NOW = new Date(2026, 11, 1);
 const base = () => ({
@@ -236,18 +236,18 @@ test('the first check-in says what moved, and Today does not name the step twice
 
 // SLAM-NIGHT-1: one name for each thing. A client reads "starter emergency fund", "full emergency fund", "emergency
 // fund" (never "cushion") and "high-interest debt" (never "heavy debt"). The coach's words Little e and Big e sit in a
-// `coach` field that a screen shows beside the plain name only in coach view (screens/road.js). Steps 7 and 8 carry
+// `coach` field that a screen shows beside the plain name only in coach view (screens/plan/road.js). Steps 7 and 8 carry
 // their FI names, Quiet Quitting FI and Coast FI, for everyone, with the plain phrase under them.
 test('with coach view off, no page, data file, skill or quiz uses a coach word or a second name', async () => {
-  const { path, beside } = await import('../js/math/path.js');
-  const { keyDates, safety } = await import('../js/math/outlook.js');
-  const { onePage } = await import('../js/math/onepage.js');
-  const { focusAll, CAME_FOR } = await import('../js/math/focus.js');
-  const { ratios } = await import('../js/math/ratios.js');
-  const { allMath, have } = await import('../js/math/stuff.js');
-  const { brief } = await import('../js/math/levels.js');
-  const { JOBS, BUCKETS } = await import('../js/math/rules.js');
-  const { runSim } = await import('../js/math/sims.js');
+  const { path, beside } = await import('../js/math/today/path.js');
+  const { keyDates, safety } = await import('../js/math/plan/outlook.js');
+  const { onePage } = await import('../js/math/plan/onepage.js');
+  const { focusAll, CAME_FOR } = await import('../js/math/today/focus.js');
+  const { ratios } = await import('../js/math/plan/ratios.js');
+  const { allMath, have } = await import('../js/math/money/stuff.js');
+  const { brief } = await import('../js/math/today/levels.js');
+  const { JOBS, BUCKETS } = await import('../js/math/core/rules.js');
+  const { runSim } = await import('../js/math/whatif/sims.js');
   const SIMS = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims;
   const COACH = /\blittle e\b|\bbig e\b|cushion|heavy debt|\$[\d,]+ buffer|small surprise/i;
   // Every text a person reads, from any shape of result: the coach's own field is left out, and so is a bare id

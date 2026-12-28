@@ -207,7 +207,7 @@ a.btn.wide {
   background: var(--panel2);
   box-shadow: inset 0 0 0 1px var(--sap);
 }
-/* Now, Could be, Planned: three small chips under a number (screens/states.js). */
+/* Now, Could be, Planned: three small chips under a number (screens/plan/states.js). */
 .states {
   display: flex;
   flex-wrap: wrap;
@@ -747,7 +747,7 @@ h2.more {
   background: var(--muted);
   opacity: 0.55;
 }
-/* Your month beside what matters (screens/values.js): two bars for one area, each with its name and its share. */
+/* Your month beside what matters (screens/plan/values.js): two bars for one area, each with its name and its share. */
 .matchbar {
   display: grid;
   grid-template-columns: 110px 1fr 40px;

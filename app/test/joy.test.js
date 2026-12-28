@@ -3,8 +3,8 @@
 // (js/math/enough.js), on the app's own lines.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { enough, curveLines, STEPS, joy, hourly } from '../js/math/joy.js';
-import { forecast } from '../js/math/forecast.js';
+import { enough, curveLines, STEPS, joy, hourly } from '../js/math/money/joy.js';
+import { forecast } from '../js/math/plan/forecast.js';
 import { enCurve, enEnough, EN_CURVE } from '../../js/math/enough.js';
 
 const NOW = new Date(2026, 11, 1);

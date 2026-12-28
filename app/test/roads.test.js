@@ -3,8 +3,8 @@
 // rows, matched to the lines of the plan, and written only after Yes. Made-up people and made-up reports only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitOf } from '../js/math/guess.js';
-import { readCredit, matchCredit, takeCredit } from '../js/math/doccredit.js';
+import { splitOf } from '../js/math/core/guess.js';
+import { readCredit, matchCredit, takeCredit } from '../js/math/docs/doccredit.js';
 
 test('the split: typical amounts in $5 steps that add up to the total, whatever the total', () => {
   assert.equal(splitOf({ a: {} }), null, 'no total, nothing to split');
@@ -129,10 +129,10 @@ test('a row is in the plan only after Yes: on its line as Close, or as a new lin
 
 test('every test client, on the way in: lines with no balance under a rough total give real numbers, never NaN', async () => {
   const { CLIENTS } = await import('./clients.js');
-  const { five } = await import('../js/math/five.js');
-  const { ratios } = await import('../js/math/ratios.js');
-  const { settle } = await import('../js/math/guess.js');
-  const { waiting } = await import('../js/math/waits.js');
+  const { five } = await import('../js/math/today/five.js');
+  const { ratios } = await import('../js/math/plan/ratios.js');
+  const { settle } = await import('../js/math/core/guess.js');
+  const { waiting } = await import('../js/math/core/waits.js');
   const sum = xs => xs.reduce((n, x) => n + (x.bal ?? 0), 0);
   for (const c of CLIENTS) {
     const p = structuredClone(c.plan),

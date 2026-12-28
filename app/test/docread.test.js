@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Bring your documents (js/math/docread.js, docpaper.js, docstatement.js, doclist.js, docfields.js, doccheck.js):
+// Bring your documents (js/math/docs/docread.js, docpaper.js, docstatement.js, doclist.js, docfields.js, doccheck.js):
 // every reader finds its values on a made-up document, Social Security numbers never get past scrub, a document
 // beats a guess, two documents that disagree are asked about, a value is Close until the person confirms it, a
 // statement asks which card it is before it writes, the checklist shrinks, and the question flow skips what a
@@ -7,9 +7,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scrub, linesOf, linesOfText, kindOf, readDoc, unreadable, DOCS, FIELDS } from '../js/math/docread.js';
-import { place, take, keep, confirm, enter, whichLine, openFields } from '../js/math/docfields.js';
-import { checklist, valuesOf, show } from '../js/math/doccheck.js';
+import { scrub, linesOf, linesOfText, kindOf, readDoc, unreadable, DOCS, FIELDS } from '../js/math/docs/docread.js';
+import { place, take, keep, confirm, enter, whichLine, openFields } from '../js/math/docs/docfields.js';
+import { checklist, valuesOf, show } from '../js/math/docs/doccheck.js';
 import { steps, answered } from '../js/flow.js';
 import * as F from './docs.fixtures.js';
 

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The tax view (js/math/taxview.js): a year in Form 1040 order from the plan's own numbers, this year and next.
+// The tax view (js/math/tax/taxview.js): a year in Form 1040 order from the plan's own numbers, this year and next.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { taxView, taxYears, paycheckYear, LIMITS } from '../js/math/taxview.js';
-import { premiumCredit } from '../js/math/taxcredits.js';
-import { taxOn, taxFacts } from '../js/math/tax.js';
-import { payScope } from '../js/math/payyear.js';
+import { taxView, taxYears, paycheckYear, LIMITS } from '../js/math/tax/taxview.js';
+import { premiumCredit } from '../js/math/tax/taxcredits.js';
+import { taxOn, taxFacts } from '../js/math/tax/tax.js';
+import { payScope } from '../js/math/tax/payyear.js';
 import { CLIENTS } from './clients.js';
 
 const plan = (id, a = {}, more = {}) => {

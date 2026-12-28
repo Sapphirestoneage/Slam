@@ -18,8 +18,8 @@ import {
   forAccount,
   withDevice,
   GROUPS,
-} from '../js/math/actual.js';
-import { RULES } from '../js/math/rules.js';
+} from '../js/math/money/actual.js';
+import { RULES } from '../js/math/core/rules.js';
 import { parseCsv, guessMap, toTransactions } from '../../js/import/csv.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');

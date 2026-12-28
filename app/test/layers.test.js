@@ -4,10 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
-import { layers, allOneWay } from '../js/math/layers.js';
-import { growth } from '../js/math/outlook.js';
-import { simPlan } from '../js/math/scen.js';
-import { everyGoal } from '../js/math/goalplans.js';
+import { layers, allOneWay } from '../js/math/plan/layers.js';
+import { growth } from '../js/math/plan/outlook.js';
+import { simPlan } from '../js/math/whatif/scen.js';
+import { everyGoal } from '../js/math/plan/goalplans.js';
 
 const NOW = new Date(2026, 11, 15);
 const plan = id => structuredClone(CLIENTS.find(c => c.id === id).plan);
@@ -43,7 +43,7 @@ test('a new plan with no goal and no Sim has one layer, Main, and it is the grow
 });
 
 test('two goals: the life line adds up their prices by hand, at 75, 100 and 125 percent', () => {
-  // Prices at their dates (math/rises.js). The car in 3 years, x 0.98771^3 = 0.96358: 30,000 is 28,907.31, so $28,910;
+  // Prices at their dates (math/plan/rises.js). The car in 3 years, x 0.98771^3 = 0.96358: 30,000 is 28,907.31, so $28,910;
   // Lean 22,500 is $21,680; Comfortable 37,500 is $36,130. The trip at 70, x 0.98927^20 = 0.80594: 20,000 is $16,120,
   // Lean 15,000 is $12,090, Comfortable 25,000 is $20,150. Together: 45,030, 33,770 and 56,280.
   // The client is 28. The car is wanted in 3 years and paid when its money is in place (one date on every screen): the

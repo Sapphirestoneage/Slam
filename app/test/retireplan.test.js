@@ -17,10 +17,10 @@ import {
   WAYS,
   SEED,
   RUNS,
-} from '../js/math/retireplan.js';
-import { stress, afterWork } from '../js/math/later.js';
-import { afterGoals, goalYears } from '../js/math/goalplans.js';
-import { RULES } from '../js/math/rules.js';
+} from '../js/math/retire/retireplan.js';
+import { stress, afterWork } from '../js/math/retire/later.js';
+import { afterGoals, goalYears } from '../js/math/plan/goalplans.js';
+import { RULES } from '../js/math/core/rules.js';
 
 const text = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 // The bundle sets one global. A function scope keeps it out of the test's own globals.
@@ -115,7 +115,7 @@ test('home-buyer and family-home: one year of spending for the engine and the re
 test('a goal after work stops: the engine is handed the same years as the replay, and they agree within 1%', () => {
   // The client near stopping (61, stopping at 66) with two goals after work stops: a trip at 70, and help for
   // family each year for 5 years from the year work stops. The trip, 9 years on: 20,000 x 0.98927^9 = 20,000 x 0.90748 =
-  // 18,149.52 (math/rises.js), so $18,150. The help goes up with other prices, so it stays $8,000.
+  // 18,149.52 (math/plan/rises.js), so $18,150. The help goes up with other prices, so it stays $8,000.
   const p = plan('near-retired');
   p.goals = [
     { id: 'g1', kind: 'travel', cost: 20000, when: 'age:70' },

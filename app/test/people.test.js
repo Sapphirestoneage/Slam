@@ -2,18 +2,18 @@
 // The Dec 13 2026 run-through: made-up people whose plans read wrong, and what each now says. One test a person.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { takeHome, minimumOf, cashInterest } from '../js/math/picture.js';
-import { nextMoves, candidates, debtPlan } from '../js/math/moves.js';
-import { fourNumbers, pathView } from '../js/math/today.js';
-import { focus } from '../js/math/focus.js';
-import { retirement } from '../js/math/retire.js';
-import { forecast } from '../js/math/forecast.js';
-import { kinds } from '../js/math/later.js';
-import { milestones } from '../js/math/life.js';
-import { ratios } from '../js/math/ratios.js';
-import { ladder, retiredDraw } from '../js/math/flow.js';
-import { lifeIncome, healthPile } from '../js/math/after.js';
-import { taxes } from '../js/math/tax.js';
+import { takeHome, minimumOf, cashInterest } from '../js/math/core/picture.js';
+import { nextMoves, candidates, debtPlan } from '../js/math/today/moves.js';
+import { fourNumbers, pathView } from '../js/math/today/today.js';
+import { focus } from '../js/math/today/focus.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { kinds } from '../js/math/retire/later.js';
+import { milestones } from '../js/math/plan/life.js';
+import { ratios } from '../js/math/plan/ratios.js';
+import { ladder, retiredDraw } from '../js/math/core/flow.js';
+import { lifeIncome, healthPile } from '../js/math/retire/after.js';
+import { taxes } from '../js/math/tax/tax.js';
 
 const NOW = new Date(2026, 11, 13);
 const std = { debts_done: true, accounts_done: true, sources_done: true, couple: 'no', filing: 'single', state: 'NYC' };

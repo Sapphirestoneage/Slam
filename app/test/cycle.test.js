@@ -6,15 +6,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { worthOf, topByDollars, rides, keyOf, gatherWorth } from '../js/math/worth.js';
-import { found, foundFrom, foundBy } from '../js/math/found.js';
-import { stageOf, byQuiet, STAGES } from '../js/math/stage.js';
-import { askNext, checklist, startSession, endSession, recap, SHAPES, SESSION1 } from '../js/math/coach.js';
-import { finish, askWords } from '../js/math/finish.js';
-import { gather } from '../js/math/gather.js';
-import { candidates } from '../js/math/moves.js';
-import { sized } from '../js/math/todo.js';
-import { snapshot } from '../js/math/outlook.js';
+import { worthOf, topByDollars, rides, keyOf, gatherWorth } from '../js/math/today/worth.js';
+import { found, foundFrom, foundBy } from '../js/math/money/found.js';
+import { stageOf, byQuiet, STAGES } from '../js/math/people/stage.js';
+import { askNext, checklist, startSession, endSession, recap, SHAPES, SESSION1 } from '../js/math/people/coach.js';
+import { finish, askWords } from '../js/math/people/finish.js';
+import { gather } from '../js/math/docs/gather.js';
+import { candidates } from '../js/math/today/moves.js';
+import { sized } from '../js/math/today/todo.js';
+import { snapshot } from '../js/math/plan/outlook.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8')),
   NOW = new Date('2026-12-26T12:00:00Z');

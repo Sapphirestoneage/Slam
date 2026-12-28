@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { afterMove, slowCheck, varies, edgeLines } from '../js/math/edges.js';
-import { spending, minimums, leftOver } from '../js/math/picture.js';
+import { afterMove, slowCheck, varies, edgeLines } from '../js/math/core/edges.js';
+import { spending, minimums, leftOver } from '../js/math/core/picture.js';
 import { steps } from '../js/flow.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));

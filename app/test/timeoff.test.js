@@ -4,13 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { timeOff, lifeChanges, forecast } from '../js/math/forecast.js';
-import { breakMonth, breakWho, forWork } from '../js/math/timeoff.js';
-import { runSim } from '../js/math/sims.js';
-import { lifeMarks } from '../js/math/life.js';
-import { onePage } from '../js/math/onepage.js';
-import { outlook } from '../js/math/outlook.js';
-import { takeHome, leftOver } from '../js/math/picture.js';
+import { timeOff, lifeChanges, forecast } from '../js/math/plan/forecast.js';
+import { breakMonth, breakWho, forWork } from '../js/math/whatif/timeoff.js';
+import { runSim } from '../js/math/whatif/sims.js';
+import { lifeMarks } from '../js/math/plan/life.js';
+import { onePage } from '../js/math/plan/onepage.js';
+import { outlook } from '../js/math/plan/outlook.js';
+import { takeHome, leftOver } from '../js/math/core/picture.js';
 
 const NOW = new Date(2026, 11, 27, 12),
   SIM = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims.find(

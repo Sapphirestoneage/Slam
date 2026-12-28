@@ -3,9 +3,9 @@
 // ticks ("I have it", "Not for me") are kept. Made-up people only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gather, gatherText, gatherRanked, lineDoc, STATUS } from '../js/math/gather.js';
+import { gather, gatherText, gatherRanked, lineDoc, STATUS } from '../js/math/docs/gather.js';
 import { CLIENTS } from './clients.js';
-import { settle } from '../js/math/guess.js';
+import { settle } from '../js/math/core/guess.js';
 
 const base = () => ({
   a: { work: ['job'], couple: 'no', health: 'job', pay_amt: 4000 },

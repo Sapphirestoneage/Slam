@@ -3,10 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
-import { taxes, payRows } from '../js/math/tax.js';
-import { taxView, taxInputs } from '../js/math/taxview.js';
-import { freeToSpend } from '../js/math/safe.js';
-import { moneyIn } from '../js/math/moneyin.js';
+import { taxes, payRows } from '../js/math/tax/tax.js';
+import { taxView, taxInputs } from '../js/math/tax/taxview.js';
+import { freeToSpend } from '../js/math/today/safe.js';
+import { moneyIn } from '../js/math/tax/moneyin.js';
 
 const client = (name, filing) => {
   const p = structuredClone(CLIENTS.find(c => c.id === name).plan);

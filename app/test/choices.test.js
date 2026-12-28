@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// What a choice costs elsewhere and the now-and-later slider (js/math/scen.js), by hand.
+// What a choice costs elsewhere and the now-and-later slider (js/math/whatif/scen.js), by hand.
 // One made-up person: $5,000 a month in, $3,000 out, so $2,000 is left; $20,000 in cash; no debt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { CHOICES, elsewhere } from '../js/math/scen.js';
-import { deck, choose } from '../js/math/decks.js';
-import { lifeMarks } from '../js/math/life.js';
-import { runSim } from '../js/math/sims.js';
-import { forecast } from '../js/math/forecast.js';
+import { CHOICES, elsewhere } from '../js/math/whatif/scen.js';
+import { deck, choose } from '../js/math/whatif/decks.js';
+import { lifeMarks } from '../js/math/plan/life.js';
+import { runSim } from '../js/math/whatif/sims.js';
+import { forecast } from '../js/math/plan/forecast.js';
 
 const all = JSON.parse(readFileSync(new URL('../data/decks.json', import.meta.url))),
   NOW = new Date(2026, 11, 15, 12),

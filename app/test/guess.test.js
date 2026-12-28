@@ -3,9 +3,9 @@
 // lines over the guess win. For money in, money out, what you owe and the cash you have.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fill, fillSay, listFill, settle } from '../js/math/guess.js';
-import { spending, takeHome, netWorth, leftOver } from '../js/math/picture.js';
-import { ladder } from '../js/math/flow.js';
+import { fill, fillSay, listFill, settle } from '../js/math/core/guess.js';
+import { spending, takeHome, netWorth, leftOver } from '../js/math/core/picture.js';
+import { ladder } from '../js/math/core/flow.js';
 
 const plan = (a = {}, more = {}) => ({
   v: 1,

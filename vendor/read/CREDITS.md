@@ -1,7 +1,7 @@
 # vendor/read: the code that reads a picture of a paper
 
 The SLAM app reads a picture of a pay stub, a W-2, a statement or a tax form on the person's own device
-(`app/js/screens/docs-photo.js`). These files are copies kept here so that nothing is fetched from another site.
+(`app/js/screens/docs/docs-photo.js`). These files are copies kept here so that nothing is fetched from another site.
 The page loads them only when a picture is chosen. They are not changed. To update one, copy the same file from a
 newer release of its npm package and run `node tools/e2e/csp.cjs` and `node tools/e2e/read_picture.cjs` on a picture.
 

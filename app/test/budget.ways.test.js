@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Ways to budget (js/math/budget.js, the deck "budget" in data/decks.json): every dollar a job, needs / wants / saved
+// Ways to budget (js/math/whatif/budget.js, the deck "budget" in data/decks.json): every dollar a job, needs / wants / saved
 // beside a split, the mid-month check, what a repeating bill costs in days of work, and the money dials.
 // One made-up person: $5,200 a month comes in; home 1,500, food 500, getting around 300, bills 300, fun 300; a card
 // with a $150 minimum; $200 a month to retirement from pay. So $2,900 is spent and 5,200 - 2,900 - 150 = $2,150 is left.
@@ -7,12 +7,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { BUDGET, billDays, spendMore } from '../js/math/budget.js';
-import { deck, choose } from '../js/math/decks.js';
-import { ratios } from '../js/math/ratios.js';
-import { needsOf } from '../js/math/fi.js';
-import { forecast } from '../js/math/forecast.js';
-import { safeToSpend } from '../js/math/safe.js';
+import { BUDGET, billDays, spendMore } from '../js/math/whatif/budget.js';
+import { deck, choose } from '../js/math/whatif/decks.js';
+import { ratios } from '../js/math/plan/ratios.js';
+import { needsOf } from '../js/math/retire/fi.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { safeToSpend } from '../js/math/today/safe.js';
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url))),
   decks = read('../data/decks.json'),
@@ -166,7 +166,7 @@ test('fix round: no room is said for what it is, room that is a goal\u2019s mone
   // More goes out than comes in: 5,200 in, 5,400 out with the card minimum.
   assert.equal(BUDGET.more(plan({ spend_home: 4000 }), MID).state, 'short');
   assert.match(card(plan({ spend_home: 4000 }), 'more').text, /^No room: more goes out than comes in/);
-  // The couple's tuition: $24,000 a year from now, priced at its date (math/rises.js: college 3.29% a year beside 2.52%
+  // The couple's tuition: $24,000 a year from now, priced at its date (math/plan/rises.js: college 3.29% a year beside 2.52%
   // for all prices, so 0.751% more): 24,000 x 1.00751 = 24,180. Over 12 months 2,015, up to the next ten: $2,020 a month
   // set aside. The room is more than what is left after it.
   const ck = CLIENTS.find(c => c.id === 'couple-kids').plan,

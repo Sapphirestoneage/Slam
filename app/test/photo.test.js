@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A picture of a paper (js/math/photocheck.js, photoread.js, docsums.js): every picture check on made-up dots,
+// A picture of a paper (js/math/docs/photocheck.js, photoread.js, docsums.js): every picture check on made-up dots,
 // every number check on made-up papers, private numbers gone before a row or a crop can show them, and nothing in
 // the plan before the person says Yes. The papers are the invented ones of docs.fixtures.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gray, checkPicture, whyNot, paperBox, forReading, spoiled, tilt, REFUSE } from '../js/math/photocheck.js';
-import { numberChecks, sumsOf, inOrder } from '../js/math/docsums.js';
-import { linesFrom, valuesFrom, paperOf, looksRead, sureness, inTurn, confirmRows } from '../js/math/photoread.js';
-import { readDoc, scrub, FIELDS } from '../js/math/docread.js';
-import { typedAmount } from '../js/math/docpaper.js';
+import { gray, checkPicture, whyNot, paperBox, forReading, spoiled, tilt, REFUSE } from '../js/math/docs/photocheck.js';
+import { numberChecks, sumsOf, inOrder } from '../js/math/docs/docsums.js';
+import { linesFrom, valuesFrom, paperOf, looksRead, sureness, inTurn, confirmRows } from '../js/math/docs/photoread.js';
+import { readDoc, scrub, FIELDS } from '../js/math/docs/docread.js';
+import { typedAmount } from '../js/math/docs/docpaper.js';
 import * as F from './docs.fixtures.js';
 
 // ---- made-up pictures: a white sheet with rows of small dark bars where the print would be ----

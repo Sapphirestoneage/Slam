@@ -4,11 +4,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { five, gap, partGraph, cushionCurve, soFar } from '../js/math/five.js';
-import { ratios } from '../js/math/ratios.js';
-import { waiting } from '../js/math/waits.js';
-import { settle } from '../js/math/guess.js';
-import { leftOver } from '../js/math/picture.js';
+import { five, gap, partGraph, cushionCurve, soFar } from '../js/math/today/five.js';
+import { ratios } from '../js/math/plan/ratios.js';
+import { waiting } from '../js/math/core/waits.js';
+import { settle } from '../js/math/core/guess.js';
+import { leftOver } from '../js/math/core/picture.js';
 import { steps } from '../js/flow.js';
 import { CLIENTS } from './clients.js';
 

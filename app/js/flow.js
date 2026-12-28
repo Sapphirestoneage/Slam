@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { ACCOUNT_KINDS, PAYS_A_MONTH, GONE, NO_RATE } from './math/rules.js?v=fdb502f6';
-import { SPEND_KEYS } from './math/picture.js?v=fdb502f6';
-import { REF } from './math/ref.js?v=fdb502f6';
-import { varies } from './math/edges.js?v=fdb502f6';
-import { nameIn } from './math/flow.js?v=fdb502f6';
-import { isRetired } from './math/income.js?v=fdb502f6';
-import { leftOut, leftOutSay } from './math/guess.js?v=fdb502f6';
+import { ACCOUNT_KINDS, PAYS_A_MONTH, GONE, NO_RATE } from './math/core/rules.js?v=fdb502f6';
+import { SPEND_KEYS } from './math/core/picture.js?v=fdb502f6';
+import { REF } from './math/core/ref.js?v=fdb502f6';
+import { varies } from './math/core/edges.js?v=fdb502f6';
+import { nameIn } from './math/core/flow.js?v=fdb502f6';
+import { isRetired } from './math/core/income.js?v=fdb502f6';
+import { leftOut, leftOutSay } from './math/core/guess.js?v=fdb502f6';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));

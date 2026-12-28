@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The advice translator in the app (math/advice.js): every famous rule of the game's list gets exactly one reading
+// The advice translator in the app (math/whatif/advice.js): every famous rule of the game's list gets exactly one reading
 // for every client, and three clients are read by hand. The rules are the game's own file, loaded as the game does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { readings } from '../js/math/advice.js';
+import { readings } from '../js/math/whatif/advice.js';
 import { CLIENTS } from './clients.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8'),
@@ -72,7 +72,7 @@ test('three clients, by hand', () => {
     cards.rows.find(r => r.id === 'pay-off-the-mortgage-first').why,
     'You have no home with a mortgage on it.'
   );
-  // The step number is the app's own: the full emergency fund is step 5 of the path (math/map.js), not the game's 4.
+  // The step number is the app's own: the full emergency fund is step 5 of the path (math/plan/map.js), not the game's 4.
   assert.match(
     cards.rows.find(r => r.id === 'six-months-first').why,
     /^The full emergency fund is step 5 of your path/
@@ -163,9 +163,9 @@ test('a rule that reads a blank answer needs that one answer first, with the way
 
 // KRUG 10 and 11: a why line never states a fact that is not true of the plan it is shown to. Every rule, all 25.
 test('all 25 clients: what a why line states (debt at 8% or more, a mortgage, a step number, an age) is true', async () => {
-  const { toPay, isHeavy } = await import('../js/math/picture.js'),
-    { pathView } = await import('../js/math/today.js'),
-    { learnsToSpend } = await import('../js/math/spendlearn.js');
+  const { toPay, isHeavy } = await import('../js/math/core/picture.js'),
+    { pathView } = await import('../js/math/today/today.js'),
+    { learnsToSpend } = await import('../js/math/retire/spendlearn.js');
   let seen = 0;
   for (const c of CLIENTS) {
     const p = c.plan,

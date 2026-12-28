@@ -5,16 +5,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { settle } from '../js/math/guess.js';
-import { settleIncome } from '../js/math/income.js';
-import { onePage, pieces } from '../js/math/onepage.js';
-import { candidates } from '../js/math/moves.js';
-import { goalPlans } from '../js/math/goalplans.js';
-import { takeHome, leftOver, netWorth, savingsRate } from '../js/math/picture.js';
-import { retirement } from '../js/math/retire.js';
-import { fourNumbers } from '../js/math/today.js';
-import { ratios } from '../js/math/ratios.js';
-import { setAside, taxOn } from '../js/math/tax.js';
+import { settle } from '../js/math/core/guess.js';
+import { settleIncome } from '../js/math/core/income.js';
+import { onePage, pieces } from '../js/math/plan/onepage.js';
+import { candidates } from '../js/math/today/moves.js';
+import { goalPlans } from '../js/math/plan/goalplans.js';
+import { takeHome, leftOver, netWorth, savingsRate } from '../js/math/core/picture.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { fourNumbers } from '../js/math/today/today.js';
+import { ratios } from '../js/math/plan/ratios.js';
+import { setAside, taxOn } from '../js/math/tax/tax.js';
 
 const NOW = new Date(2026, 11, 25),
   data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8')),
@@ -118,7 +118,7 @@ test('a home with help: the gift and the cash above the cushion come off before 
   const g = goalPlans(get('home-buyer'), NOW)[0];
   assert.equal(g.help, 100000);
   assert.ok(g.mine > 0 && g.fits);
-  // The home in a year: 150,000 x 1.01638 = 152,456.86 (math/rises.js), so $152,460.
+  // The home in a year: 150,000 x 1.01638 = 152,456.86 (math/plan/rises.js), so $152,460.
   assert.ok(Math.abs(g.monthly * 12 - (152460 - g.help - g.mine)) < 130);
   assert.equal(goalPlans(get('home-buyer', { goal_help: 0 }), NOW)[0].fits, false);
 });
@@ -126,7 +126,7 @@ test('a home with help: the gift and the cash above the cushion come off before 
 test('a goal waits for the high-interest debt', () => {
   const g = goalPlans(get('cards', { goal_kind: 'travel', goal_amt: 6000, goal_when: 'y2' }), NOW)[0];
   assert.ok(g.starts > 0 && g.starts < 24);
-  // The trip in two years: 6,000 x 0.98927^2 = 5,871.94 (math/rises.js), so $5,870.
+  // The trip in two years: 6,000 x 0.98927^2 = 5,871.94 (math/plan/rises.js), so $5,870.
   assert.equal(g.monthly, Math.ceil(5870 / (24 - g.starts) / 10) * 10);
 });
 

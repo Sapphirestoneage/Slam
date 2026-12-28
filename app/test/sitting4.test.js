@@ -4,23 +4,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { logMove, unlog, moneyLog, calendar, payers } from '../js/math/keep.js';
-import { bucket } from '../js/math/picture.js';
-import { placesNow } from '../js/math/habits.js';
-import { elsewhere } from '../js/math/scen.js';
-import { debtDates } from '../js/math/outlook.js';
-import { debtPlan } from '../js/math/debt.js';
-import { goalPlans, goalMonths } from '../js/math/goalplans.js';
-import { forecast } from '../js/math/forecast.js';
-import { milestones, lifeMarks, noDates } from '../js/math/life.js';
-import { candidates } from '../js/math/moves.js';
-import { hsaMove } from '../js/math/gaps.js';
-import { laterList } from '../js/math/todo.js';
-import { shareCards } from '../js/math/together.js';
-import { path, currentStep } from '../js/math/path.js';
-import { runSim } from '../js/math/sims.js';
-import { deck } from '../js/math/decks.js';
-import { money } from '../js/math/fmt.js';
+import { logMove, unlog, moneyLog, calendar, payers } from '../js/math/money/keep.js';
+import { bucket } from '../js/math/core/picture.js';
+import { placesNow } from '../js/math/whatif/habits.js';
+import { elsewhere } from '../js/math/whatif/scen.js';
+import { debtDates } from '../js/math/plan/outlook.js';
+import { debtPlan } from '../js/math/core/debt.js';
+import { goalPlans, goalMonths } from '../js/math/plan/goalplans.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { milestones, lifeMarks, noDates } from '../js/math/plan/life.js';
+import { candidates } from '../js/math/today/moves.js';
+import { hsaMove } from '../js/math/today/gaps.js';
+import { laterList } from '../js/math/today/todo.js';
+import { shareCards } from '../js/math/people/together.js';
+import { path, currentStep } from '../js/math/today/path.js';
+import { runSim } from '../js/math/whatif/sims.js';
+import { deck } from '../js/math/whatif/decks.js';
+import { money } from '../js/math/core/fmt.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url))),
   all = read('decks'),
@@ -104,7 +104,7 @@ test('M1: a short month is never told to keep or invest', () => {
 
 test('M2, M3, M4: the days money moves follow the plan, carry both paychecks, and are no dead end', () => {
   const p = who('couple-kids');
-  // Tuition in a year: 24,000 x 1.00751 = 24,180.26 (math/rises.js), so 24,180 / 12 = 2,015, to the next $10: $2,020.
+  // Tuition in a year: 24,000 x 1.00751 = 24,180.26 (math/plan/rises.js), so 24,180 / 12 = 2,015, to the next $10: $2,020.
   // $4,227 left over: $2,020 to tuition as the plan asks, the rest, $2,207, to the full emergency fund.
   assert.deepEqual(
     placesNow(p, NOW).map(x => [x.to, Math.round(x.amt)]),

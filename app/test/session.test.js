@@ -4,10 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { thingsToDo, laterList, ownTodos, tasksBy, exampleOf, EXAMPLES } from '../js/math/todo.js';
-import { checklist, bars } from '../js/math/coach.js';
-import { growth, debtCurve } from '../js/math/outlook.js';
-import { moneyFlow } from '../js/math/flow.js';
+import { thingsToDo, laterList, ownTodos, tasksBy, exampleOf, EXAMPLES } from '../js/math/today/todo.js';
+import { checklist, bars } from '../js/math/people/coach.js';
+import { growth, debtCurve } from '../js/math/plan/outlook.js';
+import { moneyFlow } from '../js/math/core/flow.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
 const data = read('questions.json'),

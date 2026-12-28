@@ -4,10 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sortOut } from '../js/math/actual.js';
-import { readBank } from '../js/math/bankfile.js';
-import { pdfRows } from '../js/math/pdf.js';
-import { typed } from '../js/math/fmt.js';
+import { sortOut } from '../js/math/money/actual.js';
+import { readBank } from '../js/math/money/bankfile.js';
+import { pdfRows } from '../js/math/money/pdf.js';
+import { typed } from '../js/math/core/fmt.js';
 import * as csv from '../../js/import/csv.js';
 
 const words = JSON.parse(readFileSync(new URL('../data/places.json', import.meta.url))).words;
@@ -162,10 +162,10 @@ test('a typed amount reads the way it was meant', () => {
 
 // A debt on the list with no balance yet is not "nothing owed".
 test('a debt with no balance yet: no page says nothing is owed, and the one-page plan keeps it open', async () => {
-  const { fourNumbers } = await import('../js/math/today.js');
-  const { keepDoing } = await import('../js/math/todo.js');
-  const { pieces } = await import('../js/math/onepage.js');
-  const { focusAll } = await import('../js/math/focus.js');
+  const { fourNumbers } = await import('../js/math/today/today.js');
+  const { keepDoing } = await import('../js/math/today/todo.js');
+  const { pieces } = await import('../js/math/plan/onepage.js');
+  const { focusAll } = await import('../js/math/today/focus.js');
   const NOW = new Date(2026, 11, 1),
     p = {
       a: {
@@ -198,12 +198,12 @@ test('a debt with no balance yet: no page says nothing is owed, and the one-page
 // said "Debt free by May 2027" and the one-page plan said Owed $5,000, Net worth -$5,000 and Emergency fund 0 months.
 test('a blank balance is never zero: totals read "at least", dates wait, and each page names what is not counted', async () => {
   const { CLIENTS } = await import('./clients.js');
-  const { fourNumbers, pathView } = await import('../js/math/today.js');
-  const { onePage } = await import('../js/math/onepage.js');
-  const { focusAll } = await import('../js/math/focus.js');
-  const { ratios } = await import('../js/math/ratios.js');
-  const { notCounted } = await import('../js/math/waits.js');
-  const { firstSnapshot } = await import('../js/math/outlook.js');
+  const { fourNumbers, pathView } = await import('../js/math/today/today.js');
+  const { onePage } = await import('../js/math/plan/onepage.js');
+  const { focusAll } = await import('../js/math/today/focus.js');
+  const { ratios } = await import('../js/math/plan/ratios.js');
+  const { notCounted } = await import('../js/math/core/waits.js');
+  const { firstSnapshot } = await import('../js/math/plan/outlook.js');
   const NOW = new Date(2026, 11, 26),
     p = structuredClone(CLIENTS.find(c => c.id === 'blanks').plan),
     SAY = '2 debts and 3 accounts have no amount yet',

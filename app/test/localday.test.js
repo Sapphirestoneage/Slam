@@ -6,9 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 test('8pm Pacific on the last day of the month: a spend logged that day counts in that month', async () => {
-  const { localDay } = await import('../js/math/fmt.js'),
-    { spentThisMonth } = await import('../js/math/safe.js'),
-    { meter } = await import('../js/math/spendlearn.js'),
+  const { localDay } = await import('../js/math/core/fmt.js'),
+    { spentThisMonth } = await import('../js/math/today/safe.js'),
+    { meter } = await import('../js/math/retire/spendlearn.js'),
     { CLIENTS } = await import('./clients.js');
   // 8pm on Dec 31 2026 in Los Angeles is 4am on Jan 1 2027 in London.
   const now = new Date(2026, 11, 31, 20, 0);

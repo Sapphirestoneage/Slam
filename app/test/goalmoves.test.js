@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { GOAL_SKILLS } from '../js/math/rules.js';
+import { GOAL_SKILLS } from '../js/math/core/rules.js';
 import {
   goalWhen,
   goalPlans,
@@ -17,17 +17,17 @@ import {
   stopAge,
   skillPrices,
   GOALS,
-} from '../js/math/goalplans.js';
-import { goalMoves, withoutGoal } from '../js/math/goalmoves.js';
-import { forecast } from '../js/math/forecast.js';
-import { retirement } from '../js/math/retire.js';
-import { afterWork } from '../js/math/later.js';
-import { factsOf } from '../js/math/retireways.js';
-import { growth } from '../js/math/outlook.js';
-import { five } from '../js/math/five.js';
-import { threeStates } from '../js/math/states.js';
-import { notCounted } from '../js/math/waits.js';
-import { isRetired } from '../js/math/income.js';
+} from '../js/math/plan/goalplans.js';
+import { goalMoves, withoutGoal } from '../js/math/plan/goalmoves.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { afterWork } from '../js/math/retire/later.js';
+import { factsOf } from '../js/math/retire/retireways.js';
+import { growth } from '../js/math/plan/outlook.js';
+import { five } from '../js/math/today/five.js';
+import { threeStates } from '../js/math/plan/states.js';
+import { notCounted } from '../js/math/core/waits.js';
+import { isRetired } from '../js/math/core/income.js';
 
 const NOW = new Date(2026, 11, 15);
 const near = (a, b, by = 0.01) => assert.ok(Math.abs(a - b) <= by, `${a} vs ${b}`);
@@ -64,7 +64,7 @@ const base = (more = {}) => ({
   ],
   done: {},
 });
-// A trip's price falls 1.073% a year next to other prices, for 20 years at most (math/rises.js): 20,000 x 0.98927^20 =
+// A trip's price falls 1.073% a year next to other prices, for 20 years at most (math/plan/rises.js): 20,000 x 0.98927^20 =
 // 20,000 x 0.80594 = 16,118.71, so $16,120 at 70. A $15,000 car in 3 years: 15,000 x 0.98771^3 = 14,453.65, so $14,450.
 const trip = { id: 'g1', kind: 'travel', cost: 20000, when: 'age:70' };
 
@@ -412,7 +412,7 @@ test('every client: the three prices run for every kind of goal, with and withou
 // months from the third of those: 7,710 / 21 = 367.14, to the next $10: $370. 20 months of that and one of $310 end in
 // month 36: it fits, in place the month it is wanted, Dec 2029.
 test('the goal card, the timeline and the chip read one fit and one date', async () => {
-  const { milestones } = await import('../js/math/life.js'),
+  const { milestones } = await import('../js/math/plan/life.js'),
     p = structuredClone(CLIENTS.find(c => c.id === 'cards').plan);
   p.goals = [
     { id: 'g1', kind: 'travel', cost: 2000, when: 'y1' },

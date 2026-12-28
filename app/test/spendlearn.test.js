@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Learning to spend (math/spendlearn.js and the deck "spend"): who it shows for across all 25 clients, the practice
+// Learning to spend (math/retire/spendlearn.js and the deck "spend"): who it shows for across all 25 clients, the practice
 // spends and the meter by hand for the client near stopping and the two retired ones.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { learnsToSpend, practice, meter } from '../js/math/spendlearn.js';
-import { deck, shown } from '../js/math/decks.js';
-import { toolsFor } from '../js/math/levels.js';
-import { RULES } from '../js/math/rules.js';
+import { learnsToSpend, practice, meter } from '../js/math/retire/spendlearn.js';
+import { deck, shown } from '../js/math/whatif/decks.js';
+import { toolsFor } from '../js/math/today/levels.js';
+import { RULES } from '../js/math/core/rules.js';
 import { CLIENTS } from './clients.js';
 
 const all = JSON.parse(readFileSync(new URL('../data/decks.json', import.meta.url), 'utf8')),
@@ -112,8 +112,8 @@ test('the deck fills in for the three it shows for: every blank has a number, an
 // invested. The one safe amount: $400 for fun, less the $400 gap, plus 260,000 x 4% / 12 = $867. Today and the spend
 // deck both say it, and the road does not hold "reach your number" as a step still ahead.
 test('retired: Today and the spend deck give one safe amount, and the last step of the road is done', async () => {
-  const { fourNumbers, pathView } = await import('../js/math/today.js'),
-    { freeToSpend } = await import('../js/math/safe.js'),
+  const { fourNumbers, pathView } = await import('../js/math/today/today.js'),
+    { freeToSpend } = await import('../js/math/today/safe.js'),
     p = plan('retired'),
     now = new Date(2026, 11, 26);
   assert.equal(Math.round(freeToSpend(p, now).v), 867);

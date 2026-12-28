@@ -4,11 +4,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { safeToSpend, spentThisMonth, coverFrom, daysLater, nextGoal, freeToSpend } from '../js/math/safe.js';
-import { fourNumbers } from '../js/math/today.js';
-import { logMove, moneyLog, spendFrom } from '../js/math/keep.js';
-import { sortOut } from '../js/math/actual.js';
-import { leftOver, val } from '../js/math/picture.js';
+import { safeToSpend, spentThisMonth, coverFrom, daysLater, nextGoal, freeToSpend } from '../js/math/today/safe.js';
+import { fourNumbers } from '../js/math/today/today.js';
+import { logMove, moneyLog, spendFrom } from '../js/math/money/keep.js';
+import { sortOut } from '../js/math/money/actual.js';
+import { leftOver, val } from '../js/math/core/picture.js';
 
 const { words } = JSON.parse(readFileSync(new URL('../data/places.json', import.meta.url), 'utf8'));
 // The 12th of a 31-day month: 19 days to go. The 19th: 12 days to go.

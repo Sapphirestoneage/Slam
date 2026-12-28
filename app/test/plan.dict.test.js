@@ -32,6 +32,6 @@ test('the math, the store and the flow pass the type check', { timeout: 120000 }
 });
 
 test('the type imports carry no version stamp, so the editor can follow them to types.js', () => {
-  const stamped = readFileSync(`${root}app/js/math/picture.js`, 'utf8').match(/\{import\('[^']+\?v=/);
+  const stamped = readFileSync(`${root}app/js/math/core/picture.js`, 'utf8').match(/\{import\('[^']+\?v=/);
   assert.equal(stamped, null, 'tools/app_stamp.cjs must leave {import(...)} in comments alone');
 });

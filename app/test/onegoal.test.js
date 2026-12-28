@@ -5,16 +5,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { everyGoal, goalPlans, goalMonths } from '../js/math/goalplans.js';
-import { milestones } from '../js/math/life.js';
-import { candidates } from '../js/math/moves.js';
-import { focus } from '../js/math/focus.js';
-import { threeStates } from '../js/math/states.js';
-import { map } from '../js/math/map.js';
-import { onePage } from '../js/math/onepage.js';
+import { everyGoal, goalPlans, goalMonths } from '../js/math/plan/goalplans.js';
+import { milestones } from '../js/math/plan/life.js';
+import { candidates } from '../js/math/today/moves.js';
+import { focus } from '../js/math/today/focus.js';
+import { threeStates } from '../js/math/plan/states.js';
+import { map } from '../js/math/plan/map.js';
+import { onePage } from '../js/math/plan/onepage.js';
 
 const NOW = new Date(2026, 11, 27, 12),
-  card = readFileSync(new URL('../js/screens/goals.js', import.meta.url), 'utf8'),
+  card = readFileSync(new URL('../js/screens/plan/goals.js', import.meta.url), 'utf8'),
   // 30, single, $5,000 a month in, $3,000 out, the full emergency fund in cash (6 x $3,000), no debt.
   plan = (top = {}) => ({
     a: {
@@ -45,7 +45,7 @@ const pages = p => {
 
 // The trip is $3,000. Buying in the cheap season takes 17.5% off (the middle of 10% to 25%): 3,000 x 0.825 = $2,475.
 // Comfortable is 125% of that: 3,093.75, so $3,094. Lean is 75%: 1,856.25, so $1,856.
-// Each is then the price in two years, x (1.0142 / 1.0252)^2 = 0.97866 (math/rises.js), to the nearest $10: 2,935.97,
+// Each is then the price in two years, x (1.0142 / 1.0252)^2 = 0.97866 (math/plan/rises.js), to the nearest $10: 2,935.97,
 // 2,422.17, 3,027.96, 1,816.39 and 2,201.98. The goal list says the price today as well.
 test('the card, the List, the map and the one-page plan show one price, and say which way was picked', () => {
   const skills = { 'deals-smart-buying:5': '2026-12-20' },
@@ -94,7 +94,7 @@ test('every client: a goal on either side of work stopping has one price, and a 
 // Two paychecks: $7,150 and $2,850 a month, $10,000 in. $6,000 goes out and there is no debt: $4,000 is left. The first
 // pay stops for six months from this month, and the other $2,850 is less than what goes out, so nothing is set aside
 // until Jun 2027. $30,000 by Dec 2027 is six months of $5,000, and only $4,000 is free. So $4,000 goes in from Jun 2027:
-// a year from now it costs 30,000 x 1.0329 / 1.0252 = 30,225, so $30,230 (math/rises.js), and 30,230 / 4,000 = 7.56: eight
+// a year from now it costs 30,000 x 1.0329 / 1.0252 = 30,225, so $30,230 (math/plan/rises.js), and 30,230 / 4,000 = 7.56: eight
 // months (seven of $4,000 and one of $2,230), in place by Feb 2028.
 const away = () => {
   const p = plan({

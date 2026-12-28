@@ -48,12 +48,12 @@ household and fails when they differ. They are the next ones to move into shared
 
 | Rule | The engine | SLAM app | The test |
 | --- | --- | --- | --- |
-| Federal tax, payroll tax, New York and New York City tax | `income.js` | `app/js/math/tax.js` | `app/test/tax.test.js` |
-| FI date, Coast FI, what to save a month | `fi.js` | `app/js/math/retire.js`, `forecast.js` | `app/test/parity.test.js` |
-| Quiet Quitting FI | `foo.js` | `app/js/math/retire.js` | `app/test/parity.test.js` |
-| Card minimum, the payoff order | `debt.js` | `app/js/math/debt.js`, `picture.js` | `app/test/parity.test.js` |
-| The big cushion (Rule of 5) | `assets.js` | `app/js/math/picture.js` | `app/test/parity.test.js` |
-| Student loan plans (level, income-based, forgiveness) | `studentloan.js` | `app/js/math/sims-money.js` | `app/test/more.test.js` |
+| Federal tax, payroll tax, New York and New York City tax | `income.js` | `app/js/math/tax/tax.js` | `app/test/tax.test.js` |
+| FI date, Coast FI, what to save a month | `fi.js` | `app/js/math/retire/retire.js`, `forecast.js` | `app/test/parity.test.js` |
+| Quiet Quitting FI | `foo.js` | `app/js/math/retire/retire.js` | `app/test/parity.test.js` |
+| Card minimum, the payoff order | `debt.js` | `app/js/math/core/debt.js`, `picture.js` | `app/test/parity.test.js` |
+| The big cushion (Rule of 5) | `assets.js` | `app/js/math/core/picture.js` | `app/test/parity.test.js` |
+| Student loan plans (level, income-based, forgiveness) | `studentloan.js` | `app/js/math/whatif/sims-money.js` | `app/test/more.test.js` |
 
 Why they are not shared yet: each engine file here imports other engine files (the household model, the result
 wording), so it cannot be copied alone. The way through is the one `taxcore.js` took: lift the pure number part into
@@ -70,4 +70,4 @@ a file with no imports, let the engine file call it, and add it to `SHARED`.
 
 Rates, limits and tables are not in the code. They are in `data/reference-2026.json`, each with its source and
 date. The web app reads that file; the game and the SLAM app read rows of it copied by `tools/game_*_build.mjs` and
-`tools/app_reference.cjs` (which writes `app/js/math/ref.js`).
+`tools/app_reference.cjs` (which writes `app/js/math/core/ref.js`).

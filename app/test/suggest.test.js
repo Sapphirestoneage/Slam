@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The travel agent (math/suggest.js, data/suggest.json): a row shows only when its conditions hold, the three are
+// The travel agent (math/plan/suggest.js, data/suggest.json): a row shows only when its conditions hold, the three are
 // ranked by what matters to the person, and what was marked "Not for me" or is already a goal stays off the list.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { suggest, fits, factsOf } from '../js/math/suggest.js';
-import { weights } from '../js/math/values.js';
-import { AREAS, IDEAL } from '../js/math/valuelist.js';
-import { GOALS, goalWhen, everyGoal } from '../js/math/goalplans.js';
+import { suggest, fits, factsOf } from '../js/math/plan/suggest.js';
+import { weights } from '../js/math/plan/values.js';
+import { AREAS, IDEAL } from '../js/math/plan/valuelist.js';
+import { GOALS, goalWhen, everyGoal } from '../js/math/plan/goalplans.js';
 import { CLIENTS } from './clients.js';
 
 const DATA = JSON.parse(readFileSync(new URL('../data/suggest.json', import.meta.url), 'utf8')),

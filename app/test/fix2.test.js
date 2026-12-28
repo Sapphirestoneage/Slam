@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { afterWork, stopAges } from '../js/math/later.js';
+import { afterWork, stopAges } from '../js/math/retire/later.js';
 
 const history = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url), 'utf8'));
 const NOW = new Date(2026, 11, 26, 12);
@@ -44,8 +44,8 @@ test('N1: with age, spending and investments known, no stop age empties After wo
 });
 
 test('N3: health cover before 65: the years are true years, and first, between, last add to the total', async () => {
-  const { healthPile, benchmarkAt } = await import('../js/math/after.js');
-  const { afterLines } = await import('../js/math/stopwork.js');
+  const { healthPile, benchmarkAt } = await import('../js/math/retire/after.js');
+  const { afterLines } = await import('../js/math/retire/stopwork.js');
   for (const c of CLIENTS) {
     const p = c.plan,
       stop = Math.max(p.a.age ?? 99, 62);
@@ -78,10 +78,10 @@ test('N3: health cover before 65: the years are true years, and first, between, 
 
 // Fix round 3 (docs/krug-app-all-1/SITTING-3.md).
 test('round 3: Today\u2019s two never offers a retired client a question the plan no longer asks them', async () => {
-  const { two } = await import('../js/math/daily.js'),
-    { askNext } = await import('../js/math/coach.js'),
+  const { two } = await import('../js/math/today/daily.js'),
+    { askNext } = await import('../js/math/people/coach.js'),
     { holds } = await import('../js/flow.js'),
-    { isRetired } = await import('../js/math/income.js'),
+    { isRetired } = await import('../js/math/core/income.js'),
     read = f => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8')),
     data = { ...read('questions.json'), ...read('decks.json') };
   const retired = CLIENTS.filter(c => isRetired(c.plan));
@@ -109,10 +109,10 @@ test('round 3: Today\u2019s two never offers a retired client a question the pla
 });
 
 test('round 3: a retired client 65 or older: the needed number uses the same spending as the plan line', async () => {
-  const { kinds } = await import('../js/math/fi.js'),
-    { retirement } = await import('../js/math/retire.js'),
-    { factsOf } = await import('../js/math/retireways.js'),
-    { twoLines, medicareAt, onTop } = await import('../js/math/after.js');
+  const { kinds } = await import('../js/math/retire/fi.js'),
+    { retirement } = await import('../js/math/retire/retire.js'),
+    { factsOf } = await import('../js/math/retire/retireways.js'),
+    { twoLines, medicareAt, onTop } = await import('../js/math/retire/after.js');
   // Retired, 78: $2,500 a month out, $2,100 in. By hand: 30,000 / 4% = 750,000 for everyday life, nothing added for
   // health, less 25,200 / 4% = 630,000 that comes in for life: 120,000 needed. The plan line: $2,500 + $0 health.
   const p = CLIENTS.find(c => c.id === 'retired').plan,
@@ -134,7 +134,7 @@ test('round 3: a retired client 65 or older: the needed number uses the same spe
 });
 
 test('round 3, minor 3: cover that costs more with age is named as the price it starts at', async () => {
-  const { twoLines } = await import('../js/math/after.js'),
+  const { twoLines } = await import('../js/math/retire/after.js'),
     p = CLIENTS.find(c => c.id === 'near-retired').plan;
   assert.match(twoLines(p, 62).rows[0][1], /^\$[\d,]+ \+ \$1,580 health = \$[\d,]+ a month at first \(health cover/);
   // From 65 the price is the same every month, and New York does not price by age: neither says "at first".

@@ -2,11 +2,11 @@
 // The goal calendar (goalplans.js goalMonths) and the HSA as a retirement account (gaps.js hsaMove), by hand.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { goalMonths, goalPlans } from '../js/math/goalplans.js';
-import { hsaMove } from '../js/math/gaps.js';
-import { candidates } from '../js/math/moves.js';
+import { goalMonths, goalPlans } from '../js/math/plan/goalplans.js';
+import { hsaMove } from '../js/math/today/gaps.js';
+import { candidates } from '../js/math/today/moves.js';
 import { CLIENTS } from './clients.js';
-import { REF } from '../js/math/ref.js';
+import { REF } from '../js/math/core/ref.js';
 
 const NOW = new Date(2026, 11, 15, 12),
   plan = (a = {}, top = {}) => ({
@@ -23,7 +23,7 @@ const NOW = new Date(2026, 11, 15, 12),
   });
 
 test('the goal calendar: two goals month by month, a smaller last month, and the month each is due', () => {
-  // Each at its date (math/rises.js, worked in rises.test.js): a car's price falls 1.229% a year next to other prices, a
+  // Each at its date (math/plan/rises.js, worked in rises.test.js): a car's price falls 1.229% a year next to other prices, a
   // trip's 1.073%. A car, $8,000 in a year: 8,000 x 0.98771 = 7,901.67, so $7,900. 7,900 / 12 = 658.33, so $660.
   // A trip, $5,000 in two years: 5,000 x 0.97866 = 4,893.28, so $4,890. 4,890 / 24 = 203.75, so $210.
   const p = plan(

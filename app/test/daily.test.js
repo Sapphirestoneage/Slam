@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Today's two and the year in review (math/daily.js), by hand.
+// Today's two and the year in review (math/today/daily.js), by hand.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { days, run, two, timed, wrapped, DAILY } from '../js/math/daily.js';
-import { deck } from '../js/math/decks.js';
+import { days, run, two, timed, wrapped, DAILY } from '../js/math/today/daily.js';
+import { deck } from '../js/math/whatif/decks.js';
 import { CLIENTS } from './clients.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
@@ -107,7 +107,7 @@ test('every made-up client: the two, the count and the year fill in with no brok
 
 // Fix round 2 (docs/krug-app-all-1/SITTING-2.md): N5 to N8, N10 and its minors.
 test('N5: a day is the device\u2019s own day: the same moment is Dec 26 in New York and Dec 27 in Auckland', async () => {
-  const { localDay } = await import('../js/math/fmt.js');
+  const { localDay } = await import('../js/math/core/fmt.js');
   const was = process.env.TZ,
     at = '2026-12-27T01:30:00.000Z', // 8:30pm on Dec 26 in New York, 2:30pm on Dec 27 in Auckland
     p = base({ log: [{ at, move: 'm', how: 'done' }] });
@@ -133,7 +133,7 @@ test('N6: changing an answer on a later day adds a day and never takes one away'
   assert.equal(run(p, NOW).total, 2);
   // The store itself: two changes on one day keep one day, and the day is in the list.
   const store = await import('../js/store.js'),
-    { localDay } = await import('../js/math/fmt.js');
+    { localDay } = await import('../js/math/core/fmt.js');
   store.change(x => (x.a.age = 41));
   store.change(x => (x.a.age = 42));
   assert.deepEqual(store.get().days, [localDay()]);

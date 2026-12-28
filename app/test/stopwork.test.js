@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Once work stops, on the one-page plan (js/math/stopwork.js): the amount needed with tax on what comes out, the
+// Once work stops, on the one-page plan (js/math/retire/stopwork.js): the amount needed with tax on what comes out, the
 // Roth conversion ladder, guardrails in dollars, a pension, and the lines every client gets. The numbers in the
 // first tests are worked by hand from the 2026 tables (single: standard deduction $16,100; 10% to $12,400, then 12%).
-import { drawTile } from '../js/math/retired.js';
+import { drawTile } from '../js/math/retire/retired.js';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { afterWork } from '../js/math/later.js';
+import { afterWork } from '../js/math/retire/later.js';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
-import { money } from '../js/math/fmt.js';
-import { trueFi, rothLadder, guardrails, afterLines, EARLY } from '../js/math/stopwork.js';
-import { pensionAt, lifeIncome } from '../js/math/after.js';
-import { retirement } from '../js/math/retire.js';
-import { onePage } from '../js/math/onepage.js';
-import { factsOf } from '../js/math/retireways.js';
+import { money } from '../js/math/core/fmt.js';
+import { trueFi, rothLadder, guardrails, afterLines, EARLY } from '../js/math/retire/stopwork.js';
+import { pensionAt, lifeIncome } from '../js/math/retire/after.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { onePage } from '../js/math/plan/onepage.js';
+import { factsOf } from '../js/math/retire/retireways.js';
 
 const NOW = new Date(2026, 11, 26),
   near = (a, b, by = 1) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`),

@@ -8,7 +8,7 @@ import { pensionYear, pensionOf, pensionWords, pensionOn, pensionBlocks } from '
 import { project, fiNetNeeded } from '../js/math/projection.js';
 import { LC_SS } from '../js/math/lifechange.js';
 import { householdFromInputs } from '../js/demo.js';
-import { pensionAt } from '../app/js/math/after.js';
+import { pensionAt } from '../app/js/math/retire/after.js';
 
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url)));
 const NOW = new Date('2026-12-26T12:00:00.000Z');
