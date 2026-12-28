@@ -12,7 +12,7 @@ import { join } from 'node:path';
 const APP = fileURLToPath(new URL('../app/', import.meta.url));
 const walk = d => readdirSync(d).flatMap(f => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 // The app's own scripts: not the copies of the shared core, and not this dictionary's source.
-const files = walk(join(APP, 'js')).filter(f => f.endsWith('.js') && !f.includes('/shared/') && !f.endsWith('/types.js') && !f.endsWith('/math/ref.js'));
+const files = walk(join(APP, 'js')).filter(f => f.endsWith('.js') && !f.includes('/shared/') && !f.endsWith('/types.js') && !f.endsWith('/core/ref.js'));
 const src = Object.fromEntries(files.map(f => [f.slice(APP.length + 3), readFileSync(f, 'utf8')]));
 
 // The keys of a typedef in types.js: [{ name, type, optional, text }].

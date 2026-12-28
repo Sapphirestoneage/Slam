@@ -4,11 +4,11 @@
 // too, the one change that gets that to 90 of 100, other ways to take money out, Roth conversions, required withdrawals.
 // Every number comes from math/retire/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { fine, page, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn,   math, loadGlobal } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { lineChart } from '../../chart.js?v=fdb502f6';
+import { fine, page, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, math, loadGlobal } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { lineChart } from '../../chart.js?v=de841513';
 import {
   factsOf,
   runPlan,
@@ -18,13 +18,14 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../../math/retire/retireplan.js?v=fdb502f6';
-import { fromStop, totalOf, beforeSay, harderSay, leftOut } from '../../math/retire/retireways.js?v=fdb502f6';
-import { stopAges, startWords } from '../../math/retire/fi.js?v=fdb502f6';
-import { afterWork } from '../../math/retire/later.js?v=fdb502f6';
-import { gapNote, comesSay } from '../../math/core/waits.js?v=fdb502f6';
-import { notCounted, stopChips, gapCard, needsCard, keep, loadQuestions, loadHistory } from './later-top.js?v=fdb502f6';
-import { money, short, pct } from '../../math/core/fmt.js?v=fdb502f6';
+} from '../../math/retire/retireplan.js?v=de841513';
+import { fromStop, totalOf, beforeSay, harderSay, leftOut } from '../../math/retire/retireways.js?v=de841513';
+import { stopAges, startWords } from '../../math/retire/fi.js?v=de841513';
+import { afterWork } from '../../math/retire/later.js?v=de841513';
+import { gapNote, comesSay } from '../../math/core/waits.js?v=de841513';
+import { notCounted, stopChips, gapCard, needsCard, keep } from './later-top.js?v=de841513';
+import { loadHistory, loadQuestions } from '../../data.js?v=de841513';
+import { money, short, pct } from '../../math/core/fmt.js?v=de841513';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.
@@ -68,32 +69,38 @@ export async function markets(root, go, now = new Date()) {
     again = () => markets(root, go, now),
     top = h('div', {}, working('Working. 1,000 markets take a moment.')),
     rest = h('div', {});
-  page(root, go, { title: 'Random markets', kind: 'plan markets', up: btn('\u2190 Back to After work stops', () => go('later'), 'ghost small') },
-      soft('Your plan, run through 1,000 made-up markets. The choices are for trying: your plan stays as it is.'
-      ),
-      f
-        ? notCounted(p, data, again, {
-            ss: f.benefit > 0 && { v: f.benefit, estimated: f.estimated, claim: f.claim },
-            retired: f.retired,
-            tax:
-              `Until these two are answered, tax here is worked out for ` +
-              `${f.filing === 'joint' ? 'a couple filing together' : 'a single person'} with no state income tax.`,
-          })
-        : null,
-      replay
-        ? stopChips(
-            ages,
-            replay.stop,
-            a => {
-              keep({ ...(store.get().later ?? {}), stop: a });
-              again();
-            },
-            again
-          )
-        : null,
-      top,
-      rest
-    );
+  page(
+    root,
+    go,
+    {
+      title: 'Random markets',
+      kind: 'plan markets',
+      up: btn('\u2190 Back to After work stops', () => go('later'), 'ghost small'),
+    },
+    soft('Your plan, run through 1,000 made-up markets. The choices are for trying: your plan stays as it is.'),
+    f
+      ? notCounted(p, data, again, {
+          ss: f.benefit > 0 && { v: f.benefit, estimated: f.estimated, claim: f.claim },
+          retired: f.retired,
+          tax:
+            `Until these two are answered, tax here is worked out for ` +
+            `${f.filing === 'joint' ? 'a couple filing together' : 'a single person'} with no state income tax.`,
+        })
+      : null,
+    replay
+      ? stopChips(
+          ages,
+          replay.stop,
+          a => {
+            keep({ ...(store.get().later ?? {}), stop: a });
+            again();
+          },
+          again
+        )
+      : null,
+    top,
+    rest
+  );
   if (gap) return top.replaceChildren(gapCard(gap, go));
   if (covered)
     return top.replaceChildren(h('section', { class: 'card big' }, h('h2', {}, replay.say), math(replay.how)));
@@ -102,9 +109,7 @@ export async function markets(root, go, now = new Date()) {
   try {
     E = await loadEngine();
   } catch {
-    top.replaceChildren(
-      soft('The random markets did not load. Check the connection and open this page again.')
-    );
+    top.replaceChildren(soft('The random markets did not load. Check the connection and open this page again.'));
     return;
   }
   const base = await soon(() => runPlan(E, f));
@@ -146,8 +151,7 @@ export async function markets(root, go, now = new Date()) {
         row('Spending in the first year, with health costs', money(base.first))
       ),
       math(base.how),
-      fine('This is a test of the plan, not a promise. Real markets will differ from all 1,000.'
-      )
+      fine('This is a test of the plan, not a promise. Real markets will differ from all 1,000.')
     )
   );
   // From today: the years until work stops are made up too, so the plan's own amount may not be there by then.
@@ -297,12 +301,15 @@ export async function markets(root, go, now = new Date()) {
         );
       }
     ),
-    panel('The same plan through real history',
-      soft('Random markets are made up. The replay takes the same start through every real stretch of market history since 1871.'
+    panel(
+      'The same plan through real history',
+      soft(
+        'Random markets are made up. The replay takes the same start through every real stretch of market history since 1871.'
       ),
       btn('Open After work stops', () => go('later'), 'ghost')
     ),
-    fine(`${CREDIT} `,
+    fine(
+      `${CREDIT} `,
       h(
         'a',
         { href: '../game/vendor/RETIRE-ENGINE-LICENSE.txt', target: '_blank', rel: 'noopener' },

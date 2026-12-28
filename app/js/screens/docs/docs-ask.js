@@ -3,19 +3,20 @@
 // the kinds), which card, loan or account a statement belongs to (asked before a number is written), and which of
 // two sources is right when they disagree: one question for a whole paper that came in twice, or one for each
 // value. This file only asks and shows; the answers are written by math/docs/docfields.js.
-import { chipRow, fine, inRow } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { SOURCE, KIND_NAME } from '../../math/docs/docread.js?v=fdb502f6';
-import { confirm } from '../../math/docs/docfields.js?v=fdb502f6';
-import { show } from '../../math/docs/doccheck.js?v=fdb502f6';
+import { chipRow, fine, inRow } from '../../parts.js?v=de841513';
+import { h, btn, chip } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { SOURCE, KIND_NAME } from '../../math/docs/docread.js?v=de841513';
+import { confirm } from '../../math/docs/docfields.js?v=de841513';
+import { show } from '../../math/docs/doccheck.js?v=de841513';
 
 const paper = k => KIND_NAME[k].replace(/^an? /, '');
 
 // Every kind of paper as a tap, so the page's guess is never the only way on. readAs(kind) reads the file as that.
 const kindTaps = (not, readAs) =>
-  chipRow(Object.keys(KIND_NAME)
+  chipRow(
+    Object.keys(KIND_NAME)
       .filter(k => k !== not)
       .map(k => chip(paper(k)[0].toUpperCase() + paper(k).slice(1), null, false, () => readAs(k)))
   );
@@ -27,7 +28,8 @@ export function otherKind(mine, readAs, toTaps, draw) {
     'div',
     { class: 'docask' },
     h('p', {}, `This looks like ${KIND_NAME[kind]}.`),
-    inRow(btn(`Use it as ${KIND_NAME[kind]}`, () => readAs(kind), 'primary small'),
+    inRow(
+      btn(`Use it as ${KIND_NAME[kind]}`, () => readAs(kind), 'primary small'),
       btn(
         'It is something else',
         () => {
@@ -39,9 +41,7 @@ export function otherKind(mine, readAs, toTaps, draw) {
       ),
       btn('Enter it by taps', toTaps, 'ghost small')
     ),
-    mine.any
-      ? [fine('Tap what it is and we read it as that.'), kindTaps(kind, readAs)]
-      : null
+    mine.any ? [fine('Tap what it is and we read it as that.'), kindTaps(kind, readAs)] : null
   );
 }
 
@@ -61,9 +61,11 @@ export function whichAsk(mine, pick) {
     'div',
     { class: 'docask' },
     h('strong', {}, ask.ask),
-    fine(`We read ${SOURCE[kind]}${ask.about ? ` (${ask.about})` : ''}. Nothing changes in your plan until you tap one.`
+    fine(
+      `We read ${SOURCE[kind]}${ask.about ? ` (${ask.about})` : ''}. Nothing changes in your plan until you tap one.`
     ),
-    chipRow(ask.lines.map(l => chip(l.name, l.has ? `${l.has} in your plan now` : null, false, () => pick(l.id))),
+    chipRow(
+      ask.lines.map(l => chip(l.name, l.has ? `${l.has} in your plan now` : null, false, () => pick(l.id))),
       chip(ask.fresh, null, false, () => pick('new'))
     )
   );
@@ -83,9 +85,7 @@ function clashRow(mine, c, draw) {
     { class: 'docask' },
     h('strong', {}, terms(c.label)),
     fine('Two sources say different things. Which one is right?'),
-    inRow(one(c.a, word(c.a, c.b)),
-      one(c.b, c.a.from === c.b.from ? 'this file' : SOURCE[c.b.from])
-    )
+    inRow(one(c.a, word(c.a, c.b)), one(c.b, c.a.from === c.b.from ? 'this file' : SOURCE[c.b.from]))
   );
 }
 
@@ -121,7 +121,8 @@ function allAsk(mine, same, draw) {
         )
       )
     ),
-    inRow(btn(`Yes, use this file for all ${same.length}`, settle('b'), 'primary small'),
+    inRow(
+      btn(`Yes, use this file for all ${same.length}`, settle('b'), 'primary small'),
       btn('No, keep the one from before', settle('a'), 'ghost small'),
       btn(
         'Pick one by one',

@@ -1,66 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan plans side by
 // side, and refinancing a debt. Each takes the plan (p) and the taps (x) and returns { rows, line, how }, like sims.js. Pure.
-import { RULES, SIM, levelPayment } from '../core/rules.js?v=fdb502f6';
-import { homeHelp } from '../plan/goalplans.js?v=fdb502f6';
-import { moveOut } from '../core/edges.js?v=fdb502f6';
-import { REF } from '../core/ref.js?v=fdb502f6';
-import { taxes } from '../tax/tax.js?v=fdb502f6';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from '../core/picture.js?v=fdb502f6';
-import { leftOver, usableCash, spending, littleE, promoLeft } from '../core/picture.js?v=fdb502f6';
-import { returnOf } from '../retire/retire.js?v=fdb502f6';
-import { payoff } from '../core/debt.js?v=fdb502f6';
-import { labelOf } from '../core/flow.js?v=fdb502f6';
-import { money, pct, num, months } from '../core/fmt.js?v=fdb502f6';
-import { whenIn } from '../core/waits.js?v=fdb502f6';
-import { thisMonth } from '../plan/forecast.js?v=fdb502f6';
-
-export { levelPayment };
-
-// A federal student loan, month by month at one payment for up to so many months. Interest is simple: what a
-// payment leaves unpaid waits beside the principal. On RAP that unpaid interest is waived, and a payment that
-// takes less than $50 off the principal gets up to $50 more taken off. What is left at the end is forgiven.
-// Same rules as repay in js/math/studentloan.js.
-export function repay({ balance, rate, payment, months, rap = false }) {
-  const match = REF.loans.rap.principalMatch;
-  let owed = balance,
-    waiting = 0,
-    paid = 0,
-    n = 0;
-  while (owed + waiting > 0.005 && n < months) {
-    n += 1;
-    const interest = (owed * rate) / 12,
-      pay = Math.min(payment, owed + waiting + interest);
-    paid += pay;
-    if (rap) {
-      const toInterest = Math.min(pay, interest),
-        toOwed = pay - toInterest;
-      owed = Math.max(0, owed - toOwed - (toOwed < match ? Math.min(match, toInterest) : 0));
-    } else {
-      waiting += interest;
-      const toInterest = Math.min(pay, waiting);
-      waiting -= toInterest;
-      owed = Math.max(0, owed - (pay - toInterest));
-    }
-  }
-  return { months: n, paid, forgiven: owed + waiting > 0.005 ? owed + waiting : 0 };
-}
-
-// The payments the income-driven plans ask for. income: pay for the year less pre-tax saving.
-export function planPayments({ income, family, kids, old, balance, rate }) {
-  const L = REF.loans,
-    poverty = L.poverty.base + L.poverty.perPerson * Math.max(0, family - 1),
-    standard = levelPayment(balance, rate, L.standardYears * 12),
-    share = old ? L.ibr.oldPct : L.ibr.newPct,
-    band = L.rap.bands.reduce((r, [over, x]) => (income > over ? x : r), 0);
-  return {
-    standard,
-    // IBR: a share of income over 150% of the poverty line, never more than the standard payment.
-    ibr: Math.min(standard, Math.max(0, share * (income - L.ibr.povertyMultiple * poverty)) / 12),
-    // RAP: a share of all income by band, less $50 a child, never under $10.
-    rap: Math.max(L.rap.minimum, (income * band) / 12 - L.rap.perDependent * kids),
-  };
-}
+import { RULES, SIM, levelPayment } from '../core/rules.js?v=de841513';
+import { homeHelp } from '../plan/goalplans.js?v=de841513';
+import { moveOut } from '../core/edges.js?v=de841513';
+import { REF } from '../core/ref.js?v=de841513';
+import { taxes } from '../tax/tax.js?v=de841513';
+import {
+  val,
+  bucket,
+  both,
+  realDebts,
+  couple,
+  rateOf,
+  minimumOf,
+  isFederal,
+  takeHome,
+} from '../core/picture.js?v=de841513';
+import { leftOver, usableCash, spending, littleE, promoLeft } from '../core/picture.js?v=de841513';
+import { returnOf } from '../retire/retire.js?v=de841513';
+import { payoff } from '../core/debt.js?v=de841513';
+import { labelOf } from '../core/flow.js?v=de841513';
+import { repay, planPayments } from './loans.js?v=de841513';
+import { money, pct, num, months } from '../core/fmt.js?v=de841513';
+import { whenIn } from '../core/waits.js?v=de841513';
+import { thisMonth } from '../plan/forecast.js?v=de841513';
 
 export const MONEY = {
   // Rent or buy. Someone about to leave a home that costs nothing is measured against the place of their own.

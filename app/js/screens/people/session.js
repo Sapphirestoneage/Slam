@@ -5,23 +5,23 @@
 // The kind of session comes from where the work stands (math/people/stage.js): one tap starts it. Homework and notes are
 // taps first; a box to say or type something else is folded under each. Notes are the coach's own rows. Homework
 // shows in the client's own app (Today), where they tick it off, and goes in the recap too.
-import { chipRow, fine, inRow, panel } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, bar, mount, toast, download } from '../../ui.js?v=fdb502f6';
-import * as auth from '../../auth.js?v=fdb502f6';
-import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../../math/people/coach.js?v=fdb502f6';
-import { changes } from '../../math/people/live.js?v=fdb502f6';
-import { stageOf } from '../../math/people/stage.js?v=fdb502f6';
-import { topByDollars, worthOf } from '../../math/today/worth.js?v=fdb502f6';
-import { candidates, setAside } from '../../math/today/moves.js?v=fdb502f6';
-import { thingsToDo, sized } from '../../math/today/todo.js?v=fdb502f6';
-import { calLink } from '../whatif/outlook.js?v=fdb502f6';
-import { appHome } from '../../math/people/invite.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { sessionCard } from '../today/setup.js?v=fdb502f6';
-import { gatherCard } from '../docs/gather.js?v=fdb502f6';
-import { foundCard } from './finish.js?v=fdb502f6';
-import { sizeLine } from '../today/movecard.js?v=fdb502f6';
-import { placeBlanks } from '../today/openbars.js?v=fdb502f6';
+import { chipRow, fine, inRow, panel } from '../../parts.js?v=de841513';
+import { h, btn, chip, bar, mount, toast, download } from '../../ui.js?v=de841513';
+import * as auth from '../../auth.js?v=de841513';
+import { agenda, recap, sheet, SHAPES, startSession, endSession } from '../../math/people/coach.js?v=de841513';
+import { changes } from '../../math/people/live.js?v=de841513';
+import { stageOf } from '../../math/people/stage.js?v=de841513';
+import { topByDollars, worthOf } from '../../math/today/worth.js?v=de841513';
+import { candidates, setAside } from '../../math/today/moves.js?v=de841513';
+import { thingsToDo, sized } from '../../math/today/todo.js?v=de841513';
+import { calLink } from '../whatif/outlook.js?v=de841513';
+import { appHome } from '../../math/people/invite.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { sessionCard } from '../today/setup.js?v=de841513';
+import { gatherCard } from '../docs/gather.js?v=de841513';
+import { foundCard } from './finish.js?v=de841513';
+import { sizeLine } from '../today/movecard.js?v=de841513';
+import { placeBlanks } from '../today/openbars.js?v=de841513';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -64,7 +64,8 @@ export async function session(root, go, data, client, now = new Date()) {
       'details',
       { class: 'where noprint' },
       h('summary', {}, 'Say or type something else'),
-      inRow(box,
+      inRow(
+        box,
         btn('Save', () => save(kind, box.value), 'primary')
       )
     );
@@ -144,7 +145,8 @@ export async function session(root, go, data, client, now = new Date()) {
           h('div', { class: 'label' }, [`Stage ${st.n} of ${st.of}`, st.quietLine].filter(Boolean).join(' \u00b7 ')),
           h('strong', {}, st.name),
           st.open
-            ? inRow(h('span', {}, st.open.line),
+            ? inRow(
+                h('span', {}, st.open.line),
                 btn('Open', () => go(st.open.to), 'ghost small noprint', { 'aria-label': `Open: ${st.open.line}` })
               )
             : null,
@@ -163,13 +165,15 @@ export async function session(root, go, data, client, now = new Date()) {
                 'details',
                 { class: 'where' },
                 h('summary', {}, 'A different kind of session'),
-                chipRow(Object.entries(SHAPES)
+                chipRow(
+                  Object.entries(SHAPES)
                     .filter(([k]) => k !== st.shape)
                     .map(([k, [name]]) => chip(name, null, false, () => begin(k)))
                 )
               )
             ),
-        panel('What changed, and what to talk about',
+        panel(
+          'What changed, and what to talk about',
           h(
             'ul',
             { class: 'list' },
@@ -187,7 +191,8 @@ export async function session(root, go, data, client, now = new Date()) {
         ),
         h('div', { class: 'noprint' }, gatherCard(go)),
         top.length
-          ? panel('Top things to do, by dollars',
+          ? panel(
+              'Top things to do, by dollars',
               fine('The road still sets the order. This shows where the money is.'),
               h(
                 'ul',
@@ -207,7 +212,8 @@ export async function session(root, go, data, client, now = new Date()) {
               )
             )
           : null,
-        panel('Homework',
+        panel(
+          'Homework',
           h('p', { class: 'muted small noprint' }, 'Tap a next thing from their plan.'),
           h('div', { class: 'chips wrap noprint' }, thingsToDo(p, now).map(hw)),
           listOf('quest'),
@@ -218,8 +224,7 @@ export async function session(root, go, data, client, now = new Date()) {
           'section',
           { class: 'card noprint coachonly' },
           h('h2', {}, 'Notes, only you see these'),
-          chipRow(NOTES.map(n => chip(n, null, false, () => save('note', n)))
-          ),
+          chipRow(NOTES.map(n => chip(n, null, false, () => save('note', n)))),
           typed('A note from this session', 'note'),
           listOf('note')
         ),
@@ -228,7 +233,8 @@ export async function session(root, go, data, client, now = new Date()) {
           { class: 'card noprint' },
           h('h2', {}, 'After the session'),
           h('div', { class: 'label' }, 'Next session'),
-          chipRow(WHEN.map(([n, l]) =>
+          chipRow(
+            WHEN.map(([n, l]) =>
               chip(l, null, next === n, () => {
                 next = n;
                 draw();

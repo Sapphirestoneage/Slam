@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A picture of one milestone to share, on the page Share (math/people/together.js shareCards). No amount and no name is on it.
 // The picture is drawn on this device; it leaves only when the person saves it or picks where to send it.
-import { fine, inRow } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, toast } from '../../ui.js?v=fdb502f6';
-import { shareCards } from '../../math/people/together.js?v=fdb502f6';
+import { fine, inRow } from '../../parts.js?v=de841513';
+import { h, btn, chip, toast } from '../../ui.js?v=de841513';
+import { shareCards } from '../../math/people/together.js?v=de841513';
 
 const SIDE = 1080; // a square, the size most apps show
 let picked = null;
@@ -59,7 +59,8 @@ export function mileCard(p, again) {
     fine('No amounts, no names, no dates. What you see is all that is on it.'),
     !card && h('p', {}, 'A few answers more, and your first milestone shows here.'),
     card && [
-      inRow(cards.map(x =>
+      inRow(
+        cards.map(x =>
           chip(x.id === 'now' ? `Working on: ${x.words}` : x.words, null, x === card, () => {
             picked = x.id;
             again();

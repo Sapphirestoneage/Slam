@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { fine, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, math } from '../../ui.js?v=fdb502f6';
-import { edgeLines } from '../../math/core/edges.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { answers, debtName, itemName } from '../../flow.js?v=fdb502f6';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../../math/core/rules.js?v=fdb502f6';
+import { fine, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, math } from '../../ui.js?v=de841513';
+import { edgeLines } from '../../math/core/edges.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { answers, debtName, itemName } from '../../flow.js?v=de841513';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../../math/core/rules.js?v=de841513';
 import {
   business,
   annualFees,
@@ -19,16 +18,16 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../../math/core/picture.js?v=fdb502f6';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../../math/core/flow.js?v=fdb502f6';
-import { rankGuesses } from '../../math/today/sharpen.js?v=fdb502f6';
-import { shareSay } from '../../math/core/guess.js?v=fdb502f6';
-import { notCounted, gapFirst } from '../../math/core/waits.js?v=fdb502f6';
-import { debtPlan } from '../../math/today/moves.js?v=fdb502f6';
-import { taxes } from '../../math/tax/tax.js?v=fdb502f6';
-import { rothLean, nextDollar } from '../../math/money/accounts.js?v=fdb502f6';
-import { money, pct, monthYear, addMonths } from '../../math/core/fmt.js?v=fdb502f6';
-import { timeOff } from '../../math/plan/forecast.js?v=fdb502f6';
+} from '../../math/core/picture.js?v=de841513';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../../math/core/flow.js?v=de841513';
+import { rankGuesses } from '../../math/today/sharpen.js?v=de841513';
+import { shareSay } from '../../math/core/guess.js?v=de841513';
+import { notCounted, gapFirst } from '../../math/core/waits.js?v=de841513';
+import { debtPlan } from '../../math/today/moves.js?v=de841513';
+import { taxes } from '../../math/tax/tax.js?v=de841513';
+import { rothLean, nextDollar } from '../../math/money/accounts.js?v=de841513';
+import { money, pct, monthYear, addMonths } from '../../math/core/fmt.js?v=de841513';
+import { timeOff } from '../../math/plan/forecast.js?v=de841513';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -44,7 +43,8 @@ export function debtCard(p, left) {
     gap = gapFirst(p);
   const when = id => plan.debts.find(d => d.id === id)?.doneAt;
   const order = plan.waits ? ds : [...ds].sort((a, b) => rateOf(b) - rateOf(a));
-  return panel(plan.waits ? 'Your debts' : 'Your debts, in payoff order',
+  return panel(
+    plan.waits ? 'Your debts' : 'Your debts, in payoff order',
     h(
       'ul',
       { class: 'list' },
@@ -90,11 +90,13 @@ export function debtCard(p, left) {
       )
     ),
     utilization(p).v != null
-      ? fine(`Credit used: ${pct(utilization(p).v)} of your limits${utilization(p).v > 0.3 ? '. Under 30% helps your score.' : '.'}`
+      ? fine(
+          `Credit used: ${pct(utilization(p).v)} of your limits${utilization(p).v > 0.3 ? '. Under 30% helps your score.' : '.'}`
         )
       : null,
     annualFees(p).total
-      ? fine(`Card annual fees: ${money(annualFees(p).total)} a year across ` +
+      ? fine(
+          `Card annual fees: ${money(annualFees(p).total)} a year across ` +
             `${annualFees(p).cards.length} ${annualFees(p).cards.length === 1 ? 'card' : 'cards'}.`
         )
       : null,
@@ -182,7 +184,8 @@ export function flowCard(p) {
     f = moneyFlow(off?.plan ?? p); // this month as it stands
   if (!f) return null;
   const buf = hubBuffer(p);
-  return panel('Where your money goes each month',
+  return panel(
+    'Where your money goes each month',
     off ? fine(`${off.say}.`) : null,
     h(
       'div',
@@ -205,20 +208,18 @@ export function flowCard(p) {
       )
     ),
     buf.v
-      ? fine(ladder(p).hold
+      ? fine(
+          ladder(p).hold
             ? `Hub floor (${money(buf.v)} in ${labelOf(buf.hub)}): on hold: your cash is your runway.`
             : `Hub floor: keep ${money(buf.v)} in ${labelOf(buf.hub)} so nothing bounces` +
                 (buf.short ? ` (${money(buf.short)} short now).` : ' (covered).')
         )
       : null,
-    cashInterest(p).v > 0
-      ? fine(`Your cash earns about ${money(cashInterest(p).v)} a year in interest.`)
-      : null,
+    cashInterest(p).v > 0 ? fine(`Your cash earns about ${money(cashInterest(p).v)} a year in interest.`) : null,
     h('a', { class: 'btn ghost small', href: '#/deck/movedays' }, 'The days your money moves'),
     buf.v
       ? math(buf.how)
-      : fine('Tip: mark your main checking as "Main hub" in What you have to see the flow by account.'
-        )
+      : fine('Tip: mark your main checking as "Main hub" in What you have to see the flow by account.')
   );
 }
 
@@ -227,8 +228,10 @@ export function bizCard(p) {
   if (!b.any) return null;
   const line = (x, kinds, sign) =>
     h('li', {}, h('span', {}, itemName(x, kinds)), h('strong', { class: 'r' }, `${sign}${money(x.bal)}`));
-  return panel(`Your business: ${money(b.net)}`,
-    fine('The business pays these, so they stay out of your emergency fund, minimums and moves. What it ' +
+  return panel(
+    `Your business: ${money(b.net)}`,
+    fine(
+      'The business pays these, so they stay out of your emergency fund, minimums and moves. What it ' +
         'is worth is in your net worth.'
     ),
     h(
@@ -257,8 +260,10 @@ export function sharpen(p, data, go) {
     );
   const top = ranked.filter(g => g.score > 0).slice(0, 3),
     rest = ranked.filter(g => !top.includes(g));
-  return panel(top.length ? 'Make these exact first' : 'Your guesses',
-    fine(top.length
+  return panel(
+    top.length ? 'Make these exact first' : 'Your guesses',
+    fine(
+      top.length
         ? 'Guesses are fine. These are the ones that can change your plan, so they are worth looking up.'
         : 'None of your guesses changes the plan much. They can stay guesses.'
     ),

@@ -14,7 +14,16 @@ import { spending, leftOver, netWorth, savingsRate } from '../js/math/core/pictu
 import { taxes } from '../js/math/tax/tax.js';
 import { SIM } from '../js/math/core/rules.js';
 import { planBookPlan, PLAN_TAB } from '../../js/sheet/planbook.js';
-import { withIds, forGoogle, functionsIn, BOTH_KNOW, sheetDiff, bringIn, ID_HEAD, ID_COL } from '../js/math/people/bookin.js';
+import {
+  withIds,
+  forGoogle,
+  functionsIn,
+  BOTH_KNOW,
+  sheetDiff,
+  bringIn,
+  ID_HEAD,
+  ID_COL,
+} from '../js/math/people/bookin.js';
 import { workbookBuffer, readWorkbook } from '../../js/sheet/excel.js';
 
 const history = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url)));

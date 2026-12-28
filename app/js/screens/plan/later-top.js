@@ -2,22 +2,19 @@
 // What After work stops and Random markets share at the top of the page: what is not counted yet, with the taps
 // that fix it right there (nobody is sent away and left on another page), and the ages work could stop. Goals and life
 // takes the age the person said from here too: one question, one answer.
-import { chipRow, panel } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { facts } from '../money/tax-fields.js?v=fdb502f6';
-import { field } from '../money/ledger-fields.js?v=fdb502f6';
-import { amount } from '../ask/amount.js?v=fdb502f6';
-import { askIn } from '../ask/ask.js?v=fdb502f6';
-import { testNeeds } from '../../math/retire/fi.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
-import { notCounted as waitsFor } from '../../math/core/waits.js?v=fdb502f6';
+import { chipRow, panel } from '../../parts.js?v=de841513';
+import { h, btn, chip } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { facts } from '../money/tax-fields.js?v=de841513';
+import { field } from '../money/ledger-fields.js?v=de841513';
+import { amount } from '../ask/amount.js?v=de841513';
+import { askIn } from '../ask/ask.js?v=de841513';
+import { testNeeds } from '../../math/retire/fi.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
+import { loadQuestions } from '../../data.js?v=de841513';
+import { notCounted as waitsFor } from '../../math/core/waits.js?v=de841513';
 
-let DATA = null,
-  HISTORY = null,
-  tapsOpen = false;
-export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=fdb502f6')).json());
-export const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=fdb502f6')).json());
+let tapsOpen = false;
 
 // Someone short each month has no plan to test yet: the gap comes first, with one tap to it (math/core/waits.js gapNote).
 export const gapCard = (note, go) =>
@@ -145,8 +142,7 @@ export function stopChips(ages, on, pick, redraw) {
     'div',
     { class: 'pre' },
     h('div', { class: 'label' }, 'The age work stops'),
-    chipRow(ages.list.map(([a, label]) => chip(label, null, a === on, () => pick(a)))
-    ),
+    chipRow(ages.list.map(([a, label]) => chip(label, null, a === on, () => pick(a)))),
     ages.say ? h('small', { class: 'muted' }, ages.say) : null,
     h('div', {}, open, box)
   );

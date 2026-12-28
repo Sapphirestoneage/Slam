@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one-page plan on screen and on paper: a sheet a planner would hand over. Above it, what is still missing, each
 // one tap away and straight back. The numbers and words come from math/plan/onepage.js.
-import { chipRow, fine } from '../../parts.js?v=fdb502f6';
-import { h, btn, bar, back, mount, math } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { blanksBar } from '../today/openbars.js?v=fdb502f6';
-import { onePage } from '../../math/plan/onepage.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
+import { chipRow, fine } from '../../parts.js?v=de841513';
+import { h, btn, bar, back, mount, math } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { blanksBar } from '../today/openbars.js?v=de841513';
+import { onePage } from '../../math/plan/onepage.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
 
 const block = (title, ...kids) => h('section', { class: 'sblock' }, h('h2', {}, title), ...kids);
 // A mark and its word, so the state never rests on color or shape alone.
@@ -228,8 +228,7 @@ export function onePageScreen(root, go, who = null, now = new Date()) {
               { class: 'then' },
               h('summary', {}, `Add what is missing: ${open.length}`),
               fine('Tap one, answer it, and you land back here.'),
-              chipRow(open.map(x => btn(x.label, () => go(x.to), 'ghost small'))
-              )
+              chipRow(open.map(x => btn(x.label, () => go(x.to), 'ghost small')))
             )
           : fine('Everything a planner would ask for is here.'),
         h('label', { class: 'sname' }, h('span', { class: 'label' }, 'Name on the page'), box),

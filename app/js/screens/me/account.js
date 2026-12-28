@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { fine, inRow, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, bar, back, rail, mount, toast, loading } from '../../ui.js?v=fdb502f6';
-import { stageOf, byQuiet } from '../../math/people/stage.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import * as auth from '../../auth.js?v=fdb502f6';
-import { withDevice } from '../../math/money/actual.js?v=fdb502f6';
-import { brief } from '../../math/today/levels.js?v=fdb502f6';
-import { focusAll } from '../../math/today/focus.js?v=fdb502f6';
-import { fillBlanks } from '../../math/people/together.js?v=fdb502f6';
-import { coachParts, filledNote } from '../people/together.js?v=fdb502f6';
-import { steps } from '../../flow.js?v=fdb502f6';
-import { modeSwitch, buildNote } from '../../live.js?v=fdb502f6';
-import { keptPart } from './kept.js?v=fdb502f6';
+import { fine, inRow, soft } from '../../parts.js?v=de841513';
+import { h, btn, bar, back, rail, mount, toast, loading } from '../../ui.js?v=de841513';
+import { stageOf, byQuiet } from '../../math/people/stage.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import * as auth from '../../auth.js?v=de841513';
+import { withDevice } from '../../math/core/device.js?v=de841513';
+import { brief } from '../../math/today/levels.js?v=de841513';
+import { focusAll } from '../../math/today/focus.js?v=de841513';
+import { fillBlanks } from '../../math/people/together.js?v=de841513';
+import { coachParts, filledNote } from '../people/together.js?v=de841513';
+import { steps } from '../../flow.js?v=de841513';
+import { modeSwitch, buildNote } from '../../live.js?v=de841513';
+import { keptPart } from './kept.js?v=de841513';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.
@@ -308,7 +308,8 @@ export async function coach(root, go, data, open) {
                   h('small', { class: 'muted' }, r.stage.quietLine ?? ''),
                   filledNote(r.data ?? {})
                 ),
-                inRow(btn('Session', () => open(r, 'session'), 'primary small'),
+                inRow(
+                  btn('Session', () => open(r, 'session'), 'primary small'),
                   btn('Plan', () => open(r), 'ghost small')
                 )
               )

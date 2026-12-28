@@ -1,20 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { chipRow, fine, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { goalMonths, goalWhen, paidFrom, whenChoices, skillPrices, GOALS, TAGS } from '../../math/plan/goalplans.js?v=fdb502f6';
-import { suggest } from '../../math/plan/suggest.js?v=fdb502f6';
-import { goalMoves } from '../../math/plan/goalmoves.js?v=fdb502f6';
-import { stopWays } from '../../math/plan/map.js?v=fdb502f6';
-import { firmSay, orderSay } from '../../math/plan/values.js?v=fdb502f6';
-import { money, pct, cap, localDay } from '../../math/core/fmt.js?v=fdb502f6';
-import { loadTree } from '../me/skills.js?v=fdb502f6';
-import { statesOf } from './states.js?v=fdb502f6';
-import { riseBlock } from './rises.js?v=fdb502f6';
-import { rankGoals } from './goalrank.js?v=fdb502f6';
-import { goalsInOrder } from '../../math/plan/life.js?v=fdb502f6';
+import { chipRow, fine, panel, soft } from '../../parts.js?v=de841513';
+import { loadSuggest } from '../../data.js?v=de841513';
+import { h, btn, chip, taps, stmt, math, status } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import {
+  goalMonths,
+  goalWhen,
+  paidFrom,
+  whenChoices,
+  skillPrices,
+  GOALS,
+  TAGS,
+} from '../../math/plan/goalplans.js?v=de841513';
+import { suggest } from '../../math/plan/suggest.js?v=de841513';
+import { goalMoves } from '../../math/plan/goalmoves.js?v=de841513';
+import { stopWays } from '../../math/plan/map.js?v=de841513';
+import { firmSay, orderSay } from '../../math/plan/values.js?v=de841513';
+import { money, pct, cap, localDay } from '../../math/core/fmt.js?v=de841513';
+import { loadTree } from '../me/skills.js?v=de841513';
+import { statesOf } from './states.js?v=de841513';
+import { riseBlock } from './rises.js?v=de841513';
+import { rankGoals } from './goalrank.js?v=de841513';
+import { goalsInOrder } from '../../math/plan/life.js?v=de841513';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),
@@ -115,10 +124,7 @@ function monthsFold({ pages, note, how }) {
   const box = h('div');
   const show = i =>
     box.replaceChildren(
-      pages.length > 1
-        ? chipRow(pages.map((pg, k) => chip(pg[0].month, null, k === i, () => show(k)))
-          )
-        : '',
+      pages.length > 1 ? chipRow(pages.map((pg, k) => chip(pg[0].month, null, k === i, () => show(k)))) : '',
       h(
         'ul',
         { class: 'list' },
@@ -140,13 +146,7 @@ function monthsFold({ pages, note, how }) {
     );
   if (pages.length) show(0);
   else box.append(math(how));
-  return h(
-    'details',
-    { class: 'math' },
-    h('summary', {}, 'Month by month'),
-    note ? fine(note) : null,
-    box
-  );
+  return h('details', { class: 'math' }, h('summary', {}, 'Month by month'), note ? fine(note) : null, box);
 }
 
 // One row of taps in a form of taps: a label over its choices [value, words, a second line]. A tap keeps the value
@@ -177,7 +177,8 @@ function agent(p, redraw) {
       h('strong', {}, r.title),
       h('small', {}, `About ${money(r.cost)} `, status('guess')),
       movesLine(r.moves),
-      chipRow(act('Add', () => addGoal(r.goal)),
+      chipRow(
+        act('Add', () => addGoal(r.goal)),
         act('Not for me', () => no(r))
       )
     );
@@ -313,7 +314,8 @@ export function goalsCard(p, go, redraw) {
     store.change(pp => void (pp.goals = (pp.goals ?? []).filter(g => g.id !== id)), 'Goal removed');
     redraw();
   };
-  return panel(list.length ? 'Your goals' : 'Something big coming up?',
+  return panel(
+    list.length ? 'Your goals' : 'Something big coming up?',
     orderSay(p, dated) && fine(orderSay(p, dated)),
     rankGoals(p, redraw),
     list.length
@@ -324,7 +326,8 @@ export function goalsCard(p, go, redraw) {
         )
       : null,
     dated.length > 1 && dated.every(g => g.at != null) && months.together
-      ? fine(`Together: ${months.together}. `,
+      ? fine(
+          `Together: ${months.together}. `,
           dated.every(g => g.fits)
             ? 'Every date fits.'
             : 'A goal that takes more than what is free gets a later date. Rank your goals, above, says which goes first.'

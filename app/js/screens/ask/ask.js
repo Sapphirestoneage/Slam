@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { fine } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, bar, mount, toast } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
+import { fine } from '../../parts.js?v=de841513';
+import { h, btn, chip, bar, mount, toast } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
 import {
   steps,
   nextOpen,
@@ -15,17 +15,17 @@ import {
   answered,
   holds,
   inPassMode,
-} from '../../flow.js?v=fdb502f6';
-import { ledger } from '../money/ledger.js?v=fdb502f6';
-import { sharpened } from '../whatif/outlook.js?v=fdb502f6';
-import { amount } from './amount.js?v=fdb502f6';
-import { totalLink } from './total.js?v=fdb502f6';
-import { sourceList } from '../money/sources.js?v=fdb502f6';
-import { group, split, pad, rates } from './roads.js?v=fdb502f6';
-import { fiveBeside } from './five.js?v=fdb502f6';
-import { PARTS, partGraph } from '../../math/today/five.js?v=fdb502f6';
-import { typicalOf } from '../../math/core/rough.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
+} from '../../flow.js?v=de841513';
+import { ledger } from '../money/ledger.js?v=de841513';
+import { sharpened } from '../whatif/outlook.js?v=de841513';
+import { amount } from './amount.js?v=de841513';
+import { totalLink } from './total.js?v=de841513';
+import { sourceList } from '../money/sources.js?v=de841513';
+import { group, split, pad, rates } from './roads.js?v=de841513';
+import { fiveBeside } from './five.js?v=de841513';
+import { PARTS, partGraph } from '../../math/today/five.js?v=de841513';
+import { typicalOf } from '../../math/core/rough.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
 
 // After "I did this": the line that asks for the new number, so the plan stays true.
 export const CATCH = {
@@ -153,9 +153,7 @@ export function ask(root, data, key, go, from, catchLine, at = null, homeName = 
         { class: 'ask' },
         catchLine ? h('p', { class: 'tip' }, catchLine) : null,
         where,
-        seen.added
-          ? fine(`That added ${seen.added} question${seen.added === 1 ? '' : 's'}.`)
-          : null,
+        seen.added ? fine(`That added ${seen.added} question${seen.added === 1 ? '' : 's'}.`) : null,
         tray,
         (why =>
           why

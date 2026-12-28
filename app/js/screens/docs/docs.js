@@ -7,24 +7,34 @@
 // A statement never picks its own card, loan or account when the plan has some: the person is asked first.
 // The reading is math/docs/docread.js; what a value replaces is math/docs/docfields.js; the questions are docs-ask.js; the
 // taps are docs-taps.js. This file only asks and shows.
-import { fine, inRow, page, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn,   status } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { DOCS, SOURCE, scrub, linesOf, linesOfText, kindOf, readDoc, unreadable } from '../../math/docs/docread.js?v=fdb502f6';
-import { take, keep, confirm, whichLine, openFields } from '../../math/docs/docfields.js?v=fdb502f6';
-import { checklist, valuesOf, show } from '../../math/docs/doccheck.js?v=fdb502f6';
-import { monthYear } from '../../math/core/fmt.js?v=fdb502f6';
-import { cardOf } from '../../math/docs/doclist.js?v=fdb502f6';
-import { pdfRows } from '../../math/money/pdf.js?v=fdb502f6';
-import { readBank } from '../../math/money/bankfile.js?v=fdb502f6';
-import { sortOut, outAsMinus, remember } from '../../math/money/actual.js?v=fdb502f6';
-import { tapFields, tapRows, changeBox, aim, openTap, aimLine } from './docs-taps.js?v=fdb502f6';
-import { otherKind, lostKind, whichAsk, clashes } from './docs-ask.js?v=fdb502f6';
-import { photo, addPictures, lineFor } from './docs-photo.js?v=fdb502f6';
-import { callPad, callButton, startCall } from './docs-call.js?v=fdb502f6';
-import { creditCard } from './docs-credit.js?v=fdb502f6';
-import { lineDoc } from '../../math/docs/gather.js?v=fdb502f6';
+import { fine, inRow, page, soft } from '../../parts.js?v=de841513';
+import { loadWords } from '../../data.js?v=de841513';
+import { h, btn, status } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import {
+  DOCS,
+  SOURCE,
+  scrub,
+  linesOf,
+  linesOfText,
+  kindOf,
+  readDoc,
+  unreadable,
+} from '../../math/docs/docread.js?v=de841513';
+import { take, keep, confirm, whichLine, openFields } from '../../math/docs/docfields.js?v=de841513';
+import { checklist, valuesOf, show } from '../../math/docs/doccheck.js?v=de841513';
+import { monthYear } from '../../math/core/fmt.js?v=de841513';
+import { cardOf } from '../../math/docs/doclist.js?v=de841513';
+import { pdfRows } from '../../math/money/pdf.js?v=de841513';
+import { readBank } from '../../math/money/bankfile.js?v=de841513';
+import { sortOut, outAsMinus, remember } from '../../math/money/actual.js?v=de841513';
+import { tapFields, tapRows, changeBox, aim, openTap, aimLine } from './docs-taps.js?v=de841513';
+import { otherKind, lostKind, whichAsk, clashes } from './docs-ask.js?v=de841513';
+import { photo, addPictures, lineFor } from './docs-photo.js?v=de841513';
+import { callPad, callButton, startCall } from './docs-call.js?v=de841513';
+import { creditCard } from './docs-credit.js?v=de841513';
+import { lineDoc } from '../../math/docs/gather.js?v=de841513';
 
 const SCAN = 'We can\u2019t read this one. It looks like a scan. Take a photo of the paper, or use the taps here.',
   NO_NUMBERS = 'We could not find the numbers on this one. Here are the same things as taps.',
@@ -36,14 +46,12 @@ const SCAN = 'We can\u2019t read this one. It looks like a scan. Take a photo of
 const seen = {},
   taps = new Set();
 let changing = null,
-  WORDS = null,
   chosen = null; // opened from one line of What to gather: { card, kind, line, name }. Its papers go to that line.
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=fdb502f6')).json()).words);
 
 // The text of the file, read on this device: its printed lines (scrubbed), and the file's own pieces for the rows.
 async function textOf(file) {
   if (/\.pdf$/i.test(file.name)) {
-    const { pdfPages } = await import('../../../../js/import/pdf-text.js?v=fdb502f6'),
+    const { pdfPages } = await import('../../../../js/import/pdf-text.js?v=de841513'),
       pages = await pdfPages(await file.arrayBuffer(), { max: 12 });
     return { pages, lines: linesOf(pages), blank: unreadable(pages) };
   }
@@ -54,7 +62,7 @@ async function textOf(file) {
 // The dated rows of a bank or card file, through the readers the "Bank and card files" page already uses.
 async function rowsOf(got) {
   if (got.pages) return outAsMinus(pdfRows(got.pages.map(items => items.map(i => ({ ...i, str: scrub(i.str) })))));
-  return readBank(got.text, await import('../../../../js/import/csv.js?v=fdb502f6'));
+  return readBank(got.text, await import('../../../../js/import/csv.js?v=de841513'));
 }
 
 // Which kind to read a file as when its words do not say: the kind of this card that finds the most.
@@ -216,9 +224,7 @@ function valueList(mine, list, quiet, draw) {
     'details',
     { class: 'fold', open: (mine.fresh.length && wait.length) || list.some(r => r.k === changing) ? true : null },
     h('summary', {}, wait.length ? `${things}, ${wait.length} to check` : `${things}, all checked`),
-    quiet.length
-      ? fine(quiet.map(r => `${r.label}: ${show(r.from, r.k, r.v)}`).join(' \u00b7 '))
-      : null,
+    quiet.length ? fine(quiet.map(r => `${r.label}: ${show(r.from, r.k, r.v)}`).join(' \u00b7 ')) : null,
     h(
       'ul',
       { class: 'list' },
@@ -249,7 +255,8 @@ function docCard(card, p, draw) {
     h('h2', {}, terms(card.name)),
     soft(terms(`Fills in: ${card.fills}.`)),
     picker,
-    inRow(btn('Choose the file', () => picker.click(), 'primary small', { 'aria-label': `Choose the file: ${card.name}` }),
+    inRow(
+      btn('Choose the file', () => picker.click(), 'primary small', { 'aria-label': `Choose the file: ${card.name}` }),
       shot.buttons,
       btn(
         taps.has(card.id) ? 'Hide the taps' : 'Enter it by taps',
@@ -361,21 +368,26 @@ export function docs(root, go) {
   };
   draw();
   if (how === 'credit') setTimeout(() => document.getElementById('doc-credit')?.scrollIntoView({ block: 'start' }));
-  page(root, go, { title: chosen ? chosen.name : 'Bring your documents', kind: 'place docs' },
-      h(
-        'p',
-        { class: 'lead' },
-        chosen
-          ? 'Bring its statement in any way below. The numbers go to this one: nothing asks which it is.'
-          : 'One document at a time. Each one fills in numbers so you do not have to type them.'
-      ),
-      fine('What works: a photo or a screenshot of the paper, a PDF with text in it (one you downloaded from your bank, ' +
-          'payroll or tax site) or a CSV file. On a call, "Read it to me" takes the numbers one by one.'
-      ),
-      fine('Your file or picture is read on this device. It is never uploaded and never stored. Only the numbers are ' +
-          'kept, and from a bank file the names of the places you paid.'
-      ),
-      btn(chosen ? 'Back to the list' : 'What to gather: where to find each paper', () => go('gather'), 'ghost small'),
-      out
-    );
+  page(
+    root,
+    go,
+    { title: chosen ? chosen.name : 'Bring your documents', kind: 'place docs' },
+    h(
+      'p',
+      { class: 'lead' },
+      chosen
+        ? 'Bring its statement in any way below. The numbers go to this one: nothing asks which it is.'
+        : 'One document at a time. Each one fills in numbers so you do not have to type them.'
+    ),
+    fine(
+      'What works: a photo or a screenshot of the paper, a PDF with text in it (one you downloaded from your bank, ' +
+        'payroll or tax site) or a CSV file. On a call, "Read it to me" takes the numbers one by one.'
+    ),
+    fine(
+      'Your file or picture is read on this device. It is never uploaded and never stored. Only the numbers are ' +
+        'kept, and from a bank file the names of the places you paid.'
+    ),
+    btn(chosen ? 'Back to the list' : 'What to gather: where to find each paper', () => go('gather'), 'ghost small'),
+    out
+  );
 }

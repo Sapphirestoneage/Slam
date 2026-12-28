@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Several moves of the money log under one event, with one total (math/money/keep.js events). A fold on the money log: tap the
 // moves, tap a ready name or type your own.
-import { chipRow, inRow } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, math } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { moneyLog, tagEvent, events, eventNames } from '../../math/money/keep.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
+import { chipRow, inRow } from '../../parts.js?v=de841513';
+import { h, btn, chip, math } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { moneyLog, tagEvent, events, eventNames } from '../../math/money/keep.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
 
 let picked = null; // the moves tapped so far; null while the fold is closed
 
@@ -35,9 +35,7 @@ export function eventsFold(p, again, now = new Date()) {
       h(
         'div',
         { class: 'pre' },
-        inRow(h('strong', {}, `${e.name}: ${money(e.total)}`),
-          h('small', { class: 'muted' }, e.when)
-        ),
+        inRow(h('strong', {}, `${e.name}: ${money(e.total)}`), h('small', { class: 'muted' }, e.when)),
         math(e.how),
         btn(
           'Take it apart',
@@ -65,9 +63,9 @@ export function eventsFold(p, again, now = new Date()) {
     on.length
       ? [
           h('div', { class: 'label' }, `Put ${on.length === 1 ? 'this move' : `these ${on.length} moves`} under`),
-          chipRow(names.map(n => chip(n, null, false, () => put(on, n, `Added to ${n}.`)))
-          ),
-          inRow(own,
+          chipRow(names.map(n => chip(n, null, false, () => put(on, n, `Added to ${n}.`)))),
+          inRow(
+            own,
             btn('Use this name', () => own.value.trim() && put(on, own.value, 'Added.'), 'primary small')
           ),
         ]

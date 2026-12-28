@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What is kept and how to clear it, for a person with or without an account: the row at the foot of Profile, the
 // card on Settings (with Start over), and the card on Share that says who can see the plan when nobody is signed in.
-import { inRow, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import * as auth from '../../auth.js?v=fdb502f6';
+import { inRow, soft } from '../../parts.js?v=de841513';
+import { h, btn } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import * as auth from '../../auth.js?v=de841513';
 
 const NAME = 'What is kept, and how to clear it';
 // With no account, Settings is still where "what is kept" and Start over are: one row at the foot of Profile says so.
@@ -28,7 +28,8 @@ export function shareNote(go) {
     'section',
     { class: 'card' },
     h('p', {}, h('strong', {}, 'Nobody but you can see this plan.'), ' It lives in this browser, on this device.'),
-    soft(`Sharing needs a free account: add a partner or someone in your home, make a link, or let a coach see it.${who}`
+    soft(
+      `Sharing needs a free account: add a partner or someone in your home, make a link, or let a coach see it.${who}`
     ),
     btn('Sign in or make an account', () => go('signin'), 'primary')
   );
@@ -47,8 +48,7 @@ export const keptPart = (go, user) =>
         ? 'Your plan is kept with your account, and a copy stays in this browser so it opens fast.'
         : 'Your answers are kept in this browser, on this device. With no account your numbers go nowhere.'
     ),
-    soft('One thing is counted: each step reached, with a random id. No name, no answer, no number.'
-    ),
+    soft('One thing is counted: each step reached, with a random id. No name, no answer, no number.'),
     h(
       'p',
       {},

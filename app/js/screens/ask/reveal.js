@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { fine } from '../../parts.js?v=fdb502f6';
-import { h, btn, mount } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { leftOver, netWorth, savingsRate } from '../../math/core/picture.js?v=fdb502f6';
-import { retirement } from '../../math/retire/retire.js?v=fdb502f6';
-import { candidates } from '../../math/today/moves.js?v=fdb502f6';
-import { path, currentStep } from '../../math/today/path.js?v=fdb502f6';
-import { safety, firstSnapshot, outlook } from '../../math/plan/outlook.js?v=fdb502f6';
-import { notCounted } from '../../math/core/waits.js?v=fdb502f6';
-import { drawTile } from '../../math/retire/retired.js?v=fdb502f6';
-import { blanksBar } from '../today/openbars.js?v=fdb502f6';
-import { focusAll } from '../../math/today/focus.js?v=fdb502f6';
-import * as auth from '../../auth.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
-import { timeOff } from '../../math/plan/forecast.js?v=fdb502f6';
+import { fine } from '../../parts.js?v=de841513';
+import { h, btn, mount } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { leftOver, netWorth, savingsRate } from '../../math/core/picture.js?v=de841513';
+import { retirement } from '../../math/retire/retire.js?v=de841513';
+import { candidates } from '../../math/today/moves.js?v=de841513';
+import { path, currentStep } from '../../math/today/path.js?v=de841513';
+import { safety, firstSnapshot, outlook } from '../../math/plan/outlook.js?v=de841513';
+import { notCounted } from '../../math/core/waits.js?v=de841513';
+import { drawTile } from '../../math/retire/retired.js?v=de841513';
+import { blanksBar } from '../today/openbars.js?v=de841513';
+import { focusAll } from '../../math/today/focus.js?v=de841513';
+import * as auth from '../../auth.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
+import { timeOff } from '../../math/plan/forecast.js?v=de841513';
 
 export function reveal(root, go) {
   const p = store.get(),
@@ -47,7 +47,8 @@ export function reveal(root, go) {
       'main',
       { class: 'reveal' },
       h('div', { class: 'label' }, "Here's where you stand: your rough plan"),
-      fine('This is from your head, so it is rough. Your papers make it exact, the most useful one first: ' +
+      fine(
+        'This is from your head, so it is rough. Your papers make it exact, the most useful one first: ' +
           'What to gather, on Today, has the list.'
       ),
       blanksBar(p, go, 'reveal', 'where you stand'),

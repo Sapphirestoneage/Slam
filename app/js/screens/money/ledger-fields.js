@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The pickers one line is built from: a number with chips, a rate, a 0% promo, a name from a list, and the extra
 // fields a bank account has. fieldPickers(page) gets the list page's edit and set and returns the pickers.
-import { chipRow, inRow } from '../../parts.js?v=fdb502f6';
-import { h, chip, btn } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../../lists.js?v=fdb502f6';
-import { itemName } from '../../flow.js?v=fdb502f6';
-import { afterRate } from '../../math/core/picture.js?v=fdb502f6';
-import { money, typed } from '../../math/core/fmt.js?v=fdb502f6';
+import { chipRow, inRow } from '../../parts.js?v=de841513';
+import { h, chip, btn } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../../lists.js?v=de841513';
+import { itemName } from '../../flow.js?v=de841513';
+import { afterRate } from '../../math/core/picture.js?v=de841513';
+import { money, typed } from '../../math/core/fmt.js?v=de841513';
 
 const EARNS = ['savings', 'hysa', 'checking'];
 const MFEES = [0, 5, 12, 15, 25],
@@ -119,7 +119,8 @@ export function fieldPickers(page) {
   function linkPicker(x) {
     const others = (store.get().accounts || []).filter(y => y.id !== x.id && EARNS.includes(y.kind));
     return others.length
-      ? chipRow(others.map(y =>
+      ? chipRow(
+          others.map(y =>
             chip(itemName(y, KINDS), null, x.link === y.id, () =>
               edit(x.id, z => {
                 z.link = z.link === y.id ? null : y.id;
@@ -137,7 +138,8 @@ export function fieldPickers(page) {
       'div',
       {},
       names.length
-        ? chipRow(names.map(n =>
+        ? chipRow(
+            names.map(n =>
               chip(n, null, x[f] === n, () =>
                 edit(x.id, y => {
                   y[f] = y[f] === n ? '' : n;
@@ -213,7 +215,8 @@ export function fieldPickers(page) {
         h(
           'div',
           {},
-          chipRow(PROMO_MONTHS.map(m =>
+          chipRow(
+            PROMO_MONTHS.map(m =>
               chip(`In ${m} mo`, null, left === m, () =>
                 edit(x.id, y => {
                   y.promoEnd = ym(m);
@@ -281,7 +284,8 @@ export function fieldPickers(page) {
     return h(
       'div',
       {},
-      chipRow(chips.map(([v, l]) =>
+      chipRow(
+        chips.map(([v, l]) =>
           chip(l, null, has && cur === v, () =>
             edit(x.id, y => {
               y[f] = v;
@@ -291,7 +295,8 @@ export function fieldPickers(page) {
           )
         )
       ),
-      inRow(h('span', { class: 'unit' }, unit),
+      inRow(
+        h('span', { class: 'unit' }, unit),
         box,
         has ? h('div', { class: 'seg mini', role: 'group', 'aria-label': 'How sure' }, sure) : null
       ),

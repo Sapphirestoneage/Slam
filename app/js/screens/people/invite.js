@@ -2,14 +2,21 @@
 // File links. The admin's side: "Add a person" (a name is enough), the card with their link (copy it, text it,
 // show it as a QR code) and the list of people with where each link stands. The person's side: the join page the
 // link opens. The words and the token come from math/people/invite.js; the database calls are in auth.js.
-import { fine, inRow, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, mount, toast } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import * as auth from '../../auth.js?v=fdb502f6';
-import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../../math/people/invite.js?v=fdb502f6';
-import { qr } from '../../math/people/qr.js?v=fdb502f6';
-import { fillBlanks } from '../../math/people/together.js?v=fdb502f6';
-import { withDevice } from '../../math/money/actual.js?v=fdb502f6';
+import { fine, inRow, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, mount, toast } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import * as auth from '../../auth.js?v=de841513';
+import {
+  joinLink,
+  inviteText,
+  smsHref,
+  inviteStatus,
+  newestByFile,
+  splitJoined,
+} from '../../math/people/invite.js?v=de841513';
+import { qr } from '../../math/people/qr.js?v=de841513';
+import { fillBlanks } from '../../math/people/together.js?v=de841513';
+import { withDevice } from '../../math/core/device.js?v=de841513';
 
 const SVG = 'http://www.w3.org/2000/svg';
 // The link as a QR code: one square of the picture for each square of the grid, with a quiet edge around it.
@@ -123,14 +130,16 @@ export async function peopleCard(open) {
       h('div', {}, h('strong', {}, f.name ?? f.email), ' ', h('span', { class: 'pill' }, label)),
       f.claimed_at
         ? null
-        : inRow(btn('Fill in', () => fill(f), 'ghost small'),
+        : inRow(
+            btn('Fill in', () => fill(f), 'ghost small'),
             f.name ? btn('New link', () => again(f), 'ghost small') : null,
             st?.live ? btn('Cancel link', () => cancel(f), 'ghost small') : null,
             btn('Remove', () => remove(f), 'ghost small')
           )
     );
   };
-  return panel('People',
+  return panel(
+    'People',
     auth.A.admin ? form : null,
     made,
     files.length ? h('ul', { class: 'list' }, split.current.map(row)) : none,
@@ -237,7 +246,8 @@ export async function join(root, go, fromLink) {
             { class: 'card form', id: 'letsee' },
             h('strong', {}, 'Let Eli see this plan?'),
             pick,
-            fine('You already have a plan here. Your answers stay; Eli only fills the blanks. You can change this in ',
+            fine(
+              'You already have a plan here. Your answers stay; Eli only fills the blanks. You can change this in ',
               h('a', { href: '#/settings' }, 'Settings'),
               ' at any time.'
             )

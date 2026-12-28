@@ -2,20 +2,20 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { chipRow, fine, inRow } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, status } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { STATUSES, GONE } from '../../math/core/rules.js?v=fdb502f6';
-import { INST_BY_KIND, CARD_NAMES } from '../../lists.js?v=fdb502f6';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=fdb502f6';
-import { itemName } from '../../flow.js?v=fdb502f6';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../../math/core/picture.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
-import { whoseTaps } from '../../math/core/income.js?v=fdb502f6';
-import { homeAmounts } from '../../math/core/homes.js?v=fdb502f6';
+import { chipRow, fine, inRow } from '../../parts.js?v=de841513';
+import { h, btn, chip, status } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { STATUSES, GONE } from '../../math/core/rules.js?v=de841513';
+import { INST_BY_KIND, CARD_NAMES } from '../../lists.js?v=de841513';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=de841513';
+import { itemName } from '../../flow.js?v=de841513';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../../math/core/picture.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
+import { whoseTaps } from '../../math/core/income.js?v=de841513';
+import { homeAmounts } from '../../math/core/homes.js?v=de841513';
 
-import { field, fieldPickers } from './ledger-fields.js?v=fdb502f6';
-import { missing } from '../../math/docs/gather.js?v=fdb502f6';
+import { field, fieldPickers } from './ledger-fields.js?v=de841513';
+import { missing } from '../../math/docs/gather.js?v=de841513';
 
 // Amounts to tap for a balance. A home and its mortgage get amounts their own size (math/core/homes.js).
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
@@ -23,7 +23,8 @@ const MINS = [25, 50, 100, 200, 400];
 const EARNS = ['savings', 'hysa', 'checking'];
 const FEES = [0, 95, 250, 325, 550, 695];
 const statusesOf = (x, isDebt) => (!isDebt ? STATUSES.accounts : x.kind === 'card' ? STATUSES.card : STATUSES.debt);
-const statusName = (x, isDebt) => (statusesOf(x, isDebt).find(([k]) => k === x.status) ?? statusesOf(x, isDebt)[0])[1];
+export const statusName = (x, isDebt) =>
+  (statusesOf(x, isDebt).find(([k]) => k === x.status) ?? statusesOf(x, isDebt)[0])[1];
 // Only personal
 const NO_BIZ = ['student', 'mortgage', 'medical', 'family', 'payday', 'k401', 'ira', 'roth', 'hsa', 'home', 'cashhome'];
 const LIMITS = [1000, 5000, 10000, 20000, 35000];
@@ -132,7 +133,8 @@ export function lineEditor(page) {
       bank = INST_BY_KIND[x.kind]?.length
         ? field('Bank or company', pickText(x, 'inst', INST_BY_KIND[x.kind], 'Somewhere else? Type it'))
         : null,
-      foot = inRow(btn('Done with this one', () => (open.delete(x.id), page.onward(), draw()), 'primary small'),
+      foot = inRow(
+        btn('Done with this one', () => (open.delete(x.id), page.onward(), draw()), 'primary small'),
         btn(
           'Remove',
           () => {
@@ -150,12 +152,7 @@ export function lineEditor(page) {
         'div',
         { class: 'item on' },
         head,
-        h(
-          'div',
-          { class: 'fields' },
-          bank ?? fine('Nothing more to tap for this one.'),
-          foot
-        )
+        h('div', { class: 'fields' }, bank ?? fine('Nothing more to tap for this one.'), foot)
       );
     const setStatus = (k, l, i) => {
       store.change(pp => {
@@ -175,8 +172,7 @@ export function lineEditor(page) {
         'div',
         { class: 'fields' },
         gone
-          ? fine(`${statusName(x, isDebt)}: out of your plan now. Change it under More, or tap Remove.`
-            )
+          ? fine(`${statusName(x, isDebt)}: out of your plan now. Change it under More, or tap Remove.`)
           : [
               field(
                 isDebt ? 'How much is left' : 'Balance today',
@@ -192,7 +188,8 @@ export function lineEditor(page) {
               isDebt && (x.bal ?? 1) > 0 && !kind.inSpending ? field('Interest rate', ratePicker(x, kind)) : null,
               isDebt && x.promo ? promoFields(x) : null,
               isDebt && kind.inSpending
-                ? fine('Its payment is part of Home spending, with your other home costs, so it is not counted again here.'
+                ? fine(
+                    'Its payment is part of Home spending, with your other home costs, so it is not counted again here.'
                   )
                 : null,
             ],
@@ -213,7 +210,8 @@ export function lineEditor(page) {
           whose.length
             ? field(
                 'Whose is it?',
-                chipRow(whose.map(([k, l]) =>
+                chipRow(
+                  whose.map(([k, l]) =>
                     chip(l, null, (x.owner ?? 'me') === k, () =>
                       edit(x.id, y => {
                         y.owner = k;
@@ -225,7 +223,8 @@ export function lineEditor(page) {
             : null,
           field(
             'Status',
-            chipRow(statusesOf(x, isDebt).map(([k, l], i) =>
+            chipRow(
+              statusesOf(x, isDebt).map(([k, l], i) =>
                 chip(l, null, (x.status ?? statusesOf(x, isDebt)[0][0]) === k, () => setStatus(k, l, i))
               )
             )
@@ -238,7 +237,8 @@ export function lineEditor(page) {
                 x.kind === 'student'
                   ? field(
                       'Federal or private?',
-                      chipRow([
+                      chipRow(
+                        [
                           [true, 'Federal'],
                           [false, 'Private'],
                         ].map(([k, l]) =>
@@ -340,7 +340,8 @@ export function lineEditor(page) {
                 isDebt && x.biz
                   ? field(
                       'Who pays it right now?',
-                      chipRow([
+                      chipRow(
+                        [
                           ['', 'The business', 'It stays out of your month'],
                           ['me', 'Me', 'Its minimum counts in your month'],
                         ].map(([v, label, sub]) =>

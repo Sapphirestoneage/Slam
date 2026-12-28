@@ -2,14 +2,14 @@
 // The Tax view: the year in the order of Form 1040, this year and next (math/tax/taxview.js). On a phone one year shows
 // at a time, with two buttons to switch; on a wide screen the two sit side by side. What the plan cannot know yet
 // (an IRA paid in by hand, college costs, retirement income) is added in a fold and kept in p.taxx.
-import { backBtn, chipRow, fine, page, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip,   tile, info,  } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { taxYears, LIMITS } from '../../math/tax/taxview.js?v=fdb502f6';
-import { isRetired } from '../../math/core/income.js?v=fdb502f6';
-import { money, pct } from '../../math/core/fmt.js?v=fdb502f6';
-import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=fdb502f6';
+import { backBtn, chipRow, fine, page, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, chip, tile, info } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { taxYears, LIMITS } from '../../math/tax/taxview.js?v=de841513';
+import { isRetired } from '../../math/core/income.js?v=de841513';
+import { money, pct } from '../../math/core/fmt.js?v=de841513';
+import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=de841513';
 
 // Amounts to tap. A tapped one is saved as a guess; the box beside it takes the exact number.
 const IRA = [1000, 3000, 5000, 7500],
@@ -24,10 +24,13 @@ export function taxview(root, go, data) {
   const out = h('div', {});
   const draw = () => out.replaceChildren(...body(store.get(), go, data, draw).flat().filter(Boolean));
   draw();
-  page(root, go, { title: 'Tax view', kind: 'plan taxview', up: backBtn() },
-      soft('Your year in the order of the tax form, this year and next.'),
-      out
-    );
+  page(
+    root,
+    go,
+    { title: 'Tax view', kind: 'plan taxview', up: backBtn() },
+    soft('Your year in the order of the tax form, this year and next.'),
+    out
+  );
 }
 
 function body(p, go, data, draw) {
@@ -37,7 +40,8 @@ function body(p, go, data, draw) {
     return [
       // Filing status and state come first. With those in, what is missing is the pay itself.
       a.filing && a.state
-        ? panel('This view needs your pay',
+        ? panel(
+            'This view needs your pay',
             soft('One paycheck is enough: the year is worked out from it.'),
             btn('Add my paycheck', () => go('paycheck'), 'primary')
           )
@@ -67,8 +71,7 @@ function body(p, go, data, draw) {
     twins
       ? [
           yearCard(years.now, 'now', go, retired, years.then.year),
-          fine(`Nothing the plan knows changes in ${years.then.year}, so next year reads the same as this one.`
-          ),
+          fine(`Nothing the plan knows changes in ${years.then.year}, so next year reads the same as this one.`),
         ]
       : [
           h(
@@ -118,7 +121,8 @@ function yearCard(v, k, go, retired, also = null) {
     fine(v.why),
     v.estimated && !retired
       ? [
-          fine('A higher state tax means more pay before tax for the same take-home, so the federal lines move with it.'
+          fine(
+            'A higher state tax means more pay before tax for the same take-home, so the federal lines move with it.'
           ),
           btn('Make it exact with a pay stub', () => go('paycheck'), 'ghost small'),
         ]
@@ -197,9 +201,7 @@ function moreFold(p, draw) {
           'div',
           { class: 'field' },
           h('div', { class: 'label' }, 'Is it one of the first four years of college?'),
-          chipRow(chip('Yes', null, early, first4(true)),
-            chip('No', null, !early, first4(false))
-          )
+          chipRow(chip('Yes', null, early, first4(true)), chip('No', null, !early, first4(false)))
         )
       : null,
     p.a?.health === 'market'

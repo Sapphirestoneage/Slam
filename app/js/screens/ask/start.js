@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The front door: one question, one button.
-import { soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, mount } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
+import { soft } from '../../parts.js?v=de841513';
+import { h, btn, mount } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
 
-export function start(root, go, first) {
+// begin: open the first question. go: any other screen.
+export function start(root, begin, go) {
   mount(
     root,
     h(
@@ -13,7 +14,8 @@ export function start(root, go, first) {
       h('img', { src: '../game/logo-mark.svg', alt: '', width: 72, height: 72 }),
       h('div', { class: 'label' }, 'Stress Less About Money'),
       h('h1', {}, 'Am I okay with money?'),
-      soft('Answer by tapping. In about 5 minutes you get where you stand and your next 3 things to do, each with a date.'
+      soft(
+        'Answer by tapping. In about 5 minutes you get where you stand and your next 3 things to do, each with a date.'
       ),
       btn(
         'Find out',
@@ -26,7 +28,7 @@ export function start(root, go, first) {
             true,
             false
           );
-          go(`q/${first}`);
+          begin();
         },
         'primary wide pulse'
       ),

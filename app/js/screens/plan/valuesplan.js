@@ -2,13 +2,13 @@
 // The values plan (`#/valuesplan`), after the money plan: the spending groups in one list, in the order picked (most
 // important, most joy, easiest to cut). A group opens to its three facts, what its price does and the pace of that
 // (math/plan/valuesplan.js, math/plan/rises.js). Under it: the month beside what matters, or the real floor.
-import { backBtn, fine, inRow, page, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, taps, stmt,   math,  } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { valuesPlan, firstOrder, ORDERS } from '../../math/plan/valuesplan.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
-import { riseBlock, stay } from './rises.js?v=fdb502f6';
-import { matchCard, floorCard, openPart } from './values.js?v=fdb502f6';
+import { backBtn, fine, inRow, page, soft } from '../../parts.js?v=de841513';
+import { h, btn, chip, taps, stmt, math } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { valuesPlan, firstOrder, ORDERS } from '../../math/plan/valuesplan.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
+import { riseBlock, stay } from './rises.js?v=de841513';
+import { matchCard, floorCard, openPart } from './values.js?v=de841513';
 
 let order = null; // the order picked
 const open = new Set(); // the groups open now, kept over a redraw
@@ -53,28 +53,33 @@ export function valuesplan(root, go) {
         riseBlock(r.id, r.name, r.price, again)
       )
     );
-  page(root, go, { title: 'Your values plan', kind: 'plan', up: backBtn() },
-      soft('Your spending in the order you pick, from answers you gave. What to make of it is yours: it changes no number.'
+  page(
+    root,
+    go,
+    { title: 'Your values plan', kind: 'plan', up: backBtn() },
+    soft(
+      'Your spending in the order you pick, from answers you gave. What to make of it is yours: it changes no number.'
+    ),
+    h(
+      'section',
+      { class: 'card' },
+      taps(
+        'The order of the list',
+        ORDERS.map(([id, name]) => chip(name, null, now === id, () => ((order = id), stay(again)))),
+        'three'
       ),
-      h(
-        'section',
-        { class: 'card' },
-        taps(
-          'The order of the list',
-          ORDERS.map(([id, name]) => chip(name, null, now === id, () => ((order = id), stay(again)))),
-          'three'
-        ),
-        v.need
-          ? need(v.need)
-          : [
-              fine(v.uses),
-              h('ol', { class: 'list' }, v.rows.map(row)),
-              math(v.how),
-              inRow(btn('Change what matters to you', () => go('values'), 'ghost small'),
-                btn('Change your joy taps', () => go('joy'), 'ghost small')
-              ),
-            ]
-      ),
-      now === 'cut' ? floorCard(p) : matchCard(p)
-    );
+      v.need
+        ? need(v.need)
+        : [
+            fine(v.uses),
+            h('ol', { class: 'list' }, v.rows.map(row)),
+            math(v.how),
+            inRow(
+              btn('Change what matters to you', () => go('values'), 'ghost small'),
+              btn('Change your joy taps', () => go('joy'), 'ghost small')
+            ),
+          ]
+    ),
+    now === 'cut' ? floorCard(p) : matchCard(p)
+  );
 }

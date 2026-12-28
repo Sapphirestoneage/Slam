@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Today's two (math/today/daily.js): one or two small things a day, and how many days in a row. Each opens its question
 // and comes back here. No pressure: a day missed is never named. Under it, closed: a short timed session.
-import { fine, inRow, page, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip,   math, toast } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { run, two, timed, SESSION } from '../../math/today/daily.js?v=fdb502f6';
+import { fine, inRow, page, soft } from '../../parts.js?v=de841513';
+import { h, btn, chip, math, toast } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { run, two, timed, SESSION } from '../../math/today/daily.js?v=de841513';
 
 // The session that is running: its minutes, when it ends, and how many things were done when it began. It lives in this
 // tab only, so opening a question and coming back keeps it. Nothing about it is saved.
@@ -47,16 +47,14 @@ function sessionBox(p, data, now, did, go, again) {
     { class: 'card fold', open: on ? true : null },
     h('summary', {}, 'A short session with a timer'),
     h('p', {}, 'Pick a length. Do small things until it ends, then stop.'),
-    inRow(SESSION.map(m => chip(`${m} minutes`, null, on?.minutes === m, start(m)))
-    ),
+    inRow(SESSION.map(m => chip(`${m} minutes`, null, on?.minutes === m, start(m)))),
     on && [
       h('p', { role: 'status' }, h('strong', {}, `Ends at ${clock(on.ends)}. `), `${done} done so far.`),
       t.list.length ? items(t.list, go) : h('p', {}, 'Nothing small is open. Log what you spent, or stop early.'),
       btn('Stop the timer', () => (stop(), again()), 'ghost small'),
       math(t.how),
     ],
-    fine('It is easier beside someone. Call a friend, say what you will do, and each do your own.'
-    )
+    fine('It is easier beside someone. Call a friend, say what you will do, and each do your own.')
   );
 }
 
@@ -64,13 +62,17 @@ export function daily(root, go, data, now = new Date()) {
   const p = store.get(),
     r = run(p, now, data),
     list = two(p, data, now);
-  page(root, go, { title: 'Today\u2019s two', kind: 'place daily' },
-      h('p', { class: 'lead' }, r.words),
-      soft(r.note),
-      on ? null : items(list, go), // a session has its own list
-      sessionBox(p, data, now, r.did, go, () => daily(root, go, data)),
-      fine(`${r.total} ${r.total === 1 ? 'day' : 'days'} in all, ${r.month} this month. A day counts when you answer, tick or log anything.`
-      ),
-      btn('Your year so far', () => go('deck/wrapped'), 'ghost')
-    );
+  page(
+    root,
+    go,
+    { title: 'Today\u2019s two', kind: 'place daily' },
+    h('p', { class: 'lead' }, r.words),
+    soft(r.note),
+    on ? null : items(list, go), // a session has its own list
+    sessionBox(p, data, now, r.did, go, () => daily(root, go, data)),
+    fine(
+      `${r.total} ${r.total === 1 ? 'day' : 'days'} in all, ${r.month} this month. A day counts when you answer, tick or log anything.`
+    ),
+    btn('Your year so far', () => go('deck/wrapped'), 'ghost')
+  );
 }

@@ -2,31 +2,31 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/money/stuff.js) and from the cards the plan already has.
-import { fine, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, rail, mount, math, status, back } from '../../ui.js?v=fdb502f6';
-import { library, leversCard, loadDecks } from '../whatif/decks.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { peopleCard, linkCard } from '../people/together.js?v=fdb502f6';
-import { moneyIn, moneyOut, have, allMath } from '../../math/money/stuff.js?v=fdb502f6';
-import { leftOver } from '../../math/core/picture.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
-import { statesOf } from '../plan/states.js?v=fdb502f6';
-import { floorCard } from '../plan/values.js?v=fdb502f6';
-import { five } from '../../math/today/five.js?v=fdb502f6';
-import { placeBlanks } from '../today/openbars.js?v=fdb502f6';
-import { trueWage } from '../../math/money/joy.js?v=fdb502f6';
-import { notCounted } from '../../math/core/waits.js?v=fdb502f6';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from '../plan/plan-cards.js?v=fdb502f6';
-import { goalsCard } from '../plan/goals.js?v=fdb502f6';
-import { lifeView } from '../plan/life.js?v=fdb502f6';
-import { lifeCard } from '../whatif/outlook.js?v=fdb502f6';
-import { overTime } from '../plan/charts.js?v=fdb502f6';
-import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=fdb502f6';
-import { setup } from '../today/setup.js?v=fdb502f6';
-import { wholeList } from '../today/plan.js?v=fdb502f6';
-import { accountCard } from '../me/account.js?v=fdb502f6';
-import { mileCard } from '../people/milecard.js?v=fdb502f6';
-import { shareNote } from '../me/kept.js?v=fdb502f6';
+import { fine, soft } from '../../parts.js?v=de841513';
+import { h, btn, rail, mount, math, status, back } from '../../ui.js?v=de841513';
+import { library, leversCard } from '../whatif/decks.js?v=de841513';
+import { loadDecks, loadSetup } from '../../data.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { peopleCard, linkCard } from '../people/together.js?v=de841513';
+import { moneyIn, moneyOut, have, allMath } from '../../math/money/stuff.js?v=de841513';
+import { leftOver } from '../../math/core/picture.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
+import { statesOf } from '../plan/states.js?v=de841513';
+import { floorCard } from '../plan/values.js?v=de841513';
+import { five } from '../../math/today/five.js?v=de841513';
+import { placeBlanks } from '../today/openbars.js?v=de841513';
+import { trueWage } from '../../math/money/joy.js?v=de841513';
+import { notCounted } from '../../math/core/waits.js?v=de841513';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from '../plan/plan-cards.js?v=de841513';
+import { goalsCard } from '../plan/goals.js?v=de841513';
+import { lifeView } from '../plan/life.js?v=de841513';
+import { lifeCard } from '../whatif/outlook.js?v=de841513';
+import { overTime } from '../plan/charts.js?v=de841513';
+import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=de841513';
+import { wholeList } from '../today/plan.js?v=de841513';
+import { accountCard } from '../me/account.js?v=de841513';
+import { mileCard } from '../people/milecard.js?v=de841513';
+import { shareNote } from '../me/kept.js?v=de841513';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -145,7 +145,8 @@ const PAGES = {
   ],
   charts: p => [
     overTime(p) ??
-      soft(`Your charts draw once ${notCounted(p).n ? 'the amounts above are in' : 'your age, your pay and your spending are in'}.`
+      soft(
+        `Your charts draw once ${notCounted(p).n ? 'the amounts above are in' : 'your age, your pay and your spending are in'}.`
       ),
   ],
   math: p => {
@@ -163,7 +164,7 @@ const PAGES = {
   },
   tasks: async (p, go, again) => [
     ...wholeList(p, go, new Date(), again),
-    tasksCard(p, await setup()),
+    tasksCard(p, await loadSetup()),
     calendarCard(p, go, again),
   ],
   share: async (p, go, again) => [
@@ -197,9 +198,5 @@ export async function section(root, go, id) {
   const parts = await PAGES[id](p, go, () => section(root, go, id).then(() => placeBlanks(root, go, id)));
   // Each of these pages opens from a list or a link, so each has a way back to it.
   const up = btn('\u2190 Back', back, 'ghost small');
-  mount(
-    root,
-    rail(go),
-    h('main', { class: 'plan sect' }, up, h('h1', {}, title), soft(sub), parts)
-  );
+  mount(root, rail(go), h('main', { class: 'plan sect' }, up, h('h1', {}, title), soft(sub), parts));
 }

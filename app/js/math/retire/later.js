@@ -3,16 +3,17 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from '../core/ref.js?v=fdb502f6';
-import { RULES, ACCOUNT_KINDS, SIM } from '../core/rules.js?v=fdb502f6';
-import { val, couple, both, payOf, takeHome } from '../core/picture.js?v=fdb502f6';
-import { drawOf, returnOf, basics } from './retire.js?v=fdb502f6';
-import { taxes, taxOn } from '../tax/tax.js?v=fdb502f6';
-import { isRetired } from '../core/income.js?v=fdb502f6';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=fdb502f6';
-import { forecast } from '../plan/forecast.js?v=fdb502f6';
-import { afterGoals, goalPile, goalYears } from '../plan/goalplans.js?v=fdb502f6';
-import { money, pct } from '../core/fmt.js?v=fdb502f6';
+import { middle } from '../core/small.js?v=de841513';
+import { REF } from '../core/ref.js?v=de841513';
+import { RULES, ACCOUNT_KINDS, SIM } from '../core/rules.js?v=de841513';
+import { val, couple, both, payOf, takeHome } from '../core/picture.js?v=de841513';
+import { drawOf, returnOf, basics } from './retire.js?v=de841513';
+import { taxes, taxOn } from '../tax/tax.js?v=de841513';
+import { isRetired } from '../core/income.js?v=de841513';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=de841513';
+import { forecast } from '../plan/forecast.js?v=de841513';
+import { afterGoals, goalPile, goalYears } from '../plan/goalplans.js?v=de841513';
+import { money, pct } from '../core/fmt.js?v=de841513';
 import {
   benchmarkAt,
   healthChoices,
@@ -25,12 +26,12 @@ import {
   fiSay,
   pensionAt,
   lifeIncome,
-} from './after.js?v=fdb502f6';
+} from './after.js?v=de841513';
 export { benchmarkAt, healthChoices };
 /** @typedef {import('../../types.js').Plan} Plan */
 
-import { needsOf } from './fi.js?v=fdb502f6';
-export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=fdb502f6';
+import { needsOf } from './fi.js?v=de841513';
+export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=de841513';
 
 export const WAYS = [
   ['steady', 'The same every year'],
@@ -71,8 +72,6 @@ function run({ start, needs, core, way, stocks, floor }, history, from) {
   }
   return { pile, out, low };
 }
-
-const middle = xs => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 // Replay every starting year in the history that has enough years after it.
 // start: the pile. spend: a year of spending. age: when work stops. extra: [[fromAge, toAge, amount a year]] added

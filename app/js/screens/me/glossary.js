@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The glossary page: every money term of the app in one list, A to Z, each closed until tapped. Reached from the Menu
 // and from "All terms" on any term's sheet (which opens the page at that term).
-import { fine, soft } from '../../parts.js?v=fdb502f6';
-import { h, mount, bar, back, rail } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { glossary } from '../../terms.js?v=fdb502f6';
-import { coachView } from '../plan/road.js?v=fdb502f6';
+import { fine, soft } from '../../parts.js?v=de841513';
+import { h, mount, bar, back, rail } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { glossary } from '../../terms.js?v=de841513';
+import { coachView } from '../plan/road.js?v=de841513';
 
 export function glossaryScreen(root, go, at = null) {
   const list = [...glossary()].sort((a, b) => a.term.localeCompare(b.term)),
@@ -22,8 +22,7 @@ export function glossaryScreen(root, go, at = null) {
       'main',
       { class: 'glossary' },
       h('h1', {}, 'Money words, in plain words'),
-      soft(`${list.length} terms. Tap one to open it. In the app, an underlined word opens its meaning.`
-      ),
+      soft(`${list.length} terms. Tap one to open it. In the app, an underlined word opens its meaning.`),
       names.map(t =>
         h(
           'details',

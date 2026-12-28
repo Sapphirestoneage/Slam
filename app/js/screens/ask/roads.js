@@ -4,17 +4,17 @@
 //   split  the rough total for spending as its groups, typical amounts in grey that add up to it (math/core/guess.js)
 //   rates  the rate of each debt that charges one (asked in the three passes alone)
 //   pad    one balance at a time over every account and debt that has none, on the "Read it to me" number pad
-import { chipRow, fine, inRow } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { shortOf, noRateYet } from '../../flow.js?v=fdb502f6';
-import { money, typed, pct } from '../../math/core/fmt.js?v=fdb502f6';
-import { splitOf } from '../../math/core/guess.js?v=fdb502f6';
-import { labelOf } from '../../math/core/flow.js?v=fdb502f6';
-import { RATE_CHIPS, RATE_DEFAULT } from '../../lists.js?v=fdb502f6';
-import { GONE } from '../../math/core/rules.js?v=fdb502f6';
-import { tapKey, keyPad } from '../docs/docs-call.js?v=fdb502f6';
+import { chipRow, fine, inRow } from '../../parts.js?v=de841513';
+import { h, btn, chip } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { shortOf, noRateYet } from '../../flow.js?v=de841513';
+import { money, typed, pct } from '../../math/core/fmt.js?v=de841513';
+import { splitOf } from '../../math/core/guess.js?v=de841513';
+import { labelOf } from '../../math/core/flow.js?v=de841513';
+import { RATE_CHIPS, RATE_DEFAULT } from '../../lists.js?v=de841513';
+import { GONE } from '../../math/core/rules.js?v=de841513';
+import { tapKey, keyPad } from '../docs/docs-call.js?v=de841513';
 
 const UNSURE = ['idk', 'unsure'];
 const has = (p, k) => p.a[k] != null || p.st?.[k] === 'skip';
@@ -35,7 +35,8 @@ export function group(step, p, done, next) {
           'section',
           { class: 'qrow' },
           h('h2', {}, terms(m.ask)),
-          chipRow(m.options.map(([v, label]) => chip(label, null, now.a[m.id] === v, () => set(m, v))),
+          chipRow(
+            m.options.map(([v, label]) => chip(label, null, now.a[m.id] === v, () => set(m, v))),
             m.options.some(o => UNSURE.includes(o[0]) || /not sure/i.test(o[1]))
               ? null
               : chip('Not sure', null, now.a[m.id] == null && now.st?.[m.id] === 'skip', () => set(m, null, 'skip'))
@@ -43,9 +44,7 @@ export function group(step, p, done, next) {
         )
       ),
       btn('Next', next, 'primary wide', { disabled: wait.length ? true : null }),
-      wait.length
-        ? fine(`Next opens after a tap on: ${wait.map(m => m.short).join(', ')}.`)
-        : ''
+      wait.length ? fine(`Next opens after a tap on: ${wait.map(m => m.short).join(', ')}.`) : ''
     );
   };
   draw();
@@ -157,7 +156,8 @@ export function pad(step, p, done, next) {
       h('small', { class: 'muted' }, list === 'debts' ? 'About how much is left to pay?' : 'About how much is in it?'),
       h('div', { class: 'big', role: 'status' }, `$${c.typed}`),
       h('small', { class: 'muted' }, 'Leave it empty to come back to this one later.'),
-      inRow(c.at > 0 ? btn('Back', () => move(c.at - 1), 'ghost') : null,
+      inRow(
+        c.at > 0 ? btn('Back', () => move(c.at - 1), 'ghost') : null,
         btn('Next', onward, 'primary', { 'aria-label': `Next: after ${labelOf(x)}` })
       ),
       keyPad(press)
@@ -202,7 +202,8 @@ export function rates(step, p, done, next) {
           'section',
           { class: 'qrow' },
           h('h2', {}, labelOf(d)),
-          chipRow(d.kind === 'card' ? chip('Paid in full each month', null, !!d.pif, () => set(d, { pif: true })) : null,
+          chipRow(
+            d.kind === 'card' ? chip('Paid in full each month', null, !!d.pif, () => set(d, { pif: true })) : null,
             chip('0% for now', null, !!d.promo, () => set(d, { promo: true, rate: 0 })),
             (RATE_CHIPS[d.kind] ?? RATE_DEFAULT).map(r =>
               chip(pct(r), null, !d.promo && d.rate === r, () => set(d, { rate: r }))

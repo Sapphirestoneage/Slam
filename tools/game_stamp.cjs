@@ -5,7 +5,7 @@
    USAGE     node tools/game_stamp.cjs            Write the stamps.
              node tools/game_stamp.cjs --check    Change nothing. Exit 1 when a stamp is old or absent.
    INPUT     The two pages, and the script files that they load.
-   OUTPUT    Each local script address ends with "?v=" and 8 characters, for example core/engine.js?v=1a2b3c4d.
+   OUTPUT    Each local script address ends with "?v=" and 8 characters, for example core/engine.js?v=00000000.
    WHY       GitHub Pages lets a browser keep a file for 10 minutes. The stamp is made from the content of
              the file. When the content changes, the address changes, and the browser gets the new file.
    RULE      Run this tool after each change of a game script. "npm run test:game" runs the check

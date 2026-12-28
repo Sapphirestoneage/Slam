@@ -5,12 +5,13 @@
 // No tax rule is written here. The brackets, the standard deduction, Social Security, Medicare and state tax all
 // come from tax.js and ref.js. The rules that are only about paychecks (how a W-4 is read, which lines lower which
 // tax, the state programs) are data: app/data/payroll-2026.json, with a source and a date for each. Pure.
-import { REF } from '../core/ref.js?v=fdb502f6';
-import { rulesOf } from './taxrules.js?v=fdb502f6';
-import { PAY } from '../core/payref.js?v=fdb502f6';
-import { byBrackets } from '../shared/taxcore.js?v=fdb502f6';
-import { taxOn } from './tax.js?v=fdb502f6';
-import { money, pct } from '../core/fmt.js?v=fdb502f6';
+import { cents } from '../core/small.js?v=de841513';
+import { REF } from '../core/ref.js?v=de841513';
+import { rulesOf } from './taxrules.js?v=de841513';
+import { PAY } from '../core/payref.js?v=de841513';
+import { byBrackets } from '../shared/taxcore.js?v=de841513';
+import { taxOn } from './tax.js?v=de841513';
+import { money, pct } from '../core/fmt.js?v=de841513';
 
 export const PERIODS = PAY.periods;
 export const PRETAX = PAY.pretax.lines;
@@ -19,7 +20,6 @@ export const AFTER = PAY.pretax.afterTax;
 export const OFF_BY = 5;
 
 const sum = list => list.reduce((n, x) => n + (x || 0), 0);
-const cents = n => Math.round(n * 100) / 100;
 
 // The pre-tax lines of one paycheck, added up two ways: what lowers income tax, and what lowers payroll tax.
 function pretaxOf(pretax = {}) {

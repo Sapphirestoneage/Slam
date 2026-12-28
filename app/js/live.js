@@ -2,8 +2,8 @@
 // On a live call (SLAM-LIVECALL-1): client mode, the bigger text for a shared screen, the save light, the queue of
 // saves that wait for the connection, who else has the plan open, and the note after a new build. The page around
 // every screen, not a screen: main.js starts it.
-import { h, btn } from './ui.js?v=fdb502f6';
-import * as auth from './auth.js?v=fdb502f6';
+import { h, btn } from './ui.js?v=de841513';
+import * as auth from './auth.js?v=de841513';
 
 const MODE = 'slam_client_mode',
   WAITING = 'slam_save_waiting';
@@ -194,3 +194,32 @@ export function start() {
   addEventListener('offline', () => (waiting || light) && show('offline'));
   setInterval(retry, 20000);
 }
+
+// A newer version published while this page is open: offer a refresh instead of running old code.
+const RUNNING = new URL(import.meta.url).searchParams.get('v');
+export async function checkVersion(onOpen = false) {
+  try {
+    const { v } = await (await fetch('version.json', { cache: 'no-store' })).json();
+    // Just opened on an old copy: load the new one once, before anyone taps anything.
+    if (onOpen && RUNNING && v && v !== RUNNING && sessionStorage.getItem('slam-reloaded') !== v) {
+      sessionStorage.setItem('slam-reloaded', v);
+      location.reload();
+      return;
+    }
+    if (RUNNING && v && v !== RUNNING && !document.querySelector('.banner.update'))
+      document.body.prepend(
+        h(
+          'div',
+          { class: 'banner update' },
+          'A new version is ready. ',
+          btn('Refresh', () => location.reload(), 'primary small')
+        )
+      );
+  } catch {
+    /* offline: keep going */
+  }
+}
+addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkVersion();
+});
+setInterval(checkVersion, 5 * 60 * 1000);

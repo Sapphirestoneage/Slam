@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { GONE, RULES, SIM, levelPayment } from '../core/rules.js?v=fdb502f6';
-import { val, usableCash, hasPay, takeHome, spending, minimums } from '../core/picture.js?v=fdb502f6';
-import { realDebts, isHeavy, minimumOf, rateOf } from '../core/picture.js?v=fdb502f6';
-import { retirement, returnOf } from '../retire/retire.js?v=fdb502f6';
-import { payoff,  noDebt } from '../core/debt.js?v=fdb502f6';
-import { MONEY } from './sims-money.js?v=fdb502f6';
-import { taxes } from '../tax/tax.js?v=fdb502f6';
-import { stopAge } from '../plan/goalplans.js?v=fdb502f6';
-import { labelOf } from '../core/flow.js?v=fdb502f6';
-import { typicalHome, moveTax } from '../core/homes.js?v=fdb502f6';
-import { money, pct, num, UNKNOWN } from '../core/fmt.js?v=fdb502f6';
-import { simWaits, whenIn } from '../core/waits.js?v=fdb502f6';
-import { timeOffSim, timeOffChange } from './timeoff.js?v=fdb502f6';
-import { isRetired } from '../core/income.js?v=fdb502f6';
+import { GONE, RULES, SIM, levelPayment } from '../core/rules.js?v=de841513';
+import { val, usableCash, hasPay, takeHome, spending, minimums } from '../core/picture.js?v=de841513';
+import { realDebts, isHeavy, minimumOf, rateOf } from '../core/picture.js?v=de841513';
+import { retirement, returnOf } from '../retire/retire.js?v=de841513';
+import { payoff, noDebt } from '../core/debt.js?v=de841513';
+import { MONEY } from './sims-money.js?v=de841513';
+import { taxes } from '../tax/tax.js?v=de841513';
+import { stopAge } from '../plan/goalplans.js?v=de841513';
+import { labelOf } from '../core/flow.js?v=de841513';
+import { typicalHome, moveTax } from '../core/homes.js?v=de841513';
+import { money, pct, num, UNKNOWN } from '../core/fmt.js?v=de841513';
+import { simWaits, whenIn } from '../core/waits.js?v=de841513';
+import { timeOffSim, timeOffChange } from './timeoff.js?v=de841513';
+import { isRetired } from '../core/income.js?v=de841513';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 /** @param {Plan} p */

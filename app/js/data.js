@@ -9,11 +9,16 @@ const once = (name, ask) =>
       throw e;
     }));
 
-export const loadQuestions = () => once('questions', () => fetch('data/questions.json?v=b047a86d'));
-export const loadGlossary = () => once('glossary', () => fetch('data/glossary.json?v=b047a86d'));
-export const loadSims = async () => (await once('sims', () => fetch('data/sims.json?v=b047a86d'))).sims;
-export const loadDecks = () => once('decks', () => fetch('data/decks.json?v=b047a86d'));
-export const loadSetup = () => once('setup', () => fetch('data/setup.json?v=b047a86d'));
+export const loadQuestions = () => once('questions', () => fetch('data/questions.json?v=de841513'));
+export const loadGlossary = () => once('glossary', () => fetch('data/glossary.json?v=de841513'));
+export const loadSims = async () => (await once('sims', () => fetch('data/sims.json?v=de841513'))).sims;
+export const loadDecks = () => once('decks', () => fetch('data/decks.json?v=de841513'));
+export const loadSetup = () => once('setup', () => fetch('data/setup.json?v=de841513'));
 // Each year's market return since 1871, and the words in a bank description with the spending group they point to.
-export const loadHistory = () => once('history', () => fetch('data/history.json?v=b047a86d'));
-export const loadWords = async () => (await once('places', () => fetch('data/places.json?v=b047a86d'))).words;
+export const loadHistory = () => once('history', () => fetch('data/history.json?v=de841513'));
+export const loadWords = async () => (await once('places', () => fetch('data/places.json?v=de841513'))).words;
+// The travel agent's suggestions, and the typical bumps of a life by age.
+export const loadSuggest = () => once('suggest', () => fetch('data/suggest.json?v=de841513'));
+export const loadBeats = () => once('heartbeat', () => fetch('data/heartbeat.json?v=de841513'));
+// Who each famous money rule was written for.
+export const loadAdvice = () => once('advice', () => fetch('data/advice.json?v=de841513'));

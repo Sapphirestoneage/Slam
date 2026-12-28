@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/plan/outlook.js; this file lays them out. The charts are screens/plan/charts.js.
-import { chipRow, fine } from '../../parts.js?v=fdb502f6';
-import { h, btn,  } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { outlook, agesSay, fiMoved, pickedSay } from '../../math/plan/outlook.js?v=fdb502f6';
-import { steps, answered, laterLevels } from '../../flow.js?v=fdb502f6';
-import { money, monthYear, addMonths, UNKNOWN } from '../../math/core/fmt.js?v=fdb502f6';
-import { appHome } from '../../math/people/invite.js?v=fdb502f6';
-import { isRetired } from '../../math/core/income.js?v=fdb502f6';
+import { chipRow, fine } from '../../parts.js?v=de841513';
+import { h, btn } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { outlook, agesSay, fiMoved, pickedSay } from '../../math/plan/outlook.js?v=de841513';
+import { steps, answered, laterLevels } from '../../flow.js?v=de841513';
+import { money, monthYear, addMonths, UNKNOWN } from '../../math/core/fmt.js?v=de841513';
+import { appHome } from '../../math/people/invite.js?v=de841513';
+import { isRetired } from '../../math/core/income.js?v=de841513';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -104,8 +104,7 @@ export function sharpenCard(p, data, go, now = new Date(), slim = false) {
         h('strong', {}, 'Your plan is sharpened \u25b8'),
         h('small', { class: 'muted' }, 'Change an answer')
       ),
-      chipRow(all.map(s => btn(s.ask, () => go(`q/${s.key}?from=plan`), 'ghost small'))
-      )
+      chipRow(all.map(s => btn(s.ask, () => go(`q/${s.key}?from=plan`), 'ghost small')))
     );
   }
   const done = cur.list.length - cur.open.length,
@@ -189,7 +188,8 @@ export function lifeCard(p, go, again) {
             )
           )
         )
-      : fine(isRetired(p)
+      : fine(
+          isRetired(p)
             ? 'A move, a car, a big one-time cost: try one, then add it so your plan counts it.'
             : 'A kid, a move, time off: try one, then add it so your dates count it.'
         ),

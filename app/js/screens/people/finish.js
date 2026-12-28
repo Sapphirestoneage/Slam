@@ -3,13 +3,13 @@
 // and now, how money feels, the money found next to what the coaching cost, what is going right, what comes next.
 // A coach also sees the two messages to send after, and "Mark the work finished". foundCard is the same card of
 // money found for the session page.
-import { chipRow, page, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip,   toast } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { finish, askWords } from '../../math/people/finish.js?v=fdb502f6';
-import { found, foundBy, FOUND_KINDS, FOUND_AMOUNTS, FEES } from '../../math/money/found.js?v=fdb502f6';
-import { money, typed, localDay } from '../../math/core/fmt.js?v=fdb502f6';
-import { placeBlanks } from '../today/openbars.js?v=fdb502f6';
+import { chipRow, page, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, chip, toast } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { finish, askWords } from '../../math/people/finish.js?v=de841513';
+import { found, foundBy, FOUND_KINDS, FOUND_AMOUNTS, FEES } from '../../math/money/found.js?v=de841513';
+import { money, typed, localDay } from '../../math/core/fmt.js?v=de841513';
+import { placeBlanks } from '../today/openbars.js?v=de841513';
 
 // A number box with amounts to tap beside it: a tap or Enter gives the amount to "take".
 const amounts = (list, label, take) => {
@@ -48,7 +48,8 @@ export function foundCard(again) {
             store.change(pp => (pp.found = [...(pp.found ?? []), foundBy(kind, v)]), 'Added to money found');
             again();
           })
-        : chipRow(FOUND_KINDS.map(([id, name]) =>
+        : chipRow(
+            FOUND_KINDS.map(([id, name]) =>
               chip(name, null, false, () => {
                 kind = id;
                 drawAdd();
@@ -112,121 +113,127 @@ function finishScreen(root, go, data, now = new Date()) {
     p = store.get(),
     f = finish(p, now),
     words = askWords();
-  page(root, go, { title: 'Wrap-up', kind: 'place finish' },
-      h('p', { class: 'lead' }, f.lead),
-      f.finished ? soft(`The work was marked finished on ${f.finished}.`) : null,
-      f.rows.length
-        ? panel(`Then and now${f.months ? `: ${f.months} ${f.months === 1 ? 'month' : 'months'}` : ''}`,
+  page(
+    root,
+    go,
+    { title: 'Wrap-up', kind: 'place finish' },
+    h('p', { class: 'lead' }, f.lead),
+    f.finished ? soft(`The work was marked finished on ${f.finished}.`) : null,
+    f.rows.length
+      ? panel(
+          `Then and now${f.months ? `: ${f.months} ${f.months === 1 ? 'month' : 'months'}` : ''}`,
+          h(
+            'table',
+            { class: 'thennow' },
             h(
-              'table',
-              { class: 'thennow' },
-              h(
-                'thead',
-                {},
-                h('tr', {}, h('th', {}, ''), h('th', {}, f.since), h('th', {}, 'Now'), h('th', {}, 'Change'))
-              ),
-              h(
-                'tbody',
-                {},
-                f.rows.map(r =>
-                  h(
-                    'tr',
-                    {},
-                    h('th', { scope: 'row' }, r.label),
-                    h('td', {}, r.then),
-                    h('td', {}, r.now),
-                    h('td', {}, r.moved)
-                  )
-                )
-              )
+              'thead',
+              {},
+              h('tr', {}, h('th', {}, ''), h('th', {}, f.since), h('th', {}, 'Now'), h('th', {}, 'Change'))
             ),
-            f.feel
-              ? h(
-                  'p',
-                  {},
-                  f.feel.moved
-                    ? `How money feels: ${f.feel.from} then, ${f.feel.to} now.`
-                    : `How money feels: ${f.feel.to}.`
-                )
-              : null
-          )
-        : null,
-      foundCard(again),
-      f.keep.length
-        ? panel('Going right',
             h(
-              'ul',
-              { class: 'list' },
-              f.keep.map(k => h('li', {}, k))
-            )
-          )
-        : null,
-      panel('What comes next',
-        h(
-          'ul',
-          { class: 'list' },
-          f.next.map(m =>
-            h(
-              'li',
-              { class: 'skill' },
-              h(
-                'div',
-                {},
-                h('strong', {}, m.title),
-                h('small', { class: 'muted' }, [m.when, m.worth].filter(Boolean).join(' \u00b7 '))
-              )
-            )
-          )
-        ),
-        btn('Open the list of things to do', () => go('tasks'), 'ghost small noprint')
-      ),
-      f.missing.length
-        ? h(
-            'details',
-            { class: 'card fold noprint' },
-            h('summary', {}, `Still missing for a full wrap-up: ${f.missing.length}`),
-            h(
-              'ul',
-              { class: 'list' },
-              f.missing.map(x =>
+              'tbody',
+              {},
+              f.rows.map(r =>
                 h(
-                  'li',
-                  { class: 'skill' },
-                  h('div', {}, h('strong', {}, x.what), h('small', { class: 'muted' }, x.why)),
-                  x.to ? btn('Open', () => go(x.to), 'ghost small', { 'aria-label': `Open: ${x.what}` }) : null
+                  'tr',
+                  {},
+                  h('th', { scope: 'row' }, r.label),
+                  h('td', {}, r.then),
+                  h('td', {}, r.now),
+                  h('td', {}, r.moved)
                 )
               )
             )
+          ),
+          f.feel
+            ? h(
+                'p',
+                {},
+                f.feel.moved
+                  ? `How money feels: ${f.feel.from} then, ${f.feel.to} now.`
+                  : `How money feels: ${f.feel.to}.`
+              )
+            : null
+        )
+      : null,
+    foundCard(again),
+    f.keep.length
+      ? panel(
+          'Going right',
+          h(
+            'ul',
+            { class: 'list' },
+            f.keep.map(k => h('li', {}, k))
           )
-        : null,
-      btn('Print or save as a PDF', () => window.print(), 'ghost wide noprint'),
-      store.peeking()
-        ? h(
-            'section',
-            { class: 'card noprint coachonly' },
-            h('h2', {}, 'After the wrap-up, only you see this'),
-            btn('Ask for a few words', () => send(words.story, 'Copied. Paste it into a text.'), 'primary wide'),
-            btn('Ask for an introduction', () => send(words.refer, 'Copied. Paste it into a text.'), 'ghost wide'),
-            f.finished
-              ? btn(
-                  'Open the work again',
-                  () => {
-                    store.change(pp => delete pp.finished, 'The work is open again');
-                    again();
-                  },
-                  'ghost wide'
-                )
-              : btn(
-                  'Mark the work finished',
-                  () => {
-                    store.change(pp => (pp.finished = localDay(now)), 'The work is marked finished');
-                    again();
-                  },
-                  'ghost wide'
-                )
+        )
+      : null,
+    panel(
+      'What comes next',
+      h(
+        'ul',
+        { class: 'list' },
+        f.next.map(m =>
+          h(
+            'li',
+            { class: 'skill' },
+            h(
+              'div',
+              {},
+              h('strong', {}, m.title),
+              h('small', { class: 'muted' }, [m.when, m.worth].filter(Boolean).join(' \u00b7 '))
+            )
           )
-        : null
-    );
+        )
+      ),
+      btn('Open the list of things to do', () => go('tasks'), 'ghost small noprint')
+    ),
+    f.missing.length
+      ? h(
+          'details',
+          { class: 'card fold noprint' },
+          h('summary', {}, `Still missing for a full wrap-up: ${f.missing.length}`),
+          h(
+            'ul',
+            { class: 'list' },
+            f.missing.map(x =>
+              h(
+                'li',
+                { class: 'skill' },
+                h('div', {}, h('strong', {}, x.what), h('small', { class: 'muted' }, x.why)),
+                x.to ? btn('Open', () => go(x.to), 'ghost small', { 'aria-label': `Open: ${x.what}` }) : null
+              )
+            )
+          )
+        )
+      : null,
+    btn('Print or save as a PDF', () => window.print(), 'ghost wide noprint'),
+    store.peeking()
+      ? h(
+          'section',
+          { class: 'card noprint coachonly' },
+          h('h2', {}, 'After the wrap-up, only you see this'),
+          btn('Ask for a few words', () => send(words.story, 'Copied. Paste it into a text.'), 'primary wide'),
+          btn('Ask for an introduction', () => send(words.refer, 'Copied. Paste it into a text.'), 'ghost wide'),
+          f.finished
+            ? btn(
+                'Open the work again',
+                () => {
+                  store.change(pp => delete pp.finished, 'The work is open again');
+                  again();
+                },
+                'ghost wide'
+              )
+            : btn(
+                'Mark the work finished',
+                () => {
+                  store.change(pp => (pp.finished = localDay(now)), 'The work is marked finished');
+                  again();
+                },
+                'ghost wide'
+              )
+        )
+      : null
+  );
   placeBlanks(root, go, 'finish'); // the bar of blank lines stays over a redraw in place
 }
 export { finishScreen as finish };

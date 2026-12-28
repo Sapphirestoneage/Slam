@@ -3,8 +3,8 @@
 // thing to do marked "I did this" adds its own line when that tap makes its dollars real (COUNTS below); a line can
 // also be added by hand (a card bonus, a bill that was cut). What only protects money, or grows later, is not counted:
 // the total is money a person can point at.
-import { worthOf } from '../today/worth.js?v=fdb502f6';
-import { money, cap, localDay, dayYear } from '../core/fmt.js?v=fdb502f6';
+import { worthOf } from '../today/worth.js?v=de841513';
+import { money, cap, localDay, dayYear } from '../core/fmt.js?v=de841513';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // What a line added by hand can be: [id, name, per]. per: 'once', or 'year' for money that comes back every year.

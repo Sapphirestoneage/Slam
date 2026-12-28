@@ -3,16 +3,16 @@
 // once the saved life changes (p.stretches) are in. Could be: with the open Sim (the first of p.scen that holds
 // something) on top. Each state is a copy of the plan handed to the math the screens already show, so a number that
 // waits, waits in all three. All in today's dollars. The retirement number comes from the whole plan run forward. Pure.
-import { takeHome, spending, netWorth } from '../core/picture.js?v=fdb502f6';
-import { timeline, forecast, worthAt, timeOff } from './forecast.js?v=fdb502f6';
-import { simPlan, openSim, what } from '../whatif/scen.js?v=fdb502f6';
-import { five } from '../today/five.js?v=fdb502f6';
-import { debtDates } from './outlook.js?v=fdb502f6';
-import { debtPlan } from '../today/moves.js?v=fdb502f6';
-import { goalPlans, afterGoals, paidFrom } from './goalplans.js?v=fdb502f6';
-import { isRetired } from '../core/income.js?v=fdb502f6';
-import { money, short, cap, monthYear, addMonths } from '../core/fmt.js?v=fdb502f6';
-import { gapFirst, noDate } from '../core/waits.js?v=fdb502f6';
+import { takeHome, spending, netWorth } from '../core/picture.js?v=de841513';
+import { timeline, forecast, worthAt, timeOff } from './forecast.js?v=de841513';
+import { simPlan, openSim, what } from '../whatif/scen.js?v=de841513';
+import { five } from '../today/five.js?v=de841513';
+import { debtDates } from './outlook.js?v=de841513';
+import { debtPlan } from '../today/moves.js?v=de841513';
+import { goalPlans, afterGoals, paidFrom } from './goalplans.js?v=de841513';
+import { isRetired } from '../core/income.js?v=de841513';
+import { money, short, cap, monthYear, addMonths } from '../core/fmt.js?v=de841513';
+import { gapFirst, noDate } from '../core/waits.js?v=de841513';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 export const STATE_KEYS = ['gap', 'cushion', 'debt', 'future', 'worth', 'income', 'spending'];

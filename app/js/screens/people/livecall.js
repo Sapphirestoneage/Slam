@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // On a live call (SLAM-LIVECALL-1): the what-if sandbox next to the real plan, the recap at the end of the call, the
 // one-page summary to print or save as a PDF, and the gentle way in on Today. The numbers come from math/people/live.js.
-import { chipRow, fine, inRow, page, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, bar,  mount, toast } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { simPlan, tryIn, promote, keepSays } from '../../math/whatif/scen.js?v=fdb502f6';
-import { RETURNS, WITHDRAWALS } from '../../math/plan/outlook.js?v=fdb502f6';
-import { returnOf, drawOf } from '../../math/retire/retire.js?v=fdb502f6';
-import { sideBySide, changes, suggestedSteps, recapText } from '../../math/people/live.js?v=fdb502f6';
-import { tryRow } from '../whatif/decks.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
+import { chipRow, fine, inRow, page, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, chip, bar, mount, toast } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { simPlan, tryIn, promote, keepSays } from '../../math/whatif/scen.js?v=de841513';
+import { RETURNS, WITHDRAWALS } from '../../math/plan/outlook.js?v=de841513';
+import { returnOf, drawOf } from '../../math/retire/retire.js?v=de841513';
+import { sideBySide, changes, suggestedSteps, recapText } from '../../math/people/live.js?v=de841513';
+import { tryRow } from '../whatif/decks.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
 
 // ---- What-if ----
 // A copy of the plan to try things on. Nothing reaches the real plan until "Keep this".
@@ -77,49 +77,52 @@ export function whatIfScreen(root, go, now = new Date()) {
     w = {};
     go('try');
   };
-  page(root, go, { title: 'Change one thing', kind: 'plan', up: btn('\u2190 What if', leave, 'ghost small') },
-      soft('Move a slider and see your plan beside the change. Nothing is saved until you tap Keep this.'
+  page(
+    root,
+    go,
+    { title: 'Change one thing', kind: 'plan', up: btn('\u2190 What if', leave, 'ghost small') },
+    soft('Move a slider and see your plan beside the change. Nothing is saved until you tap Keep this.'),
+    h(
+      'section',
+      { class: 'card whatif' },
+      slider('Spend less each month', 'spend', 0, 2000, 50, 0, money),
+      slider('Earn more each month', 'earn', 0, 3000, 100, 0, money),
+      slider('The age you want work to be optional', 'stop', Math.max(35, Math.ceil(age) + 5), 75, 1, stop0, v =>
+        String(v)
       ),
-      h(
-        'section',
-        { class: 'card whatif' },
-        slider('Spend less each month', 'spend', 0, 2000, 50, 0, money),
-        slider('Earn more each month', 'earn', 0, 3000, 100, 0, money),
-        slider('The age you want work to be optional', 'stop', Math.max(35, Math.ceil(age) + 5), 75, 1, stop0, v =>
-          String(v)
-        ),
-        presets('Return after inflation', RETURNS, 'realReturn', returnOf(p)),
-        presets('Withdrawal rate', WITHDRAWALS, 'withdrawal', drawOf(p))
+      presets('Return after inflation', RETURNS, 'realReturn', returnOf(p)),
+      presets('Withdrawal rate', WITHDRAWALS, 'withdrawal', drawOf(p))
+    ),
+    panel('Side by side', table),
+    will,
+    inRow(
+      btn(
+        'Keep this',
+        () => {
+          // The same step as promoting an experiment: dates and rates change now; spending less and earning more
+          // go on the list as things to do, and the plan follows once those numbers change.
+          const kept = { ...w },
+            says = keepSays(p, kept);
+          if (!says.any) return toast(says.line);
+          store.change(
+            pp => {
+              const i = (pp.scen ??= []).length;
+              tryIn(pp, i, { w: kept });
+              promote(pp, i);
+              pp.scen.length = Math.min(pp.scen.length, i);
+            },
+            'Kept a what-if',
+            true
+          );
+          leave();
+          toast(says.kept, () => store.undo());
+        },
+        'primary'
       ),
-      panel('Side by side', table),
-      will,
-      inRow(btn(
-          'Keep this',
-          () => {
-            // The same step as promoting an experiment: dates and rates change now; spending less and earning more
-            // go on the list as things to do, and the plan follows once those numbers change.
-            const kept = { ...w },
-              says = keepSays(p, kept);
-            if (!says.any) return toast(says.line);
-            store.change(
-              pp => {
-                const i = (pp.scen ??= []).length;
-                tryIn(pp, i, { w: kept });
-                promote(pp, i);
-                pp.scen.length = Math.min(pp.scen.length, i);
-              },
-              'Kept a what-if',
-              true
-            );
-            leave();
-            toast(says.kept, () => store.undo());
-          },
-          'primary'
-        ),
-        btn('Discard', leave, 'ghost')
-      ),
-      tryRow(() => ({ w: { ...w } }), leave)
-    );
+      btn('Discard', leave, 'ghost')
+    ),
+    tryRow(() => ({ w: { ...w } }), leave)
+  );
 }
 
 // ---- End call ----
@@ -147,7 +150,8 @@ export function endCall(root, go, data, start, email, now = new Date()) {
   const stepsBox = h('div', {});
   const drawSteps = () => {
     stepsBox.replaceChildren(
-      chipRow(offered.map(s =>
+      chipRow(
+        offered.map(s =>
           chip(s, null, picked.includes(s), () => {
             picked = picked.includes(s) ? picked.filter(x => x !== s) : [...picked, s].slice(-3);
             drawSteps();
@@ -176,7 +180,8 @@ export function endCall(root, go, data, start, email, now = new Date()) {
     h(
       'main',
       { class: 'plan' },
-      panel('What changed in the plan this call',
+      panel(
+        'What changed in the plan this call',
         changed.length
           ? h(
               'ul',
@@ -185,12 +190,10 @@ export function endCall(root, go, data, start, email, now = new Date()) {
             )
           : soft('Nothing changed. You looked it over together.')
       ),
-      panel('Next steps',
-        fine('Tap 2 or 3. Change the words in the boxes if you like.'),
-        stepsBox
-      ),
+      panel('Next steps', fine('Tap 2 or 3. Change the words in the boxes if you like.'), stepsBox),
       panel('The recap', area),
-      inRow(btn(
+      inRow(
+        btn(
           'Copy recap',
           async () => {
             kept();

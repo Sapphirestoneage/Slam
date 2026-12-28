@@ -2,19 +2,18 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/whatif/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { backBtn, chipRow, fine, inRow, page, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip,   math,  loadSims, toast } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { deck, eventOf, tick, quote, choose, shown } from '../../math/whatif/decks.js?v=fdb502f6';
-import { toolsFor } from '../../math/today/levels.js?v=fdb502f6';
-import { SLOTS, scens, tryIn, promote, levers } from '../../math/whatif/scen.js?v=fdb502f6';
-import { monthOf } from '../../math/plan/forecast.js?v=fdb502f6';
-import { compare } from './outlook.js?v=fdb502f6';
-import { logSpend } from '../money/keep.js?v=fdb502f6';
+import { backBtn, chipRow, fine, inRow, page, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, chip, math, toast } from '../../ui.js?v=de841513';
+import { loadDecks, loadSims } from '../../data.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { deck, eventOf, tick, quote, choose, shown } from '../../math/whatif/decks.js?v=de841513';
+import { toolsFor } from '../../math/today/levels.js?v=de841513';
+import { SLOTS, scens, tryIn, promote, levers } from '../../math/whatif/scen.js?v=de841513';
+import { monthOf } from '../../math/plan/forecast.js?v=de841513';
+import { compare } from './outlook.js?v=de841513';
+import { logSpend } from '../money/keep.js?v=de841513';
 
-let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=fdb502f6')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
@@ -56,7 +55,8 @@ export function graph(rows) {
 
 // "Or try it in Sim 1, 2, 3": what make() gives goes into that sim. Main stays as it is.
 export const tryRow = (make, done) =>
-  inRow(h('span', { class: 'muted small' }, 'Or try it in'),
+  inRow(
+    h('span', { class: 'muted small' }, 'Or try it in'),
     SLOTS.map((name, i) =>
       btn(
         name,
@@ -129,8 +129,7 @@ const picks = (t, set) =>
       ? slide(t, set)
       : [
           h('div', { class: 'label' }, t.label),
-          chipRow(t.opts.map(([v, label]) => chip(label, null, t.on === v, () => set(v)))
-          ),
+          chipRow(t.opts.map(([v, label]) => chip(label, null, t.on === v, () => set(v)))),
         ]
   );
 
@@ -165,7 +164,8 @@ const card = (c, again, now, only = false) =>
       : null,
     math(c.how),
     c.by ? fine(`The idea: ${c.by}`) : null,
-    inRow(c.kind === 'check' && !c.auto
+    inRow(
+      c.kind === 'check' && !c.auto
         ? btn(
             c.done ? 'Not done yet' : 'I did this',
             () => quiet(pp => tick(pp, c.key, now), again),
@@ -206,14 +206,17 @@ export async function deckScreen(root, go, data, id, now = new Date()) {
       window.scrollTo(0, y);
     };
   let layer = null;
-  page(root, go, { title: f.title, kind: 'plan sect', up: backBtn() },
-      soft(f.sub),
-      f.of ? h('p', {}, h('strong', {}, `${f.done} of ${f.of} done.`), ' Tap a card to open it.') : null,
-      f.cards.map(c => [
-        c.layer && c.layer !== layer ? h('h2', { class: 'more' }, (layer = c.layer)) : null,
-        card(c, again, now, f.cards.length === 1),
-      ])
-    );
+  page(
+    root,
+    go,
+    { title: f.title, kind: 'plan sect', up: backBtn() },
+    soft(f.sub),
+    f.of ? h('p', {}, h('strong', {}, `${f.done} of ${f.of} done.`), ' Tap a card to open it.') : null,
+    f.cards.map(c => [
+      c.layer && c.layer !== layer ? h('h2', { class: 'more' }, (layer = c.layer)) : null,
+      card(c, again, now, f.cards.length === 1),
+    ])
+  );
 }
 
 // A deck's one card, closed, inside another page (the four questions at the check-in). It fills in once the cards are read.
@@ -250,7 +253,8 @@ export async function library(go) {
     .filter(Boolean);
   return [
     fit.length
-      ? panel('Ones that fit you right now',
+      ? panel(
+          'Ones that fit you right now',
           h(
             'div',
             { class: 'simlist' },
@@ -273,10 +277,12 @@ export async function library(go) {
 // Main and the sims, side by side. A sim becomes Main with one tap, and Undo brings the old Main back.
 export function scenCard(p, again, now = new Date()) {
   const [main, ...sims] = scens(p, now);
-  return panel('Main and your sims',
+  return panel(
+    'Main and your sims',
     sims.length
       ? null
-      : soft('Main is your real plan. Save the sliders below, or a change from a calculator, into Sim 1, 2 or 3 to set it beside Main.'
+      : soft(
+          'Main is your real plan. Save the sliders below, or a change from a calculator, into Sim 1, 2 or 3 to set it beside Main.'
         ),
     sims.map(s =>
       h(
@@ -285,7 +291,8 @@ export function scenCard(p, again, now = new Date()) {
         h('summary', {}, `${s.name}: ${s.what.join(', ')}`),
         h('div', { class: 'label' }, `Main → ${s.name}`),
         compare(main.o, s.o, now),
-        inRow(btn(
+        inRow(
+          btn(
             `Make ${s.name} my Main`,
             () => {
               store.change(pp => promote(pp, s.i), `${s.name} made Main`, true);
@@ -313,8 +320,7 @@ export function leversCard(p, all, again, now = new Date()) {
     'details',
     { class: 'card fold', open: OPEN.has('levers') ? true : null, ontoggle: e => keep('levers', e) },
     h('summary', {}, 'Levers: what moves a goal'),
-    chipRow(all.goals.map(([id, name]) => chip(name, null, goal === id, () => ((goal = id), again())))
-    ),
+    chipRow(all.goals.map(([id, name]) => chip(name, null, goal === id, () => ((goal = id), again())))),
     h('p', { class: 'lead' }, l.line),
     h(
       'ul',

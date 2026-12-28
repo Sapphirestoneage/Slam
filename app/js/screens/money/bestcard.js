@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // In the card vault, closed: the best card for each kind of spending (math/money/cardfit.js bestCards): the best one you have,
 // the best with no yearly fee, and the one with a fee once your spending pays for it.
-import { fine } from '../../parts.js?v=fdb502f6';
-import { h, math } from '../../ui.js?v=fdb502f6';
-import { bestCards } from '../../math/money/cardfit.js?v=fdb502f6';
+import { fine } from '../../parts.js?v=de841513';
+import { h, math } from '../../ui.js?v=de841513';
+import { bestCards } from '../../math/money/cardfit.js?v=de841513';
 
 const SAYS = {
   blank:
@@ -21,7 +21,8 @@ export function bestFold(p, lib, asOf) {
     b.state !== 'ok'
       ? h('p', {}, SAYS[b.state])
       : [
-          fine(b.known
+          fine(
+            b.known
               ? 'For a balance you pay in full every month.'
               : 'For a balance you pay in full every month. Give a card its full name on your debts list and it shows here as yours.'
           ),

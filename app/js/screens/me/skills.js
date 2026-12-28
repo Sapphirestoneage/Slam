@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { backBtn, fine, page, panel, soft } from '../../parts.js?v=fdb502f6';
-import { localDay } from '../../math/core/fmt.js?v=fdb502f6';
-import { h, btn, rail,  mount, math, loadGlobal, loading } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { level, skillsFor } from '../../math/today/levels.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { readings } from '../../math/whatif/advice.js?v=fdb502f6';
+import { backBtn, fine, page, panel, soft } from '../../parts.js?v=de841513';
+import { localDay } from '../../math/core/fmt.js?v=de841513';
+import { loadAdvice, loadHistory } from '../../data.js?v=de841513';
+import { h, btn, rail, mount, math, loadGlobal, loading } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { level, skillsFor } from '../../math/today/levels.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { readings } from '../../math/whatif/advice.js?v=de841513';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 // The advice translator: the famous rules of the game's list, each read for this plan (math/whatif/advice.js). The game's
@@ -16,10 +17,9 @@ let adviceOpen = false; // kept, so the way back from the one answer a rule need
 function adviceFold(p, go) {
   const body = h('div', {});
   const fill = async () => {
-    const get = f => fetch(f).then(r => r.json()),
-      [who, hist] = await Promise.all([
-        get('data/advice.json'),
-        get('data/history.json'),
+    const [who, hist] = await Promise.all([
+        loadAdvice(),
+        loadHistory(),
         loadGlobal('../game/core/frameworks.js', 'FW_ORDER'),
       ]),
       fw = { order: FW_ORDER, heads: FW_STEP_HEAD, translate: fwTranslate },
@@ -83,13 +83,7 @@ const row = (s, again) =>
   h(
     'li',
     { class: 'skill' },
-    h(
-      'div',
-      {},
-      h('strong', {}, s.name),
-      fine(s.how),
-      h('small', { class: 'muted' }, `Done when: ${s.proof}`)
-    ),
+    h('div', {}, h('strong', {}, s.name), fine(s.how), h('small', { class: 'muted' }, `Done when: ${s.proof}`)),
     btn('I did this', () => mark(s, true, again), 'ghost small', { 'aria-label': `I did this: ${s.name}` })
   );
 
@@ -108,77 +102,82 @@ export async function skills(root, go) {
   const at = new URLSearchParams(location.hash.split('?')[1] ?? '').get('at'),
     here = at && keepY == null ? Object.keys(S).find(g => at === g || at.startsWith(`${g}-`)) : null;
   if (here) open.add(ALL).add(here);
-  page(root, go, { title: 'Learn', kind: 'menu', up: backBtn() },
-      soft('Small things to do, each one a money skill. Tap "I did this" when one is done.'),
-      fine(terms(`You are on step ${L.no} of ${L.of}: ${L.name}. ${L.skills} ${L.skills === 1 ? 'skill' : 'skills'} done.`)
-      ),
-      // First, the three skills that move the step you are on. Then the whole tree, each group closed.
-      panel('Three that fit the step you are on',
-        last && did[last.id]
-          ? h(
-              'p',
-              { class: 'tip', role: 'status' },
-              `Marked done: ${last.name}. `,
-              btn('Not done after all', () => mark(last, false, again), 'ghost small')
-            )
-          : null,
-        h(
-          'ul',
-          { class: 'list' },
-          skillsFor(store.get(), S).map(s => row(s, again))
-        )
-      ),
-      adviceFold(store.get(), go),
-      // The whole tree waits behind one tap, so the page is the three that matter now.
+  page(
+    root,
+    go,
+    { title: 'Learn', kind: 'menu', up: backBtn() },
+    soft('Small things to do, each one a money skill. Tap "I did this" when one is done.'),
+    fine(
+      terms(`You are on step ${L.no} of ${L.of}: ${L.name}. ${L.skills} ${L.skills === 1 ? 'skill' : 'skills'} done.`)
+    ),
+    // First, the three skills that move the step you are on. Then the whole tree, each group closed.
+    panel(
+      'Three that fit the step you are on',
+      last && did[last.id]
+        ? h(
+            'p',
+            { class: 'tip', role: 'status' },
+            `Marked done: ${last.name}. `,
+            btn('Not done after all', () => mark(last, false, again), 'ghost small')
+          )
+        : null,
       h(
-        'details',
-        {
-          class: 'card fold',
-          open: open.has(ALL) ? true : null,
-          ontoggle: e => e.target === e.currentTarget && (e.target.open ? open.add(ALL) : open.delete(ALL)),
-        },
-        h('summary', {}, `All ${Object.values(S).reduce((n, g) => n + g.skills.length, 0)} skills, by topic`),
-        Object.entries(S).map(([g, grp]) => {
-          const n = grp.skills.filter((_, i) => did[`${g}:${i}`]).length;
-          return h(
-            'details',
-            {
-              class: 'card fold',
-              id: `skills-${g}`,
-              open: open.has(g) ? true : null,
-              ontoggle: e => (e.target.open ? open.add(g) : open.delete(g)),
-            },
-            h(
-              'summary',
-              {},
-              h('strong', {}, grp.name),
-              h('span', { class: 'muted small' }, ` ${n} of ${grp.skills.length}`)
-            ),
-            h(
-              'ul',
-              { class: 'list' },
-              grp.skills.map(([name, how, proof], i) =>
-                did[`${g}:${i}`]
-                  ? h(
-                      'li',
-                      { class: 'skill' },
-                      h(
-                        'div',
-                        {},
-                        h('strong', {}, `✓ ${name}`),
-                        h('small', { class: 'muted' }, `Done ${day(did[`${g}:${i}`])}`)
-                      ),
-                      btn('Not done', () => mark({ id: `${g}:${i}`, name }, false, again), 'ghost small', {
-                        'aria-label': `Not done: ${name}`,
-                      })
-                    )
-                  : row({ id: `${g}:${i}`, name, how, proof }, again)
-              )
-            )
-          );
-        })
+        'ul',
+        { class: 'list' },
+        skillsFor(store.get(), S).map(s => row(s, again))
       )
-    );
+    ),
+    adviceFold(store.get(), go),
+    // The whole tree waits behind one tap, so the page is the three that matter now.
+    h(
+      'details',
+      {
+        class: 'card fold',
+        open: open.has(ALL) ? true : null,
+        ontoggle: e => e.target === e.currentTarget && (e.target.open ? open.add(ALL) : open.delete(ALL)),
+      },
+      h('summary', {}, `All ${Object.values(S).reduce((n, g) => n + g.skills.length, 0)} skills, by topic`),
+      Object.entries(S).map(([g, grp]) => {
+        const n = grp.skills.filter((_, i) => did[`${g}:${i}`]).length;
+        return h(
+          'details',
+          {
+            class: 'card fold',
+            id: `skills-${g}`,
+            open: open.has(g) ? true : null,
+            ontoggle: e => (e.target.open ? open.add(g) : open.delete(g)),
+          },
+          h(
+            'summary',
+            {},
+            h('strong', {}, grp.name),
+            h('span', { class: 'muted small' }, ` ${n} of ${grp.skills.length}`)
+          ),
+          h(
+            'ul',
+            { class: 'list' },
+            grp.skills.map(([name, how, proof], i) =>
+              did[`${g}:${i}`]
+                ? h(
+                    'li',
+                    { class: 'skill' },
+                    h(
+                      'div',
+                      {},
+                      h('strong', {}, `✓ ${name}`),
+                      h('small', { class: 'muted' }, `Done ${day(did[`${g}:${i}`])}`)
+                    ),
+                    btn('Not done', () => mark({ id: `${g}:${i}`, name }, false, again), 'ghost small', {
+                      'aria-label': `Not done: ${name}`,
+                    })
+                  )
+                : row({ id: `${g}:${i}`, name, how, proof }, again)
+            )
+          )
+        );
+      })
+    )
+  );
   // After a tick the page stays where it was.
   if (keepY != null) window.scrollTo(0, keepY);
   else if (here) document.getElementById(`skills-${here}`)?.scrollIntoView({ block: 'start' });

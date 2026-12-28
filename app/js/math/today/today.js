@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=fdb502f6';
-import { forecast, timeOff } from '../plan/forecast.js?v=fdb502f6';
-import { outlook, debtDates } from '../plan/outlook.js?v=fdb502f6';
-import { retirement } from '../retire/retire.js?v=fdb502f6';
-import { littleE, bigE, leftOver,  toPay, isHeavy, netWorth, val } from '../core/picture.js?v=fdb502f6';
-import { notCounted, gapFirst, retireBlank, DATE_READS } from '../core/waits.js?v=fdb502f6';
-import { ladder, retiredDraw, incomeCovers } from '../core/flow.js?v=fdb502f6';
-import { safeToSpend, nextGoal } from './safe.js?v=fdb502f6';
-import { addMonths, monthYear, money, pct } from '../core/fmt.js?v=fdb502f6';
-import { candidates } from './moves.js?v=fdb502f6';
-import { DEBT_KINDS, RULES } from '../core/rules.js?v=fdb502f6';
-import { drawTile } from '../retire/retired.js?v=fdb502f6';
-import { netWorthPath } from '../people/live.js?v=fdb502f6';
+import { path, currentStep } from './path.js?v=de841513';
+import { forecast, timeOff } from '../plan/forecast.js?v=de841513';
+import { outlook, debtDates } from '../plan/outlook.js?v=de841513';
+import { retirement } from '../retire/retire.js?v=de841513';
+import { littleE, bigE, leftOver, toPay, isHeavy, netWorth, val } from '../core/picture.js?v=de841513';
+import { notCounted, gapFirst, retireBlank, DATE_READS } from '../core/waits.js?v=de841513';
+import { ladder, retiredDraw, incomeCovers } from '../core/flow.js?v=de841513';
+import { safeToSpend, nextGoal } from './safe.js?v=de841513';
+import { addMonths, monthYear, money, pct } from '../core/fmt.js?v=de841513';
+import { candidates } from './moves.js?v=de841513';
+import { DEBT_KINDS, RULES } from '../core/rules.js?v=de841513';
+import { drawTile } from '../retire/retired.js?v=de841513';
+import { netWorthPath } from '../people/live.js?v=de841513';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 const SHORT = 'The month is short right now';

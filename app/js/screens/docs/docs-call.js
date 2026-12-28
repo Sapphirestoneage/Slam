@@ -2,13 +2,13 @@
 // Bring your documents: "Read it to me", for a call. The planner taps in what the person reads aloud: one field at a time, in the order
 // the paper prints them, on a large number pad (the keyboard works too). Next keeps the number as Close and moves down. The number checks
 // of math/docs/docsums.js run on what is in so far.
-import { chipRow, inRow } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { enter, forget } from '../../math/docs/docfields.js?v=fdb502f6';
-import { show } from '../../math/docs/doccheck.js?v=fdb502f6';
-import { numberChecks, inOrder } from '../../math/docs/docsums.js?v=fdb502f6';
+import { chipRow, inRow } from '../../parts.js?v=de841513';
+import { h, btn, chip } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { enter, forget } from '../../math/docs/docfields.js?v=de841513';
+import { show } from '../../math/docs/doccheck.js?v=de841513';
+import { numberChecks, inOrder } from '../../math/docs/docsums.js?v=de841513';
 
 // Where the call is on each card: which field, and the digits tapped so far. Memory only.
 const calls = {};
@@ -90,8 +90,7 @@ export function callPad(card, draw, to = null) {
     // What does not add up, said once, with a button for each line it is about: a tap goes back to that line.
     fix = x => btn(x.label, () => move(fields.findIndex(y => y.k === x.k)), 'ghost small'),
     about = why => values.filter(x => broke[x.k]?.includes(why)).map(fix),
-    marked = why =>
-      h('li', { class: 'checkit' }, h('b', {}, 'Check these. '), why, inRow(about(why)));
+    marked = why => h('li', { class: 'checkit' }, h('b', {}, 'Check these. '), why, inRow(about(why)));
   const pad = h(
     'div',
     { class: 'docask callpad', tabindex: '0', onkeydown: e => f && f.kind !== 'pick' && press(e.key) },
@@ -100,7 +99,8 @@ export function callPad(card, draw, to = null) {
     f?.kind === 'pick' ? chipRow(f.picks.map(pick)) : null,
     f && f.kind !== 'pick' ? [typed, hint] : null,
     // Back and Next sit above the keys: the bars at the foot of the screen cannot cover them there.
-    inRow(c.at > 0 ? btn('Back', () => move(c.at - 1), 'ghost') : null,
+    inRow(
+      c.at > 0 ? btn('Back', () => move(c.at - 1), 'ghost') : null,
       f ? btn('Next', next, 'primary', { 'aria-label': `Next: after ${f.label}` }) : null
     ),
     f && f.kind !== 'pick' ? keyPad(press) : null,

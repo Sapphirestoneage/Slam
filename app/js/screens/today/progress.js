@@ -2,13 +2,13 @@
 // How far you have come (math/today/progress.js): what changed since the first month, net worth as a line, and each month
 // in a row: what came in, what went out, what was kept, and net worth with how it moved. A monthly check-in adds a
 // month. A bank or card file makes a month's in and out real.
-import { inRow, page, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn,   tile } from '../../ui.js?v=fdb502f6';
-import { lineChart } from '../../chart.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { progress } from '../../math/today/progress.js?v=fdb502f6';
-import { checkin } from '../../math/plan/outlook.js?v=fdb502f6';
-import { money, short, monthYear } from '../../math/core/fmt.js?v=fdb502f6';
+import { inRow, page, soft } from '../../parts.js?v=de841513';
+import { h, btn, tile } from '../../ui.js?v=de841513';
+import { lineChart } from '../../chart.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { progress } from '../../math/today/progress.js?v=de841513';
+import { checkin } from '../../math/plan/outlook.js?v=de841513';
+import { money, short, monthYear } from '../../math/core/fmt.js?v=de841513';
 
 const month = ym => monthYear(new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1));
 // "+$1,200", "-$300" or "no change": a change, with its sign.
@@ -40,57 +40,57 @@ function progressScreen(root, go, data, now = new Date()) {
       : r.from === 'plan'
         ? ' (from your plan)'
         : '');
-  page(root, go, { title: 'How far you\u2019ve come', kind: 'place progress' },
-      h('p', { class: 'lead' }, lead),
-      grew && g.streak > 1 ? soft(`Net worth has gone up ${g.streak} check-ins in a row.`) : null,
-      grew
-        ? h(
-            'div',
-            { class: 'tiles' },
-            tile('Net worth', change(grew.nw), `${money(g.start.nw)} then, ${money(known.at(-1).nw)} now`),
-            tile('What you owe', change(grew.owe), `${money(g.start.owe)} then, ${money(known.at(-1).owe)} now`),
-            tile('Cash and invested', change(grew.saved), `over ${grew.months} check-ins`)
+  page(
+    root,
+    go,
+    { title: 'How far you\u2019ve come', kind: 'place progress' },
+    h('p', { class: 'lead' }, lead),
+    grew && g.streak > 1 ? soft(`Net worth has gone up ${g.streak} check-ins in a row.`) : null,
+    grew
+      ? h(
+          'div',
+          { class: 'tiles' },
+          tile('Net worth', change(grew.nw), `${money(g.start.nw)} then, ${money(known.at(-1).nw)} now`),
+          tile('What you owe', change(grew.owe), `${money(g.start.owe)} then, ${money(known.at(-1).owe)} now`),
+          tile('Cash and invested', change(grew.saved), `over ${grew.months} check-ins`)
+        )
+      : null,
+    known.length > 1
+      ? lineChart({
+          title: 'Net worth by month',
+          xs: known.map((_, i) => i),
+          ys: known.map(r => r.nw),
+          xLabel: i => month(known[i].ym).split(' ')[0],
+          yLabel: short,
+          tip: i => `${month(known[i].ym)}: ${money(known[i].nw)}`,
+        })
+      : null,
+    inRow(
+      btn(due ? 'Check in for this month' : 'Check in now', () => go('checkin'), due ? 'primary small' : 'ghost small'),
+      btn('Add a bank or card file', () => go('actual'), 'ghost small')
+    ),
+    g.rows.length ? h('h2', {}, 'Month by month') : null,
+    h(
+      'ul',
+      { class: 'list' },
+      [...g.rows]
+        .reverse()
+        .map(r =>
+          h(
+            'li',
+            { class: 'skill' },
+            h('div', {}, h('strong', {}, month(r.ym)), line(r) ? h('small', { class: 'muted' }, line(r)) : null),
+            r.nw != null
+              ? h(
+                  'span',
+                  { class: 'amt' },
+                  money(r.nw),
+                  r.moved != null ? h('small', { class: 'muted' }, change(r.moved)) : null
+                )
+              : null
           )
-        : null,
-      known.length > 1
-        ? lineChart({
-            title: 'Net worth by month',
-            xs: known.map((_, i) => i),
-            ys: known.map(r => r.nw),
-            xLabel: i => month(known[i].ym).split(' ')[0],
-            yLabel: short,
-            tip: i => `${month(known[i].ym)}: ${money(known[i].nw)}`,
-          })
-        : null,
-      inRow(btn(
-          due ? 'Check in for this month' : 'Check in now',
-          () => go('checkin'),
-          due ? 'primary small' : 'ghost small'
-        ),
-        btn('Add a bank or card file', () => go('actual'), 'ghost small')
-      ),
-      g.rows.length ? h('h2', {}, 'Month by month') : null,
-      h(
-        'ul',
-        { class: 'list' },
-        [...g.rows]
-          .reverse()
-          .map(r =>
-            h(
-              'li',
-              { class: 'skill' },
-              h('div', {}, h('strong', {}, month(r.ym)), line(r) ? h('small', { class: 'muted' }, line(r)) : null),
-              r.nw != null
-                ? h(
-                    'span',
-                    { class: 'amt' },
-                    money(r.nw),
-                    r.moved != null ? h('small', { class: 'muted' }, change(r.moved)) : null
-                  )
-                : null
-            )
-          )
-      )
-    );
+        )
+    )
+  );
 }
 export { progressScreen as progress };

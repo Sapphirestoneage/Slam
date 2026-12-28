@@ -3,11 +3,11 @@
 // only how you answer: a tap becomes one number at once (its middle, "About $2,500"), saved as a Guess, that you can
 // nudge or type over. A typed number is Close. Exact is for sharpening, when the statement is open. Rates, ages and
 // counts keep their plain chips.
-import { inRow } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip } from '../../ui.js?v=fdb502f6';
-import { chipsOf, weekChipsOf, bandsOf, perOf } from '../../flow.js?v=fdb502f6';
-import { money, typed } from '../../math/core/fmt.js?v=fdb502f6';
-import { perMonth } from '../../math/core/picture.js?v=fdb502f6';
+import { inRow } from '../../parts.js?v=de841513';
+import { h, btn, chip } from '../../ui.js?v=de841513';
+import { chipsOf, weekChipsOf, bandsOf, perOf } from '../../flow.js?v=de841513';
+import { money, typed } from '../../math/core/fmt.js?v=de841513';
+import { perMonth } from '../../math/core/picture.js?v=de841513';
 
 const seg = (label, options, get, set) => {
   const box = h('div', { class: 'seg mini', role: 'group', 'aria-label': label });
@@ -134,7 +134,8 @@ export function amount(step, p, done, next, sharpening) {
     'div',
     { class: 'typed' },
     h('div', { class: 'label' }, 'Or type the number'),
-    inRow(plain ? null : h('span', { class: 'unit' }, isRate ? '%' : '$'),
+    inRow(
+      plain ? null : h('span', { class: 'unit' }, isRate ? '%' : '$'),
       input,
       banded ? [nudge(-1), nudge(1)] : null
     ),
@@ -150,7 +151,8 @@ export function amount(step, p, done, next, sharpening) {
     // Exact is for sharpening, from the plan, when the statement is open.
     plain || !sharpening
       ? null
-      : inRow(h('span', { class: 'muted small' }, 'How sure?'),
+      : inRow(
+          h('span', { class: 'muted small' }, 'How sure?'),
           seg(
             'How sure',
             ['guess', 'close', 'exact'].map(k => [k, k[0].toUpperCase() + k.slice(1)]),
@@ -164,7 +166,8 @@ export function amount(step, p, done, next, sharpening) {
     'div',
     {},
     step.q.per
-      ? inRow(h('span', { class: 'muted small' }, 'It comes in'),
+      ? inRow(
+          h('span', { class: 'muted small' }, 'It comes in'),
           seg(
             'How often',
             [

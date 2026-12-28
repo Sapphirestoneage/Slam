@@ -12,7 +12,7 @@
  * One debt on the Owe list.
  * @typedef {object} Debt
  * @property {string} id Made when the row is added.
- * @property {string} kind One of DEBT_KINDS in math/core/rules.js: card, student, car, mortgage, personal, payday, medical, bnpl, family, other.
+ * @property {string} kind A DEBT_KINDS of core/rules.js: card, student, car, mortgage, personal, payday, medical, bnpl, family, other.
  * @property {number} [bal] What is owed today.
  * @property {number} [rate] The interest rate, as a share (0.24 is 24%).
  * @property {number} [min] The payment each month.

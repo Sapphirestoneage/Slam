@@ -5,18 +5,19 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/money/actual.js keeps each
 // month's totals) and spending logged in the money log (math/money/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from '../core/rules.js?v=fdb502f6';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from '../core/picture.js?v=fdb502f6';
-import { goalPlans, afterGoals, goalPile } from '../plan/goalplans.js?v=fdb502f6';
-import { keyDates } from '../plan/outlook.js?v=fdb502f6';
-import { GROUPS } from '../money/actual.js?v=fdb502f6';
-import { money, pct, monthYear, addMonths, localDay } from '../core/fmt.js?v=fdb502f6';
-import { retiredDraw } from '../core/flow.js?v=fdb502f6';
-import { drawOf, returnOf } from '../retire/retire.js?v=fdb502f6';
-import { moneyIn } from '../tax/moneyin.js?v=fdb502f6';
-import { taxes, taxOn } from '../tax/tax.js?v=fdb502f6';
-import { taxPlace, pileMix } from '../retire/later.js?v=fdb502f6';
-import { timeOff, thisMonth } from '../plan/forecast.js?v=fdb502f6';
+import { cents } from '../core/small.js?v=de841513';
+import { RULES } from '../core/rules.js?v=de841513';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from '../core/picture.js?v=de841513';
+import { goalPlans, afterGoals, goalPile } from '../plan/goalplans.js?v=de841513';
+import { keyDates } from '../plan/outlook.js?v=de841513';
+import { GROUPS } from '../money/actual.js?v=de841513';
+import { money, pct, monthYear, addMonths, localDay } from '../core/fmt.js?v=de841513';
+import { retiredDraw } from '../core/flow.js?v=de841513';
+import { drawOf, returnOf } from '../retire/retire.js?v=de841513';
+import { moneyIn } from '../tax/moneyin.js?v=de841513';
+import { taxes, taxOn } from '../tax/tax.js?v=de841513';
+import { taxPlace, pileMix } from '../retire/later.js?v=de841513';
+import { timeOff, thisMonth } from '../plan/forecast.js?v=de841513';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.
@@ -24,7 +25,6 @@ const FLEX = 'spend_fun';
 // A category another one can be covered from: the ones a person can choose to spend less in this month. Home and
 // bills are owed whatever happens, so the room in them is not free until they are paid.
 const CAN_GIVE = ['spend_fun', 'spend_food', 'spend_move'];
-const cents = v => Math.round(v * 100) / 100;
 const DAY_WORDS = n => (n <= 0 ? 'last day of the month' : `${n} ${n === 1 ? 'day' : 'days'} to go`);
 
 // Income tax a year on what comes out of savings, on top of what already comes in (income, a year). Zero until filing

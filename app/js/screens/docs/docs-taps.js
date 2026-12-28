@@ -4,16 +4,16 @@
 // yet, each one a slim row that opens on a tap: amounts to tap where the app has them, a box with a border, then
 // Guess / Close / Exact. The same fields a file fills (math/docs/doclist.js), saved the same way (enter in
 // math/docs/docfields.js). A statement asks which card, loan or account it is before a number is entered.
-import { chipRow, fine, inRow } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { FIELDS, KIND_NAME } from '../../math/docs/docread.js?v=fdb502f6';
-import { enter, openFields, whichLine } from '../../math/docs/docfields.js?v=fdb502f6';
-import { typedAmount } from '../../math/docs/docpaper.js?v=fdb502f6';
-import { RATE_CHIPS, RATE_DEFAULT } from '../../lists.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
-import { field, fieldPickers } from '../money/ledger-fields.js?v=fdb502f6';
+import { chipRow, fine, inRow } from '../../parts.js?v=de841513';
+import { h, btn, chip } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { FIELDS, KIND_NAME } from '../../math/docs/docread.js?v=de841513';
+import { enter, openFields, whichLine } from '../../math/docs/docfields.js?v=de841513';
+import { typedAmount } from '../../math/docs/docpaper.js?v=de841513';
+import { RATE_CHIPS, RATE_DEFAULT } from '../../lists.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
+import { field, fieldPickers } from '../money/ledger-fields.js?v=de841513';
 
 // What was tapped this visit and is not a number of the plan: which kind of statement, the last 4, the kind of
 // account, which line of a list the paper belongs to, and the one row that is open. Kept in memory only.
@@ -100,7 +100,8 @@ function numberBox(kind, f, redraw) {
 // A choice: one tap. A quiet choice (the kind of account) waits in memory until a number is entered with it.
 function pickBox(kind, f, redraw) {
   const cur = f.quiet ? draft[kind]?.[f.k] : store.get().docs?.values?.[keyOf(kind, f)]?.v;
-  return chipRow(f.picks.map(([v, label]) =>
+  return chipRow(
+    f.picks.map(([v, label]) =>
       chip(label, null, cur === v, () => {
         if (!f.quiet) return save(kind, f, v, 'exact', redraw);
         (draft[kind] ??= {})[f.k] = v;
@@ -162,7 +163,8 @@ function whichBox(kind, ask, redraw) {
   };
   return field(
     ask.ask,
-    chipRow(ask.lines.map(l => chip(l.name, l.has ? `${l.has} in your plan now` : null, lineOf[kind] === l.id, tap(l.id))),
+    chipRow(
+      ask.lines.map(l => chip(l.name, l.has ? `${l.has} in your plan now` : null, lineOf[kind] === l.id, tap(l.id))),
       chip(ask.fresh, null, lineOf[kind] === 'new', tap('new'))
     )
   );
@@ -177,7 +179,8 @@ export function tapFields(card, redraw) {
       card.kinds.length > 1 && !fixed[kind]
         ? field(
             'Which one is it?',
-            chipRow(card.kinds.map(k =>
+            chipRow(
+              card.kinds.map(k =>
                 chip(name(k)[0].toUpperCase() + name(k).slice(1), null, k === kind, () => {
                   kindPicked[card.id] = k;
                   redraw();
@@ -224,9 +227,7 @@ export function tapFields(card, redraw) {
 
 // Change one value: a box (or the choices) and Save. done(value) gets the new value, as the plan keeps it.
 export function changeBox(row, shown, done) {
-  if (row.kind === 'pick')
-    return chipRow(row.picks.map(([v, label]) => chip(label, null, row.v === v, () => done(v)))
-    );
+  if (row.kind === 'pick') return chipRow(row.picks.map(([v, label]) => chip(label, null, row.v === v, () => done(v))));
   const percent = row.kind === 'percent',
     box = h('input', {
       type: 'text',
@@ -242,7 +243,8 @@ export function changeBox(row, shown, done) {
       else done(percent ? n / 100 : n);
     };
   box.addEventListener('keydown', e => e.key === 'Enter' && use());
-  return inRow(h('span', { class: 'unit' }, percent ? '%' : row.kind === 'last4' ? '#' : '$'),
+  return inRow(
+    h('span', { class: 'unit' }, percent ? '%' : row.kind === 'last4' ? '#' : '$'),
     box,
     h('button', { class: 'btn primary small', type: 'button', onclick: use }, 'Save'),
     says

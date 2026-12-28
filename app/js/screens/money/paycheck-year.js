@@ -2,14 +2,14 @@
 // My paycheck, the year: the refund or the amount to pay (the tax view's own number, math/tax/taxview.js paycheckYear),
 // the W-2 boxes of this job, and the boxes for a year that is not all this paycheck: the job so far, and a job left
 // this year. Also the card a person who works for themselves sees in place of the page. This file only asks and shows.
-import { fine, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, math } from '../../ui.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { paycheckYear } from '../../math/tax/taxview.js?v=fdb502f6';
-import { PRETAX, AFTER } from '../../math/tax/paycheck.js?v=fdb502f6';
-import { REF } from '../../math/core/ref.js?v=fdb502f6';
-import { cents } from '../../math/core/fmt.js?v=fdb502f6';
-import { numField, changePart, fold, lines } from './tax-fields.js?v=fdb502f6';
+import { fine, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, math } from '../../ui.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { paycheckYear } from '../../math/tax/taxview.js?v=de841513';
+import { PRETAX, AFTER } from '../../math/tax/paycheck.js?v=de841513';
+import { REF } from '../../math/core/ref.js?v=de841513';
+import { cents } from '../../math/core/fmt.js?v=de841513';
+import { numField, changePart, fold, lines } from './tax-fields.js?v=de841513';
 
 const SO_FAR = [10000, 20000, 40000, 60000],
   TAX_SO_FAR = [1000, 2500, 5000, 10000],
@@ -43,7 +43,8 @@ const codeName = code => Object.values({ ...PRETAX, ...AFTER }).find(l => l.box1
 
 // Work for yourself and no employer: the page says what it is for, and where the year is.
 export const ownCard = go =>
-  panel('This page is for a paycheck from an employer',
+  panel(
+    'This page is for a paycheck from an employer',
     h(
       'p',
       {},
@@ -67,21 +68,20 @@ function headline(y, go) {
   if (y.scope === 'job')
     return [
       h('h2', { class: 'yearline' }, 'This page covers this one job'),
-      soft('Your year has more in it than this paycheck, so the refund or the amount to pay is on the Tax view.'
-      ),
+      soft('Your year has more in it than this paycheck, so the refund or the amount to pay is on the Tax view.'),
       btn('See my whole year on the Tax view', () => go('taxview'), 'ghost small'),
     ];
   return [
     h('h2', { class: 'yearline' }, y.line, y.varies ? [' ', h('span', { class: 'pill guess' }, 'Guess')] : null),
     math(terms(y.how)),
     y.varies
-      ? fine('Your pay changes, so this counts every paycheck as the usual one. The year-to-date numbers on your latest ' +
+      ? fine(
+          'Your pay changes, so this counts every paycheck as the usual one. The year-to-date numbers on your latest ' +
             'stub, in the boxes below, bring it closer.'
         )
       : null,
     y.apart
-      ? fine(`Not counted here or on the Tax view yet: ${y.apart}. Tax on that work adds to what you pay.`
-        )
+      ? fine(`Not counted here or on the Tax view yet: ${y.apart}. Tax on that work adds to what you pay.`)
       : null,
   ];
 }
@@ -106,8 +106,7 @@ export function yearCard(p, go, draw) {
         ? LOCAL.map(b => ({ ...box(b), note: b[0] !== 'box16' && given[b[0]] == null ? guess : '' }))
         : [],
     more = (...kids) => h('details', { class: 'fold' }, h('summary', {}, 'More from that stub'), kids),
-    group = (title, sub, ...kids) =>
-      h('div', { class: 'group' }, h('h3', {}, title), fine(sub), kids);
+    group = (title, sub, ...kids) => h('div', { class: 'group' }, h('h3', {}, title), fine(sub), kids);
   return h(
     'section',
     { class: 'card' },
@@ -117,9 +116,7 @@ export function yearCard(p, go, draw) {
       ? null
       : [
           h('div', { class: 'label' }, terms('What your W-2 would show')),
-          y.soFar.ready && x.prior?.gross > 0
-            ? fine('For this job only. The job you left sends its own W-2.')
-            : null,
+          y.soFar.ready && x.prior?.gross > 0 ? fine('For this job only. The job you left sends its own W-2.') : null,
           lines([...BOXES.map(box), ...codes, ...local]),
         ],
     fold(

@@ -2,12 +2,12 @@
 // The question editor, for the admin (ticket 12): change a question's wording, help text, short label, typical value
 // and when it shows; drag a set into a new order; add a question; and undo any change from the history. Each save is
 // one row in the database (auth.js addEdit) and is live at once; math/people/together.js lays the rows over the questions.
-import { fine, inRow, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, bar, mount, toast } from '../../ui.js?v=fdb502f6';
-import * as auth from '../../auth.js?v=fdb502f6';
-import { NEW_KINDS, notUsedYet, editLine } from '../../math/people/together.js?v=fdb502f6';
-import { reorder } from '../money/jobs.js?v=fdb502f6';
-import { field, say } from './together.js?v=fdb502f6';
+import { fine, inRow, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, bar, mount, toast } from '../../ui.js?v=de841513';
+import * as auth from '../../auth.js?v=de841513';
+import { NEW_KINDS, notUsedYet, editLine } from '../../math/people/together.js?v=de841513';
+import { reorder } from '../money/jobs.js?v=de841513';
+import { field, say } from './together.js?v=de841513';
 
 // data: the questions with every change laid over. reload(): read the changes again and draw.
 export async function editor(root, go, data, reload) {
@@ -117,7 +117,8 @@ export async function editor(root, go, data, reload) {
       { class: 'plan' },
       soft('Every change is live at once and kept in the history below, with Undo next to it.'),
       waiting.length
-        ? panel(`Not used in the plan yet: ${waiting.length}`,
+        ? panel(
+            `Not used in the plan yet: ${waiting.length}`,
             h('p', { class: 'small' }, waiting.join(', ')),
             btn(
               'Copy for Claude',
@@ -134,12 +135,9 @@ export async function editor(root, go, data, reload) {
           )
         : null,
       data.rounds.map(round),
-      panel('Add a question',
-        ask,
-        short,
-        inRow(where, kind, btn('Add', add, 'primary small'))
-      ),
-      panel('History',
+      panel('Add a question', ask, short, inRow(where, kind, btn('Add', add, 'primary small'))),
+      panel(
+        'History',
         hist.length
           ? h(
               'ul',

@@ -2,14 +2,15 @@
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
 // age. List: each with Can, Want and the gap. Steps: the nine steps with "you are here". It opens on the view last
 // picked. The math is js/math/plan/life.js. The goals are ranked on their own card below (screens/plan/goalrank.js).
-import { chipRow, fine, soft } from '../../parts.js?v=fdb502f6';
-import { h, chip, btn, math, status, loadBeats } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { milestones, lifeMarks, noDates, wantTaps, VIEWS, CAN_NOTE } from '../../math/plan/life.js?v=fdb502f6';
-import { realLife, BUMPS } from '../../math/plan/heartbeat.js?v=fdb502f6';
-import { pathView } from '../../math/today/today.js?v=fdb502f6';
-import { road } from './road.js?v=fdb502f6';
-import { askAge } from './later-top.js?v=fdb502f6';
+import { chipRow, fine, soft } from '../../parts.js?v=de841513';
+import { loadBeats } from '../../data.js?v=de841513';
+import { h, chip, btn, math, status } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { milestones, lifeMarks, noDates, wantTaps, VIEWS, CAN_NOTE } from '../../math/plan/life.js?v=de841513';
+import { realLife, BUMPS } from '../../math/plan/heartbeat.js?v=de841513';
+import { pathView } from '../../math/today/today.js?v=de841513';
+import { road } from './road.js?v=de841513';
+import { askAge } from './later-top.js?v=de841513';
 
 const setLife = (change, label) =>
   store.change(pp => {
@@ -81,7 +82,8 @@ export function lifeView(p, go, again) {
       'details',
       { class: 'math' },
       h('summary', {}, m.wantText ? 'Change when you want it' : 'When do you want it?'),
-      chipRow(wantTaps(p).map(([v, label]) => chip(label, null, m.pick === v, set(v))),
+      chipRow(
+        wantTaps(p).map(([v, label]) => chip(label, null, m.pick === v, set(v))),
         h('label', { class: 'field' }, h('span', {}, 'Or pick a month'), month)
       )
     );
@@ -130,10 +132,7 @@ export function lifeView(p, go, again) {
           h('p', {}, rl.say),
           math(rl.how),
           rl.counted
-            ? [
-                fine('These bumps count in your plan.'),
-                btn('Take them off', uncount, 'ghost small'),
-              ]
+            ? [fine('These bumps count in your plan.'), btn('Take them off', uncount, 'ghost small')]
             : rl.month > 0
               ? btn(rl.ask, count, 'ghost small')
               : null

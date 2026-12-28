@@ -321,13 +321,10 @@ test('his scenario carries the plan: accounts by tax kind, costs by age, his lic
 });
 
 test('nothing but the adapter touches the engine', () => {
-  const dirs = ['../js/', '../js/math/', '../js/screens/'];
-  for (const d of dirs) {
-    for (const name of readdirSync(new URL(d, import.meta.url)).filter(n => n.endsWith('.js'))) {
-      const src = text(d + name),
-        calls = /RetireEngine\.|\.runSimulation\(|\.runIterations\(|E\.solve\(/.test(src);
-      if (name !== 'retireplan.js') assert.ok(!calls, `${name} calls the engine itself`);
-    }
+  const files = readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter(n => n.endsWith('.js'));
+  for (const name of files) {
+    const calls = /RetireEngine\.|\.runSimulation\(|\.runIterations\(|E\.solve\(/.test(text(`../js/${name}`));
+    if (!name.endsWith('retireplan.js')) assert.ok(!calls, `${name} calls the engine itself`);
   }
 });
 

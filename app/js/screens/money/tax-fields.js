@@ -2,13 +2,13 @@
 // The parts My paycheck and the Tax view share: one number kept in p.pay or p.taxx (quick taps beside a box, then
 // Guess / Close / Exact: the picker of ledger-fields.js), a fold that stays open when the screen redraws, a list of
 // lines with "Show the math", and the taps for filing status and state when the plan does not have them yet.
-import { chipRow, fine, panel } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, math, info } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { terms } from '../../terms.js?v=fdb502f6';
-import { fieldPickers, field } from './ledger-fields.js?v=fdb502f6';
-import { amount } from '../ask/amount.js?v=fdb502f6';
-import { money } from '../../math/core/fmt.js?v=fdb502f6';
+import { chipRow, fine, panel } from '../../parts.js?v=de841513';
+import { h, btn, chip, math, info } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { terms } from '../../terms.js?v=de841513';
+import { fieldPickers, field } from './ledger-fields.js?v=de841513';
+import { amount } from '../ask/amount.js?v=de841513';
+import { money } from '../../math/core/fmt.js?v=de841513';
 
 // Read and write one value by its path inside a part of the plan: at(p.pay, 'pretax.k401').
 export const at = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
@@ -106,7 +106,8 @@ export function facts(p, data, redraw) {
     taps = id =>
       field(
         terms(q(id).ask),
-        chipRow(q(id).options.map(([v, label, sub]) =>
+        chipRow(
+          q(id).options.map(([v, label, sub]) =>
             chip(label, sub || null, a[id] === v, () => {
               store.answer(id, v, null, `Changed: ${q(id).short}`);
               redraw();
@@ -118,7 +119,8 @@ export function facts(p, data, redraw) {
   const rateOpen = a.state === 'other' && a.state_rate == null && p.st?.state_rate !== 'skip',
     missing = !a.filing || !a.state || rateOpen;
   if (!missing && !changing)
-    return fine(`${word('filing')} \u00b7 ${word('state')} `,
+    return fine(
+      `${word('filing')} \u00b7 ${word('state')} `,
       btn(
         'Change',
         () => {
@@ -128,7 +130,8 @@ export function facts(p, data, redraw) {
         'link'
       )
     );
-  return panel('Two things the tax goes by',
+  return panel(
+    'Two things the tax goes by',
     a.filing && !changing ? null : taps('filing'),
     a.state && !changing ? null : taps('state'),
     rateOpen || (changing && a.state === 'other')

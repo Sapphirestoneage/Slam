@@ -3,9 +3,9 @@
 // source and date. Every amount in the app is in today's dollars, so only the difference from other prices counts: a
 // price at its date is the price today x (1 + the difference) for each year. What a price did is a record. That it goes
 // on is a guess, so every line that uses a row is marked Guess. Pure.
-import { goalWhen, wantMonths } from './goalplans.js?v=fdb502f6';
-import { val } from '../core/picture.js?v=fdb502f6';
-import { money, pct, num, monthYear, addMonths } from '../core/fmt.js?v=fdb502f6';
+import { goalWhen, wantMonths } from './goalplans.js?v=de841513';
+import { val } from '../core/picture.js?v=de841513';
+import { money, pct, num, monthYear, addMonths } from '../core/fmt.js?v=de841513';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 const OWN = 'SLAM\u2019s own guess',

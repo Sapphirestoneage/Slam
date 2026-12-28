@@ -2,19 +2,19 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, cap, addMonths, monthYear, months as span } from '../core/fmt.js?v=fdb502f6';
-import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from '../core/picture.js?v=fdb502f6';
-import { goalPlans, afterGoals, wantMonths } from './goalplans.js?v=fdb502f6';
-import { forecast, worthAt } from './forecast.js?v=fdb502f6';
-import { isRetired } from '../core/income.js?v=fdb502f6';
-import { debtPlan } from '../today/moves.js?v=fdb502f6';
-import { pathView } from '../today/today.js?v=fdb502f6';
-import { breakMonth } from '../whatif/timeoff.js?v=fdb502f6';
-import { eventCost } from './map.js?v=fdb502f6';
-import { moveTax } from '../core/homes.js?v=fdb502f6';
-import { guesses } from '../today/sharpen.js?v=fdb502f6';
-import { noDate, DATE_READS } from '../core/waits.js?v=fdb502f6';
-import { drawTax } from '../core/debt.js?v=fdb502f6';
+import { money, cap, addMonths, monthYear, months as span } from '../core/fmt.js?v=de841513';
+import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from '../core/picture.js?v=de841513';
+import { goalPlans, afterGoals, wantMonths } from './goalplans.js?v=de841513';
+import { forecast, worthAt } from './forecast.js?v=de841513';
+import { isRetired } from '../core/income.js?v=de841513';
+import { debtPlan } from '../today/moves.js?v=de841513';
+import { pathView } from '../today/today.js?v=de841513';
+import { breakMonth } from '../whatif/timeoff.js?v=de841513';
+import { eventCost } from './map.js?v=de841513';
+import { moveTax } from '../core/homes.js?v=de841513';
+import { guesses } from '../today/sharpen.js?v=de841513';
+import { noDate, DATE_READS } from '../core/waits.js?v=de841513';
+import { drawTax } from '../core/debt.js?v=de841513';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Steps'];

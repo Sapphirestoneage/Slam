@@ -3,22 +3,22 @@
 // its details: each step holds the cards that belong to it (money flow under step 1, debts under heavy debt, taxes
 // under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { fine, inRow, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, tile, rail, mount } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { road, besideRoad } from './road.js?v=fdb502f6';
-import { mapView, openStep } from './map.js?v=fdb502f6';
-import { placeBlanks } from '../today/openbars.js?v=fdb502f6';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../../math/core/picture.js?v=fdb502f6';
-import { returnOf, drawOf } from '../../math/retire/retire.js?v=fdb502f6';
-import { pathView, allDone } from '../../math/today/today.js?v=fdb502f6';
-import { nextMoves } from '../../math/today/moves.js?v=fdb502f6';
-import { safety } from '../../math/plan/outlook.js?v=fdb502f6';
-import { sharpenCard } from '../whatif/outlook.js?v=fdb502f6';
-import { overTime } from './charts.js?v=fdb502f6';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=fdb502f6';
-import { moveCard } from '../today/movecard.js?v=fdb502f6';
-import { money, pct } from '../../math/core/fmt.js?v=fdb502f6';
+import { fine, inRow, soft } from '../../parts.js?v=de841513';
+import { h, btn, tile, rail, mount } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { road, besideRoad } from './road.js?v=de841513';
+import { mapView, openStep } from './map.js?v=de841513';
+import { placeBlanks } from '../today/openbars.js?v=de841513';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../../math/core/picture.js?v=de841513';
+import { returnOf, drawOf } from '../../math/retire/retire.js?v=de841513';
+import { pathView, allDone } from '../../math/today/today.js?v=de841513';
+import { nextMoves } from '../../math/today/moves.js?v=de841513';
+import { safety } from '../../math/plan/outlook.js?v=de841513';
+import { sharpenCard } from '../whatif/outlook.js?v=de841513';
+import { overTime } from './charts.js?v=de841513';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=de841513';
+import { moveCard } from '../today/movecard.js?v=de841513';
+import { money, pct } from '../../math/core/fmt.js?v=de841513';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),
@@ -90,7 +90,8 @@ export function pathScreen(root, data, go) {
         'section',
         { class: 'hero' },
         h('h1', {}, 'The road'),
-        soft(cur
+        soft(
+          cur
             ? `Four sections, nine steps, in order. You are on step ${steps.indexOf(cur) + 1}. Tap a box to open it.`
             : allDone(p, now)
         )
@@ -106,7 +107,8 @@ export function pathScreen(root, data, go) {
       fold('Sharpen your plan', [sharpenCard(p, data, go, now), sharpen(p, data, go)]),
       fold('More numbers', [numbers]),
       btn('Change my answers', () => go('profile'), 'ghost small'),
-      fine(`Numbers are in today\u2019s dollars. Returns assume ${pct(returnOf(p))} a year after inflation and a ` +
+      fine(
+        `Numbers are in today\u2019s dollars. Returns assume ${pct(returnOf(p))} a year after inflation and a ` +
           `${pct(drawOf(p), 1)} withdrawal rate. Not investment advice.`
       )
     )

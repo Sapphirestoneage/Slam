@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The three passes: the switch that turns them on and off, and the page at the end of each one. The questions are the
 // same ones as always (screens/ask/ask.js); flow.js sorts them into passes while the switch is on. Math: math/today/passes.js.
-import { fine, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, bar, mount, toast, taps, back } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { inPassMode } from '../../flow.js?v=fdb502f6';
-import { passMap, guessOf, homework, passState, GUESSES } from '../../math/today/passes.js?v=fdb502f6';
-import { thingsToDo } from '../../math/today/todo.js?v=fdb502f6';
-import { fiveList } from './five.js?v=fdb502f6';
-import { localDay } from '../../math/core/fmt.js?v=fdb502f6';
+import { fine, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, chip, bar, mount, toast, taps, back } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { inPassMode } from '../../flow.js?v=de841513';
+import { passMap, guessOf, homework, passState, GUESSES } from '../../math/today/passes.js?v=de841513';
+import { thingsToDo } from '../../math/today/todo.js?v=de841513';
+import { fiveList } from './five.js?v=de841513';
+import { localDay } from '../../math/core/fmt.js?v=de841513';
 
 const quietly = fn => store.change(fn, null, true, false);
 // On, and to the first question of the passes with no answer. Nothing is asked twice.
@@ -56,7 +56,8 @@ export function passCard(p, data, go, again) {
           ),
           st.next ? btn(`Go on: ${st.next.title}`, () => go(`q/${st.next.next}`), 'primary wide') : null,
         ]
-      : fine('The same questions in another order: tap what exists, guess one number each, then only what changes the ' +
+      : fine(
+          'The same questions in another order: tap what exists, guess one number each, then only what changes the ' +
             'plan. Answers are kept either way.'
         )
   );
@@ -96,7 +97,8 @@ function first(p, data, go, now) {
   return [
     h('h1', {}, 'Your money, on one page'),
     m.first.length
-      ? panel('This comes first',
+      ? panel(
+          'This comes first',
           m.first.map(x => h('p', {}, h('strong', {}, x.title), h('br'), h('small', { class: 'muted' }, x.why)))
         )
       : null,
@@ -166,7 +168,8 @@ function third(p, data, go, now) {
       )
     ),
     btn(done ? 'Go to the plan' : 'See the plan', () => go(done ? 'plan' : 'reveal'), 'primary wide'),
-    panel('Homework',
+    panel(
+      'Homework',
       h(
         'p',
         {},

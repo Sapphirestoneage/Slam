@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The UI kit: every screen is built from these few parts, so there is one button, one chip, one "i", one card.
-import { PLACES, placeOf } from './places.js?v=fdb502f6';
-import { keepSpot } from './still.js?v=fdb502f6';
+import { PLACES, placeOf } from './places.js?v=de841513';
+import { keepSpot } from './still.js?v=de841513';
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -118,13 +118,7 @@ export const nav = { who: () => ({}) };
 const goTo = to => {
   location.hash = `#/${to}`;
 };
-export { back } from './places.js?v=fdb502f6';
-let SIMS = null;
-let BEATS = null;
-let AGENT = null;
-export const loadSuggest = async () => (AGENT ??= await (await fetch('data/suggest.json?v=fdb502f6')).json());
-export const loadBeats = async () => (BEATS ??= await (await fetch('data/heartbeat.json?v=fdb502f6')).json());
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=fdb502f6')).json()).sims);
+export { back } from './places.js?v=de841513';
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {

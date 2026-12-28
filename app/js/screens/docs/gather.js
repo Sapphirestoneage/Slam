@@ -5,12 +5,12 @@
 // Road 2 ("from your papers"): every account and debt has its own line, with what is still open on it, how it
 // stands, what it is worth to the plan, and its own ways in. Those open Bring your documents with the line already
 // picked, so nobody is asked "which card is this?". Nobody is asked for a bank login or a password.
-import { fine, inRow, page, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn,   toast } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { gatherRanked, gatherText, STATUS } from '../../math/docs/gather.js?v=fdb502f6';
-import { gatherWorth } from '../../math/today/worth.js?v=fdb502f6';
-import { sizeLine } from '../today/movecard.js?v=fdb502f6';
+import { fine, inRow, page, soft } from '../../parts.js?v=de841513';
+import { h, btn, toast } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { gatherRanked, gatherText, STATUS } from '../../math/docs/gather.js?v=de841513';
+import { gatherWorth } from '../../math/today/worth.js?v=de841513';
+import { sizeLine } from '../today/movecard.js?v=de841513';
 
 // Tick a line by hand, or take the tick back (how: 'have', 'na' or null).
 const mark = (id, how, again) => {
@@ -61,7 +61,8 @@ export function gatherCard(go) {
         )
       )
     ),
-    inRow(open.length ? btn('Copy the list', copyList, 'ghost small') : null,
+    inRow(
+      open.length ? btn('Copy the list', copyList, 'ghost small') : null,
       btn('Open the list', () => go('gather'), 'ghost small')
     )
   );
@@ -97,44 +98,49 @@ function gatherScreen(root, go) {
           )
         )
       : null;
-  page(root, go, { title: 'What to gather', kind: 'place gather' },
-      h('p', { class: 'lead' }, `${g.got} of ${g.of} in. Each one turns a guess into an exact number.`),
-      fine('The most useful ones are first. The dollars are what changes in your plan if that number is 25% off. ' +
-          'We never ask for a bank login or a password: you sign in yourself, then bring back a picture, a file or the number.'
+  page(
+    root,
+    go,
+    { title: 'What to gather', kind: 'place gather' },
+    h('p', { class: 'lead' }, `${g.got} of ${g.of} in. Each one turns a guess into an exact number.`),
+    fine(
+      'The most useful ones are first. The dollars are what changes in your plan if that number is 25% off. ' +
+        'We never ask for a bank login or a password: you sign in yourself, then bring back a picture, a file or the number.'
+    ),
+    btn('Bring your documents: let a file fill the numbers in', () => go('docs'), 'ghost small'),
+    open.length ? btn('Copy the list as a message', copyList, 'ghost small') : null,
+    open.map((i, n) => [
+      n === quietFrom && g.barely ? h('p', { class: 'label barely' }, 'Below here the plan barely moves.') : null,
+      h(
+        'section',
+        { class: 'card need' },
+        h('strong', {}, i.what, ' ', i.status ? h('span', { class: `pill ${PILL[i.status]}` }, i.status) : null),
+        sizeLine({}, i.tag),
+        h('p', {}, i.needs?.length ? `Still needed: ${i.needs.join(', ')}.` : i.why),
+        fine(i.worth),
+        h('details', { class: 'where' }, h('summary', {}, 'Where to find it'), soft(i.find)),
+        inRow(
+          i.doc
+            ? WAYS.map(([how, label]) =>
+                btn(label, () => go(`docs?line=${i.line}&how=${how}`), 'ghost small', {
+                  'aria-label': `${label}: ${i.what}`,
+                })
+              )
+            : btn(i.to === 'actual' ? 'Add the file' : 'Enter it', () => go(i.to), 'primary small', {
+                'aria-label': `Enter it: ${i.what}`,
+              }),
+          i.line
+            ? null
+            : btn('I have it', () => mark(i.id, 'have', again), 'ghost small', {
+                'aria-label': `I have it: ${i.what}`,
+              }),
+          btn('Not for me', () => mark(i.id, 'na', again), 'ghost small', { 'aria-label': `Not for me: ${i.what}` })
+        )
       ),
-      btn('Bring your documents: let a file fill the numbers in', () => go('docs'), 'ghost small'),
-      open.length ? btn('Copy the list as a message', copyList, 'ghost small') : null,
-      open.map((i, n) => [
-        n === quietFrom && g.barely ? h('p', { class: 'label barely' }, 'Below here the plan barely moves.') : null,
-        h(
-          'section',
-          { class: 'card need' },
-          h('strong', {}, i.what, ' ', i.status ? h('span', { class: `pill ${PILL[i.status]}` }, i.status) : null),
-          sizeLine({}, i.tag),
-          h('p', {}, i.needs?.length ? `Still needed: ${i.needs.join(', ')}.` : i.why),
-          fine(i.worth),
-          h('details', { class: 'where' }, h('summary', {}, 'Where to find it'), soft(i.find)),
-          inRow(i.doc
-              ? WAYS.map(([how, label]) =>
-                  btn(label, () => go(`docs?line=${i.line}&how=${how}`), 'ghost small', {
-                    'aria-label': `${label}: ${i.what}`,
-                  })
-                )
-              : btn(i.to === 'actual' ? 'Add the file' : 'Enter it', () => go(i.to), 'primary small', {
-                  'aria-label': `Enter it: ${i.what}`,
-                }),
-            i.line
-              ? null
-              : btn('I have it', () => mark(i.id, 'have', again), 'ghost small', {
-                  'aria-label': `I have it: ${i.what}`,
-                }),
-            btn('Not for me', () => mark(i.id, 'na', again), 'ghost small', { 'aria-label': `Not for me: ${i.what}` })
-          )
-        ),
-      ]),
-      open.length ? null : soft('Nothing left to gather.'),
-      quiet('In', done, 'Undo'),
-      quiet('Not for me', na, 'Bring back')
-    );
+    ]),
+    open.length ? null : soft('Nothing left to gather.'),
+    quiet('In', done, 'Undo'),
+    quiet('Not for me', na, 'Bring back')
+  );
 }
 export { gatherScreen as gather };

@@ -2,19 +2,19 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { backBtn, chipRow, fine, page, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../../ui.js?v=fdb502f6';
-import { loadDecks } from './decks.js?v=fdb502f6';
-import { loadTree } from '../me/skills.js?v=fdb502f6';
-import { blanksBar } from '../today/openbars.js?v=fdb502f6';
-import { moreRatios } from '../../math/plan/depth.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { ratios } from '../../math/plan/ratios.js?v=fdb502f6';
-import { bestFold } from '../money/bestcard.js?v=fdb502f6';
-import { cardFit } from '../../math/money/cardfit.js?v=fdb502f6';
-import { realDebts, isHeavy } from '../../math/core/picture.js?v=fdb502f6';
-import { money, dayMonth } from '../../math/core/fmt.js?v=fdb502f6';
-import { timeOff } from '../../math/plan/forecast.js?v=fdb502f6';
+import { backBtn, chipRow, fine, page, soft } from '../../parts.js?v=de841513';
+import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../../ui.js?v=de841513';
+import { loadDecks } from '../../data.js?v=de841513';
+import { loadTree } from '../me/skills.js?v=de841513';
+import { blanksBar } from '../today/openbars.js?v=de841513';
+import { moreRatios } from '../../math/plan/depth.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { ratios } from '../../math/plan/ratios.js?v=de841513';
+import { bestFold } from '../money/bestcard.js?v=de841513';
+import { cardFit } from '../../math/money/cardfit.js?v=de841513';
+import { realDebts, isHeavy } from '../../math/core/picture.js?v=de841513';
+import { money, dayMonth } from '../../math/core/fmt.js?v=de841513';
+import { timeOff } from '../../math/plan/forecast.js?v=de841513';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -71,31 +71,34 @@ export async function ratiosScreen(root, go) {
       ['FIRE', card(ratios(p, 'fire'))],
       ['More', card(moreRatios(p))],
     ];
-  page(root, go, { title: 'All your ratios', kind: 'plan', up: backBtn() },
-      soft('The line in the middle of each bar is the benchmark.'),
-      off ? fine(`${off.say}. These are read from a month with pay.`) : null,
-      blanksBar(p, go, 'ratios', 'All your ratios'),
-      sets.map(([name, rows]) =>
+  page(
+    root,
+    go,
+    { title: 'All your ratios', kind: 'plan', up: backBtn() },
+    soft('The line in the middle of each bar is the benchmark.'),
+    off ? fine(`${off.say}. These are read from a month with pay.`) : null,
+    blanksBar(p, go, 'ratios', 'All your ratios'),
+    sets.map(([name, rows]) =>
+      h(
+        'section',
+        { class: 'card' },
         h(
-          'section',
-          { class: 'card' },
-          h(
-            'div',
-            { class: 'label' },
-            `${name} · ${rows.filter(r => r.ok).length} of ${rows.filter(r => r.ok != null).length} in range`
-          ),
-          ratioRows(rows)
-        )
+          'div',
+          { class: 'label' },
+          `${name} · ${rows.filter(r => r.ok).length} of ${rows.filter(r => r.ok != null).length} in range`
+        ),
+        ratioRows(rows)
       )
-    );
+    )
+  );
 }
 
 // Quizzes: pick one, tap through, get a card. Answers are kept so the card is there next time.
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../../js/math/quizcore.js?v=fdb502f6'),
-    import('../../../../js/quiz/skins/index.js?v=fdb502f6'),
+    import('../../../../js/math/quizcore.js?v=de841513'),
+    import('../../../../js/quiz/skins/index.js?v=de841513'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {
@@ -218,8 +221,7 @@ export async function cards(root, go) {
   mount(root, rail(go), h('main', {}, loading()));
   const lib = await loadGlobal('../game/data/cards2026.js', 'CARDS2026').catch(() => null),
     p = store.get();
-  if (!lib)
-    return mount(root, rail(go), h('main', {}, soft('The card vault needs a connection.')));
+  if (!lib) return mount(root, rail(go), h('main', {}, soft('The card vault needs a connection.')));
   const banks = [...new Set(lib.offers.map(c => c.bank))],
     again = () => cards(root, go),
     show = (b, kind) => {
@@ -256,7 +258,8 @@ export async function cards(root, go) {
         )
       )
     ),
-    chipRow(chip('All banks', null, !bank, () => show(null, biz)),
+    chipRow(
+      chip('All banks', null, !bank, () => show(null, biz)),
       banks.map(b => chip(b, null, bank === b, () => show(b, biz)))
     ),
     list.slice(0, shown).map(({ c, f }) =>
@@ -310,26 +313,30 @@ export async function cards(root, go) {
         )
       : null,
   ];
-  page(root, go, { title: 'Card vault', kind: 'plan', up: backBtn() },
-      soft('Is this card right for me? Each card is set next to your spending and your debts.'),
-      fine(`${lib.note} Offers as of ${day(lib.asOf)}.`),
-      bestFold(p, lib, day(lib.cardsAsOf)),
-      same
-        ? h(
-            'section',
-            { class: 'card slim' },
-            h('div', {}, h('strong', {}, 'A new card can wait'), h('small', {}, held.note)),
-            realDebts(p).some(isHeavy) ? btn('See my debt plan', () => go('sims/order'), 'primary small') : null
-          )
-        : fine('"Could fit" means no check here rules the card out. It is not a yes: a "?" inside a card is yours to look up.'
-          ),
-      same
-        ? h(
-            'details',
-            { class: 'card fold', open: peek ? true : null, ontoggle: e => (peek = e.target.open) },
-            h('summary', {}, 'Look at the cards anyway'),
-            shelf
-          )
-        : shelf
-    );
+  page(
+    root,
+    go,
+    { title: 'Card vault', kind: 'plan', up: backBtn() },
+    soft('Is this card right for me? Each card is set next to your spending and your debts.'),
+    fine(`${lib.note} Offers as of ${day(lib.asOf)}.`),
+    bestFold(p, lib, day(lib.cardsAsOf)),
+    same
+      ? h(
+          'section',
+          { class: 'card slim' },
+          h('div', {}, h('strong', {}, 'A new card can wait'), h('small', {}, held.note)),
+          realDebts(p).some(isHeavy) ? btn('See my debt plan', () => go('sims/order'), 'primary small') : null
+        )
+      : fine(
+          '"Could fit" means no check here rules the card out. It is not a yes: a "?" inside a card is yours to look up.'
+        ),
+    same
+      ? h(
+          'details',
+          { class: 'card fold', open: peek ? true : null, ontoggle: e => (peek = e.target.open) },
+          h('summary', {}, 'Look at the cards anyway'),
+          shelf
+        )
+      : shelf
+  );
 }

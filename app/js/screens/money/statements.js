@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { chipRow, panel, soft } from '../../parts.js?v=fdb502f6';
-import { h, btn, chip, bar, back, mount, math } from '../../ui.js?v=fdb502f6';
-import * as store from '../../store.js?v=fdb502f6';
-import { ACCOUNT_KINDS, GONE } from '../../math/core/rules.js?v=fdb502f6';
+import { chipRow, panel, soft } from '../../parts.js?v=de841513';
+import { h, btn, chip, bar, back, mount, math } from '../../ui.js?v=de841513';
+import * as store from '../../store.js?v=de841513';
+import { ACCOUNT_KINDS, GONE } from '../../math/core/rules.js?v=de841513';
 import {
   takeHome,
   leftOver,
@@ -15,16 +15,16 @@ import {
   soFar,
   business,
   couple,
-} from '../../math/core/picture.js?v=fdb502f6';
-import { payRows } from '../../math/tax/tax.js?v=fdb502f6';
-import { keyDates } from '../../math/plan/outlook.js?v=fdb502f6';
-import { notCounted } from '../../math/core/waits.js?v=fdb502f6';
-import { rankFor } from '../../math/today/sharpen.js?v=fdb502f6';
-import { answers } from '../../flow.js?v=fdb502f6';
-import { labelOf, nameIn } from '../../math/core/flow.js?v=fdb502f6';
-import { money, monthYear, addMonths } from '../../math/core/fmt.js?v=fdb502f6';
-import { logCard, investCard } from './keep.js?v=fdb502f6';
-import { timeOff } from '../../math/plan/forecast.js?v=fdb502f6';
+} from '../../math/core/picture.js?v=de841513';
+import { payRows } from '../../math/tax/tax.js?v=de841513';
+import { keyDates } from '../../math/plan/outlook.js?v=de841513';
+import { notCounted } from '../../math/core/waits.js?v=de841513';
+import { rankFor } from '../../math/today/sharpen.js?v=de841513';
+import { answers } from '../../flow.js?v=de841513';
+import { labelOf, nameIn } from '../../math/core/flow.js?v=de841513';
+import { money, monthYear, addMonths } from '../../math/core/fmt.js?v=de841513';
+import { logCard, investCard } from './keep.js?v=de841513';
+import { timeOff } from '../../math/plan/forecast.js?v=de841513';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -63,7 +63,8 @@ export function statements(root, go, data) {
     h(
       'main',
       { class: 'plan' },
-      panel('Net worth',
+      panel(
+        'Net worth',
         h(
           'ul',
           { class: 'flow' },
@@ -93,7 +94,8 @@ export function statements(root, go, data) {
         ),
         math(nw.how)
       ),
-      panel('Cash flow, a month',
+      panel(
+        'Cash flow, a month',
         h(
           'ul',
           { class: 'list stmt' },
@@ -115,7 +117,8 @@ export function statements(root, go, data) {
       ),
       investCard(p),
       logCard(p, () => statements(root, go, data), now),
-      panel('Key dates',
+      panel(
+        'Key dates',
         h(
           'ul',
           { class: 'list stmt' },
@@ -129,7 +132,8 @@ export function statements(root, go, data) {
           )
         ),
         h('h2', {}, 'Which date do you want to be more sure about?'),
-        chipRow(dates.map(d =>
+        chipRow(
+          dates.map(d =>
             chip(d.label, null, picked === d.id, () => {
               picked = picked === d.id ? null : d.id;
               statements(root, go, data);
