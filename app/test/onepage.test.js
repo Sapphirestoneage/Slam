@@ -167,7 +167,10 @@ test('life insurance: an amount, a check on cover through work, and nothing once
 
 test('on pace with money left over: it still gets a job. Moving out short: the plan says by how much', () => {
   assert.match(move(get('spark'), 'spare').why, /moves work optional from about age/);
-  assert.equal(move(get('family-home'), 'moveout').title, 'Raise your pay by $750 a month before you move out');
+  // By hand: $550 left now + $400 to family, over in Oct 2027 - ($1,500 - $200) for the place, two years on = -$350.
+  const out = move(get('family-home'), 'moveout');
+  assert.equal(out.title, 'Raise your pay by $350 a month before you move out');
+  assert.match(out.why, /\$350 short, with the \$400 a month of debt payments done by then/);
 });
 
 test('while the cushion fills, investing goes only as far as the match', () => {

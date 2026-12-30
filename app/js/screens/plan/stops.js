@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The stops on the map (screens/plan/map.js): a goal or a saved life change as a box between two steps, with three ways
 // there (screens/plan/goals.js ways), and the plus that adds a stop without leaving the page.
-import { fine } from '../../parts.js?v=13ce9e6d';
-import { h, btn, math } from '../../ui.js?v=13ce9e6d';
-import * as store from '../../store.js?v=13ce9e6d';
-import { goalMoves } from '../../math/plan/goalmoves.js?v=13ce9e6d';
-import { deck, eventOf } from '../../math/whatif/decks.js?v=13ce9e6d';
-import { monthOf } from '../../math/plan/forecast.js?v=13ce9e6d';
-import { money } from '../../math/core/fmt.js?v=13ce9e6d';
-import { loadDecks } from '../../data.js?v=13ce9e6d';
-import { goalForm, pickRow, movesLine, ways } from './goals.js?v=13ce9e6d';
+import { fine } from '../../parts.js?v=7736e8d6';
+import { h, btn, math } from '../../ui.js?v=7736e8d6';
+import * as store from '../../store.js?v=7736e8d6';
+import { goalMoves } from '../../math/plan/goalmoves.js?v=7736e8d6';
+import { deck, eventOf } from '../../math/whatif/decks.js?v=7736e8d6';
+import { monthOf } from '../../math/plan/forecast.js?v=7736e8d6';
+import { money } from '../../math/core/fmt.js?v=7736e8d6';
+import { loadDecks } from '../../data.js?v=7736e8d6';
+import { goalForm, pickRow, movesLine, ways } from './goals.js?v=7736e8d6';
 
 const WHEN = [0, 12, 24, 60].map(m => [m, !m ? 'Now' : m === 12 ? 'In a year' : `In ${m / 12} years`]);
 const KINDS = Object.entries({ goal: 'A goal', life: 'A life change' });

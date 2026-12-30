@@ -2,7 +2,7 @@
 // Things to do that come from a gap a planner would point at: tax nobody takes out, spending with no name on it, a
 // move out that would leave the month short, too little insurance, papers not signed, and money left over with no
 // job. moves.js puts them in the list beside the steps of the road. Pure.
-import { has } from '../core/small.js?v=13ce9e6d';
+import { has } from '../core/small.js?v=7736e8d6';
 import {
   val,
   takeHome,
@@ -13,15 +13,15 @@ import {
   netWorth,
   blankDebts,
   usableCash,
-} from '../core/picture.js?v=13ce9e6d';
-import { RULES, GONE } from '../core/rules.js?v=13ce9e6d';
-import { hsaLimit } from '../money/accounts.js?v=13ce9e6d';
-import { REF } from '../core/ref.js?v=13ce9e6d';
-import { TOTAL, fill } from '../core/guess.js?v=13ce9e6d';
-import { afterMove } from '../core/edges.js?v=13ce9e6d';
-import { isRetired } from '../core/income.js?v=13ce9e6d';
-import { taxes, setAside } from '../tax/tax.js?v=13ce9e6d';
-import { money, pct, addDays, addMonths, mo } from '../core/fmt.js?v=13ce9e6d';
+} from '../core/picture.js?v=7736e8d6';
+import { RULES, GONE } from '../core/rules.js?v=7736e8d6';
+import { hsaLimit } from '../money/accounts.js?v=7736e8d6';
+import { REF } from '../core/ref.js?v=7736e8d6';
+import { TOTAL, fill } from '../core/guess.js?v=7736e8d6';
+import { afterMove } from '../core/edges.js?v=7736e8d6';
+import { isRetired } from '../core/income.js?v=7736e8d6';
+import { taxes, setAside } from '../tax/tax.js?v=7736e8d6';
+import { money, pct, addDays, addMonths, mo } from '../core/fmt.js?v=7736e8d6';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // Spending the person told as one total, less what the groups add up to: money with no name on it yet.
@@ -121,14 +121,15 @@ export function namesMove(p, now = new Date()) {
 // Living with family now: a place of your own that costs more than what is left over needs more pay first.
 /** @param {Plan} p */
 export function moveOutMove(p, now = new Date()) {
-  const m = afterMove(p),
+  const m = afterMove(p, now),
     soon = ['y1', 'y2'].includes(p.a?.move_out);
   if (m.v == null || m.v >= 0 || !soon) return null;
   return {
     id: 'moveout',
     title: `Raise your pay by ${money(-m.v)} a month before you move out`,
     why:
-      `A place of your own at ${money(val(p, 'own_place'))} would leave the month ${money(-m.v)} short. ` +
+      `A place of your own at ${money(val(p, 'own_place'))} would leave the month ${money(-m.v)} short` +
+      `${m.ended ? `, with the ${money(m.ended)} a month of debt payments done by then` : ''}. ` +
       'More pay, a roommate, or a lower rent each close it.',
     date: addDays(now, p.a.move_out === 'y1' ? 365 : 730),
   };

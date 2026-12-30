@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What is kept and how to clear it, for a person with or without an account: the row at the foot of Profile, the
 // card on Settings (with Start over), and the card on Share that says who can see the plan when nobody is signed in.
-import { inRow, soft } from '../../parts.js?v=13ce9e6d';
-import { h, btn } from '../../ui.js?v=13ce9e6d';
-import * as store from '../../store.js?v=13ce9e6d';
-import * as auth from '../../auth.js?v=13ce9e6d';
+import { inRow, soft } from '../../parts.js?v=7736e8d6';
+import { h, btn } from '../../ui.js?v=7736e8d6';
+import * as store from '../../store.js?v=7736e8d6';
+import * as auth from '../../auth.js?v=7736e8d6';
 
 const NAME = 'What is kept, and how to clear it';
 // With no account, Settings is still where "what is kept" and Start over are: one row at the foot of Profile says so.

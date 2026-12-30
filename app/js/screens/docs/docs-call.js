@@ -2,13 +2,13 @@
 // Bring your documents: "Read it to me", for a call. The planner taps in what the person reads aloud: one field at a time, in the order
 // the paper prints them, on a large number pad (the keyboard works too). Next keeps the number as Close and moves down. The number checks
 // of math/docs/docsums.js run on what is in so far.
-import { chipRow, inRow } from '../../parts.js?v=13ce9e6d';
-import { h, btn, chip } from '../../ui.js?v=13ce9e6d';
-import * as store from '../../store.js?v=13ce9e6d';
-import { terms } from '../../terms.js?v=13ce9e6d';
-import { enter, forget } from '../../math/docs/docfields.js?v=13ce9e6d';
-import { show } from '../../math/docs/doccheck.js?v=13ce9e6d';
-import { numberChecks, inOrder } from '../../math/docs/docsums.js?v=13ce9e6d';
+import { chipRow, inRow } from '../../parts.js?v=7736e8d6';
+import { h, btn, chip } from '../../ui.js?v=7736e8d6';
+import * as store from '../../store.js?v=7736e8d6';
+import { terms } from '../../terms.js?v=7736e8d6';
+import { enter, forget } from '../../math/docs/docfields.js?v=7736e8d6';
+import { show } from '../../math/docs/doccheck.js?v=7736e8d6';
+import { numberChecks, inOrder } from '../../math/docs/docsums.js?v=7736e8d6';
 
 // Where the call is on each card: which field, and the digits tapped so far. Memory only.
 const calls = {};

@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { fine } from '../../parts.js?v=13ce9e6d';
-import { h, btn, mount } from '../../ui.js?v=13ce9e6d';
-import * as store from '../../store.js?v=13ce9e6d';
-import { leftOver, netWorth, savingsRate } from '../../math/core/picture.js?v=13ce9e6d';
-import { retirement } from '../../math/retire/retire.js?v=13ce9e6d';
-import { candidates } from '../../math/today/moves.js?v=13ce9e6d';
-import { path, currentStep } from '../../math/today/path.js?v=13ce9e6d';
-import { safety, firstSnapshot, outlook } from '../../math/plan/outlook.js?v=13ce9e6d';
-import { notCounted } from '../../math/core/waits.js?v=13ce9e6d';
-import { drawTile } from '../../math/retire/retired.js?v=13ce9e6d';
-import { blanksBar } from '../today/openbars.js?v=13ce9e6d';
-import { focusAll } from '../../math/today/focus.js?v=13ce9e6d';
-import * as auth from '../../auth.js?v=13ce9e6d';
-import { money } from '../../math/core/fmt.js?v=13ce9e6d';
-import { timeOff } from '../../math/plan/forecast.js?v=13ce9e6d';
+import { fine } from '../../parts.js?v=7736e8d6';
+import { h, btn, mount } from '../../ui.js?v=7736e8d6';
+import * as store from '../../store.js?v=7736e8d6';
+import { leftOver, netWorth, savingsRate } from '../../math/core/picture.js?v=7736e8d6';
+import { retirement } from '../../math/retire/retire.js?v=7736e8d6';
+import { candidates } from '../../math/today/moves.js?v=7736e8d6';
+import { path, currentStep } from '../../math/today/path.js?v=7736e8d6';
+import { safety, firstSnapshot, outlook } from '../../math/plan/outlook.js?v=7736e8d6';
+import { notCounted } from '../../math/core/waits.js?v=7736e8d6';
+import { drawTile } from '../../math/retire/retired.js?v=7736e8d6';
+import { blanksBar } from '../today/openbars.js?v=7736e8d6';
+import { focusAll } from '../../math/today/focus.js?v=7736e8d6';
+import * as auth from '../../auth.js?v=7736e8d6';
+import { money } from '../../math/core/fmt.js?v=7736e8d6';
+import { timeOff } from '../../math/plan/forecast.js?v=7736e8d6';
 
 export function reveal(root, go) {
   const p = store.get(),

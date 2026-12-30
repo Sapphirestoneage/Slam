@@ -1,26 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The paths that are not the usual one (ticket 18): a student, someone living with family, someone supporting a parent
 // or relative, and income that varies. Each adds a few taps and one plain line to the plan.
-import { has, r } from './small.js?v=13ce9e6d';
-import { money } from './fmt.js?v=13ce9e6d';
-import { val, leftOver, slowLeft } from './picture.js?v=13ce9e6d';
-import { sources } from './income.js?v=13ce9e6d';
+import { has, r } from './small.js?v=7736e8d6';
+import { money } from './fmt.js?v=7736e8d6';
+import { val, leftOver, slowLeft } from './picture.js?v=7736e8d6';
+import { sources } from './income.js?v=7736e8d6';
+// forecast.js reads this file too: each uses the other only inside a function, never while loading.
+import { debtPlan } from './debt.js?v=7736e8d6';
+import { freed, lifeChanges } from '../plan/forecast.js?v=7736e8d6';
 /** @typedef {import('../../types.js').Plan} Plan */
-
-// Living with family: what is left over now, and what would be left with a place of your own (its cost in place of
-// what you chip in now).
-/** @param {Plan} p */
-export function afterMove(p) {
-  const own = val(p, 'own_place'),
-    left = leftOver(p).v;
-  if (p.a?.home !== 'free' || own == null || left == null) return r(null, '');
-  const now = val(p, 'spend_home') ?? 0,
-    v = left - (own - now);
-  return r(
-    v,
-    `${money(left)} left over now - (${money(own)} for your own place - ${money(now)} you chip in now) = ${money(v)}.`
-  );
-}
 
 // Moving out of a home that costs nothing (or little): when, and what it adds to a month. The forecast and the FI
 // number both count it, so no date rests on rent that is about to start.
@@ -31,6 +19,34 @@ export function moveOut(p) {
     months = MOVE_MONTHS[p.a?.move_out];
   if (p.a?.home !== 'free' || own == null || !months) return null;
   return { months, more: Math.max(0, own - (val(p, 'spend_home') ?? 0)) };
+}
+
+// Living with family: what is left over a month once they move out. Counted for the month of the move, from the same
+// parts as the forecast: the debt payments that are over by then, and pay or spending the plan already has changing.
+/** @param {Plan} p */
+export function afterMove(p, now = new Date()) {
+  const move = moveOut(p),
+    left = leftOver(p).v;
+  if (!move || left == null) return r(null, '');
+  const on = (from, to = Infinity) => from <= move.months && move.months < to,
+    ended = freed(p, debtPlan(p, now)).reduce((sum, d) => sum + (on(d.gone) ? d.pay : 0), 0),
+    other = lifeChanges(p, now)
+      .filter(e => !e.counted && on(e.from, e.to))
+      .reduce((sum, e) => sum + (e.income ?? 0) - (e.spend ?? 0), 0),
+    v = left + ended + other - move.more,
+    own = val(p, 'own_place'),
+    chip = val(p, 'spend_home') ?? 0;
+  return {
+    ...r(
+      v,
+      `${money(left)} left over now` +
+        (ended ? ` + ${money(ended)} of debt payments that end before the move` : '') +
+        (other ? ` ${other < 0 ? '-' : '+'} ${money(Math.abs(other))} from other changes already in your plan` : '') +
+        ` - ${money(move.more)} more for your own place (${money(own)}, less the ${money(chip)} you chip in now)` +
+        ` = ${money(v)}.`
+    ),
+    ended,
+  };
 }
 
 // Income that varies: the plan runs on the typical month and checks the slow one.
@@ -56,10 +72,10 @@ const DONE = { y0: 'this year', y1: 'next year', y2: 'in 2 to 3 years', y4: 'in 
 
 // One plain line for each path that applies, for the plan: what it says, the math under it, and where a tap goes.
 /** @param {Plan} p */
-export function edgeLines(p) {
+export function edgeLines(p, now = new Date()) {
   const out = [],
     a = p.a ?? {};
-  const m = afterMove(p);
+  const m = afterMove(p, now);
   if (m.v != null)
     out.push({
       id: 'move',
@@ -68,8 +84,8 @@ export function edgeLines(p) {
         `Now: ${money(leftOver(p).v)} left over a month. After moving out` +
         `${WHEN[a.move_out] ? ` (${WHEN[a.move_out]})` : ''}: ${money(m.v)}.`,
       how: m.how,
-      to: 'sims',
-      toLabel: 'Try a move in What if',
+      to: 'q/own_place?from=life',
+      toLabel: 'Try another rent',
     });
   const slow = slowCheck(p);
   if (slow) out.push({ id: 'slow', label: 'Income that varies', line: slow.line, how: slow.how, to: null });
@@ -79,7 +95,7 @@ export function edgeLines(p) {
       label: 'Income that varies',
       line: 'Your plan runs on a typical month. One number, a slow month, lets it check the lean ones too.',
       how: null,
-      to: 'q/slow_month?from=plan',
+      to: 'q/slow_month?from=life',
       toLabel: 'Add a slow month',
     });
   if (has(a.works, 'student') || a.work === 'student')

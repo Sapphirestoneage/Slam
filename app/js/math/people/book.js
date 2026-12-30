@@ -4,7 +4,7 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, needKeys, ownNeeds } from '../core/rules.js?v=13ce9e6d';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, needKeys, ownNeeds } from '../core/rules.js?v=7736e8d6';
 import {
   val,
   both,
@@ -15,19 +15,19 @@ import {
   realDebts,
   bareDebts,
   business,
-} from '../core/picture.js?v=13ce9e6d';
-import { moveOut } from '../core/edges.js?v=13ce9e6d';
-import { healthPile } from '../retire/after.js?v=13ce9e6d';
-import { returnOf, drawOf } from '../retire/retire.js?v=13ce9e6d';
-import { forecast } from '../plan/forecast.js?v=13ce9e6d';
-import { needsOf } from '../retire/fi.js?v=13ce9e6d';
-import { ownHealth } from '../retire/later.js?v=13ce9e6d';
-import { taxes } from '../tax/tax.js?v=13ce9e6d';
-import { learned, GROUPS } from '../money/actual.js?v=13ce9e6d';
-import { joy } from '../money/joy.js?v=13ce9e6d';
-import { itemName } from '../../flow.js?v=13ce9e6d';
-import { labelOf } from '../core/flow.js?v=13ce9e6d';
-import { isRetired } from '../core/income.js?v=13ce9e6d';
+} from '../core/picture.js?v=7736e8d6';
+import { moveOut } from '../core/edges.js?v=7736e8d6';
+import { healthPile } from '../retire/after.js?v=7736e8d6';
+import { returnOf, drawOf } from '../retire/retire.js?v=7736e8d6';
+import { forecast } from '../plan/forecast.js?v=7736e8d6';
+import { needsOf } from '../retire/fi.js?v=7736e8d6';
+import { ownHealth } from '../retire/later.js?v=7736e8d6';
+import { taxes } from '../tax/tax.js?v=7736e8d6';
+import { learned, GROUPS } from '../money/actual.js?v=7736e8d6';
+import { joy } from '../money/joy.js?v=7736e8d6';
+import { itemName } from '../../flow.js?v=7736e8d6';
+import { labelOf } from '../core/flow.js?v=7736e8d6';
+import { isRetired } from '../core/income.js?v=7736e8d6';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };

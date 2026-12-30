@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The page of one of the five places (places.js): its screens as a list of rows. A whole row is the target. On My
 // money each row carries its number, so the page is also the picture at a glance.
-import { page, soft } from '../../parts.js?v=13ce9e6d';
-import { h, btn } from '../../ui.js?v=13ce9e6d';
-import * as store from '../../store.js?v=13ce9e6d';
-import { PLACES } from '../../places.js?v=13ce9e6d';
-import { moneyIn, moneyOut } from '../../math/money/stuff.js?v=13ce9e6d';
-import { totals } from '../../math/core/waits.js?v=13ce9e6d';
-import { money } from '../../math/core/fmt.js?v=13ce9e6d';
+import { page, soft } from '../../parts.js?v=7736e8d6';
+import { h, btn } from '../../ui.js?v=7736e8d6';
+import * as store from '../../store.js?v=7736e8d6';
+import { PLACES } from '../../places.js?v=7736e8d6';
+import { moneyIn, moneyOut } from '../../math/money/stuff.js?v=7736e8d6';
+import { totals } from '../../math/core/waits.js?v=7736e8d6';
+import { money } from '../../math/core/fmt.js?v=7736e8d6';
 
 // The number beside a My money row: what the math says, or nothing when there is none yet.
 function amounts(p) {

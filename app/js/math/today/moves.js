@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS } from '../core/rules.js?v=13ce9e6d';
+import { RULES, DEBT_KINDS } from '../core/rules.js?v=7736e8d6';
 import {
   usableCash,
   takeHome,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from '../core/picture.js?v=13ce9e6d';
-import { goalPlans } from '../plan/goalplans.js?v=13ce9e6d';
-import { retirement } from '../retire/retire.js?v=13ce9e6d';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from '../core/flow.js?v=13ce9e6d';
-import { debtPlan, cashToDebt, restingCash } from '../core/debt.js?v=13ce9e6d';
-import { money, pct, addMonths, addDays, monthYear } from '../core/fmt.js?v=13ce9e6d';
-import { checkMoves } from './checks.js?v=13ce9e6d';
-import { soloWork } from '../core/income.js?v=13ce9e6d';
-import { slowCheck } from '../core/edges.js?v=13ce9e6d';
-import { REF } from '../core/ref.js?v=13ce9e6d';
-import { forecast, timeOff } from '../plan/forecast.js?v=13ce9e6d';
+} from '../core/picture.js?v=7736e8d6';
+import { goalPlans } from '../plan/goalplans.js?v=7736e8d6';
+import { retirement } from '../retire/retire.js?v=7736e8d6';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from '../core/flow.js?v=7736e8d6';
+import { debtPlan, cashToDebt, restingCash } from '../core/debt.js?v=7736e8d6';
+import { money, pct, addMonths, addDays, monthYear } from '../core/fmt.js?v=7736e8d6';
+import { checkMoves } from './checks.js?v=7736e8d6';
+import { soloWork } from '../core/income.js?v=7736e8d6';
+import { slowCheck } from '../core/edges.js?v=7736e8d6';
+import { REF } from '../core/ref.js?v=7736e8d6';
+import { forecast, timeOff } from '../plan/forecast.js?v=7736e8d6';
 import {
   taxMove,
   namesMove,
@@ -39,8 +39,8 @@ import {
   hsaMove,
   timeOffMove,
   autopayMove,
-} from './gaps.js?v=13ce9e6d';
-import { undated } from '../core/waits.js?v=13ce9e6d';
+} from './gaps.js?v=7736e8d6';
+import { undated } from '../core/waits.js?v=7736e8d6';
 export { debtPlan };
 /** @typedef {import('../../types.js').Plan} Plan */
 

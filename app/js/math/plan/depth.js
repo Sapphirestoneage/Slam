@@ -3,8 +3,8 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from '../core/rules.js?v=13ce9e6d';
-import { REF } from '../core/ref.js?v=13ce9e6d';
+import { RULES } from '../core/rules.js?v=7736e8d6';
+import { REF } from '../core/ref.js?v=7736e8d6';
 import {
   val,
   spending,
@@ -14,7 +14,7 @@ import {
   leftOver,
   realDebts,
   minimums,
-} from '../core/picture.js?v=13ce9e6d';
+} from '../core/picture.js?v=7736e8d6';
 import {
   rateOf,
   isHeavy,
@@ -24,29 +24,29 @@ import {
   couple,
   SPEND_KEYS,
   blankDebts,
-} from '../core/picture.js?v=13ce9e6d';
-import { drawOf } from '../retire/retire.js?v=13ce9e6d';
-import { restingCash } from '../core/debt.js?v=13ce9e6d';
-import { practice, meter } from '../retire/spendlearn.js?v=13ce9e6d';
-import { taxes } from '../tax/tax.js?v=13ce9e6d';
-import { kinds } from '../retire/later.js?v=13ce9e6d';
-import { joy, trueWage } from '../money/joy.js?v=13ce9e6d';
-import { ratios } from './ratios.js?v=13ce9e6d';
-import { investments } from '../money/keep.js?v=13ce9e6d';
-import { MONEY } from '../whatif/sims-money.js?v=13ce9e6d';
-import { money, pct, num } from '../core/fmt.js?v=13ce9e6d';
-import { pathView } from '../today/today.js?v=13ce9e6d';
-import { currentStep } from '../today/path.js?v=13ce9e6d';
-import { BUDGET } from '../whatif/budget.js?v=13ce9e6d';
-import { CHOICES } from '../whatif/scen.js?v=13ce9e6d';
-import { HABITS } from '../whatif/habits.js?v=13ce9e6d';
-import { wrapped } from '../today/daily.js?v=13ce9e6d';
-import { twoLines, HEALTH_NUMS } from '../retire/after.js?v=13ce9e6d';
-import { thisMonth } from './forecast.js?v=13ce9e6d';
-import { incomeCovers } from '../core/flow.js?v=13ce9e6d';
-import { retireBlank } from '../core/waits.js?v=13ce9e6d';
-import { isRetired } from '../core/income.js?v=13ce9e6d';
-import { notCounted } from '../core/waits.js?v=13ce9e6d';
+} from '../core/picture.js?v=7736e8d6';
+import { drawOf } from '../retire/retire.js?v=7736e8d6';
+import { restingCash } from '../core/debt.js?v=7736e8d6';
+import { practice, meter } from '../retire/spendlearn.js?v=7736e8d6';
+import { taxes } from '../tax/tax.js?v=7736e8d6';
+import { kinds } from '../retire/later.js?v=7736e8d6';
+import { joy, trueWage } from '../money/joy.js?v=7736e8d6';
+import { ratios } from './ratios.js?v=7736e8d6';
+import { investments } from '../money/keep.js?v=7736e8d6';
+import { MONEY } from '../whatif/sims-money.js?v=7736e8d6';
+import { money, pct, num } from '../core/fmt.js?v=7736e8d6';
+import { pathView } from '../today/today.js?v=7736e8d6';
+import { currentStep } from '../today/path.js?v=7736e8d6';
+import { BUDGET } from '../whatif/budget.js?v=7736e8d6';
+import { CHOICES } from '../whatif/scen.js?v=7736e8d6';
+import { HABITS } from '../whatif/habits.js?v=7736e8d6';
+import { wrapped } from '../today/daily.js?v=7736e8d6';
+import { twoLines, HEALTH_NUMS } from '../retire/after.js?v=7736e8d6';
+import { thisMonth } from './forecast.js?v=7736e8d6';
+import { incomeCovers } from '../core/flow.js?v=7736e8d6';
+import { retireBlank } from '../core/waits.js?v=7736e8d6';
+import { isRetired } from '../core/income.js?v=7736e8d6';
+import { notCounted } from '../core/waits.js?v=7736e8d6';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.

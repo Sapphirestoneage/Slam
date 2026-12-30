@@ -2,15 +2,15 @@
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
 // age. List: each with Can, Want and the gap. Steps: the nine steps with "you are here". It opens on the view last
 // picked. The math is js/math/plan/life.js. The goals are ranked on their own card below (screens/plan/goalrank.js).
-import { chipRow, fine, soft } from '../../parts.js?v=13ce9e6d';
-import { loadBeats } from '../../data.js?v=13ce9e6d';
-import { h, chip, btn, math, status } from '../../ui.js?v=13ce9e6d';
-import * as store from '../../store.js?v=13ce9e6d';
-import { milestones, lifeMarks, noDates, wantTaps, VIEWS, CAN_NOTE } from '../../math/plan/life.js?v=13ce9e6d';
-import { realLife, BUMPS } from '../../math/plan/heartbeat.js?v=13ce9e6d';
-import { pathView } from '../../math/today/today.js?v=13ce9e6d';
-import { road } from './road.js?v=13ce9e6d';
-import { askAge } from './later-top.js?v=13ce9e6d';
+import { chipRow, fine, soft } from '../../parts.js?v=7736e8d6';
+import { loadBeats } from '../../data.js?v=7736e8d6';
+import { h, chip, btn, math, status } from '../../ui.js?v=7736e8d6';
+import * as store from '../../store.js?v=7736e8d6';
+import { milestones, lifeMarks, noDates, wantTaps, VIEWS, CAN_NOTE } from '../../math/plan/life.js?v=7736e8d6';
+import { realLife, BUMPS } from '../../math/plan/heartbeat.js?v=7736e8d6';
+import { pathView } from '../../math/today/today.js?v=7736e8d6';
+import { road } from './road.js?v=7736e8d6';
+import { askAge } from './later-top.js?v=7736e8d6';
 
 const setLife = (change, label) =>
   store.change(pp => {

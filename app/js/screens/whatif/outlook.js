@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/plan/outlook.js; this file lays them out. The charts are screens/plan/charts.js.
-import { chipRow, fine } from '../../parts.js?v=13ce9e6d';
-import { h, btn } from '../../ui.js?v=13ce9e6d';
-import * as store from '../../store.js?v=13ce9e6d';
-import { outlook, agesSay, fiMoved, pickedSay } from '../../math/plan/outlook.js?v=13ce9e6d';
-import { steps, answered, laterLevels } from '../../flow.js?v=13ce9e6d';
-import { money, monthYear, addMonths, UNKNOWN } from '../../math/core/fmt.js?v=13ce9e6d';
-import { appHome } from '../../math/people/invite.js?v=13ce9e6d';
-import { isRetired } from '../../math/core/income.js?v=13ce9e6d';
+import { chipRow, fine } from '../../parts.js?v=7736e8d6';
+import { h, btn } from '../../ui.js?v=7736e8d6';
+import * as store from '../../store.js?v=7736e8d6';
+import { outlook, agesSay, fiMoved, pickedSay } from '../../math/plan/outlook.js?v=7736e8d6';
+import { steps, answered, laterLevels } from '../../flow.js?v=7736e8d6';
+import { money, monthYear, addMonths, UNKNOWN } from '../../math/core/fmt.js?v=7736e8d6';
+import { appHome } from '../../math/people/invite.js?v=7736e8d6';
+import { isRetired } from '../../math/core/income.js?v=7736e8d6';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 

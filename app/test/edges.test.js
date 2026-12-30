@@ -3,7 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { afterMove, slowCheck, varies, edgeLines } from '../js/math/core/edges.js';
+import { afterMove, moveOut, slowCheck, varies, edgeLines } from '../js/math/core/edges.js';
+import { debtPlan } from '../js/math/core/debt.js';
+import { walk, lifeChanges, freed } from '../js/math/plan/forecast.js';
+import { CLIENTS } from './clients.js';
 import { spending, minimums, leftOver } from '../js/math/core/picture.js';
 import { steps } from '../js/flow.js';
 
@@ -46,8 +49,36 @@ test('living with family: asks about moving out, and the plan shows now and afte
   assert.equal(afterMove(p).v, 600, '1,800 now, less the 1,200 more a place of your own costs');
   const line = edgeLines(p).find(x => x.id === 'move');
   assert.equal(line.line, 'Now: $1,800 left over a month. After moving out (within a year): $600.');
-  assert.equal(line.to, 'sims');
+  assert.equal(line.to, 'q/own_place?from=life');
   assert.ok(!keys(plan({ home: 'rent' })).includes('move_out'));
+});
+
+test('after a move: a debt payment counts as over only when it ends before the move', () => {
+  const NOW = new Date(2026, 11, 15),
+    owe = bal =>
+      plan(
+        { home: 'free', move_out: 'y1', own_place: 1500 },
+        { debts: [{ id: 'f', kind: 'family', bal, rate: 0, min: 200 }] }
+      ),
+    soon = afterMove(owe(1000), NOW),
+    late = afterMove(owe(10000), NOW);
+  assert.equal(soon.v, 600, '1,600 now + 200 that ends in 5 months - 1,200 more for the place');
+  assert.match(soon.how, /\+ \$200 of debt payments that end before the move/);
+  assert.equal(late.v, 400, '50 payments: still going when they move');
+  // Between jobs: the next pay starts before the move, so the month of the move has it.
+  // By hand: $5,200 of next pay - $1,550 going out - $1,600 more for the place = $2,050.
+  const next = structuredClone(CLIENTS.find(c => c.id === 'between').plan);
+  Object.assign(next.a, { home: 'free', move_out: 'y1', own_place: 1800, spend_home: 200 });
+  assert.equal(Math.round(afterMove(next, NOW).v), 2050);
+});
+
+test('every client about to move: what is left after the move is what the forecast has free that month', () => {
+  const NOW = new Date(2026, 11, 15);
+  for (const { id, plan: p } of CLIENTS.filter(c => moveOut(c.plan))) {
+    const { open } = walk(p, { changes: lifeChanges(p, NOW), debts: freed(p, debtPlan(p, NOW)), months: 40 }),
+      at = moveOut(p).months;
+    assert.equal(open[at], Math.max(0, afterMove(p, NOW).v), id);
+  }
 });
 
 test('supporting a parent or relative: it counts as spending', () => {
@@ -90,7 +121,7 @@ test('income that varies: the plan runs on the typical month and checks the slow
   assert.equal(varies(p), true);
   assert.ok(keys(p).includes('slow_month'));
   assert.equal(slowCheck(p), null);
-  assert.equal(edgeLines(p).find(x => x.id === 'slow').to, 'q/slow_month?from=plan');
+  assert.equal(edgeLines(p).find(x => x.id === 'slow').to, 'q/slow_month?from=life');
   p.a.slow_month = 1500;
   assert.equal(slowCheck(p).line, 'Covered even in a slow month, with $300 to spare.');
   p.a.slow_month = 900;

@@ -4,27 +4,27 @@
 // what to add next. The file is read on this device. Monthly totals, the bills that repeat and the paycheck are
 // kept with the plan (p.months, p.paySeen). What each place got (p.seen) and the groups picked for places
 // (p.places) stay on this device unless the person shares them (forAccount in math/money/actual.js).
-import { fine, page, panel } from '../../parts.js?v=13ce9e6d';
-import { loadWords } from '../../data.js?v=13ce9e6d';
-import { h, btn, math, toast } from '../../ui.js?v=13ce9e6d';
-import * as store from '../../store.js?v=13ce9e6d';
-import { lineChart } from '../../chart.js?v=13ce9e6d';
-import { readBank } from '../../math/money/bankfile.js?v=13ce9e6d';
-import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../../math/money/actual.js?v=13ce9e6d';
-import { pdfRows } from '../../math/money/pdf.js?v=13ce9e6d';
-import { money, short, monthYear } from '../../math/core/fmt.js?v=13ce9e6d';
+import { fine, page, panel } from '../../parts.js?v=7736e8d6';
+import { loadWords } from '../../data.js?v=7736e8d6';
+import { h, btn, math, toast } from '../../ui.js?v=7736e8d6';
+import * as store from '../../store.js?v=7736e8d6';
+import { lineChart } from '../../chart.js?v=7736e8d6';
+import { readBank } from '../../math/money/bankfile.js?v=7736e8d6';
+import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../../math/money/actual.js?v=7736e8d6';
+import { pdfRows } from '../../math/money/pdf.js?v=7736e8d6';
+import { money, short, monthYear } from '../../math/core/fmt.js?v=7736e8d6';
 
 let rows = null; // the rows of the files picked this visit; never saved
 const SURE = { exact: 'Exact', close: 'Close', guess: 'A first look' };
 const EVERY = { week: 'every week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'once a month' };
 
 async function read(files) {
-  const csv = await import('../../../../js/import/csv.js?v=13ce9e6d'),
+  const csv = await import('../../../../js/import/csv.js?v=7736e8d6'),
     all = [];
   for (const f of files) {
     // A PDF statement is read here in the browser, like a CSV: the file never leaves the device.
     if (/\.pdf$/i.test(f.name)) {
-      const { pdfPages } = await import('../../../../js/import/pdf-text.js?v=13ce9e6d');
+      const { pdfPages } = await import('../../../../js/import/pdf-text.js?v=7736e8d6');
       all.push(...outAsMinus(pdfRows(await pdfPages(await f.arrayBuffer(), { max: 40 }))));
       continue;
     }

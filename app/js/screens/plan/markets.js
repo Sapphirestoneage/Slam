@@ -4,11 +4,11 @@
 // too, the one change that gets that to 90 of 100, other ways to take money out, Roth conversions, required withdrawals.
 // Every number comes from math/retire/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { fine, page, panel, soft } from '../../parts.js?v=13ce9e6d';
-import { h, btn, math, loadGlobal } from '../../ui.js?v=13ce9e6d';
-import * as store from '../../store.js?v=13ce9e6d';
-import { terms } from '../../terms.js?v=13ce9e6d';
-import { lineChart } from '../../chart.js?v=13ce9e6d';
+import { fine, page, panel, soft } from '../../parts.js?v=7736e8d6';
+import { h, btn, math, loadGlobal } from '../../ui.js?v=7736e8d6';
+import * as store from '../../store.js?v=7736e8d6';
+import { terms } from '../../terms.js?v=7736e8d6';
+import { lineChart } from '../../chart.js?v=7736e8d6';
 import {
   factsOf,
   runPlan,
@@ -18,14 +18,14 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../../math/retire/retireplan.js?v=13ce9e6d';
-import { fromStop, totalOf, beforeSay, harderSay, leftOut } from '../../math/retire/retireways.js?v=13ce9e6d';
-import { stopAges, startWords } from '../../math/retire/fi.js?v=13ce9e6d';
-import { afterWork } from '../../math/retire/later.js?v=13ce9e6d';
-import { gapNote, comesSay } from '../../math/core/waits.js?v=13ce9e6d';
-import { notCounted, stopChips, gapCard, needsCard, keep } from './later-top.js?v=13ce9e6d';
-import { loadHistory, loadQuestions } from '../../data.js?v=13ce9e6d';
-import { money, short, pct } from '../../math/core/fmt.js?v=13ce9e6d';
+} from '../../math/retire/retireplan.js?v=7736e8d6';
+import { fromStop, totalOf, beforeSay, harderSay, leftOut } from '../../math/retire/retireways.js?v=7736e8d6';
+import { stopAges, startWords } from '../../math/retire/fi.js?v=7736e8d6';
+import { afterWork } from '../../math/retire/later.js?v=7736e8d6';
+import { gapNote, comesSay } from '../../math/core/waits.js?v=7736e8d6';
+import { notCounted, stopChips, gapCard, needsCard, keep } from './later-top.js?v=7736e8d6';
+import { loadHistory, loadQuestions } from '../../data.js?v=7736e8d6';
+import { money, short, pct } from '../../math/core/fmt.js?v=7736e8d6';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.

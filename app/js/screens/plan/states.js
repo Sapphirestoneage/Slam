@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Now, Planned, Could be: three small chips under a number (math/plan/states.js). A tap on any of them opens the one
 // sentence that says how each was read. A number that still waits gets no chips: its own line says what it needs.
-import { h } from '../../ui.js?v=13ce9e6d';
-import { three, threeStates } from '../../math/plan/states.js?v=13ce9e6d';
+import { h } from '../../ui.js?v=7736e8d6';
+import { three, threeStates } from '../../math/plan/states.js?v=7736e8d6';
 
 // The chips for one plan: statesOf(p)('income') is the row for a number, or null while that number waits.
 export function statesOf(p, now = new Date()) {

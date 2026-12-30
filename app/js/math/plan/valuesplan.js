@@ -2,12 +2,12 @@
 // The values plan: the person's spending groups in one list, in the order they pick: most important, most joy, or
 // easiest to cut. Each order is made from answers they already gave (What matters to you, Joy per dollar) and says which.
 // Also the one row the one-page plan shows. Nothing here judges, and nothing here changes a number of the plan. Pure.
-import { GROUPS } from '../money/actual.js?v=13ce9e6d';
-import { val, spending } from '../core/picture.js?v=13ce9e6d';
-import { AREAS, COUNTS_AS } from './valuelist.js?v=13ce9e6d';
-import { weights, realFloor, match, topAreas } from './values.js?v=13ce9e6d';
-import { groupPrice } from './rises.js?v=13ce9e6d';
-import { money, pct } from '../core/fmt.js?v=13ce9e6d';
+import { GROUPS } from '../money/actual.js?v=7736e8d6';
+import { val, spending } from '../core/picture.js?v=7736e8d6';
+import { AREAS, COUNTS_AS } from './valuelist.js?v=7736e8d6';
+import { weights, realFloor, match, topAreas } from './values.js?v=7736e8d6';
+import { groupPrice } from './rises.js?v=7736e8d6';
+import { money, pct } from '../core/fmt.js?v=7736e8d6';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 export const ORDERS = Object.entries({ matters: 'Most important', joy: 'Most joy', cut: 'Easiest to cut' });

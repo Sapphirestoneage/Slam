@@ -2,18 +2,18 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from '../core/picture.js?v=13ce9e6d';
-import { forecast, worthAt, timeOff } from '../plan/forecast.js?v=13ce9e6d';
-import { retirement } from '../retire/retire.js?v=13ce9e6d';
-import { debtPlan } from '../today/moves.js?v=13ce9e6d';
-import { path, currentStep } from '../today/path.js?v=13ce9e6d';
-import { thingsToDo } from '../today/todo.js?v=13ce9e6d';
-import { pickedSay } from '../plan/outlook.js?v=13ce9e6d';
-import { labelOf } from '../core/flow.js?v=13ce9e6d';
-import { isRetired } from '../core/income.js?v=13ce9e6d';
-import { drawTile } from '../retire/retired.js?v=13ce9e6d';
-import { money, cap, monthYear, addMonths } from '../core/fmt.js?v=13ce9e6d';
-import { noDate, notCounted } from '../core/waits.js?v=13ce9e6d';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from '../core/picture.js?v=7736e8d6';
+import { forecast, worthAt, timeOff } from '../plan/forecast.js?v=7736e8d6';
+import { retirement } from '../retire/retire.js?v=7736e8d6';
+import { debtPlan } from '../today/moves.js?v=7736e8d6';
+import { path, currentStep } from '../today/path.js?v=7736e8d6';
+import { thingsToDo } from '../today/todo.js?v=7736e8d6';
+import { pickedSay } from '../plan/outlook.js?v=7736e8d6';
+import { labelOf } from '../core/flow.js?v=7736e8d6';
+import { isRetired } from '../core/income.js?v=7736e8d6';
+import { drawTile } from '../retire/retired.js?v=7736e8d6';
+import { money, cap, monthYear, addMonths } from '../core/fmt.js?v=7736e8d6';
+import { noDate, notCounted } from '../core/waits.js?v=7736e8d6';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).

@@ -3,17 +3,17 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { middle } from '../core/small.js?v=13ce9e6d';
-import { REF } from '../core/ref.js?v=13ce9e6d';
-import { RULES, ACCOUNT_KINDS, SIM } from '../core/rules.js?v=13ce9e6d';
-import { val, couple, both, payOf, takeHome } from '../core/picture.js?v=13ce9e6d';
-import { drawOf, returnOf, basics } from './retire.js?v=13ce9e6d';
-import { taxes, taxOn } from '../tax/tax.js?v=13ce9e6d';
-import { isRetired } from '../core/income.js?v=13ce9e6d';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=13ce9e6d';
-import { forecast } from '../plan/forecast.js?v=13ce9e6d';
-import { afterGoals, goalPile, goalYears } from '../plan/goalplans.js?v=13ce9e6d';
-import { money, pct } from '../core/fmt.js?v=13ce9e6d';
+import { middle } from '../core/small.js?v=7736e8d6';
+import { REF } from '../core/ref.js?v=7736e8d6';
+import { RULES, ACCOUNT_KINDS, SIM } from '../core/rules.js?v=7736e8d6';
+import { val, couple, both, payOf, takeHome } from '../core/picture.js?v=7736e8d6';
+import { drawOf, returnOf, basics } from './retire.js?v=7736e8d6';
+import { taxes, taxOn } from '../tax/tax.js?v=7736e8d6';
+import { isRetired } from '../core/income.js?v=7736e8d6';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=7736e8d6';
+import { forecast } from '../plan/forecast.js?v=7736e8d6';
+import { afterGoals, goalPile, goalYears } from '../plan/goalplans.js?v=7736e8d6';
+import { money, pct } from '../core/fmt.js?v=7736e8d6';
 import {
   benchmarkAt,
   healthChoices,
@@ -26,12 +26,12 @@ import {
   fiSay,
   pensionAt,
   lifeIncome,
-} from './after.js?v=13ce9e6d';
+} from './after.js?v=7736e8d6';
 export { benchmarkAt, healthChoices };
 /** @typedef {import('../../types.js').Plan} Plan */
 
-import { needsOf } from './fi.js?v=13ce9e6d';
-export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=13ce9e6d';
+import { needsOf } from './fi.js?v=7736e8d6';
+export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=7736e8d6';
 
 export const WAYS = [
   ['steady', 'The same every year'],
