@@ -17,6 +17,17 @@ Next: (the queue line now on top)
 
 ## Entries
 
+### 2026-12-30 builder
+Item: Better, old features 1, walk every made-up client to the one-page plan and fix the worst thing (with the first half of Ready 13)
+Result: shipped to `beta` (commit 5835891a). Not live. The number a client sees changed because the old one was wrong: the plan forgot the $400 a month to family that ends in Oct 2027, before the move
+Before and after: the gap before moving out, `family-home`: $750 to $350 (by hand: $550 + $400 - $1,300 = -$350, the forecast's own figure). The button under it: a list with no such move, to the rent question in 1 tap and back to the same page. First screen: 28 files before and after (seconds not measured)
+Checks: `node --test` 3,162 with 0 failures (19 known "not built yet"), `layout.cjs` 0 in every column, `clients_walk.cjs` all clients clean, golden 149 pass 0 fail, `csp.cjs` refused nothing (its first run stopped on a browser error with other checks running; alone it passed)
+Scorecard: 1 Yes, 2 one sheet Yes (each number's math not tapped), 3 better, not yet (the rent counted twice, see the queue), 4 not checked (`effort.cjs` counts the old web app), 5 Not yet, 6 Yes on Goals and life, 8 same, 9 Yes, 11 +76 / -27 lines with tests, 13 Yes for the page policy and the doors
+QA.md, by a loop: One-page plan and Goals and life pass 1 to 4 and 6 to 11 at 390 and 1280, dark; Minor: the one page still says "Invest $550 a month" from Dec 2027 with no word that the move a year later ends it. 5 and 12 are Eli's
+Lab: `home-buyer`, "Should I buy next year, or rent first?". 3 taps to Rent or buy, no graph. By hand $91,093, the same as the app. She would stop at the price: it opens at a typical $415,000, not at the home she saves for, and at her own size of home the answer turns around
+Lesson: see SCORECARD.md
+Last Wednesday list: old features. Next: Better, "Broken, goes first on any day", the rent counted twice
+
 ### 2026-12-28 builder
 Item: Ready 0, bring `organize-1` into `beta`
 Result: shipped to `beta` (commit dc936f19). Not live

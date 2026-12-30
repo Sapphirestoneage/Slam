@@ -19,9 +19,14 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 10. "What you really need": after the rule-of-thumb number, narrow it to what this person must cover (housing settled means food and transport are left) and show the flexible range. (Line 10. Eli, Dec 25.)
 11. Fund fees by tap: on each investing account, one tap for what it costs a year (index fund, target date fund, an advisor on top, do not know), and the plan shows what the fees take by the age work stops. The fee math is already in the simulator "what a fee costs" (`fees` in `app/js/math/sims-money.js`); reuse it, do not write a second one. Estimates are marked as estimates. Why: the client Eli wants most wants to invest and trusts nobody; today the fee is a number typed into one simulator and no account carries it. (Lines 8, 10. Scout, Dec 27: Boldin shipped fund fee insights on Oct 22, https://www.boldin.com/release-notes.)
 12. Medicare premium tiers by income: the rule table with its source and date, one folded line in the tax view when income two years before 65 or later crosses a tier, and Roth conversions that know where the next tier starts. Shown only to someone near or past 63. It is gap 3 of "Gaps left" in `docs/BENCHMARK.md`; nothing in `app/js` counts it today. Medium: the table and the tax view first, conversions in a second run. (Lines 3, 10. Scout, Dec 27: Boldin shows the income range of each tier since Dec 1, https://www.boldin.com/release-notes; ProjectionLab 4.6 aims its tax strategies at the same cliffs, https://projectionlab.com/changelog.)
-13. Moving out, the right gap: the plan tells `family-home` "raise your pay by $750 a month before you move out", but the $400 a month to family ends in Oct 2027, before the move, so the gap is $350, which is what the app's own forecast already uses. Make `afterMove` in `app/js/math/core/edges.js` (on `beta`) count the debt payments that end before the move, and say so in its math. The number a client sees changes because the old one was wrong. Same run: "Try a move in What if" opens a list with no such move in it; open one with the rent as taps and one graph, before and after the move. (Lines 3, 10. Client lab, Dec 28: `family-home`, "Can I afford my own place?")
+13. Moving out as a graph: one What if with the rent as taps and today's plan against the plan after the move. The wrong gap and the button that led nowhere are fixed (Done, Dec 30). (Line 10. Client lab, Dec 28: `family-home`.)
+14. Rent or buy starts from the person's own home goal: `home-buyer` is saving $150,000 for a home, but the page opens at a typical $415,000 with 10% down and says buying is $91,093 ahead after 7 years. At $750,000 with 20% down ($150,000) it says renting is $93,573 ahead. Start from the goal, say which price is a guess, and show whether the monthly cost fits what is left over. Do it with line 4. (Lines 3, 10. Client lab, Dec 30: `home-buyer`, "Should I buy next year, or rent first?")
 
 ## Better
+
+### Broken, goes first on any day
+
+1. The rent counted twice: someone who said they will move out, and then taps "Add this to my plan" on What if, "Life events: a move", "Moving out on your own", has the new rent in the forecast two times. Seen with `home-buyer`: $3,200 a month from now, and $3,200 more in a year (`lifeChanges` in `app/js/math/plan/forecast.js`). The added change should take the place of the one from the answers. (Line 3. Builder, Dec 30.)
 
 ### Old features (Wednesday, every second week)
 
@@ -61,5 +66,6 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ## Done
 
+- Dec 30: old features 1, all 25 made-up clients read on the one-page plan, the worst thing fixed: `family-home` was told to raise pay by $750 before moving out, and it is $350. On `beta`, commit 5835891a. The line stays on top of its list, as it says.
 - Dec 28: item 0, `organize-1` is in `beta` (commit dc936f19): the app's math and screens in folders by subject, one frame and one card for every screen, one place that fetches the data files.
 - Dec 25: check-in by taps; Learn and the calculators follow the person; the card vault waits for debt; My money amounts line up; bank words, mortgage date and the 0% tax line fixed. On `beta`, commit c26cf7cf.
