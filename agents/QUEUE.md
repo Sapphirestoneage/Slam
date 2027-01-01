@@ -18,7 +18,7 @@ is Eli's order: the numbers first (P1, P4), then the rest.
 | P5 | Planner-grade data (accounts, insurance, income not here yet) | Ready | Not started |
 | P6 | The Ready list as it stood (14 lines) | Ready | The broken one is fixed (beta) |
 | P7 | Life transitions, the atlases, the cliff in more states | Ready | Not started |
-| P8 | House Lights: the Guide tab | Outside this repository | Not started. It is a claude.ai artifact, so it needs a chat run, not the builder |
+| P8 | House Lights | Outside this repository | Not started, and the gap needs a fresh look: the page's own description (read Jan 1 2027) says the ticket guide and the calendar are in, so the note that the Guide tab was missing is old. It is a claude.ai artifact, so it needs a chat run, not the builder |
 | P9 | Switched-off parts | `ELI-TODO.md` | One small database file waits for Eli's tap; the rest needs keys only he has |
 
 At one line for each run and three runs a week, the lists below are several months long. More runs a week is
@@ -116,7 +116,7 @@ P1 (one math engine) goes first in this list, then P2 (the game's code), then th
 
 2. The game with no connection (P2). The service worker asks the network first and no code fills its cache, so the game does not open offline (`game/KNOWN-WEAK.md` C7). Either fill the cache (then a new version has to reach the phone in a safe way) or take the cache code out. Taking a part out is Eli's call. Default until he says: leave it as it is.
 3. The 87 older pages at the root (P1). Once a subject's math is shared, the older page and the app's What if show the same answer, and one of them could go. Which pages stay as links Eli sends to people, and which point to the app, is Eli's call. Nothing is removed until he says.
-4. House Lights, the Guide tab (P8): ticket methods with a how-to and a link each, and Tonight Mode. It lives in a claude.ai artifact, not in this repository, so the builder cannot reach it. It needs one chat run.
+4. House Lights (P8). It lives in a claude.ai artifact, not in this repository, so the builder cannot reach it. Its own description says the ticket guide and the calendar are built. What is left is an end-to-end check of every feature (Eli, Dec 20: "every feature to actually work end to end") and Tonight Mode if it is not there. It needs one chat run.
 
 ## Done
 
