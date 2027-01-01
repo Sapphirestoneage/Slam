@@ -129,12 +129,20 @@ test('pre-tax and Roth tie when the rate later equals the rate now; the payoff c
   );
 });
 
-test('rent or buy: a longer stay favors buying', () => {
-  const short = runSim(base(), sim('rentbuy'), { stay: 3, price: 400000 }, NOW),
-    long = runSim(base(), sim('rentbuy'), { stay: 10, price: 400000 }, NOW);
-  assert.match(short.line, /renting comes out/);
-  assert.equal(short.rows[0][1], '$2,275 a month'); // 360,000 at 6.5% for 30 years
-  assert.ok(/buying comes out/.test(long.line) || /after year (1\d|2\d)/.test(long.rows[4][1]));
+// The reference case of tests/golden/reference.js (Eli, Dec 26 2026): at $3,000 of rent buying pulls ahead in year 5, at
+// $2,300 it never does, so a longer stay helps buying only where the rent is high enough.
+test('rent or buy: a longer stay favors buying when the rent is high enough, and not when it is low', () => {
+  const at = (rent, stay) => {
+    const p = base();
+    p.a.spend_home = rent;
+    return runSim(p, sim('rentbuy'), { stay, price: 400000 }, NOW);
+  };
+  assert.match(at(3000, 3).line, /renting comes out/);
+  assert.match(at(3000, 10).line, /buying comes out/);
+  assert.equal(at(3000, 10).rows[4][1], 'after year 5');
+  assert.match(at(2300, 10).line, /renting comes out/);
+  assert.equal(at(2300, 10).rows[4][1], 'not within 30 years');
+  assert.equal(at(3000, 3).rows[0][1], '$2,275 a month'); // 360,000 at 6.5% for 30 years
 });
 
 // ---- From the usability test of What if (the three households are in clients.js) ----
@@ -152,6 +160,16 @@ test('rent or buy starts from the plan: a place of her own and the family gift, 
   const renter = runSim(base(), sim('rentbuy'), { price: 400000 }, NOW);
   assert.equal(renter.rows[2].join(': '), 'Your home spending now: $1,500 a month');
   assert.doesNotMatch(renter.rows[3][1], /from others/);
+});
+
+// Worked out apart from the app, month by month with each side investing only what it pays less: $750,000, 20% down at
+// 6.5%, against $3,600 of rent, 9% on what is invested, ends $187,690 ahead for the renter after 7 years. Until Jan 1
+// 2027 the app said $93,573 and "after year 15": what each side invests did not grow.
+test('rent or buy gives the answer of the web tool and the game: what each side invests keeps growing', () => {
+  const r = runSim(who('home-buyer'), sim('rentbuy'), { price: 750000, down: 0.2, rate: 0.065, stay: 7 }, NOW);
+  assert.match(r.line, /renting comes out about \$187,690 ahead/);
+  assert.equal(r.rows[4][1], 'not within 30 years');
+  assert.match(r.how, /Changed in January 2027/); // the page says that its number changed, and why
 });
 
 test('side income: the same pay is not "more", and with no job there is no hourly pay to set it beside', () => {

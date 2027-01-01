@@ -17,6 +17,7 @@ export const SHARED = {
   'taxcore.js': 'Tax by brackets, the Child Tax Credit, the earned income credit.',
   'socialsecurity.js': 'Social Security: full retirement age, the benefit formula, early and late claiming, a spouse.',
   'enough.js': 'Joy per dollar, the fulfillment curve, the Enough number.',
+  'homebuy.js': 'Rent or buy: the loan payment, owning and renting month by month, the year buying pulls ahead.',
 };
 
 export function built(name) {

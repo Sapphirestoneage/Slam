@@ -2,13 +2,13 @@
 // A plan with other people in it: the people on the plan and the share link (both on the Share page), the read-only
 // page a link opens, and the coach's files and progress list. The words and the copies come from math/people/together.js;
 // the database calls are in auth.js. A part whose table is not in the database yet shows empty, and the app carries on.
-import { fine, inRow, panel, soft } from '../../parts.js?v=3ab1b293';
-import { h, btn, mount, toast, loading } from '../../ui.js?v=3ab1b293';
-import * as store from '../../store.js?v=3ab1b293';
-import * as auth from '../../auth.js?v=3ab1b293';
-import { SHOWS, shareView, progressLine, filledLine } from '../../math/people/together.js?v=3ab1b293';
-import { road } from '../plan/road.js?v=3ab1b293';
-import { peopleCard as peopleFiles } from './invite.js?v=3ab1b293';
+import { fine, inRow, panel, soft } from '../../parts.js?v=3f1b98be';
+import { h, btn, mount, toast, loading } from '../../ui.js?v=3f1b98be';
+import * as store from '../../store.js?v=3f1b98be';
+import * as auth from '../../auth.js?v=3f1b98be';
+import { SHOWS, shareView, progressLine, filledLine } from '../../math/people/together.js?v=3f1b98be';
+import { road } from '../plan/road.js?v=3f1b98be';
+import { peopleCard as peopleFiles } from './invite.js?v=3f1b98be';
 
 export const field = (label, attrs) =>
   h('label', { class: 'tfield' }, h('span', { class: 'small muted' }, label), h('input', attrs));

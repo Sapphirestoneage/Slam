@@ -2,15 +2,15 @@
 // One thing to do, on Today, Tasks and the Path: what to do, by when, how long it takes and what it is worth in
 // dollars (math/today/worth.js), why, and the three answers to it. "I did this" also adds its dollars to the list of money
 // found (math/money/found.js) when they come in or are saved.
-import { inRow } from '../../parts.js?v=3ab1b293';
-import { h, btn } from '../../ui.js?v=3ab1b293';
-import * as store from '../../store.js?v=3ab1b293';
-import { terms } from '../../terms.js?v=3ab1b293';
-import { sized } from '../../math/today/todo.js?v=3ab1b293';
-import { numberFor } from '../../math/today/moves.js?v=3ab1b293';
-import { worthOf } from '../../math/today/worth.js?v=3ab1b293';
-import { foundFrom } from '../../math/money/found.js?v=3ab1b293';
-import { calLink } from '../whatif/outlook.js?v=3ab1b293';
+import { inRow } from '../../parts.js?v=3f1b98be';
+import { h, btn } from '../../ui.js?v=3f1b98be';
+import * as store from '../../store.js?v=3f1b98be';
+import { terms } from '../../terms.js?v=3f1b98be';
+import { sized } from '../../math/today/todo.js?v=3f1b98be';
+import { numberFor } from '../../math/today/moves.js?v=3f1b98be';
+import { worthOf } from '../../math/today/worth.js?v=3f1b98be';
+import { foundFrom } from '../../math/money/found.js?v=3f1b98be';
+import { calLink } from '../whatif/outlook.js?v=3f1b98be';
 
 const SAID = { done: 'Done', na: 'Not for me', later: 'Not now, back in a month' };
 // Under the title of a thing to do (or a paper to gather): how long it takes, and what it is worth in dollars when it has

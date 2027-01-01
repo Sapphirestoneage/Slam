@@ -20,6 +20,7 @@ import { trueWage } from '../../app/js/math/money/joy.js';
 import { safeToSpend } from '../../app/js/math/today/safe.js';
 import { debtPlan } from '../../app/js/math/today/moves.js';
 import { MONEY } from '../../app/js/math/whatif/sims-money.js';
+import { hbPayment } from '../../app/js/math/shared/homebuy.js';
 import { CALCS } from '../../app/js/math/plan/depth.js';
 import { retirement } from '../../app/js/math/retire/retire.js';
 import { forecast } from '../../app/js/math/plan/forecast.js';
@@ -141,7 +142,16 @@ export function runAll() {
 // Reference answers for features not built yet (reference.js). When a feature is built, add its function here under
 // the case id: it takes the case's inputs and returns the app's answer for each row, by the row's key. Until then
 // every row of the case is TODO: printed and counted, never a FAIL.
-export const BUILT = {};
+export const BUILT = {
+  rentbuy2: ({ home, rents }) => {
+    // A plan with nothing but a rent: the app's own return, and its owning costs, are the ones of the case.
+    const at = rent => MONEY.rentbuy({ a: { spend_home: rent } }, { ...home, stay: 7 }),
+      out = { 'Payment a month': hbPayment(home.price * (1 - home.down), home.rate * 100) };
+    for (const r of rents)
+      out[`Rent $${r.toLocaleString('en-US')}: year buying is ahead`] = at(r).even ?? 'not in 30 years';
+    return out;
+  },
+};
 
 export function runReference() {
   const rows = [];

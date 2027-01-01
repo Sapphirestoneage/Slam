@@ -2,18 +2,18 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from '../plan/outlook.js?v=3ab1b293';
-import { returnOf, drawOf } from '../retire/retire.js?v=3ab1b293';
-import { RULES } from '../core/rules.js?v=3ab1b293';
-import { EFFECTS, once } from './sims.js?v=3ab1b293';
-import { monthOf, forecast, timeOff } from '../plan/forecast.js?v=3ab1b293';
-import { milestones } from '../plan/life.js?v=3ab1b293';
-import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from '../core/picture.js?v=3ab1b293';
-import { trueWage } from '../money/joy.js?v=3ab1b293';
-import { GROUPS } from '../money/actual.js?v=3ab1b293';
-import { ladder, retiredDraw } from '../core/flow.js?v=3ab1b293';
-import { money, pct, num, months, mo, monthYear, addMonths } from '../core/fmt.js?v=3ab1b293';
-import { isRetired } from '../core/income.js?v=3ab1b293';
+import { whatIf, outlook } from '../plan/outlook.js?v=3f1b98be';
+import { returnOf, drawOf } from '../retire/retire.js?v=3f1b98be';
+import { RULES } from '../core/rules.js?v=3f1b98be';
+import { EFFECTS, once } from './sims.js?v=3f1b98be';
+import { monthOf, forecast, timeOff } from '../plan/forecast.js?v=3f1b98be';
+import { milestones } from '../plan/life.js?v=3f1b98be';
+import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from '../core/picture.js?v=3f1b98be';
+import { trueWage } from '../money/joy.js?v=3f1b98be';
+import { GROUPS } from '../money/actual.js?v=3f1b98be';
+import { ladder, retiredDraw } from '../core/flow.js?v=3f1b98be';
+import { money, pct, num, months, mo, monthYear, addMonths } from '../core/fmt.js?v=3f1b98be';
+import { isRetired } from '../core/income.js?v=3f1b98be';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];

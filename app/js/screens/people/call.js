@@ -2,15 +2,15 @@
 // On a call: one page for a coach and a client talking. The top says where the plan stands. "Ask next" is the short
 // list of what to ask, the most useful first (math/people/coach.js askNext). Under it, everything they have told you, by
 // area: tap an area, then Change on a line. Every question opened from here comes back here.
-import { backBtn, fine, page, soft } from '../../parts.js?v=3ab1b293';
-import { h, btn, status } from '../../ui.js?v=3ab1b293';
-import * as store from '../../store.js?v=3ab1b293';
-import { askNext } from '../../math/people/coach.js?v=3ab1b293';
-import { profile } from '../../math/today/audit.js?v=3ab1b293';
-import { standing } from '../../math/today/today.js?v=3ab1b293';
-import { fiveList } from '../ask/five.js?v=3ab1b293';
-import { passCard } from '../ask/pass.js?v=3ab1b293';
-import { stillOpen } from '../../flow.js?v=3ab1b293';
+import { backBtn, fine, page, soft } from '../../parts.js?v=3f1b98be';
+import { h, btn, status } from '../../ui.js?v=3f1b98be';
+import * as store from '../../store.js?v=3f1b98be';
+import { askNext } from '../../math/people/coach.js?v=3f1b98be';
+import { profile } from '../../math/today/audit.js?v=3f1b98be';
+import { standing } from '../../math/today/today.js?v=3f1b98be';
+import { fiveList } from '../ask/five.js?v=3f1b98be';
+import { passCard } from '../ask/pass.js?v=3f1b98be';
+import { stillOpen } from '../../flow.js?v=3f1b98be';
 
 const here = to => to.replace(/from=\w+/, 'from=call');
 // One line with one button: the whole row is the target (ui.js).

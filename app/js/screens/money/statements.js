@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { chipRow, panel, soft } from '../../parts.js?v=3ab1b293';
-import { h, btn, chip, bar, back, mount, math } from '../../ui.js?v=3ab1b293';
-import * as store from '../../store.js?v=3ab1b293';
-import { ACCOUNT_KINDS, GONE } from '../../math/core/rules.js?v=3ab1b293';
+import { chipRow, panel, soft } from '../../parts.js?v=3f1b98be';
+import { h, btn, chip, bar, back, mount, math } from '../../ui.js?v=3f1b98be';
+import * as store from '../../store.js?v=3f1b98be';
+import { ACCOUNT_KINDS, GONE } from '../../math/core/rules.js?v=3f1b98be';
 import {
   takeHome,
   leftOver,
@@ -15,16 +15,16 @@ import {
   soFar,
   business,
   couple,
-} from '../../math/core/picture.js?v=3ab1b293';
-import { payRows } from '../../math/tax/tax.js?v=3ab1b293';
-import { keyDates } from '../../math/plan/outlook.js?v=3ab1b293';
-import { notCounted } from '../../math/core/waits.js?v=3ab1b293';
-import { rankFor } from '../../math/today/sharpen.js?v=3ab1b293';
-import { answers } from '../../flow.js?v=3ab1b293';
-import { labelOf, nameIn } from '../../math/core/flow.js?v=3ab1b293';
-import { money, monthYear, addMonths } from '../../math/core/fmt.js?v=3ab1b293';
-import { logCard, investCard } from './keep.js?v=3ab1b293';
-import { timeOff } from '../../math/plan/forecast.js?v=3ab1b293';
+} from '../../math/core/picture.js?v=3f1b98be';
+import { payRows } from '../../math/tax/tax.js?v=3f1b98be';
+import { keyDates } from '../../math/plan/outlook.js?v=3f1b98be';
+import { notCounted } from '../../math/core/waits.js?v=3f1b98be';
+import { rankFor } from '../../math/today/sharpen.js?v=3f1b98be';
+import { answers } from '../../flow.js?v=3f1b98be';
+import { labelOf, nameIn } from '../../math/core/flow.js?v=3f1b98be';
+import { money, monthYear, addMonths } from '../../math/core/fmt.js?v=3f1b98be';
+import { logCard, investCard } from './keep.js?v=3f1b98be';
+import { timeOff } from '../../math/plan/forecast.js?v=3f1b98be';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;

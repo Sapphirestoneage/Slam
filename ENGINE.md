@@ -34,10 +34,11 @@ the app's.
 | Tax by brackets, Child Tax Credit, earned income credit | `taxcore.js` | reads the numbers through its own tax code | copy: `shared/taxcore.js` |
 | Social Security: full retirement age, the benefit formula, claiming early or late, a spouse | `socialsecurity.js` | its own | copy: `shared/socialsecurity.js` |
 | Joy per dollar, the fulfillment curve, the Enough number | `enough.js` | copy: `core/enough.js` | copy: `shared/enough.js` |
+| Rent or buy: the loan payment, both sides month by month, the year buying pulls ahead | `homebuy.js` | copy: `core/homebuy.js` | copy: `shared/homebuy.js` |
 | Benefits and health (HSA, marketplace, the health cliff) | `benefitsplan.js` | copy: `core/benefitsplan.js` | not used |
 | The canon meters (F-You money, Money Guy's nine, and so on) | `canonmath.js` | copy: `core/canonmath.js` | not used |
 | Quizzes (Money Letters and the lenses) | `quizcore.js` | copy: `core/quizcore.js` | loads the engine's file when a quiz opens |
-| Ratios, withdrawals, home buying, investing, giving, estate, jobs, career, trips, and 20 more | one file each | copy in `core/`, one each | the app's own, simpler versions where it has them |
+| Ratios, withdrawals, investing, giving, estate, jobs, career, trips, and 20 more | one file each | copy in `core/`, one each | the app's own, simpler versions where it has them |
 
 The game's 31 copies are listed by `ls tools/game_*_build.mjs`: each tool names its source and its copy.
 

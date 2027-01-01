@@ -365,7 +365,7 @@
         }
       ],
       "needs": "your rent, the price, the rate and how long you stay.",
-      "do": "Get a real quote, and stay long enough for buying to pay."
+      "do": "Get a real quote, then try a lower price and a longer stay."
     },
     {
       "id": "city",

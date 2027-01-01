@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
-import { localDay } from './math/core/fmt.js?v=3ab1b293';
-import { settle as settleGuess } from './math/core/guess.js?v=3ab1b293';
-import { settleIncome } from './math/core/income.js?v=3ab1b293';
+import { localDay } from './math/core/fmt.js?v=3f1b98be';
+import { settle as settleGuess } from './math/core/guess.js?v=3f1b98be';
+import { settleIncome } from './math/core/income.js?v=3f1b98be';
 
 // After every change: the main work state from the picks, and the part of a rough total no line accounts for.
 const settle = p => settleGuess(settleIncome(p));

@@ -9,16 +9,16 @@ const once = (name, ask) =>
       throw e;
     }));
 
-export const loadQuestions = () => once('questions', () => fetch('data/questions.json?v=3ab1b293'));
-export const loadGlossary = () => once('glossary', () => fetch('data/glossary.json?v=3ab1b293'));
-export const loadSims = async () => (await once('sims', () => fetch('data/sims.json?v=3ab1b293'))).sims;
-export const loadDecks = () => once('decks', () => fetch('data/decks.json?v=3ab1b293'));
-export const loadSetup = () => once('setup', () => fetch('data/setup.json?v=3ab1b293'));
+export const loadQuestions = () => once('questions', () => fetch('data/questions.json?v=3f1b98be'));
+export const loadGlossary = () => once('glossary', () => fetch('data/glossary.json?v=3f1b98be'));
+export const loadSims = async () => (await once('sims', () => fetch('data/sims.json?v=3f1b98be'))).sims;
+export const loadDecks = () => once('decks', () => fetch('data/decks.json?v=3f1b98be'));
+export const loadSetup = () => once('setup', () => fetch('data/setup.json?v=3f1b98be'));
 // Each year's market return since 1871, and the words in a bank description with the spending group they point to.
-export const loadHistory = () => once('history', () => fetch('data/history.json?v=3ab1b293'));
-export const loadWords = async () => (await once('places', () => fetch('data/places.json?v=3ab1b293'))).words;
+export const loadHistory = () => once('history', () => fetch('data/history.json?v=3f1b98be'));
+export const loadWords = async () => (await once('places', () => fetch('data/places.json?v=3f1b98be'))).words;
 // The travel agent's suggestions, and the typical bumps of a life by age.
-export const loadSuggest = () => once('suggest', () => fetch('data/suggest.json?v=3ab1b293'));
-export const loadBeats = () => once('heartbeat', () => fetch('data/heartbeat.json?v=3ab1b293'));
+export const loadSuggest = () => once('suggest', () => fetch('data/suggest.json?v=3f1b98be'));
+export const loadBeats = () => once('heartbeat', () => fetch('data/heartbeat.json?v=3f1b98be'));
 // Who each famous money rule was written for.
-export const loadAdvice = () => once('advice', () => fetch('data/advice.json?v=3ab1b293'));
+export const loadAdvice = () => once('advice', () => fetch('data/advice.json?v=3f1b98be'));

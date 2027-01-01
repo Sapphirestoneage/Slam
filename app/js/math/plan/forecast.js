@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from '../core/rules.js?v=3ab1b293';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from '../core/rules.js?v=3f1b98be';
 import {
   val,
   usableCash,
@@ -19,18 +19,18 @@ import {
   couple,
   payOf,
   bucket,
-} from '../core/picture.js?v=3ab1b293';
-import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=3ab1b293';
-import { ladder } from '../core/flow.js?v=3ab1b293';
-import { basics, monthsTo, returnOf } from '../retire/retire.js?v=3ab1b293';
-import { healthPlan, healthPile } from '../retire/after.js?v=3ab1b293';
-import { debtPlan } from '../today/moves.js?v=3ab1b293';
-import { EFFECTS } from '../whatif/sims.js?v=3ab1b293';
-import { moveOut } from '../core/edges.js?v=3ab1b293';
-import { sources, monthly, withoutExtra, isExtra, tempLeft } from '../core/income.js?v=3ab1b293';
-import { forWork } from '../whatif/timeoff.js?v=3ab1b293';
-import { gapFirst } from '../core/waits.js?v=3ab1b293';
-import { money, addMonths, monthYear } from '../core/fmt.js?v=3ab1b293';
+} from '../core/picture.js?v=3f1b98be';
+import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=3f1b98be';
+import { ladder } from '../core/flow.js?v=3f1b98be';
+import { basics, monthsTo, returnOf } from '../retire/retire.js?v=3f1b98be';
+import { healthPlan, healthPile } from '../retire/after.js?v=3f1b98be';
+import { debtPlan } from '../today/moves.js?v=3f1b98be';
+import { EFFECTS } from '../whatif/sims.js?v=3f1b98be';
+import { moveOut } from '../core/edges.js?v=3f1b98be';
+import { sources, monthly, withoutExtra, isExtra, tempLeft } from '../core/income.js?v=3f1b98be';
+import { forWork } from '../whatif/timeoff.js?v=3f1b98be';
+import { gapFirst } from '../core/waits.js?v=3f1b98be';
+import { money, addMonths, monthYear } from '../core/fmt.js?v=3f1b98be';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".

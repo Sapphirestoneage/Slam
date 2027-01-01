@@ -28,6 +28,7 @@ test('the app reads the shared rules and keeps no second copy of them', () => {
       'spousalFactor',
       'aimeFromPay',
     ],
+    'whatif/sims-money.js': ['hbRun', 'hbBreakeven', 'hbPriceToRent'],
     'money/joy.js': ['enJoy', 'enCurve', 'enEnough'],
   };
   for (const [file, names] of Object.entries(uses)) {

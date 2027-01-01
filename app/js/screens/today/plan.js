@@ -3,36 +3,36 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { fine, soft } from '../../parts.js?v=3ab1b293';
-import { gather } from '../../math/docs/gather.js?v=3ab1b293';
-import { h, btn, tile, rail, mount, isWide, toast } from '../../ui.js?v=3ab1b293';
-import { openBar, roughBar, blanksBar } from './openbars.js?v=3ab1b293';
-import * as store from '../../store.js?v=3ab1b293';
-import { terms } from '../../terms.js?v=3ab1b293';
-import { answers, stillOpen } from '../../flow.js?v=3ab1b293';
-import { guesses } from '../../math/today/sharpen.js?v=3ab1b293';
-import { returnOf, drawOf } from '../../math/retire/retire.js?v=3ab1b293';
-import { standing, fourNumbers, pathView } from '../../math/today/today.js?v=3ab1b293';
-import { thingsToDo, keepDoing, setAsideList } from '../../math/today/todo.js?v=3ab1b293';
-import { focusAll } from '../../math/today/focus.js?v=3ab1b293';
-import { checkinCard } from './recur.js?v=3ab1b293';
-import { audit } from '../../math/today/audit.js?v=3ab1b293';
-import { road } from '../plan/road.js?v=3ab1b293';
-import { todoBox, sessionCard } from './setup.js?v=3ab1b293';
-import { upToCard, logSpend } from '../money/keep.js?v=3ab1b293';
-import { sharpenCard } from '../whatif/outlook.js?v=3ab1b293';
-import { moveCard } from './movecard.js?v=3ab1b293';
-import * as auth from '../../auth.js?v=3ab1b293';
-import { pct, dayMonth } from '../../math/core/fmt.js?v=3ab1b293';
-import { lead } from '../../math/people/live.js?v=3ab1b293';
-import { checkin } from '../../math/plan/outlook.js?v=3ab1b293';
-import { pieces } from '../../math/plan/onepage.js?v=3ab1b293';
-import { run } from '../../math/today/daily.js?v=3ab1b293';
-import { gentleHero, bigNumbers } from '../people/livecall.js?v=3ab1b293';
-import { valuesProgress } from '../../math/plan/values.js?v=3ab1b293';
-import { learnsToSpend } from '../../math/retire/spendlearn.js?v=3ab1b293';
-import { openSim } from '../../math/whatif/scen.js?v=3ab1b293';
-import { statesOf } from '../plan/states.js?v=3ab1b293';
+import { fine, soft } from '../../parts.js?v=3f1b98be';
+import { gather } from '../../math/docs/gather.js?v=3f1b98be';
+import { h, btn, tile, rail, mount, isWide, toast } from '../../ui.js?v=3f1b98be';
+import { openBar, roughBar, blanksBar } from './openbars.js?v=3f1b98be';
+import * as store from '../../store.js?v=3f1b98be';
+import { terms } from '../../terms.js?v=3f1b98be';
+import { answers, stillOpen } from '../../flow.js?v=3f1b98be';
+import { guesses } from '../../math/today/sharpen.js?v=3f1b98be';
+import { returnOf, drawOf } from '../../math/retire/retire.js?v=3f1b98be';
+import { standing, fourNumbers, pathView } from '../../math/today/today.js?v=3f1b98be';
+import { thingsToDo, keepDoing, setAsideList } from '../../math/today/todo.js?v=3f1b98be';
+import { focusAll } from '../../math/today/focus.js?v=3f1b98be';
+import { checkinCard } from './recur.js?v=3f1b98be';
+import { audit } from '../../math/today/audit.js?v=3f1b98be';
+import { road } from '../plan/road.js?v=3f1b98be';
+import { todoBox, sessionCard } from './setup.js?v=3f1b98be';
+import { upToCard, logSpend } from '../money/keep.js?v=3f1b98be';
+import { sharpenCard } from '../whatif/outlook.js?v=3f1b98be';
+import { moveCard } from './movecard.js?v=3f1b98be';
+import * as auth from '../../auth.js?v=3f1b98be';
+import { pct, dayMonth } from '../../math/core/fmt.js?v=3f1b98be';
+import { lead } from '../../math/people/live.js?v=3f1b98be';
+import { checkin } from '../../math/plan/outlook.js?v=3f1b98be';
+import { pieces } from '../../math/plan/onepage.js?v=3f1b98be';
+import { run } from '../../math/today/daily.js?v=3f1b98be';
+import { gentleHero, bigNumbers } from '../people/livecall.js?v=3f1b98be';
+import { valuesProgress } from '../../math/plan/values.js?v=3f1b98be';
+import { learnsToSpend } from '../../math/retire/spendlearn.js?v=3f1b98be';
+import { openSim } from '../../math/whatif/scen.js?v=3f1b98be';
+import { statesOf } from '../plan/states.js?v=3f1b98be';
 
 export function sureness(p, data) {
   const typed = answers(p, data)

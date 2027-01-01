@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What matters to you (p.values): weights for six life areas from "which matters more" taps, the real floor, where
 // the month goes beside what matters, and the order of the goals. Nothing here judges. Pure.
-import { RULES } from '../core/rules.js?v=3ab1b293';
-import { val, both, spending } from '../core/picture.js?v=3ab1b293';
-import { GROUPS } from '../money/actual.js?v=3ab1b293';
-import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=3ab1b293';
-import { money, pct, num } from '../core/fmt.js?v=3ab1b293';
+import { RULES } from '../core/rules.js?v=3f1b98be';
+import { val, both, spending } from '../core/picture.js?v=3f1b98be';
+import { GROUPS } from '../money/actual.js?v=3f1b98be';
+import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=3f1b98be';
+import { money, pct, num } from '../core/fmt.js?v=3f1b98be';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 /** @param {string[]} pair */

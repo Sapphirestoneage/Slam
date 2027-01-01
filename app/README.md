@@ -299,6 +299,7 @@ words; `js/screens/` shows them. To find something, pick the subject first, then
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
 | `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |
 | `js/math/shared/enough.js` | Shared core (a copy, do not edit): joy per dollar, the fulfillment curve, the Enough number. |
+| `js/math/shared/homebuy.js` | Shared core (a copy, do not edit): rent or buy, month by month. |
 
 **Screens, ask** (`js/screens/ask/`): the front door and the questions
 

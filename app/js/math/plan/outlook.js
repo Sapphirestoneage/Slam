@@ -15,18 +15,18 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from '../core/picture.js?v=3ab1b293';
-import { retirement, returnOf } from '../retire/retire.js?v=3ab1b293';
-import { debtPlan } from '../today/moves.js?v=3ab1b293';
-import { ladder, nameIn, incomeCovers } from '../core/flow.js?v=3ab1b293';
-import { forecast, thisMonth, timeOff } from './forecast.js?v=3ab1b293';
-import { afterWork } from '../retire/later.js?v=3ab1b293';
-import { goalPlans, afterGoals } from './goalplans.js?v=3ab1b293';
-import { lifePay } from '../today/gaps.js?v=3ab1b293';
-import { isRetired } from '../core/income.js?v=3ab1b293';
-import { notCounted, gapFirst, DATE_READS, ageWaits } from '../core/waits.js?v=3ab1b293';
-import { RULES, DEBT_KINDS } from '../core/rules.js?v=3ab1b293';
-import { money, pct, short, months as span, localDay } from '../core/fmt.js?v=3ab1b293';
+} from '../core/picture.js?v=3f1b98be';
+import { retirement, returnOf } from '../retire/retire.js?v=3f1b98be';
+import { debtPlan } from '../today/moves.js?v=3f1b98be';
+import { ladder, nameIn, incomeCovers } from '../core/flow.js?v=3f1b98be';
+import { forecast, thisMonth, timeOff } from './forecast.js?v=3f1b98be';
+import { afterWork } from '../retire/later.js?v=3f1b98be';
+import { goalPlans, afterGoals } from './goalplans.js?v=3f1b98be';
+import { lifePay } from '../today/gaps.js?v=3f1b98be';
+import { isRetired } from '../core/income.js?v=3f1b98be';
+import { notCounted, gapFirst, DATE_READS, ageWaits } from '../core/waits.js?v=3f1b98be';
+import { RULES, DEBT_KINDS } from '../core/rules.js?v=3f1b98be';
+import { money, pct, short, months as span, localDay } from '../core/fmt.js?v=3f1b98be';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan

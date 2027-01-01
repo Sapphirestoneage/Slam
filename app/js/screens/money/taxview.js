@@ -2,14 +2,14 @@
 // The Tax view: the year in the order of Form 1040, this year and next (math/tax/taxview.js). On a phone one year shows
 // at a time, with two buttons to switch; on a wide screen the two sit side by side. What the plan cannot know yet
 // (an IRA paid in by hand, college costs, retirement income) is added in a fold and kept in p.taxx.
-import { backBtn, chipRow, fine, page, panel, soft } from '../../parts.js?v=3ab1b293';
-import { h, btn, chip, tile, info } from '../../ui.js?v=3ab1b293';
-import * as store from '../../store.js?v=3ab1b293';
-import { terms } from '../../terms.js?v=3ab1b293';
-import { taxYears, LIMITS } from '../../math/tax/taxview.js?v=3ab1b293';
-import { isRetired } from '../../math/core/income.js?v=3ab1b293';
-import { money, pct } from '../../math/core/fmt.js?v=3ab1b293';
-import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=3ab1b293';
+import { backBtn, chipRow, fine, page, panel, soft } from '../../parts.js?v=3f1b98be';
+import { h, btn, chip, tile, info } from '../../ui.js?v=3f1b98be';
+import * as store from '../../store.js?v=3f1b98be';
+import { terms } from '../../terms.js?v=3f1b98be';
+import { taxYears, LIMITS } from '../../math/tax/taxview.js?v=3f1b98be';
+import { isRetired } from '../../math/core/income.js?v=3f1b98be';
+import { money, pct } from '../../math/core/fmt.js?v=3f1b98be';
+import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=3f1b98be';
 
 // Amounts to tap. A tapped one is saved as a guess; the box beside it takes the exact number.
 const IRA = [1000, 3000, 5000, 7500],

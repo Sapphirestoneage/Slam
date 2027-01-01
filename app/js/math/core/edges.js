@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The paths that are not the usual one (ticket 18): a student, someone living with family, someone supporting a parent
 // or relative, and income that varies. Each adds a few taps and one plain line to the plan.
-import { has, r } from './small.js?v=3ab1b293';
-import { money } from './fmt.js?v=3ab1b293';
-import { val, leftOver, slowLeft } from './picture.js?v=3ab1b293';
-import { sources } from './income.js?v=3ab1b293';
+import { has, r } from './small.js?v=3f1b98be';
+import { money } from './fmt.js?v=3f1b98be';
+import { val, leftOver, slowLeft } from './picture.js?v=3f1b98be';
+import { sources } from './income.js?v=3f1b98be';
 // forecast.js reads this file too: each uses the other only inside a function, never while loading.
-import { debtPlan } from './debt.js?v=3ab1b293';
-import { freed, lifeChanges } from '../plan/forecast.js?v=3ab1b293';
+import { debtPlan } from './debt.js?v=3f1b98be';
+import { freed, lifeChanges } from '../plan/forecast.js?v=3f1b98be';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // Moving out of a home that costs nothing (or little): when, and what it adds to a month. The forecast and the FI

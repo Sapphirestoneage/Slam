@@ -9,10 +9,10 @@
 //   Finished         the coach marked the work finished (p.finished)
 // The stage is the furthest one reached. "open" is the one thing in the way of the next stage, with the screen that
 // deals with it. The session shape that fits the stage is "shape" (math/people/coach.js SHAPES).
-import { bars, SOLID } from './coach.js?v=3ab1b293';
-import { thingsToDo } from '../today/todo.js?v=3ab1b293';
-import { checkin } from '../plan/outlook.js?v=3ab1b293';
-import { stillOpen } from '../../flow.js?v=3ab1b293';
+import { bars, SOLID } from './coach.js?v=3f1b98be';
+import { thingsToDo } from '../today/todo.js?v=3f1b98be';
+import { checkin } from '../plan/outlook.js?v=3f1b98be';
+import { stillOpen } from '../../flow.js?v=3f1b98be';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 export const STAGES = [

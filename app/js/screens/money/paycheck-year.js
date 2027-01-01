@@ -2,14 +2,14 @@
 // My paycheck, the year: the refund or the amount to pay (the tax view's own number, math/tax/taxview.js paycheckYear),
 // the W-2 boxes of this job, and the boxes for a year that is not all this paycheck: the job so far, and a job left
 // this year. Also the card a person who works for themselves sees in place of the page. This file only asks and shows.
-import { fine, panel, soft } from '../../parts.js?v=3ab1b293';
-import { h, btn, math } from '../../ui.js?v=3ab1b293';
-import { terms } from '../../terms.js?v=3ab1b293';
-import { paycheckYear } from '../../math/tax/taxview.js?v=3ab1b293';
-import { PRETAX, AFTER } from '../../math/tax/paycheck.js?v=3ab1b293';
-import { REF } from '../../math/core/ref.js?v=3ab1b293';
-import { cents } from '../../math/core/fmt.js?v=3ab1b293';
-import { numField, changePart, fold, lines } from './tax-fields.js?v=3ab1b293';
+import { fine, panel, soft } from '../../parts.js?v=3f1b98be';
+import { h, btn, math } from '../../ui.js?v=3f1b98be';
+import { terms } from '../../terms.js?v=3f1b98be';
+import { paycheckYear } from '../../math/tax/taxview.js?v=3f1b98be';
+import { PRETAX, AFTER } from '../../math/tax/paycheck.js?v=3f1b98be';
+import { REF } from '../../math/core/ref.js?v=3f1b98be';
+import { cents } from '../../math/core/fmt.js?v=3f1b98be';
+import { numField, changePart, fold, lines } from './tax-fields.js?v=3f1b98be';
 
 const SO_FAR = [10000, 20000, 40000, 60000],
   TAX_SO_FAR = [1000, 2500, 5000, 10000],

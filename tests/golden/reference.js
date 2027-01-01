@@ -157,7 +157,7 @@ const low = rentOrBuy({ ...home, rent: 2300 }),
 const rentBuyCase = {
   id: 'rentbuy2',
   title: 'Rent or buy v2',
-  waitingFor: 'rent or buy, version 2, in app/js/math (not built yet; MONEY.rentbuy is the first version)',
+  waitingFor: 'nothing: built Jan 1 2027, MONEY.rentbuy in app/js/math/whatif/sims-money.js',
   inputs: { home, rents: [2300, 3000], owningCosts: OWNING },
   rows: [
     { key: 'Payment a month', kind: 'cent', stated: 2275.44, hand: low.payment },

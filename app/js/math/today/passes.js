@@ -2,13 +2,13 @@
 // The end of each of the three passes (data.passes): what it gave the person. Pass 1: everything there is, on one
 // page, with anything that cannot wait. Pass 2: a guess at what is left each month, then the number. Pass 3: the first
 // things to do, what was parked, and how many papers are the homework. Pure.
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from '../core/rules.js?v=3ab1b293';
-import { steps, answered, skipped, shortOf } from '../../flow.js?v=3ab1b293';
-import { checkMoves } from './checks.js?v=3ab1b293';
-import { candidates } from './moves.js?v=3ab1b293';
-import { gather } from '../docs/gather.js?v=3ab1b293';
-import { gap } from './five.js?v=3ab1b293';
-import { money } from '../core/fmt.js?v=3ab1b293';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from '../core/rules.js?v=3f1b98be';
+import { steps, answered, skipped, shortOf } from '../../flow.js?v=3f1b98be';
+import { checkMoves } from './checks.js?v=3f1b98be';
+import { candidates } from './moves.js?v=3f1b98be';
+import { gather } from '../docs/gather.js?v=3f1b98be';
+import { gap } from './five.js?v=3f1b98be';
+import { money } from '../core/fmt.js?v=3f1b98be';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !x.rough && !GONE.includes(x.status));

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Home buying and renting (run of Nov 25 2026, Part 2). One engine: home.html of the web app and the game's
 // simulator "Rent or buy" both call these functions, so the two can never give two answers.
-// Pure, and with no import on purpose: tools/game_homebuy_build.mjs copies this file word for word into
-// game/core/homebuy.js. Every name starts with hb or HB_ because the game has one global scope.
+// SHARED CORE: pure, and with no import on purpose: tools/game_homebuy_build.mjs copies this file word for word into
+// game/core/homebuy.js, and tools/app_engine.mjs into the SLAM app. Every name starts with hb or HB_ because the game has one global scope.
 // Empty is not zero: a cost line that is not picked yet is null. It counts as nothing, and its key is listed in
 // `open`, so the screen can say "not counted yet" and the answer stays a Guess.
 // Dollars are future dollars. Rates come in as percents (6.5 is 6.5%), the way the chips show them.

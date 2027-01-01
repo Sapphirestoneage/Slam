@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan plans side by
 // side, and refinancing a debt. Each takes the plan (p) and the taps (x) and returns { rows, line, how }, like sims.js. Pure.
-import { RULES, SIM, levelPayment } from '../core/rules.js?v=3ab1b293';
-import { homeHelp } from '../plan/goalplans.js?v=3ab1b293';
-import { moveOut } from '../core/edges.js?v=3ab1b293';
-import { REF } from '../core/ref.js?v=3ab1b293';
-import { taxes } from '../tax/tax.js?v=3ab1b293';
+import { RULES, SIM, levelPayment } from '../core/rules.js?v=3f1b98be';
+import { homeHelp } from '../plan/goalplans.js?v=3f1b98be';
+import { moveOut } from '../core/edges.js?v=3f1b98be';
+import { REF } from '../core/ref.js?v=3f1b98be';
+import { taxes } from '../tax/tax.js?v=3f1b98be';
 import {
   val,
   bucket,
@@ -16,73 +16,70 @@ import {
   minimumOf,
   isFederal,
   takeHome,
-} from '../core/picture.js?v=3ab1b293';
-import { leftOver, usableCash, spending, littleE, promoLeft } from '../core/picture.js?v=3ab1b293';
-import { returnOf } from '../retire/retire.js?v=3ab1b293';
-import { payoff } from '../core/debt.js?v=3ab1b293';
-import { labelOf } from '../core/flow.js?v=3ab1b293';
-import { repay, planPayments } from './loans.js?v=3ab1b293';
-import { money, pct, num, months } from '../core/fmt.js?v=3ab1b293';
-import { whenIn } from '../core/waits.js?v=3ab1b293';
-import { thisMonth } from '../plan/forecast.js?v=3ab1b293';
+} from '../core/picture.js?v=3f1b98be';
+import { leftOver, usableCash, spending, littleE, promoLeft } from '../core/picture.js?v=3f1b98be';
+import { returnOf } from '../retire/retire.js?v=3f1b98be';
+import { payoff } from '../core/debt.js?v=3f1b98be';
+import { labelOf } from '../core/flow.js?v=3f1b98be';
+import { hbRun, hbBreakeven, hbPriceToRent } from '../shared/homebuy.js?v=3f1b98be';
+import { repay, planPayments } from './loans.js?v=3f1b98be';
+import { money, pct, num, months } from '../core/fmt.js?v=3f1b98be';
+import { whenIn } from '../core/waits.js?v=3f1b98be';
+import { thisMonth } from '../plan/forecast.js?v=3f1b98be';
 
 export const MONEY = {
-  // Rent or buy. Someone about to leave a home that costs nothing is measured against the place of their own.
+  // Rent or buy, by the same month-by-month run as the web tool and the game (js/math/homebuy.js). Someone about to
+  // leave a home that costs nothing is measured against the place of their own.
   rentbuy(p, x) {
     const moving = moveOut(p),
       rent = (moving ? val(p, 'own_place') : val(p, 'spend_home')) ?? 1800,
       gift = homeHelp(p), // money others put toward a home goal is cash to get in with
-      loan = x.price * (1 - x.down),
-      pi = levelPayment(loan, x.rate, 360),
+      cash = usableCash(p) ?? 0,
       R = returnOf(p) + SIM.inflation;
-    const carry = SIM.propTax + SIM.insure + SIM.maintain,
-      upfront = x.price * (x.down + SIM.buyCost);
-    let bal = loan,
-      own = x.price * SIM.buyCost,
-      rentCum = 0,
-      ahead = null,
-      atStay = null,
-      first = 0;
-    for (let y = 1; y <= 30; y += 1) {
-      let interest = 0;
-      for (let m = 0; m < 12; m += 1) {
-        const i = (bal * x.rate) / 12;
-        interest += i;
-        bal -= pi - i;
-      }
-      const value = x.price * (1 + SIM.homeUp) ** y,
-        pmi = x.down < 0.2 && bal > x.price * 0.8 ? loan * SIM.pmi : 0;
-      const year = interest + carry * x.price * (1 + SIM.homeUp) ** (y - 1) + pmi + upfront * R;
-      if (y === 1) first = year / 12;
-      own += year;
-      rentCum += rent * 12 * (1 + SIM.rentUp) ** (y - 1);
-      const net = own + value * SIM.sellCost - (value - x.price); // what owning cost if you sold this year
-      if (ahead == null && net < rentCum) ahead = y;
-      if (y === x.stay) atStay = rentCum - net;
-    }
-    const cash = usableCash(p) ?? 0;
+    const home = {
+      price: x.price,
+      downPct: x.down * 100,
+      ratePct: x.rate * 100,
+      years: 30,
+      taxPct: SIM.propTax * 100,
+      insYear: SIM.insure * x.price,
+      pmiPct: SIM.pmi * 100,
+      maintPct: SIM.maintain * 100,
+      rent,
+      rentGrowthPct: SIM.rentUp * 100,
+      homeGrowthPct: SIM.homeUp * 100,
+      closingPct: SIM.buyCost * 100,
+      sellingPct: SIM.sellCost * 100,
+      retPct: R * 100,
+    };
+    const run = hbRun({ ...home, stay: 30 }),
+      even = hbBreakeven(home).year,
+      ahead = run.byYear[x.stay - 1].ahead, // above zero: buying is ahead when the stay ends
+      year1 = run.byYear[0],
+      gone = year1.ownOut - (run.loan - year1.bal) + run.once * R; // what year 1 costs and never gives back
     return {
+      even,
+      ahead,
       rows: [
-        ['The bank’s payment', `${money(pi)} a month`],
-        ['True cost of owning, year 1', `${money(first)} a month`],
+        ['The bank’s payment', `${money(run.pmt)} a month`],
+        ['True cost of owning, year 1', `${money(gone / 12)} a month`],
         [moving ? 'A place of your own, from your plan' : 'Your home spending now', `${money(rent)} a month`],
         [
           'Cash to get in',
-          `${money(upfront)} (you have ${money(cash)}${gift ? `, and ${money(gift)} from others for your home goal` : ''})`,
+          `${money(run.once)} (you have ${money(cash)}${gift ? `, and ${money(gift)} from others for your home goal` : ''})`,
         ],
-        ['Buying comes out ahead', ahead ? `after year ${ahead}` : 'not within 30 years'],
-        ['Price-to-rent ratio', `${num(x.price / (rent * 12))} (under 15 leans buy, over 20 leans rent)`],
+        ['Buying comes out ahead', even ? `after year ${even}` : 'not within 30 years'],
+        ['Price-to-rent ratio', `${num(hbPriceToRent(x.price, rent))} (under 15 leans buy, over 20 leans rent)`],
       ],
-      line:
-        atStay >= 0
-          ? `Staying ${x.stay} years, buying comes out about ${money(atStay)} ahead.`
-          : `Staying ${x.stay} years, renting comes out about ${money(-atStay)} ahead.`,
+      line: `Staying ${x.stay} years, ${ahead >= 0 ? 'buying' : 'renting'} comes out about ${money(Math.abs(ahead))} ahead.`,
       how:
-        `True cost counts what you never get back: interest, property tax ` +
-        `${pct(SIM.propTax, 1)}, insurance ${pct(SIM.insure, 1)}, upkeep ${pct(SIM.maintain)}, ` +
-        `PMI under 20% down, ${pct(SIM.buyCost)} to buy and ${pct(SIM.sellCost)} to sell, and ` +
-        `what the cash up front would earn invested (${pct(R)}). Homes and rent both rise ` +
-        `${pct(SIM.homeUp)} a year.`,
+        `Month by month, whoever pays less invests the difference, and the renter also invests the cash up front, at ` +
+        `${pct(R)} a year. At the end the owner has the home’s value, less ${pct(SIM.sellCost)} to sell and the loan ` +
+        `that is left. Owning counts the loan, property tax ${pct(SIM.propTax, 1)}, insurance ${pct(SIM.insure, 1)}, ` +
+        `upkeep ${pct(SIM.maintain)}, PMI until 20% is paid down, and ${pct(SIM.buyCost)} to buy. Homes and rent both ` +
+        `rise ${pct(SIM.homeUp)} a year. The true cost of year 1 leaves out the part of the loan you pay off and adds ` +
+        `what the cash up front would have earned. Changed in January 2027: the money each side invests now keeps ` +
+        `growing. Before, it did not, and the gap between the two came out too small.`,
     };
   },
   // Highest rate first (the avalanche) against smallest balance first (the snowball), with the same extra.

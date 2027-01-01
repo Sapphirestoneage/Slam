@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { backBtn, fine, page, panel, soft } from '../../parts.js?v=3ab1b293';
-import { localDay } from '../../math/core/fmt.js?v=3ab1b293';
-import { loadAdvice, loadHistory } from '../../data.js?v=3ab1b293';
-import { h, btn, rail, mount, math, loadGlobal, loading } from '../../ui.js?v=3ab1b293';
-import * as store from '../../store.js?v=3ab1b293';
-import { level, skillsFor } from '../../math/today/levels.js?v=3ab1b293';
-import { terms } from '../../terms.js?v=3ab1b293';
-import { readings } from '../../math/whatif/advice.js?v=3ab1b293';
+import { backBtn, fine, page, panel, soft } from '../../parts.js?v=3f1b98be';
+import { localDay } from '../../math/core/fmt.js?v=3f1b98be';
+import { loadAdvice, loadHistory } from '../../data.js?v=3f1b98be';
+import { h, btn, rail, mount, math, loadGlobal, loading } from '../../ui.js?v=3f1b98be';
+import * as store from '../../store.js?v=3f1b98be';
+import { level, skillsFor } from '../../math/today/levels.js?v=3f1b98be';
+import { terms } from '../../terms.js?v=3f1b98be';
+import { readings } from '../../math/whatif/advice.js?v=3f1b98be';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 // The advice translator: the famous rules of the game's list, each read for this plan (math/whatif/advice.js). The game's
