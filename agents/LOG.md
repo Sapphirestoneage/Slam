@@ -17,6 +17,17 @@ Next: (the queue line now on top)
 
 ## Entries
 
+### 2027-01-01 chat run with Eli (not the builder)
+Item: Eli, Dec 31: "Do em all" (the nine projects at the top of `QUEUE.md`), then "Do as much as you can w no answers from me"
+Result: shipped to `beta` (commits 5252c89c, 487080d0, cf6768d6, bf6a01a9). Not live. On `main`: the one test-only fix (bb3989e7) and these files
+What changed: Broken 1, the rent after moving out is in the forecast one time. Old features 4, the 10% extra tax shows when the bridge before 59 and a half is short (no age or amount changed). A test that read the clock failed from Jan 1 2027 on every branch: fixed. P1 started: `node tools/audit/copies.mjs`, 5 of 9 homes get a different rent-or-buy year in the app and in the web tool
+Database: nothing changed. Live Session Mode needs two columns, one right and one rule, and the newer `live_session_set`. Running the first file again, as `ELI-TODO.md` said, would have undone three later fixes (40 links a day, the admin-only path, the pinned search path). A small file adds only what is missing; the confirm box on Eli's screen got no answer, so it waits
+Checks: `node --test` 3,159 with 0 failures (19 known "not built yet"), the door tests 40 of 40 with the new database file. NOT run: `layout.cjs`, `clients_walk.cjs`, `csp.cjs`, screenshots (no browser could start in the chat run). No screen's layout changed: one sentence was added to the math line of "Before 59 and a half"
+Scorecard: 3 better (the double rent), 10 Yes (the 10% line names what the bridge lacks and what it would cost), 11 app code about +30 / -8 lines with the version stamps left out (tests, the audit tool and the database file come on top), 13 better (a loosening that was about to be run was caught)
+Lab: not run
+Lesson: see SCORECARD.md, two lines
+Next: the builder's Friday list. P1a (rent or buy on one engine) is on top of fast and lean
+
 ### 2026-12-30 builder
 Item: Better, old features 1, walk every made-up client to the one-page plan and fix the worst thing (with the first half of Ready 13)
 Result: shipped to `beta` (commit 5835891a). Not live. The number a client sees changed because the old one was wrong: the plan forgot the $400 a month to family that ends in Oct 2027, before the move

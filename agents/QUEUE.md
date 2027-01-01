@@ -3,9 +3,46 @@
 The builder takes the top line of the day's list ("The week" in `README.md`): Ready on Monday, Better on Wednesday and Friday. One line for each run. Eli can reorder by saying so in any chat.
 Each line: what, why (the scorecard line it moves), and where it came from.
 
+## The nine projects (Eli, Dec 31 2026: "Do em all", then "Do as much as you can w no answers from me")
+
+Eli asked for all nine. Each is cut into lines a run can finish, and the lines sit in the lists below, where the
+builder already looks. The tag at the start of a line says which project it belongs to. The order inside each list
+is Eli's order: the numbers first (P1, P4), then the rest.
+
+| # | Project | Where its lines are | State on Jan 1 2027 |
+| --- | --- | --- | --- |
+| P1 | One math engine (app, web tools and game agree) | Better, fast and lean | Started: `node tools/audit/copies.mjs` (5 of 9 homes differ) |
+| P2 | The game's code: modules, tests for the core, one place for an action | Better, fast and lean | Not started |
+| P3 | The look: unslop, one set of parts, the one-page plan | Better, the look | In the list since Dec 25 |
+| P4 | Tax depth | Ready, and Better, old features | Started: the 10% extra tax line (beta) |
+| P5 | Planner-grade data (accounts, insurance, income not here yet) | Ready | Not started |
+| P6 | The Ready list as it stood (14 lines) | Ready | The broken one is fixed (beta) |
+| P7 | Life transitions, the atlases, the cliff in more states | Ready | Not started |
+| P8 | House Lights: the Guide tab | Outside this repository | Not started. It is a claude.ai artifact, so it needs a chat run, not the builder |
+| P9 | Switched-off parts | `ELI-TODO.md` | One small database file waits for Eli's tap; the rest needs keys only he has |
+
+At one line for each run and three runs a week, the lists below are several months long. More runs a week is
+Eli's call.
+
 ## Ready
 
 ### New things (Monday)
+
+First, the numbers (P4), then the data a planner expects (P5). Then the list as it stood (P6), then P7.
+
+- P4a. Medicare premium tiers by income: line 12 below, moved to the front. (Lines 3, 10.)
+- P4b. Capital gains in the tax view: the gains lines, the 0%, 15% and 20% steps that the tax math already has, and the 3.8% tax on investment income at high pay, with its IRS source and date. Gap 8 of `docs/BENCHMARK.md`. One rule still stands in for each account's cost basis; say so on the line. (Lines 3, 10.)
+- P4c. What to pay during the year so no penalty is owed: the paycheck page gives the refund or the amount owed only. The web tool `setaside.html` has the safe harbor math (`js/math`, IRS Form 1040-ES rules); reuse it, do not write a second one. Gap 4. (Lines 3, 10.)
+- P4d. A 1099 in the document reader (NEC, INT, DIV, and the 1099-R for money out of a retirement account), each value confirmed before it goes in. Gap 2. (Lines 4, 8.)
+- P4e. A second state's real brackets: start with the data for New Jersey and Connecticut, each from the state's own page with its date, then the tax math reads brackets where it has them and the one rate where it does not. Gap 5. Medium: the data in one run, the math in the next. (Lines 3, 10.)
+- P5a. Two account kinds: a 529 and a 457. What each is for, how it is taxed on the way out, and where it lands in the order of money after work stops. Gap 11. (Lines 3, 10.)
+- P5b. The mortgage knows its home: one tap links them, and the home's value and the loan show as one line with what is owned. Gap 11. (Lines 3, 8.)
+- P5c. Income that is not here yet: a pension that starts later (F209), an inheritance (F210), pay in company stock with its vesting dates (BL.6). One in a run. Gap 7. (Lines 3, 10.)
+- P5d. A list of insurance policies by taps (home or renter's, car, umbrella, life, disability): what is covered and what it costs a year, and the life insurance need from the plan's own numbers in place of the rule of thumb. Gap 12. Medium. (Lines 8, 10.)
+- P5e. Who gets each account: the heir by account on My money, read by the estate pages that exist (`heirs.html` has the math). Gap 13. (Lines 3, 10.)
+- P7a. The game's Break in case of emergency gets its second and third transitions: medical leave and a move. The web app's `ladder.html` has both as templates on the same ladder (`js/math/safetynet.js`); bring them over, do not write them again. (Line 10.)
+- P7b. City data for "Move to a cheaper or pricier city" (`game/KNOWN-WEAK.md` C12): rent and the cost of living for the 25 largest US metro areas, each from a dated source, so the two changes start from data and not from the player's guess. Medium. (Lines 8, 10.)
+- P7c. The benefits cliff in a third state: the rules of one more state in `js/math/benefitsplan.js`, each from the state's own page with its date (New York and New Jersey SNAP are in). One state in a run. (Lines 3, 10.)
 
 1. Jump ahead: from any question, one tap opens the plan as it stands, and the plan lists the areas skipped with a tap back to each. (Line 5. Eli, Dec 25.)
 2. Windfall in What if: "I got extra money". An amount and whether tax came out, then where each dollar goes, in the plan's own order, and what moves (debt-free date, cushion, work optional). The game has one to learn from (`game/features/windfall.js`); the app has none. Do not make a second order. (Lines 5, 10. Eli, Dec 25 night.)
@@ -26,14 +63,14 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ### Broken, goes first on any day
 
-1. The rent counted twice: someone who said they will move out, and then taps "Add this to my plan" on What if, "Life events: a move", "Moving out on your own", has the new rent in the forecast two times. Seen with `home-buyer`: $3,200 a month from now, and $3,200 more in a year (`lifeChanges` in `app/js/math/plan/forecast.js`). The added change should take the place of the one from the answers. (Line 3. Builder, Dec 30.)
+(none)
 
 ### Old features (Wednesday, every second week)
 
 1. Walk every made-up client to the one-page plan and fix the worst thing found. Comes back to the top of this list after it is done. (Lines 1, 2. Eli, Dec 25: "every variation of his clients walked through".)
 2. What is left of the rows marked Rough in `docs/FEATURES.md` (on `beta`), one in a run: goals and life (own amount, odd dates), tuition rows in a bank file, a second adult on the plan, two states, random markets against the history replay, the tax view for a pension. (Lines 3, 8.)
 3. Learn: give the three skills offered something to do or read behind them. The list itself is folded now. (Line 6.)
-4. Money taken from a retirement account before 59 and a half: say what the plan does today for someone who stops work at 50. The age is a rule (`earlyAge` in `app/js/math/rules.js`), but the scout found no place where the 10% extra tax is counted. Either the plan never takes that money early (then say so on the screen, with the bridge it uses), or it does and the 10% is missing (then count it and say the old number was wrong, with the IRS source). (Line 3. Scout, Dec 27: Boldin added this to its projections on Oct 15, https://www.boldin.com/release-notes.)
+4. P4f. Mortgage interest over the $750,000 limit is not capped in the tax view, so the deduction can be too large for a big loan (`docs/FEATURES.md`, the Rough row of the tax view: "possible wrong number"). Cap it with the IRS source and date, and say the old number was wrong. In New York, the limit on itemized deductions at very high income is the same kind of gap: second run. (Line 3.)
 
 ### The look (Wednesday, the other weeks)
 
@@ -42,6 +79,19 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 3. One set of parts for the app: the same card, row, button and graph on every place. List where they differ, then fix one kind in a run. (Lines 6, 11.)
 
 ### Fast and lean (Friday, every second week)
+
+P1 (one math engine) goes first in this list, then P2 (the game's code), then the lines as they stood.
+
+- P1a. Rent or buy on one engine. `node tools/audit/copies.mjs` puts nine homes through the app (`app/js/math/whatif/sims-money.js`, `rentbuy`) and the web tool (`js/math/homebuy.js`, which the game copies): 5 of 9 get a different year for buying to pull ahead, and the dollars at the stay differ by up to two times (the $750,000 home of `home-buyer`: renting ahead by $93,573 in the app, by $187,690 in the web tool). The two say the same side wins in all 9. The web tool invests both sides' money month by month, which is what Ready 4 asks for. Make the app's What if read the web tool's run, keep the app's rows, and say on the screen that the number changed and why. Measure: the tool prints 0 of 9. Do it with Ready 4 and 14. (Lines 3, 11.)
+- P1b. Debt payoff through each copy: add the app (`app/js/math/core/debt.js`), the web app (`js/math/debt.js`) and the game's debts to `copies.mjs` for three made-up clients with debt, print the debt-free month from each, then move the copy that differs to the shared one. (Lines 3, 11.)
+- P1c. The age work can stop, through each copy: the app (`app/js/math/retire/retire.js`), the web app's projection and the game's engine for the same three clients. Print the ages side by side first. Known from `docs/FEATURES.md`: the history replay says 74 of 91 and the random markets say 42 of 100 for the same young saver, because an average year adds 4.8% after inflation in one and 6.8% in the other. Decide nothing: show the two side by side with the reason, and put "which one leads" in `QUESTIONS.md` with a default. (Lines 3, 11.)
+- P1d. The game's own copy of the student loan rules (`SL_REF`, older than Nov 25) reads `js/math/studentloan.js` through a built copy with a stale test, as the home and career math do. (Lines 3, 11.)
+- P1e. The game's loan simulators count in future dollars with a return before inflation; the rest of the game counts in today's dollars at 7% after inflation (`game/KNOWN-WEAK.md` C9). One way for all, said on each screen. A number the player sees changes: say so. (Line 3.)
+- P2a. Before anything in the game moves: a test file for `core/engine.js` (`derive`) and one for `core/metrics.js`, with hand sums (`game/KNOWN-WEAK.md` B7). 19 scripts have none; these two hold the numbers. (Lines 3, 11.)
+- P2b. Three browser tests of the game with fixed expected results: sign-in, save, and one full flow from setup to the first plan (B5). (Line 3.)
+- P2c. The 36 actions that are set in more than one place become one each, six in a run, `tools/game_walk` proving that the player sees no change (A9). (Line 11.)
+- P2d. One feature file in a run becomes one object or one module, smallest files first, `tools/game_walk` proving no change (A2). 1,241 functions share one scope today. Count the `typeof part === "function"` tests before and after (282 on Nov 22). (Line 11.)
+- P2e. The famous money ideas use real history (`MARKET_HISTORY` in `data/market.js`) in place of made-up years (C4). (Line 3.)
 
 1. The effort count (line 4 of the scorecard) measures the old web app: `tools/e2e/effort.cjs` opens `/#/home/session`. Make it count taps and typing in `app/` for three clients, so line 4 can be checked. (Line 4. Found while setting up the loop, Dec 25.)
 2. Measure the app's first visit again on `beta` (`npm run load`; 1.1 seconds to the first tap on Dec 11, 2.1 on Dec 27, 1.6 on Dec 28 after `organize-1`) and undo what makes it slower. Found: the front door still waits for the tax files, because `core/guess.js` imports `core/picture.js` for one function (`minimumOf`). (Line 4.)
@@ -64,7 +114,14 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 1. A client's own AI assistant can read their SLAM plan, read only, with their yes each time. Why now: YNAB opened this to ChatGPT, Claude and Gemini on Dec 17 (https://www.ynab.com/release-notes), Monarch on Oct 21 (https://www.monarch.com/whats-new), and Claude has its own bank-linked money dashboard in beta (Kitces, December 2026, https://www.kitces.com/blog/claudes-new-personal-finance-tool-is-an-ai-financial-dashboard-not-a-financial-advisor-for-now-and-more-of-the-latest-in-financial-advisortech-december-2026/). Tracking is turning into something every assistant does; SLAM's part is the plan, the shown math and the coach. Big: a new door into client data, so it needs Eli's yes and a full pass of `SECURITY.md`. A small first step that needs no new door: a "Copy my plan in plain words" button with no account names, to paste anywhere. (Line 10. Scout, Dec 27.)
 
+2. The game with no connection (P2). The service worker asks the network first and no code fills its cache, so the game does not open offline (`game/KNOWN-WEAK.md` C7). Either fill the cache (then a new version has to reach the phone in a safe way) or take the cache code out. Taking a part out is Eli's call. Default until he says: leave it as it is.
+3. The 87 older pages at the root (P1). Once a subject's math is shared, the older page and the app's What if show the same answer, and one of them could go. Which pages stay as links Eli sends to people, and which point to the app, is Eli's call. Nothing is removed until he says.
+4. House Lights, the Guide tab (P8): ticket methods with a how-to and a link each, and Tonight Mode. It lives in a claude.ai artifact, not in this repository, so the builder cannot reach it. It needs one chat run.
+
 ## Done
+
+- Jan 1 2027 (a chat run with Eli, not the builder): the rent counted twice is fixed on `beta` (commit bf6a01a9): the move added on What if takes the place of the move from the answers. The test fails on the old code and passes on the new.
+- Jan 1 2027 (same run): old features 4, money before 59 and a half. The plan never takes pre-tax money early: it lives on a regular investing account, then a Roth ladder, and says so ("Before 59 and a half"). What was missing: when that account is short, the line now says what the missing part would carry as 10% extra tax (IRS Topic no. 557). No age or amount changed. On `beta`, commit bf6a01a9.
 
 - Dec 30: old features 1, all 25 made-up clients read on the one-page plan, the worst thing fixed: `family-home` was told to raise pay by $750 before moving out, and it is $350. On `beta`, commit 5835891a. The line stays on top of its list, as it says.
 - Dec 28: item 0, `organize-1` is in `beta` (commit dc936f19): the app's math and screens in folders by subject, one frame and one card for every screen, one place that fetches the data files.
