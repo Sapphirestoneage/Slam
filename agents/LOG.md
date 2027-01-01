@@ -17,6 +17,17 @@ Next: (the queue line now on top)
 
 ## Entries
 
+### 2027-01-01 builder
+Item: Better, fast and lean, P1a: rent or buy on one engine (first Friday run)
+Result: shipped to `beta` (commit c3bdaf38). Not live. Numbers a client sees changed because the old ones were wrong: the cash up front and each month's difference were not left to grow. The screen says so under Show the math
+Before and after: homes where the app and the web tool disagree, 5 of 9 to 0 of 9 (`node tools/audit/copies.mjs`, which now also compares the dollars: 9 of 9 were apart). Three of Eli's reference answers of Dec 26 went from "not built" to PASS. `home-buyer`, $750,000, 20% down, 7 years: renting ahead by $93,573 to $187,690, and "after year 15" to "not within 30 years". A second sum written apart gives the same dollars for 4 homes. "True cost, year 1" moved a little ($6,152 to $6,175): upkeep and tax now rise inside the year
+Checks: `node --test` 3,165 with 0 failures (16 known "not built yet", were 19), golden 152 pass 0 fail, `clients_walk.cjs` all clients clean, `layout.cjs` 0 in every column, `csp.cjs` refused nothing. `npm run test:game`: 8,800 ok, 5 failed in 3 files, the same 5 on `beta` without this change (now under Broken). One old test changed: it said a longer stay favors buying at $1,500 of rent for a $400,000 home, which Eli's reference answers contradict; it now uses his $3,000 and $2,300 cases
+Scorecard: 1 Yes, 2 one sheet Yes (the math taps not walked), 3 better, 4 not checked (`effort.cjs` counts the old web app), 5 Not yet, 6 Yes on Rent or buy, 7 no blocker or major, 8 same, 9 Yes, 11 own code of the simulator is the same length; the shared copy adds about 200 lines (43,130 of 43,600)
+QA.md, by a loop: Rent or buy passes 1 to 4 and 6 to 11 at 390, 1280 and 1440, dark (light not looked at). Minor: 13 prices fill the first phone screen, so the answer is below the fold; no graph (Ready 4). 5 and 12 are Eli's
+Lab: `part-time`, "I have a little left each month. How much should I invest, and does it matter?" On a phone 1 tap from Today (Your whole list, Open); at 1280 the list page was opened by its address, its taps not counted. No graph beside it. First stop: Today leads with splitting the spending, not with this. It says invest $75 and gives age 76, but 76 needs all $88 that is left. By hand $75 gets there at about 79. In Ready
+Lesson: see SCORECARD.md
+Last Friday list: fast and lean. Next Friday: safe, line 1 (Clear this device). Next run, Monday: the five game checks under Broken, then Ready, P4a
+
 ### 2027-01-01 chat run with Eli (not the builder)
 Item: Eli, Dec 31: "Do em all" (the nine projects at the top of `QUEUE.md`), then "Do as much as you can w no answers from me"
 Result: shipped to `beta` (commits 5252c89c, 487080d0, cf6768d6, bf6a01a9). Not live. On `main`: the one test-only fix (bb3989e7) and these files

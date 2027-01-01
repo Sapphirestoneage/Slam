@@ -11,7 +11,7 @@ is Eli's order: the numbers first (P1, P4), then the rest.
 
 | # | Project | Where its lines are | State on Jan 1 2027 |
 | --- | --- | --- | --- |
-| P1 | One math engine (app, web tools and game agree) | Better, fast and lean | Started: `node tools/audit/copies.mjs` (5 of 9 homes differ) |
+| P1 | One math engine (app, web tools and game agree) | Better, fast and lean | Started: rent or buy is on one engine (beta), 0 of 9 homes differ |
 | P2 | The game's code: modules, tests for the core, one place for an action | Better, fast and lean | Not started |
 | P3 | The look: unslop, one set of parts, the one-page plan | Better, the look | In the list since Dec 25 |
 | P4 | Tax depth | Ready, and Better, old features | Started: the 10% extra tax line (beta) |
@@ -58,12 +58,13 @@ First, the numbers (P4), then the data a planner expects (P5). Then the list as 
 12. Medicare premium tiers by income: the rule table with its source and date, one folded line in the tax view when income two years before 65 or later crosses a tier, and Roth conversions that know where the next tier starts. Shown only to someone near or past 63. It is gap 3 of "Gaps left" in `docs/BENCHMARK.md`; nothing in `app/js` counts it today. Medium: the table and the tax view first, conversions in a second run. (Lines 3, 10. Scout, Dec 27: Boldin shows the income range of each tier since Dec 1, https://www.boldin.com/release-notes; ProjectionLab 4.6 aims its tax strategies at the same cliffs, https://projectionlab.com/changelog.)
 13. Moving out as a graph: one What if with the rent as taps and today's plan against the plan after the move. The wrong gap and the button that led nowhere are fixed (Done, Dec 30). (Line 10. Client lab, Dec 28: `family-home`.)
 14. Rent or buy starts from the person's own home goal: `home-buyer` is saving $150,000 for a home, but the page opens at a typical $415,000 with 10% down and says buying is $91,093 ahead after 7 years. At $750,000 with 20% down ($150,000) it says renting is $93,573 ahead. Start from the goal, say which price is a guess, and show whether the monthly cost fits what is left over. Do it with line 4. (Lines 3, 10. Client lab, Dec 30: `home-buyer`, "Should I buy next year, or rent first?")
+15. "Invest $75 more a month" gives the age of a different amount: `part-time` has $88 left, the move rounds down to $75, and the age beside it (76) is the one all $88 reaches. By hand $75 gets there at about 79. Work the age out from the amount the line names, or name the whole amount (`invest` in `app/js/math/today/moves.js`). Check every client whose move is rounded down. (Line 3. Client lab, Jan 1: `part-time`, "How much should I invest, and does it matter?")
 
 ## Better
 
 ### Broken, goes first on any day
 
-(none)
+1. Five checks of the game fail on `beta` (`npm run test:game`), with or without the Jan 1 rent or buy change: `credit-cards.js` (3, the 0% card that ends; look first for a date read from the clock, since the year just changed), `live-session-invite.js` (1, the words in the database file about running it two times), `taxes-and-self-employed.js` (1, the card that should say Recalculating). Find out for each whether the game or the test is wrong. (Line 3. Builder, Jan 1.)
 
 ### Old features (Wednesday, every second week)
 
@@ -82,7 +83,7 @@ First, the numbers (P4), then the data a planner expects (P5). Then the list as 
 
 P1 (one math engine) goes first in this list, then P2 (the game's code), then the lines as they stood.
 
-- P1a. Rent or buy on one engine. `node tools/audit/copies.mjs` puts nine homes through the app (`app/js/math/whatif/sims-money.js`, `rentbuy`) and the web tool (`js/math/homebuy.js`, which the game copies): 5 of 9 get a different year for buying to pull ahead, and the dollars at the stay differ by up to two times (the $750,000 home of `home-buyer`: renting ahead by $93,573 in the app, by $187,690 in the web tool). The two say the same side wins in all 9. The web tool invests both sides' money month by month, which is what Ready 4 asks for. Make the app's What if read the web tool's run, keep the app's rows, and say on the screen that the number changed and why. Measure: the tool prints 0 of 9. Do it with Ready 4 and 14. (Lines 3, 11.)
+- P1a, what is left. The shared engine divides the yearly return by 12, so 9% a year grows as 9.38%; the rest of the app grows at exactly 9%. Pick one way in `js/math/homebuy.js` (the home's own growth already uses the exact one), run the copy tools, and say on the three screens that the number changed. About $3,000 to $4,000 on a $400,000 home over 7 years, no reference year moves. (Line 3. Builder, Jan 1.)
 - P1b. Debt payoff through each copy: add the app (`app/js/math/core/debt.js`), the web app (`js/math/debt.js`) and the game's debts to `copies.mjs` for three made-up clients with debt, print the debt-free month from each, then move the copy that differs to the shared one. (Lines 3, 11.)
 - P1c. The age work can stop, through each copy: the app (`app/js/math/retire/retire.js`), the web app's projection and the game's engine for the same three clients. Print the ages side by side first. Known from `docs/FEATURES.md`: the history replay says 74 of 91 and the random markets say 42 of 100 for the same young saver, because an average year adds 4.8% after inflation in one and 6.8% in the other. Decide nothing: show the two side by side with the reason, and put "which one leads" in `QUESTIONS.md` with a default. (Lines 3, 11.)
 - P1d. The game's own copy of the student loan rules (`SL_REF`, older than Nov 25) reads `js/math/studentloan.js` through a built copy with a stale test, as the home and career math do. (Lines 3, 11.)
@@ -120,6 +121,7 @@ P1 (one math engine) goes first in this list, then P2 (the game's code), then th
 
 ## Done
 
+- Jan 1 2027: P1a, rent or buy on one engine. The app reads a copy of `js/math/homebuy.js`, as the game does. 5 of 9 homes differed, now 0. On `beta`, commit c3bdaf38. The graph and the price from the goal stay in Ready 4 and 14.
 - Jan 1 2027 (a chat run with Eli, not the builder): the rent counted twice is fixed on `beta` (commit bf6a01a9): the move added on What if takes the place of the move from the answers. The test fails on the old code and passes on the new.
 - Jan 1 2027 (same run): old features 4, money before 59 and a half. The plan never takes pre-tax money early: it lives on a regular investing account, then a Roth ladder, and says so ("Before 59 and a half"). What was missing: when that account is short, the line now says what the missing part would carry as 10% extra tax (IRS Topic no. 557). No age or amount changed. On `beta`, commit bf6a01a9.
 

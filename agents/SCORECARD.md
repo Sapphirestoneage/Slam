@@ -40,6 +40,7 @@ The Money Guy Show, Scott Trench, Alan Donegan, Alex Hormozi, Scott Galloway, Br
 
 One line each, newest first. A loop adds a line here when a run taught it something the next run needs. Eli's rejections go here too.
 
+- Jan 1: when a number changes, look in `tests/golden/reference.js` first. Eli's stated answers were waiting there, and they showed that an old test held the old mistake.
 - Jan 1: never run an old database file a second time because a note says it is safe. Compare each function on the live database with the file first (`md5(prosrc)`): later files had made three of them stricter, and the second run would have put the looser copies back. Write a small file with only what is missing, and run the door tests with it before it goes near the live database.
 - Jan 1: a test that builds a plan without its own `now` reads the clock, and fails the day the year changes. Give every call the test's day.
 - Dec 30: a sentence that names a future month must read that month from the forecast (`lifeChanges`, `freed`), not from today's left over. When a button changes where it leads, open that page and tap its main button too: that is how the double rent was found.
