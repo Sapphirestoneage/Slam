@@ -3,24 +3,24 @@
 // (pick a changed file, see each difference, tick the ones to bring in). Also a CSV file, text to paste, paper.
 // The .xlsx is written and read by the export engine both apps share (js/sheet), loaded when a button is tapped; it
 // needs a connection for the spreadsheet tool. Everything is made and read on this device. The math: math/people/bookin.js.
-import { fine, inRow, page, panel } from '../../parts.js?v=7736e8d6';
-import { loadHistory } from '../../data.js?v=7736e8d6';
-import { h, btn, toast, download } from '../../ui.js?v=7736e8d6';
-import * as store from '../../store.js?v=7736e8d6';
-import { book, bookText } from '../../math/people/book.js?v=7736e8d6';
-import { withIds, forGoogle, sheetDiff, bringIn } from '../../math/people/bookin.js?v=7736e8d6';
-import { afterWork } from '../../math/retire/later.js?v=7736e8d6';
-import { sheet } from '../../math/people/coach.js?v=7736e8d6';
-import { googleCard } from './gsheet.js?v=7736e8d6';
-import { terms } from '../../terms.js?v=7736e8d6';
+import { fine, inRow, page, panel } from '../../parts.js?v=3ab1b293';
+import { loadHistory } from '../../data.js?v=3ab1b293';
+import { h, btn, toast, download } from '../../ui.js?v=3ab1b293';
+import * as store from '../../store.js?v=3ab1b293';
+import { book, bookText } from '../../math/people/book.js?v=3ab1b293';
+import { withIds, forGoogle, sheetDiff, bringIn } from '../../math/people/bookin.js?v=3ab1b293';
+import { afterWork } from '../../math/retire/later.js?v=3ab1b293';
+import { sheet } from '../../math/people/coach.js?v=3ab1b293';
+import { googleCard } from './gsheet.js?v=3ab1b293';
+import { terms } from '../../terms.js?v=3ab1b293';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 // The shared engine and the spreadsheet tool, loaded on the first tap.
 const engine = async () => {
   const [lay, file, tool] = await Promise.all([
-    import('../../../../js/sheet/planbook.js?v=7736e8d6'),
-    import('../../../../js/sheet/excel.js?v=7736e8d6'),
-    import('../../../../js/sheet/load.js?v=7736e8d6'),
+    import('../../../../js/sheet/planbook.js?v=3ab1b293'),
+    import('../../../../js/sheet/excel.js?v=3ab1b293'),
+    import('../../../../js/sheet/load.js?v=3ab1b293'),
   ]);
   return { ...lay, ...file, ExcelJS: await tool.loadExcelJS() };
 };

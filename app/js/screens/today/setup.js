@@ -3,13 +3,13 @@
 // has three stages; "Waiting on something" with a day to check back; the later list; and how much shows at once.
 // And the session checklist both people see, with its two bars (ticket 25). The lists come from math/today/todo.js and
 // math/people/coach.js; the ready-made to-dos are data/setup.json.
-import { chipRow, fine, inRow } from '../../parts.js?v=7736e8d6';
-import { h, btn, chip } from '../../ui.js?v=7736e8d6';
-import * as store from '../../store.js?v=7736e8d6';
-import { ownTodos, laterList, EXAMPLES } from '../../math/today/todo.js?v=7736e8d6';
-import { explain } from '../money/keep.js?v=7736e8d6';
-import { checklist } from '../../math/people/coach.js?v=7736e8d6';
-import { loadSetup } from '../../data.js?v=7736e8d6';
+import { chipRow, fine, inRow } from '../../parts.js?v=3ab1b293';
+import { h, btn, chip } from '../../ui.js?v=3ab1b293';
+import * as store from '../../store.js?v=3ab1b293';
+import { ownTodos, laterList, EXAMPLES } from '../../math/today/todo.js?v=3ab1b293';
+import { explain } from '../money/keep.js?v=3ab1b293';
+import { checklist } from '../../math/people/coach.js?v=3ab1b293';
+import { loadSetup } from '../../data.js?v=3ab1b293';
 
 // A link that leaves the app, in a new tab.
 const out = (href, words, rel = '') =>

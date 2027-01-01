@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The front door: one question, one button.
-import { soft } from '../../parts.js?v=7736e8d6';
-import { h, btn, mount } from '../../ui.js?v=7736e8d6';
-import * as store from '../../store.js?v=7736e8d6';
+import { soft } from '../../parts.js?v=3ab1b293';
+import { h, btn, mount } from '../../ui.js?v=3ab1b293';
+import * as store from '../../store.js?v=3ab1b293';
 
 // begin: open the first question. go: any other screen.
 export function start(root, begin, go) {

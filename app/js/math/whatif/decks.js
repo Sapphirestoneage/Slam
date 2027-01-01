@@ -2,19 +2,19 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../../flow.js?v=7736e8d6';
-import { said } from '../today/audit.js?v=7736e8d6';
-import { RULES } from '../core/rules.js?v=7736e8d6';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from '../core/picture.js?v=7736e8d6';
-import { retirement } from '../retire/retire.js?v=7736e8d6';
-import { trueWage } from '../money/joy.js?v=7736e8d6';
-import { money, pct, num, UNKNOWN, localDay } from '../core/fmt.js?v=7736e8d6';
-import { totals } from '../core/waits.js?v=7736e8d6';
-import { incomeCovers } from '../core/flow.js?v=7736e8d6';
-import { CALCS, familyHelp } from '../plan/depth.js?v=7736e8d6';
-import { learnsToSpend } from '../retire/spendlearn.js?v=7736e8d6';
-import { rmdAge } from '../tax/taxrules.js?v=7736e8d6';
-import { timeOff, thisMonth } from '../plan/forecast.js?v=7736e8d6';
+import { holds } from '../../flow.js?v=3ab1b293';
+import { said } from '../today/audit.js?v=3ab1b293';
+import { RULES } from '../core/rules.js?v=3ab1b293';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from '../core/picture.js?v=3ab1b293';
+import { retirement } from '../retire/retire.js?v=3ab1b293';
+import { trueWage } from '../money/joy.js?v=3ab1b293';
+import { money, pct, num, UNKNOWN, localDay } from '../core/fmt.js?v=3ab1b293';
+import { totals } from '../core/waits.js?v=3ab1b293';
+import { incomeCovers } from '../core/flow.js?v=3ab1b293';
+import { CALCS, familyHelp } from '../plan/depth.js?v=3ab1b293';
+import { learnsToSpend } from '../retire/spendlearn.js?v=3ab1b293';
+import { rmdAge } from '../tax/taxrules.js?v=3ab1b293';
+import { timeOff, thisMonth } from '../plan/forecast.js?v=3ab1b293';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), share: v => pct(v), n: v => num(v, 1) };
@@ -119,10 +119,12 @@ export function deck(p, d, data, now = new Date(), all = null) {
   return { ...d, cards, of: checks.length, done: checks.filter(c => c.done).length };
 }
 
-// A life event as a change the forecast can count (EFFECTS.event in sims.js), from the card's numbers.
+// A life event as a change the forecast can count (EFFECTS.event in sims.js), from the card's numbers. takes: the
+// answer this event stands in for ('move_out'), so the forecast counts the move one time (forecast.js lifeChanges).
 export const eventOf = (card, start) => ({
   id: `s${Date.now().toString(36)}`,
   sim: 'event',
+  ...(card.takes ? { takes: card.takes } : {}),
   title: card.title,
   x: Object.fromEntries(card.nums.map(n => [n.k, n.v])),
   start,

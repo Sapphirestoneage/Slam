@@ -2,21 +2,21 @@
 // Once work stops, as the one-page plan says it: seven slim lines, each a value and its math in words. Every number
 // is read from the math the rest of the app uses (retire.js, later.js, after.js, social.js, tax.js, taxview.js); what
 // is new here is only the amount needed after tax, the conversion ladder and the guardrails in dollars. Pure.
-import { RULES, SIM } from '../core/rules.js?v=7736e8d6';
-import { PAY } from '../core/payref.js?v=7736e8d6';
-import { val, couple, takeHome } from '../core/picture.js?v=7736e8d6';
-import { retirement, basics } from './retire.js?v=7736e8d6';
-import { forecast } from '../plan/forecast.js?v=7736e8d6';
-import { afterGoals, goalYears } from '../plan/goalplans.js?v=7736e8d6';
-import { isRetired } from '../core/income.js?v=7736e8d6';
-import { taxes, taxOn, taxFacts } from '../tax/tax.js?v=7736e8d6';
-import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=7736e8d6';
-import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=7736e8d6';
-import { socialSecurity } from './social.js?v=7736e8d6';
-import { premiumCredit } from '../tax/taxcredits.js?v=7736e8d6';
-import { needsOf } from './fi.js?v=7736e8d6';
-import { money, pct, num } from '../core/fmt.js?v=7736e8d6';
-import { notCounted } from '../core/waits.js?v=7736e8d6';
+import { RULES, SIM } from '../core/rules.js?v=3ab1b293';
+import { PAY } from '../core/payref.js?v=3ab1b293';
+import { val, couple, takeHome } from '../core/picture.js?v=3ab1b293';
+import { retirement, basics } from './retire.js?v=3ab1b293';
+import { forecast } from '../plan/forecast.js?v=3ab1b293';
+import { afterGoals, goalYears } from '../plan/goalplans.js?v=3ab1b293';
+import { isRetired } from '../core/income.js?v=3ab1b293';
+import { taxes, taxOn, taxFacts } from '../tax/tax.js?v=3ab1b293';
+import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=3ab1b293';
+import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=3ab1b293';
+import { socialSecurity } from './social.js?v=3ab1b293';
+import { premiumCredit } from '../tax/taxcredits.js?v=3ab1b293';
+import { needsOf } from './fi.js?v=3ab1b293';
+import { money, pct, num } from '../core/fmt.js?v=3ab1b293';
+import { notCounted } from '../core/waits.js?v=3ab1b293';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // The age retirement accounts open with no extra tax, and the years a converted amount waits (RULES, IRS Pub. 590-B).
@@ -36,6 +36,9 @@ export function trueFi({ need, draw, mix, then, benefits = 0, pens = 0 }) {
 // Roth account and is taxed that year as income; five years on it can be spent. So the first years (five, or fewer
 // when 59 and a half comes sooner) are lived from a regular investing account. spend: a year. pre, taxable: the
 // pile's two parts in dollars. then: where and how it is taxed (later.js taxPlace). null when work stops later.
+// short: what the regular account lacks for those first years. extra: the 10% additional tax (RULES.earlyTax) if
+// that missing part came out of pre-tax retirement money early instead, before the income tax on it. The plan's
+// ages do not count it: the line says so, with what avoids it.
 export function rothLadder({ stop, spend, pre, taxable, then }) {
   const early = EARLY.age - stop;
   if (!(early > 0) || !(spend > 0)) return null;
@@ -47,7 +50,8 @@ export function rothLadder({ stop, spend, pre, taxable, then }) {
       then && rungs
         ? taxOn({ ...then, gross: convert, gains }).total - taxOn({ ...then, gross: 0, gains }).total
         : null;
-  return { first, bridge: first * spend, taxable, short: Math.max(0, first * spend - taxable), rungs, convert, tax };
+  const short = Math.max(0, first * spend - taxable);
+  return { first, bridge: first * spend, taxable, short, extra: short * RULES.earlyTax, rungs, convert, tax };
 }
 
 // Guardrails in dollars, after Guyton and Klinger (RULES.guardBand, guardStep): the share taken starts at
@@ -231,7 +235,12 @@ export function afterLines(p, now = new Date()) {
           `Work stops at ${stop} on this plan, ${yrs(EARLY.age - stop)} before retirement accounts open without the 10% ` +
           `extra tax. The first ${yrs(lad.first)} are lived from a regular investing account: ${money(lad.bridge)} ` +
           `(${num(lad.first)} x ${money(spend)}). On this plan about ${money(lad.taxable)} would be there` +
-          (lad.short > 0 ? `, ${money(lad.short)} less than that.` : '.') +
+          (lad.short > 0
+            ? `, ${money(lad.short)} less than that. Taken early from a pre-tax retirement account instead, that ` +
+              `${money(lad.short)} would carry a 10% extra tax of about ${money(lad.extra)}, on top of income tax. ` +
+              `The ages on this plan do not count that tax. Saving that much in a regular investing account ` +
+              `before work stops avoids it.`
+            : '.') +
           (lad.rungs
             ? ` From ${stop}, ${money(lad.convert)} a year moves from pre-tax money to a Roth account for ${yrs(lad.rungs)}; ` +
               `each amount can be spent five years later.` +

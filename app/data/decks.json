@@ -882,6 +882,7 @@
         {
           "id": "out",
           "kind": "event",
+          "takes": "move_out",
           "title": "Moving out on your own",
           "text": "First month, a deposit, and the things a first place needs.",
           "nums": [

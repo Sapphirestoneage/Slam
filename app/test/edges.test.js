@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterMove, moveOut, slowCheck, varies, edgeLines } from '../js/math/core/edges.js';
 import { debtPlan } from '../js/math/core/debt.js';
-import { walk, lifeChanges, freed } from '../js/math/plan/forecast.js';
+import { walk, lifeChanges, freed, forecast, monthOf } from '../js/math/plan/forecast.js';
 import { CLIENTS } from './clients.js';
 import { spending, minimums, leftOver } from '../js/math/core/picture.js';
 import { steps } from '../js/flow.js';
@@ -131,4 +131,64 @@ test('income that varies: the plan runs on the typical month and checks the slow
   );
   assert.equal(varies(plan({}, { sources: [{ id: 'g', kind: 'gig', amt: 300, varies: true }] })), true);
   assert.ok(!keys(plan()).includes('slow_month'));
+});
+
+test('a move added on What if takes the place of the move from the answers: the rent is in the forecast one time', () => {
+  const NOW = new Date(2026, 11, 15),
+    p = plan({ home: 'free', move_out: 'y1', own_place: 1500 }),
+    more = moveOut(p).more, // $1,500 for the place, less the $300 they chip in now
+    rents = q => lifeChanges(q, NOW).filter(e => e.to === Infinity && e.spend === more);
+  assert.equal(more, 1200);
+  assert.deepEqual(
+    rents(p).map(e => e.from),
+    [12],
+    'from the answers alone: the rent starts in a year'
+  );
+  // "Add this to my plan" on Life events: a move, Moving out on your own, three months from now.
+  const added = structuredClone(p),
+    change = {
+      id: 's1',
+      sim: 'event',
+      takes: 'move_out',
+      title: 'Moving out on your own',
+      x: { once: 5000, monthly: more },
+    };
+  added.stretches = [{ ...change, start: monthOf(NOW, 3) }];
+  assert.deepEqual(
+    rents(added).map(e => [e.from, e.counted]),
+    [[3, true]],
+    'once, in the month of the added change'
+  );
+  assert.ok(
+    lifeChanges(added, NOW).some(e => e.once === 5000),
+    'the one-time cost of the move still counts'
+  );
+  // The FI number already has the rent (fi.js), so the added change does not move it a second time.
+  // (The health part of the number follows the age work stops, which the one-time cost moves: compare the rest.)
+  const everyday = fc => Math.round(fc.fi - fc.hp.v);
+  assert.equal(everyday(forecast(added, NOW)), everyday(forecast(p, NOW)));
+  // A plan saved before the change carried `takes`: the title tells it.
+  const { takes: _, ...old } = change;
+  added.stretches = [{ ...old, start: monthOf(NOW, 3) }];
+  assert.deepEqual(
+    rents(added).map(e => e.from),
+    [3]
+  );
+  // Another life change with the same monthly cost is its own thing: both count.
+  added.stretches = [{ ...old, title: 'A second place for work', start: monthOf(NOW, 3) }];
+  assert.deepEqual(
+    rents(added)
+      .map(e => e.from)
+      .sort((a, b) => a - b),
+    [3, 12]
+  );
+  // Someone with no move in their answers who adds the event: it counts as any life change does.
+  const renter = plan({ home: 'rent' });
+  renter.stretches = [{ ...change, start: monthOf(NOW, 3) }];
+  assert.deepEqual(
+    lifeChanges(renter, NOW)
+      .filter(e => e.spend === more)
+      .map(e => !!e.counted),
+    [false]
+  );
 });

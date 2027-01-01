@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // How a loan is paid back: a federal student loan month by month, and what each income-driven plan
 // asks for. Numbers in, numbers out.
-import { REF } from '../core/ref.js?v=7736e8d6';
-import { levelPayment } from '../core/rules.js?v=7736e8d6';
+import { REF } from '../core/ref.js?v=3ab1b293';
+import { levelPayment } from '../core/rules.js?v=3ab1b293';
 
 // A federal student loan, month by month at one payment for up to so many months. Interest is simple: what a
 // payment leaves unpaid waits beside the principal. On RAP that unpaid interest is waived, and a payment that

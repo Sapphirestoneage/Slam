@@ -2,12 +2,12 @@
 // The road (ticket 23), now the top layer of the map (screens/plan/map.js): the four sections over the nine steps in a
 // line, done ones filled in, a "you are here" marker and the expected date under each. Tapping a step opens it.
 // Beside the road: SPARKS, which opens at Coast FI, and the giving switch.
-import { h, btn } from '../../ui.js?v=7736e8d6';
-import * as store from '../../store.js?v=7736e8d6';
-import { beside } from '../../math/today/path.js?v=7736e8d6';
-import { topLayer } from '../../math/plan/map.js?v=7736e8d6';
-import { terms } from '../../terms.js?v=7736e8d6';
-import { clientMode } from '../../live.js?v=7736e8d6';
+import { h, btn } from '../../ui.js?v=3ab1b293';
+import * as store from '../../store.js?v=3ab1b293';
+import { beside } from '../../math/today/path.js?v=3ab1b293';
+import { topLayer } from '../../math/plan/map.js?v=3ab1b293';
+import { terms } from '../../terms.js?v=3ab1b293';
+import { clientMode } from '../../live.js?v=3ab1b293';
 
 // Coach view: a coach inside a client's plan with client mode off. Only there the coach's word for a step (Little e,
 // Big e) shows beside its plain name. Everyone else sees one name for each step. Steps 7 and 8 carry their FI name for

@@ -11,11 +11,11 @@ import {
   SPEND_KEYS,
   rateAssumed,
   rateOf,
-} from '../core/picture.js?v=7736e8d6';
-import { everyGoal } from './goalplans.js?v=7736e8d6';
-import { unnamed } from '../today/gaps.js?v=7736e8d6';
-import { isRetired } from '../core/income.js?v=7736e8d6';
-import { GONE } from '../core/rules.js?v=7736e8d6';
+} from '../core/picture.js?v=3ab1b293';
+import { everyGoal } from './goalplans.js?v=3ab1b293';
+import { unnamed } from '../today/gaps.js?v=3ab1b293';
+import { isRetired } from '../core/income.js?v=3ab1b293';
+import { GONE } from '../core/rules.js?v=3ab1b293';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 const counts = p => [].concat(p.a?.dependents ?? []).some(x => !['none', 'pet'].includes(x));

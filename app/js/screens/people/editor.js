@@ -2,12 +2,12 @@
 // The question editor, for the admin (ticket 12): change a question's wording, help text, short label, typical value
 // and when it shows; drag a set into a new order; add a question; and undo any change from the history. Each save is
 // one row in the database (auth.js addEdit) and is live at once; math/people/together.js lays the rows over the questions.
-import { fine, inRow, panel, soft } from '../../parts.js?v=7736e8d6';
-import { h, btn, bar, mount, toast } from '../../ui.js?v=7736e8d6';
-import * as auth from '../../auth.js?v=7736e8d6';
-import { NEW_KINDS, notUsedYet, editLine } from '../../math/people/together.js?v=7736e8d6';
-import { reorder } from '../money/jobs.js?v=7736e8d6';
-import { field, say } from './together.js?v=7736e8d6';
+import { fine, inRow, panel, soft } from '../../parts.js?v=3ab1b293';
+import { h, btn, bar, mount, toast } from '../../ui.js?v=3ab1b293';
+import * as auth from '../../auth.js?v=3ab1b293';
+import { NEW_KINDS, notUsedYet, editLine } from '../../math/people/together.js?v=3ab1b293';
+import { reorder } from '../money/jobs.js?v=3ab1b293';
+import { field, say } from './together.js?v=3ab1b293';
 
 // data: the questions with every change laid over. reload(): read the changes again and draw.
 export async function editor(root, go, data, reload) {

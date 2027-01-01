@@ -63,6 +63,21 @@ test('the ladder: stop at 45, five years from a regular account, then ten yearly
   assert.equal(rothLadder({ stop: 45, spend: 40_000, pre: 200_000, taxable: 50_000, then: SINGLE }).short, 150_000);
 });
 
+test('the ladder: money missing outside retirement accounts shows the 10% extra tax it would carry, and $0 when none is missing', () => {
+  // $150,000 short of the first five years: 10% of it is $15,000 (IRS Topic no. 557), before income tax.
+  assert.equal(rothLadder({ stop: 45, spend: 40_000, pre: 200_000, taxable: 50_000, then: SINGLE }).extra, 15_000);
+  assert.equal(rothLadder({ stop: 45, spend: 40_000, pre: 800_000, taxable: 300_000, then: SINGLE }).extra, 0);
+  // Stop at 56 with $100,000 outside: 3.5 years x $60,000 = $210,000 needed, $110,000 short, $11,000 extra tax.
+  assert.equal(rothLadder({ stop: 56, spend: 60_000, pre: 900_000, taxable: 100_000, then: SINGLE }).extra, 11_000);
+  // The line says it in words for a client with nothing outside, and says the plan's ages leave it out.
+  const how = rowOf(get('spark', { filing: 'single', state: 'TX' }), 'ladder').how;
+  assert.match(
+    how,
+    /\$133,200 less than that\. Taken early from a pre-tax retirement account instead, that \$133,200 would carry a 10% extra tax of about \$13,320, on top of income tax\./
+  );
+  assert.match(how, /The ages on this plan do not count that tax/);
+});
+
 test('the ladder: stopping at 56 needs three and a half years outside, no conversions; at 60 there is no ladder', () => {
   const l = rothLadder({ stop: 56, spend: 60_000, pre: 900_000, taxable: 100_000, then: SINGLE });
   assert.equal(l.first, 3.5);

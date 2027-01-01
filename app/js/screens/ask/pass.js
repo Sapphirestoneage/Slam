@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The three passes: the switch that turns them on and off, and the page at the end of each one. The questions are the
 // same ones as always (screens/ask/ask.js); flow.js sorts them into passes while the switch is on. Math: math/today/passes.js.
-import { fine, panel, soft } from '../../parts.js?v=7736e8d6';
-import { h, btn, chip, bar, mount, toast, taps, back } from '../../ui.js?v=7736e8d6';
-import * as store from '../../store.js?v=7736e8d6';
-import { inPassMode } from '../../flow.js?v=7736e8d6';
-import { passMap, guessOf, homework, passState, GUESSES } from '../../math/today/passes.js?v=7736e8d6';
-import { thingsToDo } from '../../math/today/todo.js?v=7736e8d6';
-import { fiveList } from './five.js?v=7736e8d6';
-import { localDay } from '../../math/core/fmt.js?v=7736e8d6';
+import { fine, panel, soft } from '../../parts.js?v=3ab1b293';
+import { h, btn, chip, bar, mount, toast, taps, back } from '../../ui.js?v=3ab1b293';
+import * as store from '../../store.js?v=3ab1b293';
+import { inPassMode } from '../../flow.js?v=3ab1b293';
+import { passMap, guessOf, homework, passState, GUESSES } from '../../math/today/passes.js?v=3ab1b293';
+import { thingsToDo } from '../../math/today/todo.js?v=3ab1b293';
+import { fiveList } from './five.js?v=3ab1b293';
+import { localDay } from '../../math/core/fmt.js?v=3ab1b293';
 
 const quietly = fn => store.change(fn, null, true, false);
 // On, and to the first question of the passes with no answer. Nothing is asked twice.

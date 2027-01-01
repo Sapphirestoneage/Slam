@@ -2,17 +2,17 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/whatif/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { backBtn, chipRow, fine, inRow, page, panel, soft } from '../../parts.js?v=7736e8d6';
-import { h, btn, chip, math, toast } from '../../ui.js?v=7736e8d6';
-import { loadDecks, loadSims } from '../../data.js?v=7736e8d6';
-import * as store from '../../store.js?v=7736e8d6';
-import { terms } from '../../terms.js?v=7736e8d6';
-import { deck, eventOf, tick, quote, choose, shown } from '../../math/whatif/decks.js?v=7736e8d6';
-import { toolsFor } from '../../math/today/levels.js?v=7736e8d6';
-import { SLOTS, scens, tryIn, promote, levers } from '../../math/whatif/scen.js?v=7736e8d6';
-import { monthOf } from '../../math/plan/forecast.js?v=7736e8d6';
-import { compare } from './outlook.js?v=7736e8d6';
-import { logSpend } from '../money/keep.js?v=7736e8d6';
+import { backBtn, chipRow, fine, inRow, page, panel, soft } from '../../parts.js?v=3ab1b293';
+import { h, btn, chip, math, toast } from '../../ui.js?v=3ab1b293';
+import { loadDecks, loadSims } from '../../data.js?v=3ab1b293';
+import * as store from '../../store.js?v=3ab1b293';
+import { terms } from '../../terms.js?v=3ab1b293';
+import { deck, eventOf, tick, quote, choose, shown } from '../../math/whatif/decks.js?v=3ab1b293';
+import { toolsFor } from '../../math/today/levels.js?v=3ab1b293';
+import { SLOTS, scens, tryIn, promote, levers } from '../../math/whatif/scen.js?v=3ab1b293';
+import { monthOf } from '../../math/plan/forecast.js?v=3ab1b293';
+import { compare } from './outlook.js?v=3ab1b293';
+import { logSpend } from '../money/keep.js?v=3ab1b293';
 
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);

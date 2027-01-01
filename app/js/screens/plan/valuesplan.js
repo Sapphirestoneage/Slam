@@ -2,13 +2,13 @@
 // The values plan (`#/valuesplan`), after the money plan: the spending groups in one list, in the order picked (most
 // important, most joy, easiest to cut). A group opens to its three facts, what its price does and the pace of that
 // (math/plan/valuesplan.js, math/plan/rises.js). Under it: the month beside what matters, or the real floor.
-import { backBtn, fine, inRow, page, soft } from '../../parts.js?v=7736e8d6';
-import { h, btn, chip, taps, stmt, math } from '../../ui.js?v=7736e8d6';
-import * as store from '../../store.js?v=7736e8d6';
-import { valuesPlan, firstOrder, ORDERS } from '../../math/plan/valuesplan.js?v=7736e8d6';
-import { money } from '../../math/core/fmt.js?v=7736e8d6';
-import { riseBlock, stay } from './rises.js?v=7736e8d6';
-import { matchCard, floorCard, openPart } from './values.js?v=7736e8d6';
+import { backBtn, fine, inRow, page, soft } from '../../parts.js?v=3ab1b293';
+import { h, btn, chip, taps, stmt, math } from '../../ui.js?v=3ab1b293';
+import * as store from '../../store.js?v=3ab1b293';
+import { valuesPlan, firstOrder, ORDERS } from '../../math/plan/valuesplan.js?v=3ab1b293';
+import { money } from '../../math/core/fmt.js?v=3ab1b293';
+import { riseBlock, stay } from './rises.js?v=3ab1b293';
+import { matchCard, floorCard, openPart } from './values.js?v=3ab1b293';
 
 let order = null; // the order picked
 const open = new Set(); // the groups open now, kept over a redraw

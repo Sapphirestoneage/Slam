@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { fine } from '../../parts.js?v=7736e8d6';
-import { h, btn, chip, bar, mount, toast } from '../../ui.js?v=7736e8d6';
-import * as store from '../../store.js?v=7736e8d6';
+import { fine } from '../../parts.js?v=3ab1b293';
+import { h, btn, chip, bar, mount, toast } from '../../ui.js?v=3ab1b293';
+import * as store from '../../store.js?v=3ab1b293';
 import {
   steps,
   nextOpen,
@@ -15,17 +15,17 @@ import {
   answered,
   holds,
   inPassMode,
-} from '../../flow.js?v=7736e8d6';
-import { ledger } from '../money/ledger.js?v=7736e8d6';
-import { sharpened } from '../whatif/outlook.js?v=7736e8d6';
-import { amount } from './amount.js?v=7736e8d6';
-import { totalLink } from './total.js?v=7736e8d6';
-import { sourceList } from '../money/sources.js?v=7736e8d6';
-import { group, split, pad, rates } from './roads.js?v=7736e8d6';
-import { fiveBeside } from './five.js?v=7736e8d6';
-import { PARTS, partGraph } from '../../math/today/five.js?v=7736e8d6';
-import { typicalOf } from '../../math/core/rough.js?v=7736e8d6';
-import { terms } from '../../terms.js?v=7736e8d6';
+} from '../../flow.js?v=3ab1b293';
+import { ledger } from '../money/ledger.js?v=3ab1b293';
+import { sharpened } from '../whatif/outlook.js?v=3ab1b293';
+import { amount } from './amount.js?v=3ab1b293';
+import { totalLink } from './total.js?v=3ab1b293';
+import { sourceList } from '../money/sources.js?v=3ab1b293';
+import { group, split, pad, rates } from './roads.js?v=3ab1b293';
+import { fiveBeside } from './five.js?v=3ab1b293';
+import { PARTS, partGraph } from '../../math/today/five.js?v=3ab1b293';
+import { typicalOf } from '../../math/core/rough.js?v=3ab1b293';
+import { terms } from '../../terms.js?v=3ab1b293';
 
 // After "I did this": the line that asks for the new number, so the plan stays true.
 export const CATCH = {

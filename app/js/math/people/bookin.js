@@ -3,8 +3,8 @@
 // "My plan" that names each row, and a copy for Google Sheets keeps only formulas Google works out too. Back: a
 // changed file is compared with the plan as it is now, one line for each number that differs. Only a plain number
 // in a row the person gave comes in; a cell that holds a formula never does. Pure: the screen reads the file.
-import { book } from './book.js?v=7736e8d6';
-import { money, pct } from '../core/fmt.js?v=7736e8d6';
+import { book } from './book.js?v=3ab1b293';
+import { money, pct } from '../core/fmt.js?v=3ab1b293';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 export const PLAN_TAB = 'My plan',

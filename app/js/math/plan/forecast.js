@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from '../core/rules.js?v=7736e8d6';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from '../core/rules.js?v=3ab1b293';
 import {
   val,
   usableCash,
@@ -19,18 +19,18 @@ import {
   couple,
   payOf,
   bucket,
-} from '../core/picture.js?v=7736e8d6';
-import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=7736e8d6';
-import { ladder } from '../core/flow.js?v=7736e8d6';
-import { basics, monthsTo, returnOf } from '../retire/retire.js?v=7736e8d6';
-import { healthPlan, healthPile } from '../retire/after.js?v=7736e8d6';
-import { debtPlan } from '../today/moves.js?v=7736e8d6';
-import { EFFECTS } from '../whatif/sims.js?v=7736e8d6';
-import { moveOut } from '../core/edges.js?v=7736e8d6';
-import { sources, monthly, withoutExtra, isExtra, tempLeft } from '../core/income.js?v=7736e8d6';
-import { forWork } from '../whatif/timeoff.js?v=7736e8d6';
-import { gapFirst } from '../core/waits.js?v=7736e8d6';
-import { money, addMonths, monthYear } from '../core/fmt.js?v=7736e8d6';
+} from '../core/picture.js?v=3ab1b293';
+import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=3ab1b293';
+import { ladder } from '../core/flow.js?v=3ab1b293';
+import { basics, monthsTo, returnOf } from '../retire/retire.js?v=3ab1b293';
+import { healthPlan, healthPile } from '../retire/after.js?v=3ab1b293';
+import { debtPlan } from '../today/moves.js?v=3ab1b293';
+import { EFFECTS } from '../whatif/sims.js?v=3ab1b293';
+import { moveOut } from '../core/edges.js?v=3ab1b293';
+import { sources, monthly, withoutExtra, isExtra, tempLeft } from '../core/income.js?v=3ab1b293';
+import { forWork } from '../whatif/timeoff.js?v=3ab1b293';
+import { gapFirst } from '../core/waits.js?v=3ab1b293';
+import { money, addMonths, monthYear } from '../core/fmt.js?v=3ab1b293';
 /** @typedef {import('../../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -43,6 +43,8 @@ export const monthOf = (now, monthsAhead) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 
+// A saved life change that is the move out of a free home. The title: a plan saved before Jan 1 2027 has no `takes`.
+const isMoveOut = s => s.takes === 'move_out' || (s.sim === 'event' && s.title === 'Moving out on your own');
 const span = (start, e) => {
   const from = start + (e.after ?? 0);
   return { ...e, from, to: e.months == null ? Infinity : from + e.months };
@@ -53,7 +55,12 @@ const span = (start, e) => {
 /** @param {Plan} p */
 export function lifeChanges(p, now = new Date()) {
   const out = [],
-    add = (start, e) => out.push(span(start, e));
+    add = (start, e) => out.push(span(start, e)),
+    // The same move said two ways: in the answers ("I will move out in a year") and as a life change added on What
+    // if ("Moving out on your own"). The added change takes the place of the one from the answers: its month and
+    // its rent are the ones in the forecast, one time. counted: the FI number already has the rent (fi.js).
+    move = moveOut(p),
+    added = move?.more ? (p.stretches ?? []).filter(isMoveOut) : [];
   for (const s of p.stretches ?? []) {
     // life: the name of the saved change, so the three states of a number (math/plan/states.js) can tell it from the rest.
     // The way picked on the map (Lean, Usual, Comfortable) is a share of what the change costs, never of what it
@@ -61,8 +68,9 @@ export function lifeChanges(p, now = new Date()) {
     const k = wayOf(p, s.id).share,
       cost = v => (v > 0 ? v * k : v);
     for (const e of EFFECTS[s.sim]?.(p, s.x) ?? []) {
-      const sized = { ...e, ...(e.once ? { once: cost(e.once) } : {}), ...(e.spend ? { spend: cost(e.spend) } : {}) };
-      add(monthsUntil(s.start, now), { ...sized, id: s.id, life: s.title ?? 'A life change' });
+      const sized = { ...e, ...(e.once ? { once: cost(e.once) } : {}), ...(e.spend ? { spend: cost(e.spend) } : {}) },
+        rent = added.includes(s) && e.months == null && e.spend > 0 ? { counted: true } : {};
+      add(monthsUntil(s.start, now), { ...sized, ...rent, id: s.id, life: s.title ?? 'A life change' });
     }
   }
   // Between jobs: the pay of the next job starts when it is expected to, in place of the income that lasts.
@@ -70,8 +78,7 @@ export function lifeChanges(p, now = new Date()) {
     job = p.a?.work === 'between' && nextPay != null ? (MONTHS_TO_JOB[p.a.next_when] ?? 9) : Infinity;
   if (job < Infinity) add(job, { months: null, income: nextPay - (takeHome(withoutExtra(p)).v ?? 0) });
   // Moving out of a home that costs nothing: the rent starts then. counted: the FI number already has it.
-  const move = moveOut(p);
-  if (move?.more) add(move.months, { months: null, spend: move.more, counted: true });
+  if (move?.more && !added.length) add(move.months, { months: null, spend: move.more, counted: true });
   // Temporary money (school money, unemployment, a gig that ends) stops the month it ends, whatever was said about
   // where it goes; unemployment stops when the next job starts, if that is sooner. Spent while it lasts, it never
   // reaches the plan.
