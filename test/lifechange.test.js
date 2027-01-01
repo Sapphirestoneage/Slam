@@ -94,7 +94,7 @@ test('the pension line follows the Social Security answer, and the Social Securi
 });
 test('one input: Plan, Goals starts from the same numbers as the Lifetime plan', () => {
   for (const [id, doc] of HOMES) {
-    const m = M(doc), { x } = IN(doc), L = lifeOf({ m, age: x.age, filled: doc, ready: true }, doc, ref, hist, lifeSettingsOf(doc));
+    const m = M(doc), { x } = IN(doc), L = lifeOf({ m, age: x.age, filled: doc, ready: true }, doc, ref, hist, lifeSettingsOf(doc), { now: NOW }); // the test's own day: the tax year is read from it, not from the clock (it failed on Jan 1 2027)
     for (const k of ['age', 'planAge', 'realReturn', 'start', 'work', 'spendingAfter', 'blocks', 'tax', 'ssCut']) assert.deepEqual(L.x[k], x[k], `${id}: ${k}`);
     if (L.smooth) assert.equal(L.smooth.age, lcOutcome(x, ref).age, id);
   }
