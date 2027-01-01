@@ -476,8 +476,8 @@ no "undefined" or "NaN".
 
 ### What you do by hand, in this order
 
-1. Run `supabase/migrations/20261125210000_live_sessions.sql` in the Supabase SQL Editor (the newest copy: it has
-   the microphone step and the delete rule; safe to run two times).
+1. Run `supabase/migrations/20270101000000_live_sessions_mic.sql` in the Supabase SQL Editor (it adds the microphone
+   step and the delete rule to a database where the first file ran; do not run the first file a second time).
 2. Optional, for Delete my account to remove sessions too: `supabase/migrations/20261125200000_delete_my_account.sql`.
 3. Switch on `LIVE_SESSION_READY` (ask Claude), and do the dry run below.
 4. For the AI pass: each step of `docs/AI-PASS-SETUP.md` (an Anthropic key pasted only into Supabase, the function

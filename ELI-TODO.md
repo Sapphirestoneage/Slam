@@ -1,7 +1,7 @@
 # Eli: what only you can do
 
 Written Dec 25 2026 by the launch run (SLAM-LAUNCH-1), kept up to date since. Each part below is built and switched
-off, and waits on a step in a screen that only you can open. Last checked against the live database: Dec 27 2026.
+off, and waits on a step in a screen that only you can open. Last checked against the live database: Jan 1 2027.
 
 **No key goes in the repository, in a chat or in a note.** Each key below goes from the screen that shows it
 straight into the Supabase screen named, and nowhere else.
@@ -10,7 +10,7 @@ The Supabase project is `twuxggigsfsdczsyvupk`. Every address below opens it dir
 
 | Part | Switch in the code | What waits on you | Time |
 |------|--------------------|-------------------|------|
-| 1. Live Session Mode | `LIVE_SESSION_READY` in `game/account/liveflag.js` | Run one SQL file again (the live copy is an older one) | 5 minutes, then a dry run |
+| 1. Live Session Mode | `LIVE_SESSION_READY` in `game/account/liveflag.js` | One small SQL file to run, or one tap on Confirm when Claude runs it. Not the first file again | 2 minutes, then a dry run |
 | 2. The mail function and sign-in emails | `EMAIL_READY` in `game/account/supa.js`; the function `mail` switches itself on when it has its key | A Resend account, your domain's DNS, one key pasted in two Supabase screens | 30 minutes plus a wait |
 | 3. Passkeys | `PASSKEY_READY` in `game/account/lock.js` | Turn passkeys on in Supabase, if your project offers them | 10 minutes |
 | 4. Guilds between accounts | none (the game checks for the tables) | Done: applied Dec 26 2026 | none |
@@ -23,24 +23,26 @@ The Supabase project is `twuxggigsfsdczsyvupk`. Every address below opens it dir
 
 ## 1. Live Session Mode
 
-**Why it is still off.** The live database has the four tables and the seven functions, but from an older copy of
-the file. Read from the live database on Dec 25 2026 (a read only, nothing was changed):
+**Why it is still off.** The live database has the tables and the functions, but two parts are missing. Read from
+the live database on Jan 1 2027 (a read only, nothing was changed):
 
-- `live_sessions` has no `coach_mic` and no `client_mic` column. The room's microphone step writes them, and Start
-  waits for them. With the switch on today, the microphone step would fail for both people.
+- `live_sessions` has no `coach_mic` and no `client_mic` column, and the live `live_session_set` has no step
+  `mic`. With the switch on today, the microphone step would fail for both people.
 - `live_lines` has no delete right and no rule "the two members delete the lines". "Delete this transcript" would
   do nothing.
 
-The newest copy of the file adds both. It is safe to run two times.
+**Do not run the first file (`20261125210000_live_sessions.sql`) a second time.** Two later files made its
+functions stricter: the limit of 40 invite links a day, and the rule that only the admin opens a session from a
+shared game. A second run would put the older, looser copies back. The small file below adds only what is missing.
 
 **Steps.**
 
-1. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/sql/new
-   You should see: an empty SQL editor.
-2. On GitHub, open `supabase/migrations/20261125210000_live_sessions.sql`, click **Raw**, select all, copy.
-3. Paste it into the editor and click **Run**.
+1. The fast way: tell Claude "run the live sessions file" in any chat, and tap **Confirm** when Supabase asks on
+   your screen. Claude tried on Dec 31 2026; the confirm box got no answer, so nothing ran.
+   The by-hand way: open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/sql/new, then on GitHub open
+   `supabase/migrations/20270101000000_live_sessions_mic.sql`, click **Raw**, select all, copy, paste, **Run**.
    You should see: "Success. No rows returned".
-4. Check it. Paste this and click **Run**:
+2. Check it. Paste this and click **Run**:
 
    ```sql
    select column_name from information_schema.columns
@@ -49,11 +51,11 @@ The newest copy of the file adds both. It is safe to run two times.
    ```
 
    You should see: two columns, and three rules, one of them "the two members delete the lines".
-5. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/realtime/settings
+3. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/realtime/settings
    You should see: "Allow public access" is ON. If it is off, turn it on and click **Save**.
-6. Tell Claude: "The live sessions file ran. Switch on Live Session Mode." The switch is one word in
+4. Tell Claude: "The live sessions file ran. Switch on Live Session Mode." The switch is one word in
    `game/account/liveflag.js`; the tests run again before it goes out.
-7. Do the dry run in `docs/LIVE-SESSION-BUILD.md`, "The real dry run, as a checklist", with a second laptop, before a
+5. Do the dry run in `docs/LIVE-SESSION-BUILD.md`, "The real dry run, as a checklist", with a second laptop, before a
    real client.
 
 The AI pass after a call (`AI_PASS_READY`) is a second switch. It stays off. Its steps are in

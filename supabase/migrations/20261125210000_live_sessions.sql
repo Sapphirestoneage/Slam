@@ -1,7 +1,8 @@
 -- SLAM the Game: Live Session Mode. Invite links, the tag "coaching client of this coach", the session room
 -- and the transcript lines (text only).
--- NOT APPLIED. Eli: paste this whole file in the Supabase SQL Editor (the same project as the game's sign-in)
--- and press Run, one time. It is safe to run two times. It needs the file of 2026-11-24
+-- APPLIED on 2026-11-25 (an older copy). DO NOT RUN IT AGAIN on a database that has the later files:
+-- 20261125230000_ux_roles_rls.sql and 20261212110000_passes.sql made two of its functions stricter, and a second
+-- run would undo that. What the older copy lacks is in 20270101000000_live_sessions_mic.sql. It needs the file of 2026-11-24
 -- (20261124170000_roles_audit_coach.sql: is_admin(), is_coach()), which is applied.
 -- Until it runs, Live Session Mode cannot work for real: the coach page and the session page say that this
 -- part waits for this file. The feature is also behind one switch in the code (game/account/liveflag.js).
